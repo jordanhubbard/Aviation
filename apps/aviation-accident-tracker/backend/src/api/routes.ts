@@ -327,18 +327,25 @@ export function createRouter(repository: EventRepository) {
    *             schema:
    *               $ref: '#/components/schemas/FiltersOptions'
    */
-  router.get('/filters/options', (_req, res) => {
-    // Return common aviation countries
-    // TODO: Could be generated dynamically from events table or full airport database
-    const countries = [
-      'Australia', 'Brazil', 'Canada', 'China', 'France', 'Germany', 'India',
-      'Indonesia', 'Italy', 'Japan', 'Mexico', 'Netherlands', 'Russia',
-      'Spain', 'Sweden', 'Switzerland', 'Turkey', 'United Kingdom', 'United States'
-    ].sort();
+  router.get('/filters/options', async (_req, res) => {
+    try {
+      // Dynamically generated from events table — grows as new data is ingested
+      const [countries, regions] = await Promise.all([
+        repository.getDistinctCountries(),
+        repository.getDistinctRegions(),
+      ]);
 
-    const regions: string[] = []; // Regions not currently supported
-
-    return res.json({ countries, regions });
+      return res.json({ countries, regions });
+    } catch (err) {
+      console.error('Failed to fetch filter options:', err);
+      // Fallback to a reasonable static list if DB query fails
+      const countries = [
+        'Australia', 'Brazil', 'Canada', 'China', 'France', 'Germany', 'India',
+        'Indonesia', 'Italy', 'Japan', 'Mexico', 'Netherlands', 'Russia',
+        'Spain', 'Sweden', 'Switzerland', 'Turkey', 'United Kingdom', 'United States'
+      ].sort();
+      return res.json({ countries, regions: [] });
+    }
   });
 
   return router;

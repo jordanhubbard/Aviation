@@ -507,6 +507,26 @@ export class EventRepository {
   }
 
   /**
+   * Get distinct countries from events table, sorted alphabetically
+   */
+  async getDistinctCountries(): Promise<string[]> {
+    const rows = await this.dbAll(
+      `SELECT DISTINCT country FROM events WHERE country IS NOT NULL AND country != '' ORDER BY country`
+    );
+    return rows.map((r: any) => r.country);
+  }
+
+  /**
+   * Get distinct regions from events table, sorted alphabetically
+   */
+  async getDistinctRegions(): Promise<string[]> {
+    const rows = await this.dbAll(
+      `SELECT DISTINCT region FROM events WHERE region IS NOT NULL AND region != '' ORDER BY region`
+    );
+    return rows.map((r: any) => r.region);
+  }
+
+  /**
    * Close database connection
    */
   async close(): Promise<void> {
