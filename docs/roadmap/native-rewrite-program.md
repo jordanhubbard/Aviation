@@ -70,5 +70,7 @@ carry an explicit removal checkpoint.
    application consumers before closing this boundary.
 7. [ ] `aviation.ui`, `aviation.config`, and integration infrastructure: reusable UI,
    configuration, secrets, explanation, E2E isolation, and external-service adapters.
-8. [ ] Migrate all eleven applications, delete superseded local implementations, and
-   prove dependency and behavior parity before retiring the legacy wrapper.
+8. [ ] Migrate all common-capability consumers among the twelve retained applications,
+   preserving the deliberate no-domain-consumer classification in the boundary
+   inventory; delete superseded local implementations and prove dependency and
+   behavior parity before retiring the legacy wrapper.

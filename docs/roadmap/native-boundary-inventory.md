@@ -304,6 +304,10 @@ application code.
 
 ## Cross-cutting authority to classify
 
+A [November 18 airport candidate qualification](../airport-snapshot-qualification.md)
+records pinned fresh acquisition, repeated transformation and selected-binding parity.
+The retained dataset below is unchanged; native asset admission remains open.
+
 | Boundary and proposed owner | Evidence | Provisional classification and open question |
 | --- | --- | --- |
 | Airport data — shared navigation asset | Byte-identical `apps/flight-planner/backend/data/airports_cache.json` and `packages/shared-sdk/data/airports_cache.json`; both are bound by tested provenance manifests to SHA-256 `2ea6613e...54d3`, 82,870 records, the OurAirports public-domain declaration, and the `elevation_ft` MSL contract. | Redistributable derived snapshot. Its acquisition time and input digest were not retained, so freshness remains unknown; retain the generated asset and do not claim it is current or navigation-authoritative. |

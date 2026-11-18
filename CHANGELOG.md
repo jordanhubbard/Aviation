@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Airport data: record a commit-pinned 85,862-record candidate, repeat-build identity and explicitly normalized cross-binding comparison; retain the existing runtime snapshot and native-admission gates (#442).
+
 - G1000 Simulator: use the shared shortest-heading difference for heading-deviation alerts, preserving thresholds and invalid-telemetry behavior (#442).
 
 - Flight Track Analyzer: use the shared circular heading mean for touchdown-repeatability axes across north; omit undefined directions while retaining valid runway groups (#442).
