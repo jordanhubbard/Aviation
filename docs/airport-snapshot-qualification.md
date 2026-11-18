@@ -72,6 +72,15 @@ equivalence is part of this comparison, not an SDK schema change.
 | Selected built TypeScript normalizer | `a5cb578df3fa165e668593f1423cc6dc0e137394fc9324196a8f5ffbe0778d41` |
 | TypeScript normalized output | `72caf0c765d74bd9832831e81843ee070f623ab1e04a41d9268aee66997603df` |
 
+A subsequent comparison uses the existing project Python 3.13.18 environment and
+Node 22.23.4. It verifies the imported Python module, function source and code
+filename against the hashed normalizer, and Node's resolved module against the
+hashed TypeScript artifact. All 85,862 rows still match under the same stated
+absence equivalence; input hashes are unchanged across execution and the normalized
+TypeScript output digest remains identical. The retained executed comparator has
+SHA-256 `361e2c964d0eae499e64561709719dde133565a3edb84789a7ee796559d1da06`.
+The earlier Python 3.14 comparison remains separate historical evidence.
+
 To reproduce, download the three named files from the exact commit under
 `https://raw.githubusercontent.com/davidmegginson/ourairports-data/`, retaining
 acquisition times and checking the listed digests. Invoke the existing
@@ -95,3 +104,41 @@ provenance/refresh contract, lock the selected bytes through the ordinary lifecy
 qualify native consumers and packaging with verified imported module/function
 origins as well as intended artifact hashes, then verify affected applications and
 the current retained lifecycle. Preserve the old snapshot until that cutover qualifies.
+
+
+## Reviewed native integration direction
+
+The first service-health native cutover and its supported SDK/consumer gates precede
+airport asset authoring. Independent design review supports keeping this catalog
+inside the existing airport capability with an explicit additive public contract,
+rather than attaching unused data to the current pure-query interface or creating
+a decorative Component. This is design direction, not asset admission.
+
+The future specification/interface revision must define:
+
+- An explicit bundled-catalog factory and metadata accessor. Existing injected-record
+  APIs and their defaults remain unchanged.
+- Metadata bound to the loaded and verified bytes: snapshot digest/count, upstream
+  revision/source hashes, generator identity and provenance version. Acquisition
+  time describes an observation, not a freshness guarantee.
+- Required immutable catalog JSON, provenance and upstream LICENSE assets, locked
+  through the ordinary lifecycle and actually consumed by factory/packaging.
+- Bounded offline loading at fixed package-relative paths. Runtime lookup must not
+  use network access, cwd search, environment fallback or retained-data fallback.
+- Whole-catalog refusal for missing, truncated, mismatched or invalid bundled assets.
+  Preserve the existing pure normalizer's separate omission semantics.
+- Record ownership that prevents caller mutation from changing the shared catalog.
+  Source-specific acquisition and transformation remain outside the runtime API.
+
+Independent acceptance must bind expected bytes/count/query results, reject missing
+and tampered assets, inspect actual generated package membership and exercise
+relocated consumers. Each language and packaging profile qualifies separately;
+a TypeScript npm result does not establish Python packaging.
+
+Static inspection of the current SDK code finds a 16 MiB per-file limit in the
+TypeScript inventory and 32 MiB aggregate limits there and in composition. The
+candidate JSON is 1,340,246 bytes below that per-file limit. Other files count toward
+the aggregate limit. This is feasibility evidence only: custody, materialization,
+package/runtime limits and actual asset-bearing consumer behavior remain unqualified.
+No Component intent, lock, native registration, runtime loader or dataset was changed
+by this design checkpoint.
