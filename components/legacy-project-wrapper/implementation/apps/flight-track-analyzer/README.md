@@ -24,3 +24,9 @@ The native host deployment includes the bundled airport cache and sets
 The [Component specification](../../../../../components/flight-analyzer/component.md)
 defines intended behavior. The implementation is retained source while the
 Literate AI migration qualifies it as a native Component.
+
+Touchdown repeatability uses the common navigation SDK's circular mean to align
+landings on one runway, including headings on either side of north. A runway group
+with no defined finite mean direction has no repeatability metric; other valid
+groups remain available. Field/runway grouping and the spread statistics remain
+analyzer policy.

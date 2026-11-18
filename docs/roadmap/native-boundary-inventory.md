@@ -35,7 +35,10 @@ actual results and the upstream importer prerequisite.
 The later [route-segment navigation boundary](../navigation-segment-boundary.md)
 adds common segment projection and application delegation. Its own source/lock and
 acceptance evidence must qualify that increment; the earlier matrix does not qualify
-new operations automatically. The full duplication inventory remains open.
+new operations automatically. A subsequent [touchdown-axis audit](../analyzer-touchdown-axis.md)
+replaces Flight Track Analyzer's arithmetic heading average with the existing
+common circular mean and qualifies retained wraparound/invalid-group behavior.
+The full duplication inventory remains open.
 
 ## Application boundaries
 

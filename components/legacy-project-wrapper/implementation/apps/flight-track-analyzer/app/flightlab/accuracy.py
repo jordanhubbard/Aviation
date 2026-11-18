@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .geo import M_TO_FT, MPS_TO_KT
+from .geo import M_TO_FT, MPS_TO_KT, circ_mean_deg
 from .pattern import _runs
 
 
@@ -87,7 +87,12 @@ def analyse(tr, air, agl, airspeed, speed_basis, patterns, landings):
     reps = []
     for (fid, rwy), Ls in groups.items():
         if len(Ls) >= 2:
-            h = np.radians(np.mean([l["heading"] for l in Ls]))
+            try:
+                heading = circ_mean_deg([l["heading"] for l in Ls])
+            except ValueError:
+                # An undefined runway axis cannot support a repeatability metric.
+                continue
+            h = np.radians(heading)
             e = np.array([np.sin(h), np.cos(h)])
             pos = np.array([l["x"] * e[0] + l["y"] * e[1] for l in Ls])
             reps.append({"runway": rwy, "n": len(Ls), "std_ft": float(np.std(pos) * M_TO_FT),
