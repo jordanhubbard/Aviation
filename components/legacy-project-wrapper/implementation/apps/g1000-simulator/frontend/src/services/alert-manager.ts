@@ -1,5 +1,6 @@
 import type { SocketStatus, TelemetrySnapshot } from '../hooks/useTelemetrySocket'
 import { formatNumber } from '../displays/PFD/formatters'
+import { headingDifference } from '@aviation/shared-sdk/aviation/navigation'
 import {
   highestAlertLevel,
   orderAlerts,
@@ -129,9 +130,11 @@ export class AlertManager {
       })
     }
 
-    const headingDelta = Math.abs(
-      ((telemetry.attitude.heading_deg - telemetry.targets.heading_deg + 540) % 360) - 180,
-    )
+    const heading = telemetry.attitude.heading_deg
+    const targetHeading = telemetry.targets.heading_deg
+    const headingDelta = Number.isFinite(heading) && Number.isFinite(targetHeading)
+      ? Math.abs(headingDifference(targetHeading, heading))
+      : Number.NaN
     if (headingDelta >= 20) {
       alerts.push({
         id: 'heading-dev',

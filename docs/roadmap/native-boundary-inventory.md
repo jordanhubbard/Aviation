@@ -38,6 +38,9 @@ acceptance evidence must qualify that increment; the earlier matrix does not qua
 new operations automatically. A subsequent [touchdown-axis audit](../analyzer-touchdown-axis.md)
 replaces Flight Track Analyzer's arithmetic heading average with the existing
 common circular mean and qualifies retained wraparound/invalid-group behavior.
+The [G1000 heading-alert continuation](../g1000-heading-alert-boundary.md) also
+replaces the retained alert manager's duplicate shortest-heading formula with the
+existing common realization, preserving alert policy and non-finite handling.
 The full duplication inventory remains open.
 
 ## Application boundaries

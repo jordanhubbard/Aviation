@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- G1000 Simulator: use the shared shortest-heading difference for heading-deviation alerts, preserving thresholds and invalid-telemetry behavior (#442).
+
 - Flight Track Analyzer: use the shared circular heading mean for touchdown-repeatability axes across north; omit undefined directions while retaining valid runway groups (#442).
 
 - Common service health: reject inherited JavaScript object names as statuses, preserving declared aliases and shared TypeScript/Python error contracts (#442).

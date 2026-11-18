@@ -219,6 +219,36 @@ describe('getAlerts — altitude deviation', () => {
 // ---------------------------------------------------------------------------
 
 describe('getAlerts — heading deviation', () => {
+  it.each([
+    [350, 10, '20°'],
+    [10, 350, '20°'],
+    [355, 5, null],
+    [5, 355, null],
+    [0, 180, '180°'],
+    [180, 0, '180°'],
+  ])('preserves shortest-path alert magnitude for heading %s and target %s', (heading, targetHeading, expected) => {
+    const alerts = new AlertManager().getAlerts(
+      makeContext('connected', makeTelemetry({ heading, targetHeading })),
+    )
+    const deviation = alerts.find((alert) => alert.id === 'heading-dev')
+    if (expected === null) expect(deviation).toBeUndefined()
+    else expect(deviation?.value).toBe(expected)
+  })
+
+  it.each([
+    [Number.NaN, 90],
+    [90, Number.NaN],
+    [Number.POSITIVE_INFINITY, 90],
+    [90, Number.NEGATIVE_INFINITY],
+  ])('keeps other alerts when heading telemetry is non-finite (%s, %s)', (heading, targetHeading) => {
+    const alerts = new AlertManager().getAlerts(
+      makeContext('connected', makeTelemetry({ heading, targetHeading, airspeed: 170 })),
+    )
+    expect(alerts.some((alert) => alert.id === 'heading-dev')).toBe(false)
+    expect(alerts.some((alert) => alert.id === 'overspeed')).toBe(true)
+    expect(alerts.some((alert) => alert.id === 'data-status')).toBe(true)
+  })
+
   it('raises heading deviation info at 20 degrees delta', () => {
     const mgr = new AlertManager()
     const alerts = mgr.getAlerts(
