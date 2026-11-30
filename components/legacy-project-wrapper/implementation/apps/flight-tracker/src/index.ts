@@ -8,6 +8,7 @@ import {
 import { FlightTrackerService } from "./service";
 import { FlightWebSocketServer } from "./websocket-server";
 import { DataPublisher } from "./data-publisher";
+import { createRegistrationTracking } from "./registration-tracking";
 
 const githubIssueCreator = new GitHubIssueCreator({
   requireDebug: true,
@@ -28,6 +29,7 @@ function configuredTestRun(environment: NodeJS.ProcessEnv) {
 export function createFlightTrackerServer(service: FlightTrackerService, environment: NodeJS.ProcessEnv = process.env) {
   const explanation = createExplanationRuntime('flight-tracker', { environment });
   const testRun = configuredTestRun(environment);
+  const registrationTracking = createRegistrationTracking(environment);
   let registered = false;
   const state = () => {
     if (!testRun) throw new Error('Test storage inspection is disabled');
@@ -101,6 +103,8 @@ export function createFlightTrackerServer(service: FlightTrackerService, environ
       } catch { sendJson(400, { error: 'Invalid test fixture or store ownership' }); }
       return;
     }
+
+    if (await registrationTracking(req, requestUrl, sendJson)) return;
 
     if (requestUrl.pathname === "/health") {
       sendJson(200, createHealthReport());

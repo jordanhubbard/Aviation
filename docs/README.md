@@ -73,6 +73,7 @@ The [offline and cockpit contract](architecture/offline-cockpit.md) defines dura
 flight packages, disconnected operation and the local GDL90 receiver bridge.
 - [Suspicious METAR assessment](architecture/metar-consistency.md): bounded comparisons, original observations and explicit uncertainty.
 - [FAA NMS NOTAM integration](architecture/nms-notams.md): authorized provider contract, cadence, shared cache and consumer acceptance.
+- [Aircraft registration tracking](architecture/registration-tracking.md): provider comparison, privacy boundaries and the private one-shot v1 operation.
 
 The [browser CI runner guide](development/browser-ci.md) records the supported
 managed-Chromium runner and the verification required before changing it.

@@ -1,0 +1,18 @@
+{
+  "flights": [
+    { "registration": "N123ZZ", "fa_flight_id": "fixture-older", "blocked": false, "actual_off": "2026-11-29T11:00:00Z" },
+    { "registration": "N123ZZ", "fa_flight_id": "fixture-scheduled", "blocked": false, "actual_off": null },
+    { "registration": "N123XX", "fa_flight_id": "fixture-unrelated", "blocked": false, "actual_off": "2026-11-30T11:30:00Z" },
+    { "registration": "N123ZZ", "fa_flight_id": "fixture-selected", "blocked": false, "actual_off": "2026-11-30T10:45:00Z" }
+  ],
+  "position": {
+    "fa_flight_id": "fixture-selected",
+    "last_position": {
+      "fa_flight_id": null,
+      "latitude": 0,
+      "longitude": -45.25,
+      "timestamp": "2026-11-30T11:59:10Z",
+      "update_type": "A"
+    }
+  }
+}
