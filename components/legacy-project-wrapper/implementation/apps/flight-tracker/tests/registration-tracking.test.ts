@@ -12,8 +12,8 @@ const time = Date.parse("2026-11-30T12:00:00Z");
 const env = {
   AVIATION_TRACKING_ENABLED: "1",
   AVIATION_TRACKING_BEARER: "fixture-gateway-only-token-1234567890",
-  AVIATION_TRACKING_AEROAPI_KEY: "fixture-provider-key",
 };
+const providerKey = "fixture-provider-key";
 const authorization = "Bearer " + env.AVIATION_TRACKING_BEARER;
 const lookup = "/api/registration/n123zz/position";
 const schemaPath = "/api/registration/openapi.json";
@@ -27,7 +27,7 @@ function fixture(responses: (() => Response | Promise<Response>)[], configuratio
     if (!response) throw new Error("Unexpected provider call");
     return response();
   });
-  const handler = createRegistrationTracking(configuration, { fetcher, now: () => now });
+  const handler = createRegistrationTracking(configuration, { fetcher, now: () => now, key: providerKey });
   async function call(path = lookup, { auth = authorization, method = "GET" } = {}) {
     const send = vi.fn();
     const handled = await handler({ method, headers: { authorization: auth } } as IncomingMessage,
@@ -69,7 +69,7 @@ describe("one registration observation", () => {
     for (const [url, options] of calls) {
       expect(new URL(String(url)).origin).toBe("https://aeroapi.flightaware.com");
       expect(options).toMatchObject({ redirect: "error", headers: {
-        accept: "application/json", "x-apikey": env.AVIATION_TRACKING_AEROAPI_KEY,
+        accept: "application/json", "x-apikey": providerKey,
       } });
       expect(JSON.stringify(options)).not.toContain(authorization);
       expect(options?.signal).toBe(calls[0][1]?.signal);
@@ -153,6 +153,16 @@ describe("one registration observation", () => {
     limited.setTime(time + 60_000);
     expect((await limited.call())[0]).toBe(503);
     expect(limited.fetcher).toHaveBeenCalledTimes(4);
+  });
+
+  it("ignores the retired provider-key environment variable", async () => {
+    const fetcher = vi.fn();
+    const handler = createRegistrationTracking({ ...env, AVIATION_TRACKING_AEROAPI_KEY: "retired-fixture" }, { fetcher });
+    const send = vi.fn();
+    await handler({ method: "GET", headers: { authorization } } as IncomingMessage,
+      new URL(lookup, "https://caller.invalid"), send);
+    expect(send).toHaveBeenCalledWith(503, expect.objectContaining({ reason: "access_not_configured" }));
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("allows only one lookup in flight and refuses partial provider responses", async () => {

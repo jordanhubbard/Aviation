@@ -28,6 +28,7 @@ MANIFEST = HERE / "apps.json"
 BROWSER_CONTRACT = REPO / "verification" / "deployed-browser.json"
 REMOTE_E2E_CONTRACT = REPO / "verification" / "remote-e2e.json"
 REMOTE_INSTALL = HERE / "install.sh"
+AERO_KEY_CHECK = HERE / "aero-key-check.py"
 
 
 def run(*argv: str, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
@@ -180,7 +181,27 @@ def fetch_image(config: dict, app: dict, revision: str) -> str:
     return target
 
 
-def render(app: dict, revision: str, dest: Path) -> None:
+def tracking_key_location(host: str) -> dict | None:
+    # The SSH connection's user database supplies the deployment account and home.
+    # The helper only reads filesystem metadata and returns no credential content.
+    with AERO_KEY_CHECK.open("rb") as script:
+        result = subprocess.run(["ssh", host, "/usr/bin/python3", "-I", "-"],
+                                stdin=script, stdout=subprocess.PIPE, check=True, text=True)
+    try:
+        state = json.loads(result.stdout)
+    except ValueError:
+        raise RuntimeError("Invalid AeroAPI key location metadata from the deployment host") from None
+    if (not isinstance(state, dict) or set(state) != {"home", "uid", "present"}
+            or not isinstance(state["home"], str)
+            or not re.fullmatch(r"/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+", state["home"])
+            or any(part in {".", ".."} for part in state["home"].split("/"))
+            or type(state["uid"]) is not int or not 0 <= state["uid"] <= 4294967294
+            or type(state["present"]) is not bool):
+        raise RuntimeError("Invalid AeroAPI key location metadata from the deployment host")
+    return state if state["present"] else None
+
+
+def render(app: dict, revision: str, dest: Path, tracking_key: dict | None = None) -> None:
     name = app["name"]
     image = image_name(app, revision)
     config = json.loads(MANIFEST.read_text())
@@ -224,7 +245,23 @@ def render(app: dict, revision: str, dest: Path) -> None:
     for volume in app.get("readonly_volumes", []):
         source, target = volume.split(":", 1)
         docker_args += ["--mount", f"type=bind,src=/var/lib/aviation/{name}/{source},dst={target},readonly"]
-    docker_args.append(image)
+    tracking_preflight = ""
+    command = []
+    if name == "flight-tracker":
+        # Retire the old variable at the container boundary, leaving the host file intact.
+        docker_args += ["--env", "AVIATION_TRACKING_AEROAPI_KEY="]
+        mode = "--tracking-container"
+        if tracking_key is not None:
+            home = tracking_key["home"]
+            uid = str(tracking_key["uid"])
+            source = f"{home}/.config/aviation/aero_key.txt"
+            docker_args += ["--mount", f"type=bind,src={source},dst=/run/aviation/aero_key.txt,readonly"]
+            helper = f"/usr/local/libexec/aviation/aero-key-check-{revision[:12]}.py"
+            check = ["/usr/bin/python3", "-I", helper, home, uid]
+            tracking_preflight = f"ExecStartPre={shlex.join(check)}\n"
+            mode += f"={uid}"
+        command = ["node", "dist/index.js", mode]
+    docker_args += [image, *command]
     unit = f"""[Unit]
 Description=Aviation {name}
 Requires=docker.service
@@ -232,7 +269,7 @@ After=docker.service network-online.target
 
 [Service]
 Type=simple
-ExecStartPre=-/usr/bin/docker rm -f aviation-{name}
+{tracking_preflight}ExecStartPre=-/usr/bin/docker rm -f aviation-{name}
 ExecStart={shlex.join(docker_args)}
 ExecStop=/usr/bin/docker stop -t 15 aviation-{name}
 Restart=always
@@ -422,16 +459,22 @@ def deploy(config: dict, app: dict, revision: str, host: str) -> None:
         run("make", "-C", str(IMPLEMENTATION / "apps" / app["name"]), "deploy", f"DEPLOY_HOST={host}")
         configure_ingress(config, [app], host)
         return
+    tracking_key = tracking_key_location(host) if app["name"] == "flight-tracker" else None
     prepare_remote_image(config, app, revision, host)
     with tempfile.TemporaryDirectory(prefix="aviation-deploy-") as temp:
         stage = Path(temp)
-        render(app, revision, stage)
+        render(app, revision, stage, tracking_key)
         remote = f"/tmp/aviation-{app['name']}-{revision[:12]}"
         run("ssh", host, "mkdir", "-p", remote)
-        run("scp", str(stage / "service.unit"), str(stage / "site.caddy"), str(stage / "volumes.txt"), f"{host}:{remote}/")
+        files = [stage / name for name in ("service.unit", "site.caddy", "volumes.txt")]
+        helper_revision = ""
+        if tracking_key is not None:
+            files.append(AERO_KEY_CHECK)
+            helper_revision = revision[:12]
+        run("scp", *(str(file) for file in files), f"{host}:{remote}/")
         with REMOTE_INSTALL.open("rb") as script:
             gateway_port = next(item['port'] for item in config['apps'] if item['name'] == 'meta-app')
-            subprocess.run(["ssh", host, "bash", "-s", "--", app["name"], str(app["port"]), app["health"], remote, str(gateway_port)],
+            subprocess.run(["ssh", host, "bash", "-s", "--", app["name"], str(app["port"]), app["health"], remote, str(gateway_port), helper_revision or "-"],
                            stdin=script, check=True)
 
 

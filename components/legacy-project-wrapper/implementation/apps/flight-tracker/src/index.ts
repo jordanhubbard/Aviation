@@ -8,6 +8,7 @@ import {
 import { FlightTrackerService } from "./service";
 import { FlightWebSocketServer } from "./websocket-server";
 import { DataPublisher } from "./data-publisher";
+import { loadAeroKey } from "./aero-key";
 import { createRegistrationTracking } from "./registration-tracking";
 
 const githubIssueCreator = new GitHubIssueCreator({
@@ -26,10 +27,14 @@ function configuredTestRun(environment: NodeJS.ProcessEnv) {
 }
 
 /** Separate test instances reuse the real HTTP handlers and service state. */
-export function createFlightTrackerServer(service: FlightTrackerService, environment: NodeJS.ProcessEnv = process.env) {
+export function createFlightTrackerServer(
+  service: FlightTrackerService,
+  environment: NodeJS.ProcessEnv = process.env,
+  aeroKey?: string,
+) {
   const explanation = createExplanationRuntime('flight-tracker', { environment });
   const testRun = configuredTestRun(environment);
-  const registrationTracking = createRegistrationTracking(environment);
+  const registrationTracking = createRegistrationTracking(environment, { key: aeroKey });
   let registered = false;
   const state = () => {
     if (!testRun) throw new Error('Test storage inspection is disabled');
@@ -620,6 +625,7 @@ export function createFlightTrackerServer(service: FlightTrackerService, environ
  */
 async function main() {
   const testRun = configuredTestRun(process.env);
+  const aeroKey = loadAeroKey(process.env, process.argv.slice(2));
   console.log("Starting Flight Tracker Application...");
 
   installNodeProcessErrorReporting({
@@ -641,7 +647,7 @@ async function main() {
   }
 
   const port = Number(process.env.PORT ?? "3001");
-  const server = createFlightTrackerServer(service);
+  const server = createFlightTrackerServer(service, process.env, aeroKey);
 
   server.listen(port, "0.0.0.0", () => {
     console.log(`HTTP server listening on port ${port}`);

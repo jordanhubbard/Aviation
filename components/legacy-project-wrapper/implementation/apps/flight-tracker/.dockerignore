@@ -57,3 +57,6 @@ docker-compose*
 tmp
 temp
 *.tmp
+
+# AeroAPI credentials are mounted only at runtime.
+**/aero_key.txt

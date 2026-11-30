@@ -18,7 +18,31 @@ FAA LADD limits distribution through the FAA feed or display by participating se
 
 AeroAPI is the sole adapter because the blocking check and position source let the lookup fail closed. The feature is off by default. It is for a licensed private deployment and a caller entitled to those results. A public or shared deployment must have rights covering that audience. The current list prices are $0.020 for the blocking check, $0.005 for one flight-list result set and $0.010 for the position. The free usage allowance does not establish permission or a zero-dollar cap. No subscription was opened for this work.
 
-Set `AVIATION_TRACKING_ENABLED=1`, `AVIATION_TRACKING_AEROAPI_KEY` with an existing authorized AeroAPI key, and `AVIATION_TRACKING_BEARER` with a distinct private bearer of at least 32 printable non-space ASCII characters, in the Flight Tracker service environment. Configure an account-side usage limit appropriate to the existing authorization. Give only the private Aviation bearer to the caller as `aviation-tracking`, scoped to the Meta App origin. The provider key stays at Flight Tracker. The public schema requires no credential and exposes no data or service activation status.
+Place the existing authorized key as a single plain line in
+`$HOME/.config/aviation/aero_key.txt`. Use the Aviation account's home from the
+system account database. On the standard hosted instance this is account `jkh`
+on `do-host1`, at `/home/jkh/.config/aviation/aero_key.txt`. Set the
+`aviation` directory to owner-only mode 0700 and the regular file to mode 0600,
+both owned by that account. The parent `.config` must be owned by the same
+account and writable only by its owner. The key never belongs in a source checkout.
+
+The deployer discovers the SSH account and checks path metadata on the target.
+When the file is present during deployment, the unit checks the original path
+again at each start and mounts only that file read-only as
+`/run/aviation/aero_key.txt`. If the file is absent during deployment, the unit
+starts without a key mount. Provisioning after that requires an intentional
+redeployment to add the mount. Once mounted, the runtime reads it at startup
+when tracking is enabled. A later service start picks up file changes.
+
+Set `AVIATION_TRACKING_ENABLED=1` and a distinct `AVIATION_TRACKING_BEARER` of
+32–4096 printable non-space ASCII characters in the Flight Tracker service
+environment. Bind only the Aviation bearer in the bridge as `aviation-tracking`
+at the Meta App origin. The runtime ignores the retired provider-key variable.
+No migration reads or modifies its existing on-disk entry. Configure an
+account-side usage limit appropriate to the existing license and authorization.
+For native local startup the same path is relative to the effective user's home
+from the account database. The container with no configured mount never consults
+its own home. The public schema uses no credential.
 
 - HTTP `GET /api/v1/tracking/api/registration/{registration}/position` with the private bearer.
 - Discover `GET /api/v1/tracking/api/registration/openapi.json`, MCP resource `aviation://v1/tracking/openapi`, or MCP tool `v1.tracking.describe`.
@@ -54,3 +78,18 @@ was available for live verification. The remaining evidence is a deployed
 Flight Tracker and Meta App pair, a reviewed and activated matching bridge
 package, and one owner-authorized live read using an existing license, approved
 spend and a permitted test registration. [Aviation issue #655](https://github.com/jordanhubbard/Aviation/issues/655)
+
+A later single owner-authorized live lookup on Puck used the local candidate's
+file loader and official AeroAPI HTTPS endpoint. The blocking endpoint returned
+HTTP 200. The registration flight
+list returned HTTP 400, and the candidate returned HTTP 503
+`unavailable/upstream_unavailable`. No position request followed, and no
+observation, altitude or groundspeed was available. The provider error body was
+discarded and the read was not retried. This confirms local authentication and
+the suppression gate only. Hosted or bridge acceptance remains pending.
+
+Synthetic qualification passed 73 Flight Tracker tests and 17 deployment tests
+(two gated deployment cases skipped). Real local Docker fixtures confirmed that
+the key filename is excluded from the supported build contexts, and that the
+single-file runtime mount preserves ownership and rejects writes. A synthetic Git
+archive also excluded the key. No installed service was changed or restarted.

@@ -68,6 +68,7 @@ pom.xml.asc
 .env.*.local
 
 # Key stores (security)
+aero_key.txt
 *.keystore
 keys/
 secrets/

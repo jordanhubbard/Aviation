@@ -148,10 +148,9 @@ function reportedFlight(data: JsonObject, registration: string, start: number, e
 
 export function createRegistrationTracking(
   environment: NodeJS.ProcessEnv,
-  { fetcher = fetch, now = Date.now }: { fetcher?: typeof fetch; now?: () => number } = {},
+  { fetcher = fetch, now = Date.now, key = "" }: { fetcher?: typeof fetch; now?: () => number; key?: string } = {},
 ) {
   const token = environment.AVIATION_TRACKING_BEARER ?? "";
-  const key = environment.AVIATION_TRACKING_AEROAPI_KEY ?? "";
   const enabled = environment.AVIATION_TRACKING_ENABLED === "1" && !environment.AVIATION_E2E_RUN_ID;
   const bearer = /^[!-~]{32,4096}$/.test(token) && token !== key ? Buffer.from("Bearer " + token) : null;
   let active = false;

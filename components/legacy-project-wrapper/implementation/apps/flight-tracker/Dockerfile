@@ -36,7 +36,7 @@ EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
   CMD pgrep -f "node.*dist/index.js" || exit 1
 
-CMD ["node", "dist/index.js"]
+CMD ["node", "dist/index.js", "--tracking-container"]
 
 FROM development AS testing
 ENV NODE_ENV=test
@@ -51,4 +51,4 @@ WORKDIR /app/apps/flight-tracker
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
   CMD pgrep -f "node.*dist/index.js" || exit 1
-CMD ["node", "dist/index.js"]
+CMD ["node", "dist/index.js", "--tracking-container"]
