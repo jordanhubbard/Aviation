@@ -93,3 +93,38 @@ Synthetic qualification passed 73 Flight Tracker tests and 17 deployment tests
 the key filename is excluded from the supported build contexts, and that the
 single-file runtime mount preserves ownership and rejects writes. A synthetic Git
 archive also excluded the key. No installed service was changed or restarted.
+
+
+## Offline follow-up on the flight-list HTTP 400
+
+The smoke test reached the flight-list stage only after the suppression check
+returned HTTP 200 with `blocked: false`. The second GET used
+`/aeroapi/flights/{registration}`, `ident_type=registration`, `max_pages=1`, and UTC
+`start` and `end` bounds 48 hours apart. The validated alphanumeric registration
+needed no path escaping. The query encoder percent-encoded the timestamp colons.
+The retained smoke receipt records the completion time. The original query clock
+value and the provider error body were not retained.
+
+The published contract permits the route, registration identifier, page limit
+and optional date window. It applies the inclusive start and exclusive end to
+the scheduled departure fields. The application separately filters actual
+departure time. The examples use whole seconds, while the candidate sends
+fractional seconds. The schema describes ISO 8601 datetime or date inputs and
+does not expressly reject fractional seconds. There is no confirmed request
+defect or provider rejection reason from this evidence. [FlightAware OpenAPI](https://www.flightaware.com/commercial/aeroapi/resources/aeroapi-openapi.yml)
+
+The maintained regression exercises the two-stage failure with a synthetic
+registration and a frozen clock with milliseconds. It verifies the exact
+encoded request, two provider calls, discarded error details, and an unavailable
+result with no observation. No provider credential or network call is involved.
+
+Outstanding acceptance requires fresh owner authorization for one potentially
+billed diagnostic against official AeroAPI, using the owner-only key in process
+on the authorized host and an approved registration. The diagnostic would check
+suppression, then, only if cleared, send one flight-list GET with the same
+registration, identifier type, page limit and 48-hour window, formatted at
+whole-second UTC precision. It would stop after the list response and keep only
+the HTTP status, provider reason code and any safely redacted validation detail.
+That isolates timestamp formatting for the diagnostic. It does not establish the
+earlier failure's cause by itself. Position, hosted gateway and bridge acceptance
+remain separate. [Aviation issue #655](https://github.com/jordanhubbard/Aviation/issues/655)

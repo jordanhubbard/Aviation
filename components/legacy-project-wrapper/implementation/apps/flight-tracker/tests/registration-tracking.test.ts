@@ -119,6 +119,34 @@ describe("one registration observation", () => {
     expect(suppressed.fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it("stops after a flight-list rejection and discards upstream error details", async () => {
+    const discard = vi.fn();
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(JSON.stringify({
+          title: "Fixture rejection", reason: "INVALID_ARGUMENT",
+          detail: "Synthetic private provider error detail", status: 400,
+        })));
+      },
+      cancel: discard,
+    });
+    const api = fixture([open, () => new Response(body, {
+      status: 400, headers: { "content-type": "application/json" },
+    })]);
+    api.setTime(Date.parse("2026-11-30T12:00:00.345Z"));
+
+    const [status, result] = await api.call();
+    expect(status).toBe(503);
+    expect(result).toMatchObject({ status: "unavailable", reason: "upstream_unavailable", observation: null });
+    expect(JSON.stringify(result)).not.toContain("Synthetic private provider error detail");
+    expect(discard).toHaveBeenCalledOnce();
+    expect(api.fetcher.mock.calls.map(([url]) => String(url))).toEqual([
+      "https://aeroapi.flightaware.com/aeroapi/aircraft/N123ZZ/blocked",
+      "https://aeroapi.flightaware.com/aeroapi/flights/N123ZZ?ident_type=registration&max_pages=1"
+        + "&start=2026-11-28T12%3A00%3A00.345Z&end=2026-11-30T12%3A00%3A00.345Z",
+    ]);
+  });
+
   it("rejects an ambiguous or inconsistent selected flight", async () => {
     const duplicate = { ...data.flights.at(-1), fa_flight_id: "other" };
     const ambiguous = fixture([open, () => json({ flights: [...data.flights, duplicate] })]);
