@@ -30,7 +30,7 @@ fi
   cd "$IMPLEMENTATION"
   run_pnpm install --frozen-lockfile --filter @aviation/ai-explainer...
   run_pnpm --filter @aviation/ai-explainer... run build
-  run_pnpm --config.node-linker=hoisted --filter @aviation/ai-explainer deploy --legacy --prod "$SDK_STAGE/runtime"
+  run_pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --legacy --prod "$SDK_STAGE/runtime"
 )
 python3 - "$SDK_STAGE/runtime" "$REVISION" "$IMPLEMENTATION/deploy/apps.json" <<'PY'
 from pathlib import Path

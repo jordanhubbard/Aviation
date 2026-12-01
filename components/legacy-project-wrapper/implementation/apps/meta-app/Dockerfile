@@ -30,7 +30,7 @@ ENV VITE_META_APP_MODE=${VITE_META_APP_MODE}
 
 RUN pnpm install --frozen-lockfile --filter @aviation/meta-app...
 RUN pnpm --filter @aviation/meta-app... run build
-RUN pnpm --config.node-linker=hoisted --filter @aviation/meta-app deploy --legacy --prod /runtime/meta-app
+RUN pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/meta-app deploy --legacy --prod /runtime/meta-app
 
 FROM node:${NODE_VERSION}-alpine AS production
 

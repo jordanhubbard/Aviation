@@ -15,7 +15,7 @@ COPY apps ./apps
 
 RUN pnpm install --frozen-lockfile --filter flight-planner-frontend... --filter @aviation/ai-explainer...
 RUN pnpm --filter flight-planner-frontend... --filter @aviation/ai-explainer... run build
-RUN pnpm --config.node-linker=hoisted --filter @aviation/ai-explainer deploy --legacy --prod /runtime/explanation
+RUN pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --legacy --prod /runtime/explanation
 
 
 FROM python:3.12-slim AS base
