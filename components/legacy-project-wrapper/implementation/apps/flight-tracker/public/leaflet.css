@@ -318,7 +318,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .leaflet-bar a.leaflet-disabled {
 	cursor: default;
 	background-color: #f4f4f4;
-	color: #bbb;
+	color: #6b6b6b;
 	}
 
 .leaflet-touch .leaflet-bar a {

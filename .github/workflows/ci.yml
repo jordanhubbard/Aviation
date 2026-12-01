@@ -203,7 +203,8 @@ jobs:
 
   test-flight-tracker:
     name: Test Flight Tracker
-    runs-on: ubuntu-latest
+    # Match the locked Playwright browser/dependency support matrix.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
