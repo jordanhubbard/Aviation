@@ -42,6 +42,22 @@ data. The installer backs up the previous unit and Caddy configuration for the
 current app and restores them if startup or health checking fails. Inspect failures
 with `journalctl -u aviation-<app> -n 100` and `docker logs aviation-<app>`.
 
+### Flight Tracker AeroAPI key
+
+The standard deployment account is `jkh` on `do-host1`. Its key belongs in
+`/home/jkh/.config/aviation/aero_key.txt` as a plain single line, with directory
+mode 0700 and file mode 0600. The deployer resolves the SSH account home on the
+target, checks metadata and passes only a read-only single-file mount to Docker.
+The key is never staged with the deployment files. Provision it before the
+deployment intended to enable tracking. A unit rendered while the file was absent
+requires redeployment to acquire the mount.
+
+The service environment still supplies `AVIATION_TRACKING_ENABLED` and the
+separate `AVIATION_TRACKING_BEARER`. Any previously stored provider-key entry
+is preserved in place and ignored by the new runtime. See the
+[registration tracking contract](../../../../docs/architecture/registration-tracking.md)
+for the credential boundary and local startup behavior.
+
 ### FAA NMS ingestion worker
 
 The planner mounts `/var/lib/aviation/flight-planner/nms` read-only at `/app/nms`.

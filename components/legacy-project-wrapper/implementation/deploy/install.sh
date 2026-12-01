@@ -7,6 +7,7 @@ port=${2:?loopback port required}
 health=${3:?health path required}
 stage=${4:?stage path required}
 gateway_port=${5:?gateway port required}
+aero_helper_revision=${6:--}
 unit="aviation-${name}.service"
 unit_path="/etc/systemd/system/${unit}"
 site_path="/etc/caddy/aviation-sites/${name}.caddy"
@@ -77,6 +78,12 @@ rollback() {
 }
 trap rollback ERR
 
+if [[ "$aero_helper_revision" != - ]]; then
+  [[ "$name" == flight-tracker && "$aero_helper_revision" =~ ^[a-f0-9]{12}$ ]]
+  sudo install -d -o root -g root -m 755 /usr/local/libexec/aviation
+  sudo install -o root -g root -m 644 "$stage/aero-key-check.py" \
+    "/usr/local/libexec/aviation/aero-key-check-$aero_helper_revision.py"
+fi
 sudo install -m 644 "$stage/service.unit" "$unit_path"
 sudo install -m 644 "$stage/site.caddy" "$site_path"
 if ! sudo grep -Fxq "$import_line" /etc/caddy/Caddyfile; then

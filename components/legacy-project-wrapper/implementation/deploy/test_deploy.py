@@ -43,6 +43,77 @@ class HealthyResponse:
         return False
 
 
+aero_spec = importlib.util.spec_from_file_location("aviation_aero_key_check", deployment.AERO_KEY_CHECK)
+aero_check = importlib.util.module_from_spec(aero_spec)
+aero_spec.loader.exec_module(aero_check)
+
+
+class TrackingCredentialTests(unittest.TestCase):
+    def test_deployment_account_file_is_checked_without_opening_it(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            config = home / ".config"
+            config.mkdir(mode=0o755)
+            private = config / "aviation"
+            private.mkdir(mode=0o700)
+            private.chmod(0o700)
+            key = private / "aero_key.txt"
+            uid = os.getuid()
+            account = type("Account", (), {"pw_dir": str(home.resolve())})()
+            with patch.object(aero_check.pwd, "getpwuid", return_value=account):
+                self.assertFalse(aero_check.discover(uid)["present"])
+                key.touch(mode=0o600)
+                with patch.object(Path, "open", side_effect=AssertionError("Credential content opened")):
+                    self.assertEqual(aero_check.discover(uid), {
+                        "home": str(home.resolve()), "uid": uid, "present": True,
+                    })
+                key.chmod(0o640)
+                with self.assertRaises(ValueError):
+                    aero_check.discover(uid)
+                key.unlink()
+                key.symlink_to(home / "unknown")
+                with self.assertRaises(ValueError):
+                    aero_check.discover(uid)
+                key.unlink()
+                private.chmod(0o750)
+                with self.assertRaises(ValueError):
+                    aero_check.discover(uid)
+
+    def test_render_mounts_only_the_key_and_checks_source_before_start(self):
+        _, apps = deployment.load_manifest()
+        tracker = next(app for app in apps if app["name"] == "flight-tracker")
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp)
+            deployment.render(tracker, "a" * 40, stage)
+            unit = (stage / "service.unit").read_text()
+            self.assertNotIn("aero_key.txt", unit)
+            self.assertIn("dist/index.js --tracking-container\n", unit)
+            self.assertIn("--env AVIATION_TRACKING_AEROAPI_KEY=", unit)
+            deployment.render(tracker, "a" * 40, stage, {"home": "/home/pilot", "uid": 1001})
+            unit = (stage / "service.unit").read_text()
+            self.assertIn("src=/home/pilot/.config/aviation/aero_key.txt,dst=/run/aviation/aero_key.txt,readonly", unit)
+            self.assertIn("aero-key-check-aaaaaaaaaaaa.py /home/pilot 1001", unit)
+            self.assertIn("dist/index.js --tracking-container=1001", unit)
+            exec_start = next(line for line in unit.splitlines() if line.startswith("ExecStart="))
+            self.assertEqual(exec_start.count("--mount"), 1)
+
+    def test_deployment_stages_validator_and_unit_without_key_material(self):
+        config, apps = deployment.load_manifest()
+        tracker = next(app for app in apps if app["name"] == "flight-tracker")
+        target = "pilot@example.invalid"
+        state = {"home": "/home/pilot", "uid": 1001, "present": True}
+        with (patch.object(deployment, "tracking_key_location", return_value=state) as discover,
+              patch.object(deployment, "prepare_remote_image"),
+              patch.object(deployment, "run") as run,
+              patch.object(deployment.subprocess, "run") as install):
+            deployment.deploy(config, tracker, "a" * 40, target)
+        discover.assert_called_once_with(target)
+        transfer = next(call.args for call in run.call_args_list if call.args[0] == "scp")
+        self.assertEqual({Path(item).name for item in transfer[1:-1]},
+                         {"service.unit", "site.caddy", "volumes.txt", "aero-key-check.py"})
+        self.assertEqual(install.call_args.args[0][-1], "a" * 12)
+
+
 class VerifyTests(unittest.TestCase):
     def test_planner_mounts_worker_cache_read_only_without_worker_credentials(self):
         _, apps = deployment.load_manifest()

@@ -102,6 +102,12 @@ explicit unavailable states. Planning remains the owner of FAA ingestion and
 navigation catalog behavior; the avionics API is a read-only consumer of that
 boundary. These additive discovery tools do not change existing v1 request tools.
 
+Flight Tracker advertises a private, one-shot aircraft registration lookup. Its
+OpenAPI description is available over HTTP, the MCP resource
+`aviation://v1/tracking/openapi`, and the tool `v1.tracking.describe`. Requests use
+a caller-supplied bearer. See the [registration tracking contract](../../../../../docs/architecture/registration-tracking.md)
+for provider visibility, freshness and access requirements.
+
 Run the read-only domain audit from the repository root:
 
 ```sh

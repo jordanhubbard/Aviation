@@ -27,3 +27,6 @@
 **/.env.local
 **/.env.*.local
 **/.keystore
+
+# AeroAPI credentials are mounted only at runtime.
+**/aero_key.txt

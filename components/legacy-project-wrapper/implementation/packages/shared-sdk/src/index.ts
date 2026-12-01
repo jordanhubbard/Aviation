@@ -66,3 +66,5 @@ export {
 } from './openclaw/index.js';
 
 export { MetarConsistencyClient, type MetarConsistencyReport, type MetarConsistencyStatus, type MetarConsistencyObservation } from './aviation/metar-consistency.js';
+
+export * from './aviation/tracking.js';

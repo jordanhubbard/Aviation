@@ -60,8 +60,14 @@
       "http": "/api/v1/tracking",
       "mcpTool": "v1.tracking.request",
       "direct": "https://flight-tracker.jordanhubbard.net",
-      "description": "Live aircraft tracking API.",
-      "healthPath": "/health"
+      "description": "Live aircraft tracking API and private on-demand registration lookup.",
+      "healthPath": "/health",
+      "openapi": {
+        "path": "/api/registration/openapi.json",
+        "http": "/api/v1/tracking/api/registration/openapi.json",
+        "resource": "aviation://v1/tracking/openapi",
+        "describeTool": "v1.tracking.describe"
+      }
     },
     {
       "namespace": "school",

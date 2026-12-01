@@ -5,6 +5,7 @@
   "boundary": "Deployment, monitoring, CI, release, performance, accessibility, integration-test, and operator tooling are repository harness or deployment policy. They are not common Aviation SDK behavior and do not claim Component authority.",
   "roots": ["deploy", "k8s", "monitoring", "scripts", "tests"],
   "files": [
+    {"path":"deploy/aero-key-check.py","classification":"deployment-operator-tool"},
     {"path":"deploy/README.md","classification":"repository-documentation"},
     {"path":"deploy/apps.json","classification":"deployment-manifest"},
     {"path":"deploy/aviation-data-qualification.mjs","classification":"deployment-test-harness"},

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Flight Tracker: add a shared registration-tracking SDK client and a responsive tail-number map at /track, with report age, source, manual refresh and cancellation. Live-provider acceptance remains pending (#657).
+
+- Flight Tracker: add an on-demand registration lookup through Aviation v1, with private AeroAPI access, observation age and explicit coverage and availability (#655).
+
 - Aviation Chat: preserve exact user/app/conversation history tuples when IDs contain separators; retain default-conversation compatibility and twenty-message history (#442).
 
 - Aircraft library: distinguish redacted transport, invalid JSON and oversized model responses while preserving HTTP/timeout diagnostics, the response cap and no-retry behavior (#560).

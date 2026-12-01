@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:d8f658941bd408c34524e68f8b501f8b3b7990c5f9af1156bb37c4c6e1b0397a -->
+<!-- literate-ai:authority-reviewed sha256:94c980cddc0f695c643f97e08c1775d24ec7796702222f811fb9d2cb3bcbcce4 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -54,6 +54,14 @@ planner's operation schema through HTTP, an MCP resource and a discovery tool;
 simulator placeholders are excluded from that schema. Domain qualification calls
 real MCP operations and validates payloads and unknown/error behavior, rather than
 using process health as evidence of usable aviation data.
+
+The retained Flight Tracker owns the [registration lookup contract](registration-tracking.md),
+including exact aircraft identity, provider suppression, a private credential and source
+timestamp admission. Meta App publishes the additive v1 schema and request path. The
+companion bridge pins that operation and its credential scope in its own reviewed package.
+The shared browser-safe tracking client and Flight Tracker /track map consume that same
+contract; response identity, freshness and cancelled selections are admitted before plotting.
+Synthetic-provider qualification covers these boundaries separately from live access.
 
 The [application data review contract](aviation-app-data.md) defines the planning,
 weather, preflight, school dispatch and mission consumers. Its shared browser presentation belongs

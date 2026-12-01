@@ -225,6 +225,16 @@
         "types": "./dist/aviation/aircraft-library.d.ts",
         "default": "./dist/aviation/aircraft-library.js"
       }
+    },
+    "./aviation/tracking": {
+      "import": {
+        "types": "./dist-esm/aviation/tracking.d.ts",
+        "default": "./dist-esm/aviation/tracking.js"
+      },
+      "require": {
+        "types": "./dist/aviation/tracking.d.ts",
+        "default": "./dist/aviation/tracking.js"
+      }
     }
   },
   "scripts": {
@@ -316,6 +326,9 @@
       ],
       "*": [
         "dist/*.d.ts"
+      ],
+      "aviation/tracking": [
+        "dist/aviation/tracking.d.ts"
       ]
     }
   },
