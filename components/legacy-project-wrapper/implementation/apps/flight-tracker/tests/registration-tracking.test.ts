@@ -76,6 +76,35 @@ describe("one registration observation", () => {
     }
   });
 
+  it("allows anonymous public reads with the same provider isolation and global rate bound", async () => {
+    const publicEnv = { AVIATION_TRACKING_ENABLED: '1', AVIATION_TRACKING_PUBLIC_READS: '1' };
+    const api = fixture([open, flights, position, open, flights, position, open, flights, position], publicEnv);
+    for (let i = 0; i < 3; i++) {
+      expect(await api.call(lookup, { auth: '' })).toMatchObject([200, { status: 'reported' }]);
+    }
+    expect(await api.call(lookup, { auth: '' })).toMatchObject([429, { reason: 'rate_limited' }]);
+    expect(api.fetcher).toHaveBeenCalledTimes(9);
+    for (const [, options] of api.fetcher.mock.calls) {
+      expect(options?.headers).toMatchObject({ 'x-apikey': providerKey });
+      expect(JSON.stringify(options)).not.toContain(authorization);
+    }
+    expect((await api.call(schemaPath, { auth: '' }))[1].paths['/api/registration/{registration}/position'].get.security).toEqual([]);
+    expect((await fixture([]).call(schemaPath))[1].paths['/api/registration/{registration}/position'].get.security).toEqual([{ registrationTrackingBearer: [] }]);
+  });
+
+  it("public mode preserves provider suppression and explicit enablement", async () => {
+    const configuration = { AVIATION_TRACKING_ENABLED: '1', AVIATION_TRACKING_PUBLIC_READS: '1' };
+    const blocked = fixture([() => json({ blocked: true })], configuration);
+    expect(await blocked.call(lookup, { auth: '' })).toMatchObject([503, { reason: 'restricted', observation: null }]);
+    expect(blocked.fetcher).toHaveBeenCalledTimes(1);
+    for (const config of [{ AVIATION_TRACKING_PUBLIC_READS: '1' }, { ...configuration, AVIATION_E2E_RUN_ID: 'fixture' }]) {
+      const disabled = fixture([], config);
+      expect(await disabled.call(lookup, { auth: '' })).toMatchObject([503, { reason: 'access_not_configured' }]);
+      expect(disabled.fetcher).not.toHaveBeenCalled();
+    }
+    expect(await fixture([], { ...env, AVIATION_TRACKING_PUBLIC_READS: 'true' }).call(lookup, { auth: '' })).toMatchObject([401, {}]);
+  });
+
   it("labels an older admitted observation last seen", async () => {
     const api = fixture([open, flights, () => position({ timestamp: "2026-11-30T06:57:59-05:00" })]);
     expect((await api.call())[1].observation).toMatchObject({ ageSeconds: 121, freshness: "last_seen" });
