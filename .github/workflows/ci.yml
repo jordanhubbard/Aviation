@@ -72,12 +72,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Leiningen
+      - name: Install verified Leiningen 2.13.1
+        env:
+          CREDENTIAL_TOOLS: ${{ runner.temp }}/lein-tools
         run: |
-          wget https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein
-          chmod +x lein
-          sudo mv lein /usr/local/bin/
-          lein version
+          python3 - <<'PYCODE'
+          import hashlib,os,urllib.request
+          from pathlib import Path
+          root=Path(os.environ['CREDENTIAL_TOOLS']);(root/'bin').mkdir(parents=True)
+          data=urllib.request.urlopen('https://github.com/technomancy/leiningen/releases/download/2.13.1/leiningen-2.13.1-standalone.jar',timeout=60).read()
+          assert hashlib.sha256(data).hexdigest()=='2e4c36cbaef717d0fa589a1f95e4c526a1cb6c35b48dc92e6dbb30d6f8595b5c'
+          jar=root/'lein.jar';jar.write_bytes(data)
+          launcher=root/'bin/lein';launcher.write_text('#!/bin/sh\nexec java -cp "'+str(jar)+'" clojure.main -m leiningen.core.main "$@"\n');launcher.chmod(0o755)
+          with open(os.environ['GITHUB_PATH'],'a') as f:f.write(str(root/'bin')+'\n')
+          PYCODE
 
       - name: Run backend tests
         working-directory: apps/aviation-missions-app/backend
