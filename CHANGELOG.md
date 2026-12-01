@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Patch the locked React Router and cross-spawn security dependencies while preserving the full workspace audit (#661).
+
 - Flight Tracker deployment: run the credential-mounted container as the key owner while retaining dropped capabilities and strict private-file permissions (#659).
 
 - Flight Tracker: add a shared registration-tracking SDK client and a responsive tail-number map at /track, with report age, source, manual refresh and cancellation. Live-provider acceptance remains pending (#657).
