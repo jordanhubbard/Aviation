@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:5256ba27cfbe4779d15c88debe432bcae9ee8f382f82f09488370a42faa77646 -->
+<!-- literate-ai:authority-reviewed sha256:a90372459cd59cbf6dd4a6ce9fb0d4da35db53a47585a3d49627c32fb4de7111 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -59,6 +59,8 @@ The retained Flight Tracker owns the [registration lookup contract](registration
 including exact aircraft identity, provider suppression, a private credential and source
 timestamp admission. Meta App publishes the additive v1 schema and request path. The
 companion bridge pins that operation and its credential scope in its own reviewed package.
+The shared browser-safe tracking client and Flight Tracker /track map consume that same
+contract; response identity, freshness and cancelled selections are admitted before plotting.
 Synthetic-provider qualification covers these boundaries separately from live access.
 
 The [application data review contract](aviation-app-data.md) defines the planning,

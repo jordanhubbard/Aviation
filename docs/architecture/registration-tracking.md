@@ -128,3 +128,56 @@ the HTTP status, provider reason code and any safely redacted validation detail.
 That isolates timestamp formatting for the diagnostic. It does not establish the
 earlier failure's cause by itself. Position, hosted gateway and bridge acceptance
 remain separate. [Aviation issue #655](https://github.com/jordanhubbard/Aviation/issues/655)
+
+## Tail-number SDK and map application (#657)
+
+The shared SDK SHALL expose a browser-safe RegistrationTrackingClient through
+aviation/tracking. It SHALL normalize tail numbers, validate response identity,
+coordinates and timestamp/age consistency, preserve no_report and unavailable,
+bound response bytes, support cancellation, and send no retries.
+
+Flight Tracker SHALL serve a responsive tail-number map at /track. The map SHALL
+use the SDK and same-origin registration endpoint, with the existing private
+gateway bearer supplied by the entitled operator for the current tab only.
+The AeroAPI key SHALL remain server-side. No credentials or aircraft positions
+SHALL be placed in URLs, local storage or analytics. Changing input SHALL cancel
+the previous read, clear its marker and fence late completions. A lookup without
+an admitted position SHALL clear any prior point. The view SHALL display provider,
+observation time, age and coverage; age SHALL continue to advance on screen.
+The map SHALL distinguish last-seen observations from recent reports and SHALL
+never describe either as a guaranteed current location. Refresh SHALL require an
+explicit action; there SHALL be no automatic paid polling. Map assets SHALL be
+local; basemap tiles SHALL retain OpenStreetMap attribution.
+
+## Follow-up diagnostic and timestamp interoperability (#657)
+
+The owner-authorized diagnostic for N74628 returned HTTP 200 for suppression and
+HTTP 200 for the registration flight list (four flights) with whole-second UTC
+bounds. It stopped without requesting a position. The adapter now formats its
+query bounds at whole-second precision, matching the accepted request and
+published examples. This establishes an accepted request format; it does not
+prove why the original fractional-second request failed. Provider error replies
+still stop the lookup without retries or disclosure of response details.
+
+### SDK and map qualification
+
+On Sparky, both SDK module builds and the Flight Tracker dependency build passed.
+All 23 new SDK cases and all 74 Flight Tracker cases passed. The compiled browser
+check passed at 1440x1000 and 390x844 with the actual SDK module, HTTP handler,
+three-stage synthetic AeroAPI transport and Leaflet map. It covered reported and
+last-seen markers (including zero coordinates), no-report, restrictions, rate
+limits, selection cancellation, token clearing, overflow and resized tile
+coverage. The two expected error-status fixtures were accounted for explicitly;
+there were no other browser console or page errors. A second run used real
+OpenStreetMap tiles, and desktop/mobile screenshots were visually inspected.
+Neither browser run requested external aircraft data.
+
+All five repository inventory/tracking validators passed. The supported framework
+checkout passed project validation. Full litai verify passed authority and all
+20 current locks; it failed the existing configured test-receipt gate with
+project.test_receipt_stale. No receipt was regenerated or relabeled as current.
+The installed host CLI is older and reports project.component_migration_required;
+that failure is distinct from validation using the supported framework checkout.
+
+Live acceptance is currently the bounded suppression/list diagnostic above.
+Integrated SDK position verification, review/CI and deployment remain open in #657.

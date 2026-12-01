@@ -1,4 +1,6 @@
 import http from "http";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { createExplanationRuntime } from '@aviation/ai-explainer';
 import {
   GitHubIssueCreator,
@@ -106,6 +108,30 @@ export function createFlightTrackerServer(
         }
         sendJson(404, { error: 'Not found' });
       } catch { sendJson(400, { error: 'Invalid test fixture or store ownership' }); }
+      return;
+    }
+
+    if (requestUrl.pathname === '/track' || requestUrl.pathname.startsWith('/track-assets/')) {
+      if (req.method !== 'GET') { sendJson(405, { error: 'method_not_allowed' }); return; }
+      const assets: Record<string, [string, string]> = {
+        '/track': ['track.html', 'text/html; charset=utf-8'],
+        '/track-assets/track.js': ['track.js', 'text/javascript; charset=utf-8'],
+        '/track-assets/track.css': ['track.css', 'text/css; charset=utf-8'],
+        '/track-assets/leaflet.js': ['leaflet.js', 'text/javascript; charset=utf-8'],
+        '/track-assets/leaflet.css': ['leaflet.css', 'text/css; charset=utf-8'],
+        '/track-assets/tracking-sdk.js': ['sdk', 'text/javascript; charset=utf-8'],
+      };
+      const asset = assets[requestUrl.pathname];
+      if (!asset) { sendJson(404, { error: 'not_found' }); return; }
+      try {
+        const path = asset[0] === 'sdk'
+          ? join(dirname(require.resolve('@aviation/shared-sdk/package.json')), 'dist-esm/aviation/tracking.js')
+          : join(__dirname, 'public', asset[0]);
+        const content = readFileSync(asset[0] !== 'sdk' && __dirname.endsWith('/src') ? join(__dirname, '../public', asset[0]) : path);
+        res.writeHead(200, { 'Content-Type': asset[1], 'Cache-Control': 'no-store',
+          'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff' });
+        res.end(content);
+      } catch { sendJson(503, { error: 'tracking_application_unavailable' }); }
       return;
     }
 
@@ -360,6 +386,7 @@ export function createFlightTrackerServer(
             <header>
               <div>
                 <h1>✈️ Flight Tracker</h1>
+                <p><a href="/track" style="color:inherit">Track by tail number on a map</a></p>
                 <p>Click aircraft to add to the tracking table and visualize their live track.</p>
               </div>
               <div class="status-pill" id="status">Connecting…</div>

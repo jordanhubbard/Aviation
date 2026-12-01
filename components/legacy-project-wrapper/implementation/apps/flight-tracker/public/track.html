@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aircraft tracking · Aviation</title><link rel="stylesheet" href="/track-assets/leaflet.css">
+<link rel="stylesheet" href="/track-assets/track.css"></head>
+<body>
+<header><a class="brand" href="/">AVIATION <span>/ AIRCRAFT TRACKING</span></a><span class="note">Reported positions</span></header>
+<main>
+<section class="panel" aria-labelledby="title">
+<p class="eyebrow">TAIL NUMBER LOOKUP</p><h1 id="title">Find an aircraft.</h1>
+<p class="intro">A reported position, with the time and source behind it.</p>
+<form id="lookup"><label for="registration">Tail number</label>
+<input id="registration" name="registration" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. N123AB" maxlength="17" required>
+<details><summary>Private tracking access</summary><label for="access">Tracking access token</label>
+<input type="password" id="access" autocomplete="off" placeholder="Provided by your operator">
+<p class="small">Held only in this tab. This is your Aviation access token; provider credentials stay on the server.</p></details>
+<div class="actions"><button type="submit" id="search">Find aircraft</button><button type="button" class="secondary" id="clear">Clear</button></div>
+</form>
+<div id="status" role="status" aria-live="polite">Enter a tail number to look up its latest report.</div>
+<section id="report" hidden aria-label="Aircraft report">
+<div class="report-title"><h2 id="tail"></h2><span id="freshness" class="badge"></span></div>
+<dl><dt>Position reported</dt><dd id="observed"></dd><dt>Report age</dt><dd id="age"></dd>
+<dt>Coordinates</dt><dd id="coordinates"></dd><dt>Position source</dt><dd id="source"></dd></dl>
+<p class="small" id="coverage"></p></section>
+<p class="footnote">Coverage varies. A last report does not guarantee the aircraft’s current location. Each search or refresh makes one lookup; there is no automatic refresh.</p>
+</section>
+<section class="map-panel" aria-label="Aircraft position map">
+<div id="map"></div><div class="map-caption" id="map-caption">Search for a tail number to place its reported position.</div>
+</section>
+</main>
+<script src="/track-assets/leaflet.js"></script><script type="module" src="/track-assets/track.js"></script>
+</body></html>

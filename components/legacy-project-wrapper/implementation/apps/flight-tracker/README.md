@@ -298,3 +298,24 @@ MIT
 - [@aviation/keystore](../../packages/keystore/) - Encrypted secret management
 - [weather-briefing](../weather-briefing/) - AI-powered weather briefings
 - [flight-planner](../flight-planner/) - VFR flight planning
+
+### Track a tail number on a map
+
+Open /track on the Flight Tracker origin. Enter a tail number and, under
+**Private tracking access**, the Aviation tracking bearer supplied by your operator.
+The token is held only in the current tab and Clear erases it. Configure the
+server's existing opt-in AeroAPI integration as described in
+[registration tracking](../../../../../docs/architecture/registration-tracking.md).
+Never enter the AeroAPI key in the browser.
+
+Find aircraft performs one lookup. Refresh report requests another; there is no
+automatic polling. An unavailable or absent report removes the marker. Reports
+show observation time, advancing age, source and coverage, with old observations
+marked Last seen. Basemap tiles come from OpenStreetMap; Leaflet 1.9.4 is vendored
+under its retained BSD license.
+
+After building workspace dependencies, run node tests/tail-map.browser.cjs from
+apps/flight-tracker. The check uses the real compiled HTTP service, SDK, map
+library and synthetic provider responses. Its default basemap tiles are
+deterministic fixtures. Set AVIATION_BROWSER_REAL_TILES=1 to inspect actual
+OpenStreetMap tiles; this still makes no external aircraft-data requests.

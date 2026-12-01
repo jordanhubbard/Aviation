@@ -1,4 +1,5 @@
 # GitHub work index
+- [#657 — SDK registration tracking and tail-number map](https://github.com/jordanhubbard/Aviation/issues/657): builds on #655; SDK, browser map, failure handling and qualification.
 
 [GitHub Issues](https://github.com/jordanhubbard/Aviation/issues) are the sole source
 of truth for work, dependencies, status and closure. This file is a documentation

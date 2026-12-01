@@ -64,7 +64,7 @@ describe("one registration observation", () => {
     ]);
     expect(Object.fromEntries(urls[1].searchParams)).toEqual({
       ident_type: "registration", max_pages: "1",
-      start: "2026-11-28T12:00:00.000Z", end: "2026-11-30T12:00:00.000Z",
+      start: "2026-11-28T12:00:00Z", end: "2026-11-30T12:00:00Z",
     });
     for (const [url, options] of calls) {
       expect(new URL(String(url)).origin).toBe("https://aeroapi.flightaware.com");
@@ -143,7 +143,7 @@ describe("one registration observation", () => {
     expect(api.fetcher.mock.calls.map(([url]) => String(url))).toEqual([
       "https://aeroapi.flightaware.com/aeroapi/aircraft/N123ZZ/blocked",
       "https://aeroapi.flightaware.com/aeroapi/flights/N123ZZ?ident_type=registration&max_pages=1"
-        + "&start=2026-11-28T12%3A00%3A00.345Z&end=2026-11-30T12%3A00%3A00.345Z",
+        + "&start=2026-11-28T12%3A00%3A00Z&end=2026-11-30T12%3A00%3A00Z",
     ]);
   });
 

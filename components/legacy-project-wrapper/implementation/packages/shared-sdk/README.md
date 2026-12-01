@@ -365,3 +365,17 @@ pnpm run clean
 ## License
 
 MIT
+
+### Registration tracking
+
+Import RegistrationTrackingClient from @aviation/shared-sdk/aviation/tracking.
+This browser-safe subpath avoids loading server-only SDK modules. Configure
+baseUrl to your Flight Tracker origin (or Meta App /api/v1/tracking), with an
+optional bearer and injectable fetchFn. Call getPosition(tailNumber, { signal }).
+Plot observation.latitude and longitude only when status is reported; display
+observedAt and freshness alongside the marker.
+
+The client validates identity, coordinates, observation age and source, preserves
+no_report and unavailable, bounds response size and does not retry. Supply an
+Aviation caller token, never a provider key. Non-loopback credentials require HTTPS.
+A report is a timestamped observation, not a guaranteed current position.

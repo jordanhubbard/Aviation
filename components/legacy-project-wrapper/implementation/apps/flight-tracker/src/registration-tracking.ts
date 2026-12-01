@@ -198,7 +198,7 @@ export function createRegistrationTracking(
 
       const start = end - lookbackHours * 3600_000;
       const query = new URLSearchParams({ ident_type: "registration", max_pages: "1",
-        start: new Date(start).toISOString(), end: new Date(end).toISOString() });
+        start: new Date(start).toISOString().replace(/\.\d{3}Z$/, 'Z'), end: new Date(end).toISOString().replace(/\.\d{3}Z$/, 'Z') });
       const flights = await providerGet(`/flights/${registration}?${query}`, key, signal, fetcher);
       const { flightId, restricted } = reportedFlight(flights, registration, start, end);
       if (restricted) return result(503, "unavailable", "restricted");
