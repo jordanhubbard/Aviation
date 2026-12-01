@@ -1,7 +1,9 @@
 #!/bin/sh
 # Deploy the committed analyzer from the Aviation tree. Usage: deploy/deploy.sh do-host1
 # Idempotent: creates the service user, venv, systemd unit; adds the Caddy vhost only if missing.
+# This artifact contains public code; private credential identities are installed separately.
 set -eu
+umask 022
 HOST=${1:?usage: deploy.sh HOST}
 REPO=$(git rev-parse --show-toplevel)
 REVISION=$(git rev-parse HEAD)
@@ -47,6 +49,7 @@ app = next(item for item in config['apps'] if item['name'] == 'flight-track-anal
 (runtime / 'source-revision').write_text(sys.argv[2] + '\n')
 PY
 tar -czf - -C "$SDK_STAGE/runtime" . | ssh "$HOST" 'set -eu
+  umask 022
   node_binary=""
   for candidate in /usr/local/bin/node /usr/bin/node; do
     if [ -x "$candidate" ] && "$candidate" -e "process.exit(parseInt(process.versions.node, 10) >= 20 ? 0 : 1)"; then
@@ -61,8 +64,11 @@ tar -czf - -C "$SDK_STAGE/runtime" . | ssh "$HOST" 'set -eu
   sudo install -d -o jkh -g jkh /opt/kmlab
   rm -rf /opt/kmlab/explanation
   cp -R "$stage" /opt/kmlab/explanation
+  # mktemp staging is 0700; the unprivileged service must be able to read public code.
+  chmod -R u=rwX,go=rX /opt/kmlab/explanation
   ln -sfn "$node_binary" /opt/kmlab/node'
 git archive HEAD "$APP/app" "$APP/deploy" "$AIRPORTS" "$SDK" "$DYNAMICS" | ssh "$HOST" 'set -eu
+  umask 022
   rm -rf /tmp/kmlab-stage && mkdir /tmp/kmlab-stage && tar -x --strip-components=3 -C /tmp/kmlab-stage
   app_stage=/tmp/kmlab-stage/apps/flight-track-analyzer
   package_stage=/tmp/kmlab-stage/packages
@@ -87,6 +93,7 @@ git archive HEAD "$APP/app" "$APP/deploy" "$AIRPORTS" "$SDK" "$DYNAMICS" | ssh "
   fi
   rm -rf /tmp/kmlab-stage'
 ssh "$HOST" 'set -eu
+  umask 022
   for attempt in 1 2 3 4 5 6 7 8 9 10; do
     if curl -fsS -m 5 http://127.0.0.1:18765/api/health >/dev/null; then exit 0; fi
     sleep 2
