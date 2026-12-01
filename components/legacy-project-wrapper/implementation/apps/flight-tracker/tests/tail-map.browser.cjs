@@ -2,6 +2,8 @@
 /** Compiled HTTP + actual browser SDK + registration adapter, synthetic provider only. */
 const { chromium } = require('@playwright/test');
 const { once } = require('node:events');
+const { createServer } = require('node:http');
+const { RegistrationTrackingClient } = require('@aviation/shared-sdk/aviation/tracking');
 const { mkdirSync, existsSync } = require('node:fs');
 const assert = require('node:assert/strict');
 const { createFlightTrackerServer } = require('../dist/index.js');
@@ -26,9 +28,18 @@ global.fetch = async (url) => {
     AVIATION_TRACKING_ENABLED: '1', AVIATION_TRACKING_BEARER: bearer, PORT: '0'
   }, 'synthetic-provider-key');
   server.listen(0, '127.0.0.1'); await once(server, 'listening');
-  const origin = 'http://127.0.0.1:' + server.address().port;
-  const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || (existsSync('/snap/bin/chromium') ? '/snap/bin/chromium' : undefined), args: ['--no-sandbox'] });
+  const providerOrigin = 'http://127.0.0.1:' + server.address().port;
+  let browser, edge, gateway;
   try {
+    const { createGateway, contract } = await import('../../meta-app/gateway.mjs');
+    edge = createServer(async (request, response) => {
+      if (!(await gateway.handle(request, response))) { response.writeHead(404); response.end(); }
+    });
+    edge.listen(0, '127.0.0.1'); await once(edge, 'listening');
+    const origin = 'http://localhost:' + edge.address().port;
+    const trackingService = { ...contract.services.find(service => service.namespace === 'tracking'), direct: origin };
+    gateway = createGateway({ services: [trackingService], bindings: { tracking: { origin: providerOrigin } }, appHosts: true });
+    browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || (existsSync('/snap/bin/chromium') ? '/snap/bin/chromium' : undefined), args: ['--no-sandbox'] });
     mkdirSync('test-results/tail-map', { recursive: true });
     for (const [name, viewport] of [['desktop', {width:1440,height:1000}], ['mobile', {width:390,height:844}]]) {
       const context = await browser.newContext({ viewport });
@@ -112,7 +123,23 @@ global.fetch = async (url) => {
       ]);
       await context.close();
     }
-    assert.equal(calls.length, 6);
-    console.log('PASS desktop/mobile: real SDK + HTTP + provider fixtures, map marker, no-report/restriction/rate-limit, input cancellation and clear; 6 synthetic provider calls, zero external aircraft reads.');
-  } finally { await browser.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); global.fetch = nativeFetch; }
+    const gatewayClient = new RegistrationTrackingClient({
+      baseUrl: 'http://127.0.0.1:' + edge.address().port + '/api/v1/tracking',
+      bearer, fetchFn: nativeFetch,
+    });
+    const viaVersionedApi = await gatewayClient.getPosition('N123ZZ');
+    assert.equal(viaVersionedApi.status, 'reported');
+    assert.equal(viaVersionedApi.observation.latitude, 37.62);
+    const unauthenticatedClient = new RegistrationTrackingClient({
+      baseUrl: 'http://127.0.0.1:' + edge.address().port + '/api/v1/tracking', fetchFn: nativeFetch,
+    });
+    await assert.rejects(unauthenticatedClient.getPosition('N123ZZ'), /Tracking access is required/);
+    assert.equal(calls.length, 9, 'gateway denial makes no additional provider request');
+    console.log('PASS desktop/mobile: hostname ingress + versioned gateway + real SDK + HTTP + provider fixtures, map marker, no-report/restriction/rate-limit, input cancellation and clear; 9 synthetic provider calls, zero external aircraft reads.');
+  } finally {
+    await browser?.close(); gateway?.close();
+    if (edge) { edge.closeAllConnections(); await new Promise(resolve => edge.close(resolve)); }
+    server.closeAllConnections(); await new Promise(resolve => server.close(resolve));
+    global.fetch = nativeFetch;
+  }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -314,8 +314,12 @@ show observation time, advancing age, source and coverage, with old observations
 marked Last seen. Basemap tiles come from OpenStreetMap; Leaflet 1.9.4 is vendored
 under its retained BSD license.
 
-After building workspace dependencies, run node tests/tail-map.browser.cjs from
-apps/flight-tracker. The check uses the real compiled HTTP service, SDK, map
-library and synthetic provider responses. Its default basemap tiles are
+Install both test participants with pnpm install --frozen-lockfile --filter
+@aviation/flight-tracker... --filter @aviation/meta-app..., then build the Flight
+Tracker workspace dependencies. Run node tests/tail-map.browser.cjs from
+apps/flight-tracker. The check uses the real Meta App hostname ingress and v1
+gateway, compiled Flight Tracker HTTP service, SDK, map library and synthetic
+provider responses. It also verifies that a missing caller credential makes no
+provider request. Its default basemap tiles are
 deterministic fixtures. Set AVIATION_BROWSER_REAL_TILES=1 to inspect actual
 OpenStreetMap tiles; this still makes no external aircraft-data requests.

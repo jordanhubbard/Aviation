@@ -211,7 +211,7 @@ jobs:
           node-version: '24'
       - uses: pnpm/action-setup@v6
       - name: Install tracking service and SDK dependencies
-        run: pnpm install --frozen-lockfile --filter @aviation/flight-tracker...
+        run: pnpm install --frozen-lockfile --filter @aviation/flight-tracker... --filter @aviation/meta-app...
       - name: Build tracking service and SDK dependencies
         run: pnpm --filter @aviation/flight-tracker... run build
       - name: Test service isolation and tracking lifecycle
