@@ -30,8 +30,10 @@ overrides:
   "uuid@11": "11.1.1"
   "uuid@13": "13.0.1"
   ws: "8.22.0"
-  "react-router@7": "7.18.4"
-  "react-router-dom@7": "7.18.4"
+  "react-router@7": "7.18.5"
+  "react-router-dom@7": "7.18.5"
+
+  "cross-spawn@7": "7.1.2"
 
   # Bound remaining test/lint dependency resolutions.
   "minimatch@9": "11.0.8"

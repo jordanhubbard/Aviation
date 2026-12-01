@@ -254,6 +254,8 @@ def render(app: dict, revision: str, dest: Path, tracking_key: dict | None = Non
         if tracking_key is not None:
             home = tracking_key["home"]
             uid = str(tracking_key["uid"])
+            # Dropped capabilities leave root unable to read another UID's 0600 file.
+            docker_args += ["--user", f"{uid}:{uid}"]
             source = f"{home}/.config/aviation/aero_key.txt"
             docker_args += ["--mount", f"type=bind,src={source},dst=/run/aviation/aero_key.txt,readonly"]
             helper = f"/usr/local/libexec/aviation/aero-key-check-{revision[:12]}.py"
