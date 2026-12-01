@@ -1,4 +1,5 @@
 # GitHub work index
+- [#664 — Local authenticated credential service](https://github.com/jordanhubbard/Aviation/issues/664): [contract](../architecture/credential-service.md), shared SDK, private build identities and same-machine deployment.
 - [#662 — OSM tile identification](https://github.com/jordanhubbard/Aviation/issues/662): correct origin-only referrers and qualify tile requests and failures in the rendered map.
 - [#661 — Patched dependency audit blockers](https://github.com/jordanhubbard/Aviation/issues/661): resolve the affected React Router and cross-spawn packages and retain the full audit gate.
 - [#659 — Credential-mounted tracker process ownership](https://github.com/jordanhubbard/Aviation/issues/659): deployment discovered a root/cap-drop mismatch; run the tracker as the validated key owner and qualify full container startup.

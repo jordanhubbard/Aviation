@@ -71,3 +71,13 @@ it("uses only the bound file in containers and bypasses key reads when disabled 
   expect(loadAeroKey({ ...enabled, AVIATION_E2E_RUN_ID: "dummy" }, [], incidentalAccount)).toBeUndefined();
   expect(incidentalAccount).not.toHaveBeenCalled();
 });
+
+it("uses an enrolled compiled client and never falls back to the provider file", () => {
+  const { dir, key, account } = fixture();
+  writeFileSync(key, secret, { mode: 0o600 });
+  const client = join(dir, "client");
+  writeFileSync(client, '#!/usr/bin/env node\nconsole.log(JSON.stringify({schema:"aviation/credential-response@1",data:{service:"flight-tracker",found:true,revision:1,value:"synthetic-central-aeroapi"}}));\n', {mode:0o700});
+  expect(loadAeroKey({...enabled,AVIATION_CREDENTIAL_CLIENT:client}, [], account)).toBe("synthetic-central-aeroapi");
+  writeFileSync(client, '#!/usr/bin/env node\nprocess.exit(1);\n', {mode:0o700});
+  expect(() => loadAeroKey({...enabled,AVIATION_CREDENTIAL_CLIENT:client}, [], account)).toThrow("Credential service request failed");
+});

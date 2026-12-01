@@ -1,3 +1,4 @@
+import { CredentialStoreClient } from '@aviation/shared-sdk/credentials';
 import http from "http";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -652,7 +653,11 @@ export function createFlightTrackerServer(
  */
 async function main() {
   const testRun = configuredTestRun(process.env);
-  const aeroKey = loadAeroKey(process.env, process.argv.slice(2));
+  const trackingEnvironment = { ...process.env };
+  if (!testRun && trackingEnvironment.AVIATION_CREDENTIAL_CLIENT) {
+    trackingEnvironment.AVIATION_TRACKING_BEARER = new CredentialStoreClient({ expectedService: 'flight-tracker' }).getSecret('AVIATION_TRACKING_BEARER');
+  }
+  const aeroKey = loadAeroKey(trackingEnvironment, process.argv.slice(2));
   console.log("Starting Flight Tracker Application...");
 
   installNodeProcessErrorReporting({
@@ -674,7 +679,7 @@ async function main() {
   }
 
   const port = Number(process.env.PORT ?? "3001");
-  const server = createFlightTrackerServer(service, process.env, aeroKey);
+  const server = createFlightTrackerServer(service, trackingEnvironment, aeroKey);
 
   server.listen(port, "0.0.0.0", () => {
     console.log(`HTTP server listening on port ${port}`);

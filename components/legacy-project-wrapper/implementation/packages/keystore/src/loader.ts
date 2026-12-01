@@ -7,6 +7,7 @@
 
 import * as path from 'path';
 import { SecureKeyStore } from './keystore';
+import { CredentialStoreClient } from '@aviation/shared-sdk/credentials';
 
 export interface LoaderConfig {
   serviceName: string;
@@ -38,6 +39,17 @@ export class SecretLoader {
    * Get a secret value, with optional fallback to environment variables
    */
   get(key: string): string | undefined {
+    if (process.env.AVIATION_CREDENTIAL_CLIENT && !process.env.AVIATION_E2E_RUN_ID) {
+      const actor = process.env.AVIATION_APP_ID || this.serviceName;
+      const centralKey = actor === this.serviceName ? key : this.serviceName + "." + key;
+      const record = new CredentialStoreClient({ expectedService: actor }).get(centralKey);
+      if (record.found) {
+        if (typeof record.value !== 'string') throw new Error('Credential value must be a string.');
+        return record.value;
+      }
+      // Tombstones revoke legacy values; transport/authentication failures throw.
+      if (record.revision > 0) return undefined;
+    }
     // Try keystore first
     const value = this.keystore.getSecret(this.serviceName, key);
     

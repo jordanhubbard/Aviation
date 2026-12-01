@@ -161,3 +161,7 @@ The [Flight Service filing contract](flight-service-filing.md) owns typed privat
 `/api/filing` draft, validation, review/confirmation, provider lifecycle and receipt
 operations. Source-backed provider states and uncertainty remain explicit.
 Configuration or a saved/exported route does not establish provider filing success.
+
+## Same-machine credentials
+
+Shared SDK backend consumers SHALL follow the [local credential service contract](credential-service.md), including compiled identities, encrypted local transport/state, namespace isolation and fail-closed authentication. This service SHALL have no public API or Meta App gateway registration.

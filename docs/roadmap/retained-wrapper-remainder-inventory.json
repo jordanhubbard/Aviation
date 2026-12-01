@@ -5,10 +5,12 @@
   "boundary": "This inventory classifies the retained wrapper's top-level ownership boundaries. It does not turn repository configuration, documentation, plans, examples, deployment policy, runtime state, or application-private source into common Aviation SDK Components.",
   "topLevelDirectories": [
     {"path":"apps","classification":"application-private-source","coverage":"application-state-contracts-and-workspace-package-graph"},
+    {"path":"cmd","classification":"credential-service-entrypoints","coverage":"path-manifest","fileCount":2,"pathsSha256":"aba9666fdb93e04a64c3658ff3707b139d438d8cf9fc3d690c9234bcef46a598"},
     {"path":"conformance","classification":"retained-component-conformance-vectors","coverage":"path-manifest","fileCount":3,"pathsSha256":"0681db1e0fa36de8b6308d53d7b7406c0a837c35f1d9331dce08bdfeab538e32"},
     {"path":"deploy","classification":"repository-harness","coverage":"repository-harness-inventory"},
     {"path":"docs","classification":"retained-documentation-corpus","coverage":"path-manifest","fileCount":70,"pathsSha256":"8d9409bb6e074bd5d5533066abdd46f73db9e3f164160ea3672ab3713b31e891"},
     {"path":"examples","classification":"repository-documentation-example","coverage":"path-manifest","fileCount":1,"pathsSha256":"2d180f9c8f08015dc386d6bbade8372c30b4e0f686b262425bf74deda1fd272b"},
+    {"path":"internal","classification":"private-build-identity-placeholder","coverage":"path-manifest","fileCount":1,"pathsSha256":"8877640539397a443c1d63a5ca33c719b3c72ef1f9d5c099c1fc365ce4a3a8e7"},
     {"path":"k8s","classification":"repository-harness","coverage":"repository-harness-inventory"},
     {"path":"monitoring","classification":"repository-harness","coverage":"repository-harness-inventory"},
     {"path":"packages","classification":"shared-package-and-component-realization-source","coverage":"workspace-package-graph"},

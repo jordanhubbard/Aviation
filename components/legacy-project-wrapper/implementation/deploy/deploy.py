@@ -63,7 +63,7 @@ def load_manifest() -> tuple[dict, list[dict]]:
             raise ValueError("Aviation Chat must exercise its shared feedback widget")
     names: set[str] = set()
     hostnames: set[str] = set()
-    ports: set[int] = set()
+    ports: set[int] = {18778}  # Reserved exclusively for the local credential service.
     images: set[str] = set()
     folders = {p.name for p in (IMPLEMENTATION / "apps").iterdir() if p.is_dir()}
     if config["schema"] != 1 or folders != {app["name"] for app in apps}:
@@ -201,7 +201,27 @@ def tracking_key_location(host: str) -> dict | None:
     return state if state["present"] else None
 
 
-def render(app: dict, revision: str, dest: Path, tracking_key: dict | None = None) -> None:
+def credential_access_location(host: str, service: str) -> dict | None:
+    helper = HERE / 'credential-access-check.py'
+    with helper.open('rb') as script:
+        result = subprocess.run(['ssh', host, 'sudo', '-n', '/usr/bin/python3', '-I', '-', service], stdin=script,
+                                stdout=subprocess.PIPE, check=True, text=True)
+    try:
+        value = json.loads(result.stdout)
+    except (ValueError, TypeError):
+        raise RuntimeError('Invalid local credential enrollment metadata') from None
+    if value is None:
+        return None
+    if (not isinstance(value, dict) or set(value) != {'directory', 'group', 'socketGroup', 'uid'}
+            or value['directory'] != '/usr/local/lib/aviation/credentials/clients/' + service
+            or any(type(value[k]) is not int or not 0 <= value[k] < 2147483647 for k in ('group', 'socketGroup', 'uid'))):
+        raise RuntimeError('Invalid local credential enrollment metadata')
+    return value
+
+
+def render(app: dict, revision: str, dest: Path, tracking_key: dict | None = None, credential_access: dict | None = None) -> None:
+    if tracking_key is not None and credential_access is not None:
+        raise ValueError("Central credentials and legacy key mounts cannot be combined")
     name = app["name"]
     image = image_name(app, revision)
     config = json.loads(MANIFEST.read_text())
@@ -245,6 +265,18 @@ def render(app: dict, revision: str, dest: Path, tracking_key: dict | None = Non
     for volume in app.get("readonly_volumes", []):
         source, target = volume.split(":", 1)
         docker_args += ["--mount", f"type=bind,src=/var/lib/aviation/{name}/{source},dst={target},readonly"]
+    if credential_access is not None:
+        docker_args += ['--mount', f"type=bind,src={credential_access['directory']},dst=/run/aviation/credential-client,readonly",
+                        '--mount', 'type=bind,src=/run/aviation-credentials,dst=/run/aviation-credentials,readonly',
+                        '--group-add', str(credential_access['group']), '--group-add', str(credential_access['socketGroup']),
+                        '--env', 'AVIATION_CREDENTIAL_CLIENT=/run/aviation/credential-client/client',
+                        '--env', 'AVIATION_CREDENTIAL_SOCKET=/run/aviation-credentials/store.sock']
+        if name == 'flight-tracker':
+            docker_args += ['--env', 'AVIATION_TRACKING_BEARER=']
+            uid = credential_access['uid']
+            docker_args += ['--user', f'{uid}:{uid}']
+    credential_dependency = ' aviation-credentials.service' if credential_access is not None else ''
+    credential_wants = 'Wants=aviation-credentials.service\n' if credential_access is not None else ''
     tracking_preflight = ""
     command = []
     if name == "flight-tracker":
@@ -267,7 +299,7 @@ def render(app: dict, revision: str, dest: Path, tracking_key: dict | None = Non
     unit = f"""[Unit]
 Description=Aviation {name}
 Requires=docker.service
-After=docker.service network-online.target
+{credential_wants}After=docker.service network-online.target{credential_dependency}
 
 [Service]
 Type=simple
@@ -461,11 +493,12 @@ def deploy(config: dict, app: dict, revision: str, host: str) -> None:
         run("make", "-C", str(IMPLEMENTATION / "apps" / app["name"]), "deploy", f"DEPLOY_HOST={host}")
         configure_ingress(config, [app], host)
         return
-    tracking_key = tracking_key_location(host) if app["name"] == "flight-tracker" else None
+    credential_access = credential_access_location(host, app['name'])
+    tracking_key = tracking_key_location(host) if app["name"] == "flight-tracker" and credential_access is None else None
     prepare_remote_image(config, app, revision, host)
     with tempfile.TemporaryDirectory(prefix="aviation-deploy-") as temp:
         stage = Path(temp)
-        render(app, revision, stage, tracking_key)
+        render(app, revision, stage, tracking_key, credential_access)
         remote = f"/tmp/aviation-{app['name']}-{revision[:12]}"
         run("ssh", host, "mkdir", "-p", remote)
         files = [stage / name for name in ("service.unit", "site.caddy", "volumes.txt")]

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a local authenticated credential/KVS service and common SDK clients with private build-time identities, encrypted state/transport and per-service namespaces (#664).
+
 - Flight Tracker map: identify tile requests with only the application origin, retain OSM attribution and normal browser caching, and show a separate tile-failure message (#662).
 
 - Patch the locked React Router and cross-spawn security dependencies while preserving the full workspace audit (#661).
