@@ -333,3 +333,15 @@ namespace. Its container gets no provider-key file mount or plaintext tracking
 bearer environment value. Original configuration is preserved for operator
 recovery. Browser caller authorization remains separate from service-to-store
 identity; no compiled service secret is sent to the web page.
+
+### Public tail-map access
+
+The hosted tail map enables `AVIATION_TRACKING_PUBLIC_READS=1`: visitors can make
+on-demand registration lookups without a login or token. The provider key and
+compiled credential-store identity stay on the server. The same per-process
+limits apply: one lookup in flight and at most three attempts per minute, including
+restricted or unsuccessful provider attempts. There is no automatic lookup refresh.
+Provider suppression and reported-position validation remain mandatory.
+
+Without this explicit setting, the registration API retains its bearer requirement
+and the map displays its private access field. OpenAPI advertises the active mode.

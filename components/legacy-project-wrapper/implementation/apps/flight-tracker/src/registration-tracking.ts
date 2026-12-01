@@ -151,6 +151,10 @@ export function createRegistrationTracking(
   { fetcher = fetch, now = Date.now, key = "" }: { fetcher?: typeof fetch; now?: () => number; key?: string } = {},
 ) {
   const token = environment.AVIATION_TRACKING_BEARER ?? "";
+  const publicReads = environment.AVIATION_TRACKING_PUBLIC_READS === "1";
+  const apiDocument = publicReads ? { ...openapi, paths: { [route]: { get: {
+    ...openapi.paths[route].get, security: [],
+  } } } } : openapi;
   const enabled = environment.AVIATION_TRACKING_ENABLED === "1" && !environment.AVIATION_E2E_RUN_ID;
   const bearer = /^[!-~]{32,4096}$/.test(token) && token !== key ? Buffer.from("Bearer " + token) : null;
   let active = false;
@@ -164,7 +168,7 @@ export function createRegistrationTracking(
       return true;
     }
     if (!match) {
-      send(200, openapi);
+      send(200, apiDocument);
       return true;
     }
     const registration = match[1].toUpperCase();
@@ -177,11 +181,11 @@ export function createRegistrationTracking(
         checkedAt: new Date(now()).toISOString() });
       return true;
     };
-    if (!enabled || !bearer || !/^[!-~]{1,4096}$/.test(key)) {
+    if (!enabled || (!publicReads && !bearer) || !/^[!-~]{1,4096}$/.test(key)) {
       return result(503, "unavailable", "access_not_configured");
     }
     const supplied = Buffer.from(request.headers.authorization ?? "");
-    if (supplied.length !== bearer.length || !timingSafeEqual(supplied, bearer)) {
+    if (!publicReads && (!bearer || supplied.length !== bearer.length || !timingSafeEqual(supplied, bearer))) {
       send(401, { error: "tracking_credential_required" });
       return true;
     }
