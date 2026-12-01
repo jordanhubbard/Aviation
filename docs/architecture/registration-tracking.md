@@ -29,7 +29,7 @@ account and writable only by its owner. The key never belongs in a source checko
 The deployer discovers the SSH account and checks path metadata on the target.
 When the file is present during deployment, the unit checks the original path
 again at each start and mounts only that file read-only as
-`/run/aviation/aero_key.txt`. If the file is absent during deployment, the unit
+`/run/aviation/aero_key.txt`. The container SHALL run as the validated deployment-account UID (with an equally numbered private group), retaining `--cap-drop ALL` and `no-new-privileges`. This permits owner-only file access without DAC-override capabilities or relaxed permissions. If the file is absent during deployment, the unit
 starts without a key mount. Provisioning after that requires an intentional
 redeployment to add the mount. Once mounted, the runtime reads it at startup
 when tracking is enabled. A later service start picks up file changes.

@@ -94,6 +94,11 @@ class TrackingCredentialTests(unittest.TestCase):
             self.assertIn("src=/home/pilot/.config/aviation/aero_key.txt,dst=/run/aviation/aero_key.txt,readonly", unit)
             self.assertIn("aero-key-check-aaaaaaaaaaaa.py /home/pilot 1001", unit)
             self.assertIn("dist/index.js --tracking-container=1001", unit)
+            args = shlex.split(next(line.removeprefix("ExecStart=") for line in unit.splitlines() if line.startswith("ExecStart=")))
+            self.assertEqual(args[args.index("--user") + 1], "1001:1001")
+            self.assertEqual(args[args.index("--cap-drop") + 1], "ALL")
+            self.assertIn("no-new-privileges", args)
+            self.assertNotIn("--cap-add", args)
             exec_start = next(line for line in unit.splitlines() if line.startswith("ExecStart="))
             self.assertEqual(exec_start.count("--mount"), 1)
 

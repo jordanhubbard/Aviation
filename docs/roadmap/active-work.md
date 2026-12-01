@@ -1,4 +1,5 @@
 # GitHub work index
+- [#659 — Credential-mounted tracker process ownership](https://github.com/jordanhubbard/Aviation/issues/659): deployment discovered a root/cap-drop mismatch; run the tracker as the validated key owner and qualify full container startup.
 - [#657 — SDK registration tracking and tail-number map](https://github.com/jordanhubbard/Aviation/issues/657): builds on #655; SDK, browser map, failure handling and qualification.
 
 [GitHub Issues](https://github.com/jordanhubbard/Aviation/issues) are the sole source
