@@ -10,6 +10,7 @@ FROM node:24-bookworm-slim AS frontend-build
 WORKDIR /app
 RUN corepack enable pnpm
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY patches ./patches
 COPY packages ./packages
 COPY apps ./apps
 RUN pnpm install --frozen-lockfile --filter foreflight-dashboard-frontend... --filter @aviation/ai-explainer...

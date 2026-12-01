@@ -14,6 +14,7 @@
     {"path":"k8s","classification":"repository-harness","coverage":"repository-harness-inventory"},
     {"path":"monitoring","classification":"repository-harness","coverage":"repository-harness-inventory"},
     {"path":"packages","classification":"shared-package-and-component-realization-source","coverage":"workspace-package-graph"},
+    {"path":"patches","classification":"dependency-build-policy","coverage":"path-manifest","fileCount":1,"pathsSha256":"98b20319b3f501dc1d4c801101975f37f010e32b6bff328d4ff809832b7f0298"},
     {"path":"plans","classification":"historical-planning-records","coverage":"path-manifest","fileCount":7,"pathsSha256":"5d91e42bc3ed5721486308c8390cf3bd9bf464bd042ab467bddffad9f181b71c"},
     {"path":"scripts","classification":"repository-harness","coverage":"repository-harness-inventory"},
     {"path":"tests","classification":"repository-harness","coverage":"repository-harness-inventory"}

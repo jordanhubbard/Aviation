@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.4
 
-ARG NODE_VERSION=20
+ARG NODE_VERSION=24
 ARG BUILDKIT_INLINE_CACHE=1
 
 FROM node:${NODE_VERSION}-alpine AS base
@@ -17,6 +17,7 @@ ENV NODE_ENV=development \
 
 # Workspace manifests first so dependency installation caches independently of source.
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY patches ./patches
 
 # The lockfile describes every workspace member, so they must all be present
 # for --frozen-lockfile to succeed.

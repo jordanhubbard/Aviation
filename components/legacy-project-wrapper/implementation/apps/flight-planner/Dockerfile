@@ -7,6 +7,7 @@ WORKDIR /app
 RUN corepack enable pnpm
 
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY patches ./patches
 # The lockfile describes every workspace member, so they must all be present
 # for --frozen-lockfile to succeed.
 COPY packages ./packages

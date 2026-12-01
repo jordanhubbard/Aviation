@@ -2,6 +2,7 @@ FROM node:24-alpine AS sdk
 WORKDIR /workspace
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 COPY packages ./packages
 COPY apps ./apps
 RUN pnpm install --frozen-lockfile --filter @aviation/ai-explainer...
