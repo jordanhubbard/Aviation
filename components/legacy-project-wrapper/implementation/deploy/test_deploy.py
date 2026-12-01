@@ -659,5 +659,24 @@ class CredentialProvisionTests(unittest.TestCase):
         self.assertEqual(result['migration'], {'created': 0, 'preserved': 1, 'revoked': 1})
         self.assertTrue(all(call['operation'] == 'get' for call in calls))
 
+
+class CredentialReadinessTests(unittest.TestCase):
+    def test_readiness_uses_unprivileged_client_identity_and_rejects_failure(self):
+        spec = importlib.util.spec_from_file_location('credential_readiness', Path(__file__).with_name('credential-host.py'))
+        host = importlib.util.module_from_spec(spec); spec.loader.exec_module(host)
+        profile = {'uid': 0, 'socketGroup': 3000, 'clients': {'flight-tracker': {'directory': '/private/client', 'group': 3001}}}
+        account = type('Account', (), {'pw_uid': 1234, 'pw_gid': 1235})()
+        good = subprocess.CompletedProcess([], 0, json.dumps({'schema': 'aviation/credential-response@1', 'data': {'service': 'flight-tracker'}}).encode(), b'')
+        with patch.object(host.pwd, 'getpwnam', return_value=account), patch.object(host.subprocess, 'run', return_value=good) as run:
+            host.verify_client_access(profile)
+            options = run.call_args.kwargs
+            with patch.object(host.os, 'setgroups') as groups, patch.object(host.os, 'setgid') as gid, patch.object(host.os, 'setuid') as uid:
+                options['preexec_fn']()
+                groups.assert_called_once_with([3000, 3001]); gid.assert_called_once_with(1235); uid.assert_called_once_with(1234)
+            self.assertEqual(options['env'], {'AVIATION_CREDENTIAL_SOCKET': host.SOCKET})
+            run.return_value = subprocess.CompletedProcess([], 1, b'', b'private-fixture-must-not-leak')
+            with self.assertRaisesRegex(RuntimeError, '^Ordinary credential client could not authenticate$'):
+                host.verify_client_access(profile)
+
 if __name__ == '__main__':
     unittest.main()

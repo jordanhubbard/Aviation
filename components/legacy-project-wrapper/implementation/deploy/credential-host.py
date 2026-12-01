@@ -104,14 +104,13 @@ Type=notify
 NotifyAccess=main
 TimeoutStartSec=15
 User=aviation-credential-store
-Group=aviation-credential-store
-SupplementaryGroups=aviation-credential-clients
+Group=aviation-credential-clients
+SupplementaryGroups=aviation-credential-store
 StateDirectory=aviation-credentials
 StateDirectoryMode=0700
 RuntimeDirectory=aviation-credentials
 RuntimeDirectoryMode=2750
-ExecStartPre=/usr/bin/chgrp aviation-credential-clients /run/aviation-credentials
-ExecStartPre=/usr/bin/chmod 2750 /run/aviation-credentials
+RuntimeDirectoryPreserve=yes
 ExecStart=/usr/local/lib/aviation/credentials/server/credential-store --state-dir /var/lib/aviation-credentials/state --listen 127.0.0.1:18778 --socket /run/aviation-credentials/store.sock --services-file /usr/local/lib/aviation/credentials/server/services.json
 Restart=on-failure
 RestartSec=2
@@ -154,6 +153,7 @@ WantedBy=multi-user.target
             try:invoke({'operation':'check-in'});break
             except RuntimeError:time.sleep(.1)
         else:raise RuntimeError('Credential service did not authenticate')
+        verify_client_access(profile)
     except BaseException:
         subprocess.run(['systemctl','stop','aviation-credentials.service'],check=False,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         for path,old in previous.items():
@@ -165,6 +165,30 @@ WantedBy=multi-user.target
         raise
     if active_consumers:subprocess.run(['systemctl','start',*active_consumers],check=True)
     return {'installed':True,'revision':revision,'backup':str(backup),'clients':len(services)}
+
+def verify_client_access(profile):
+    """Check real IPC as an ordinary client, without root's DAC override.
+
+    systemd applies RuntimeDirectory ownership for each Exec command. The daemon's
+    primary group must therefore be the socket group; ExecStartPre chgrp is lost.
+    Private state stays mode 0700/0600, and the server binary uses a separate group.
+    """
+    service=sorted(profile['clients'])[0]
+    client=profile['clients'][service]
+    account=pwd.getpwnam('nobody')
+    if account.pw_uid==0:raise RuntimeError('Credential readiness requires an unprivileged account')
+    def client_identity():
+        os.setgroups([profile['socketGroup'],client['group']])
+        os.setgid(account.pw_gid)
+        os.setuid(account.pw_uid)
+    result=subprocess.run([client['directory']+'/client','check-in'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=5,
+                          env={'AVIATION_CREDENTIAL_SOCKET':SOCKET},preexec_fn=client_identity)
+    try:
+        reply=json.loads(result.stdout)
+        if result.returncode or reply['schema']!='aviation/credential-response@1' or reply['data']['service']!=service:
+            raise ValueError()
+    except (ValueError,KeyError,TypeError):
+        raise RuntimeError('Ordinary credential client could not authenticate') from None
 
 def invoke(request):
     result=subprocess.run([str(BASE/'admin/client')],input=json.dumps(request).encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=5,env={'AVIATION_CREDENTIAL_SOCKET':SOCKET})

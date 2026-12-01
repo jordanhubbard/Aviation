@@ -79,6 +79,12 @@ captures it over SSH into private temporary input, builds for linux/amd64, insta
 verified artifact hashes and a dedicated unprivileged systemd service, imports
 recognized existing credential settings without overwriting central values, and
 publishes non-secret enrollment metadata. Original files/configuration are retained.
+The daemon uses the socket group as its primary group because systemd reapplies
+runtime-directory ownership for each command. Its private binary uses a separate
+supplementary group; state remains owner-only. Installation checks authenticated
+IPC after dropping root privileges to an ordinary client identity. The runtime
+directory persists across stops/restarts so container directory mounts continue
+to see a newly created socket; only the socket file is replaced.
 Normal per-application deployment mounts the right helper/socket. The native
 analyzer receives an equivalent unit drop-in. Deployment health/browser/E2E gates
 still apply to every application; clients are not added to public image layers.
