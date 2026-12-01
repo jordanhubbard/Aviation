@@ -129,7 +129,7 @@ export function createFlightTrackerServer(
           : join(__dirname, 'public', asset[0]);
         const content = readFileSync(asset[0] !== 'sdk' && __dirname.endsWith('/src') ? join(__dirname, '../public', asset[0]) : path);
         res.writeHead(200, { 'Content-Type': asset[1], 'Cache-Control': 'no-store',
-          'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff' });
+          'Referrer-Policy': 'strict-origin', 'X-Content-Type-Options': 'nosniff' });
         res.end(content);
       } catch { sendJson(503, { error: 'tracking_application_unavailable' }); }
       return;

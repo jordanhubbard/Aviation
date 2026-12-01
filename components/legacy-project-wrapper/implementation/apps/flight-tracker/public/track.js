@@ -3,8 +3,17 @@ import { RegistrationTrackingClient, normalizeTrackingRegistration } from '/trac
 const $ = id => document.getElementById(id);
 const map = L.map('map').setView([38, -97], 4);
 new ResizeObserver(() => map.invalidateSize({ pan: false })).observe($('map'));
+const failedTiles = new Set();
+const updateTileStatus = () => { $('map-status').hidden = failedTiles.size === 0; };
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  maxZoom: 19, referrerPolicy: 'strict-origin',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).on('tileerror', ({ tile }) => {
+  failedTiles.add(tile); tile.style.visibility = 'hidden'; updateTileStatus();
+}).on('tileload', ({ tile }) => {
+  failedTiles.delete(tile); updateTileStatus();
+}).on('tileunload', ({ tile }) => {
+  failedTiles.delete(tile); updateTileStatus();
 }).addTo(map);
 let marker, generation = 0, controller, observation;
 function reset() {

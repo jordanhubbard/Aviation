@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Flight Tracker map: identify tile requests with only the application origin, retain OSM attribution and normal browser caching, and show a separate tile-failure message (#662).
+
 - Patch the locked React Router and cross-spawn security dependencies while preserving the full workspace audit (#661).
 
 - Flight Tracker deployment: run the credential-mounted container as the key owner while retaining dropped capabilities and strict private-file permissions (#659).

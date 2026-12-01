@@ -46,13 +46,18 @@ global.fetch = async (url) => {
       const page = await context.newPage(); const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => { if (message.type() === 'error') errors.push({text:message.text(),url:message.location().url}); });
-      // Deterministic basemap tiles; no external provider or tile network requests.
-      if (!process.env.AVIATION_BROWSER_REAL_TILES) await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({
-        contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==', 'base64')
-      }));
-      await page.goto(origin + '/track');
+      // Intercept all tiles locally, including the real browser-generated headers.
+      // Never use volunteer OSM servers as an automated qualification dependency.
+      const tileRequests = [];
+      await page.route('https://tile.openstreetmap.org/**', async route => {
+        tileRequests.push(await route.request().allHeaders());
+        await route.fulfill({contentType:'image/png', body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==','base64')});
+      });
+      const mapResponse = await page.goto(origin + '/track?private=fixture-do-not-share');
+      assert.equal(mapResponse.headers()['referrer-policy'], 'strict-origin');
       await page.locator('#map .leaflet-tile-loaded').first().waitFor();
       assert.equal(await page.locator('h1').innerText(), 'Find an aircraft.');
+      assert.equal(await page.locator('#map-status').isVisible(), false);
       await page.locator('summary').click();
       await page.locator('#access').fill(bearer);
       await page.locator('#registration').fill('n123zz');
@@ -121,7 +126,23 @@ global.fetch = async (url) => {
         {text:'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',url:'/api/registration/N999ZZ/position'},
         {text:'Failed to load resource: the server responded with a status of 429 (Too Many Requests)',url:'/api/registration/N999ZZ/position'},
       ]);
+      assert.ok(tileRequests.length > 0);
+      for (const headers of tileRequests) {
+        assert.equal(headers.referer, origin + '/', 'OSM identification contains only the application origin');
+        assert.equal(headers.authorization, undefined, 'caller credential never accompanies tiles');
+      }
+      assert.equal(await page.locator('.leaflet-tile-pane img').first().getAttribute('referrerpolicy'), 'strict-origin');
       await context.close();
+      const deniedContext = await browser.newContext({viewport});
+      const deniedPage = await deniedContext.newPage();
+      await deniedPage.route('https://tile.openstreetmap.org/**', route => route.fulfill({status:403,contentType:'text/plain',body:'Tile access denied'}));
+      await deniedPage.goto(origin + '/track');
+      await deniedPage.locator('#map-status').waitFor({state:'visible'});
+      assert.match(await deniedPage.locator('#map-status').innerText(), /Map tiles could not load/);
+      assert.equal(await deniedPage.locator('#search').isEnabled(), true, 'tile failure does not disable aircraft lookup');
+      assert.equal(await deniedPage.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      await deniedPage.screenshot({path:'test-results/tail-map/' + name + '-tiles-denied.png',fullPage:true});
+      await deniedContext.close();
     }
     const gatewayClient = new RegistrationTrackingClient({
       baseUrl: 'http://127.0.0.1:' + edge.address().port + '/api/v1/tracking',
@@ -135,7 +156,7 @@ global.fetch = async (url) => {
     });
     await assert.rejects(unauthenticatedClient.getPosition('N123ZZ'), /Tracking access is required/);
     assert.equal(calls.length, 9, 'gateway denial makes no additional provider request');
-    console.log('PASS desktop/mobile: hostname ingress + versioned gateway + real SDK + HTTP + provider fixtures, map marker, no-report/restriction/rate-limit, input cancellation and clear; 9 synthetic provider calls, zero external aircraft reads.');
+    console.log('PASS desktop/mobile: hostname ingress + versioned gateway + real SDK + HTTP + provider fixtures, map marker, origin-only tile identification, tile denial state, no-report/restriction/rate-limit, input cancellation and clear; 9 synthetic provider calls, zero external aircraft reads.');
   } finally {
     await browser?.close(); gateway?.close();
     if (edge) { edge.closeAllConnections(); await new Promise(resolve => edge.close(resolve)); }
