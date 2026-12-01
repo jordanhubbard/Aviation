@@ -4,6 +4,7 @@ WORKDIR /app
 RUN corepack enable
 
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY patches ./patches
 COPY packages ./packages
 COPY apps ./apps
 

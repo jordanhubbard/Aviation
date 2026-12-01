@@ -5,7 +5,7 @@
 
 A monorepo of aviation-related applications with shared CI/CD, keystore-based secrets, and common packages. See [docs/](docs/) for setup and architecture.
 
-**Prerequisites:** Node.js 20+, Docker, and Python 3.11+ for the Python apps.
+**Prerequisites:** Node.js 22+ (CI uses Node.js 24), Docker, and Python 3.11+ for the Python apps. The SQLite installer uses the patched tar 8 API; workspace builds must include the committed `patches/` directory.
 pnpm does not need installing — the version is pinned in `package.json` and
 provisioned by corepack. Docker covers the Clojure app and the containerised
 test suites, so a local JDK/Leiningen is not required.

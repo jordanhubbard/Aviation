@@ -18,6 +18,7 @@ ENV NODE_ENV=development \
 
 # Workspace manifests first so dependency installation caches independently of source.
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY patches ./patches
 
 # Workspace members. The lockfile describes every member, so they must all be
 # present for --frozen-lockfile to succeed.

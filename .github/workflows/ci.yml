@@ -52,7 +52,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Check Color Contrast (WCAG AA)
         run: |
@@ -108,7 +108,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Install Python dependencies
         working-directory: apps/flight-planner
@@ -185,7 +185,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Install Python dependencies
         working-directory: apps/foreflight-dashboard
@@ -238,6 +238,27 @@ jobs:
       - name: Verify bounded browser process ownership and shutdown
         run: node --test deploy/browser-runner.test.mjs
 
+  test-accident-tracker:
+    name: Test Accident Tracker Backend
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: pnpm/action-setup@v6
+      - name: Install native build tooling
+        run: npm install --global node-gyp@11.5.0
+      - name: Install Accident Tracker and SDK dependencies
+        run: pnpm install --frozen-lockfile --filter @aviation/accident-tracker-backend...
+      - name: Build Accident Tracker and SDK dependencies
+        run: pnpm --filter @aviation/accident-tracker-backend... run build
+      - name: Test archive installation and database consumers
+        run: pnpm --filter @aviation/accident-tracker-backend run test
+
   test-aviation-chat:
     name: Test Aviation Chat
     runs-on: ubuntu-latest
@@ -264,7 +285,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
 
       # Enforce the currently clean ForeFlight frontend first. Additional apps
       # can be added as their existing lint debt is resolved.
@@ -309,7 +330,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Set up pnpm
         # Version comes from the "packageManager" field in package.json; passing
