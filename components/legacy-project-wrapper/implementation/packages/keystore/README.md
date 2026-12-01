@@ -375,3 +375,13 @@ with `pnpm --config.node-linker=hoisted --filter @aviation/keystore deploy --leg
 all dependency links resolve inside the destination and exercise the bridge
 without npm or a TypeScript compiler. G1000's image performs a runtime smoke
 check using the actual copied Node binary and provider.
+
+## Enrolled local credential service
+
+Production services may use the common SDK's
+[local credential service](../shared-sdk/credentials/README.md). The compiled
+service client supplies authentication; no build secret is put in JavaScript,
+Python, argv or runtime environment. Shared loaders prefer central values and
+honor tombstone revocation. Only never-managed keys retain legacy fallback during
+migration; service/authentication failures never fall back. The original file
+keystore remains the unenrolled compatibility path.

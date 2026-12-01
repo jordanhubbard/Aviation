@@ -18,7 +18,13 @@ FAA LADD limits distribution through the FAA feed or display by participating se
 
 AeroAPI is the sole adapter because the blocking check and position source let the lookup fail closed. The feature is off by default. It is for a licensed private deployment and a caller entitled to those results. A public or shared deployment must have rights covering that audience. The current list prices are $0.020 for the blocking check, $0.005 for one flight-list result set and $0.010 for the position. The free usage allowance does not establish permission or a zero-dollar cap. No subscription was opened for this work.
 
-Place the existing authorized key as a single plain line in
+An enrolled service obtains AEROAPI_KEY and AVIATION_TRACKING_BEARER from the
+[local credential service](credential-service.md) through its compiled identity.
+Central outage/authentication failure never falls back to the provider file.
+The deployment retains that file and original configuration for explicit recovery;
+the enrolled container mounts only its client and protected service socket.
+
+For legacy unenrolled startup, place the existing authorized key as a single plain line in
 `$HOME/.config/aviation/aero_key.txt`. Use the Aviation account's home from the
 system account database. On the standard hosted instance this is account `jkh`
 on `do-host1`, at `/home/jkh/.config/aviation/aero_key.txt`. Set the

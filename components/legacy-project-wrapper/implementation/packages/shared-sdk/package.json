@@ -235,6 +235,17 @@
         "types": "./dist/aviation/tracking.d.ts",
         "default": "./dist/aviation/tracking.js"
       }
+    },
+    "./credentials": {
+      "browser": null,
+      "import": {
+        "types": "./dist-esm/credentials/index.d.ts",
+        "default": "./dist-esm/credentials/index.js"
+      },
+      "require": {
+        "types": "./dist/credentials/index.d.ts",
+        "default": "./dist/credentials/index.js"
+      }
     }
   },
   "scripts": {

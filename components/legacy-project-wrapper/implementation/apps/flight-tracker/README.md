@@ -326,3 +326,10 @@ checks the actual origin-only Referer and separate tile-failure message. The map
 uses strict-origin referrer policy and normal browser caching for interactive
 OpenStreetMap viewing, retaining visible attribution. See the
 [OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
+
+When enrolled in the [common credential service](../../packages/shared-sdk/credentials/README.md),
+Flight Tracker reads AEROAPI_KEY and AVIATION_TRACKING_BEARER from its authenticated
+namespace. Its container gets no provider-key file mount or plaintext tracking
+bearer environment value. Original configuration is preserved for operator
+recovery. Browser caller authorization remains separate from service-to-store
+identity; no compiled service secret is sent to the web page.

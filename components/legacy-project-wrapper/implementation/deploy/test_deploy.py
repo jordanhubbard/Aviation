@@ -102,12 +102,32 @@ class TrackingCredentialTests(unittest.TestCase):
             exec_start = next(line for line in unit.splitlines() if line.startswith("ExecStart="))
             self.assertEqual(exec_start.count("--mount"), 1)
 
+    def test_enrolled_service_mounts_only_its_client_and_local_socket(self):
+        _, apps = deployment.load_manifest()
+        tracker = next(app for app in apps if app['name'] == 'flight-tracker')
+        access = {'directory': '/usr/local/lib/aviation/credentials/clients/flight-tracker', 'group': 451, 'socketGroup': 450, 'uid': 1001}
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp)
+            deployment.render(tracker, 'a' * 40, stage, credential_access=access)
+            unit = (stage / 'service.unit').read_text()
+            self.assertIn('Wants=aviation-credentials.service', unit)
+            self.assertIn('dst=/run/aviation/credential-client,readonly', unit)
+            self.assertIn('dst=/run/aviation-credentials,readonly', unit)
+            self.assertIn('--group-add 451 --group-add 450', unit)
+            self.assertIn('--user 1001:1001', unit)
+            self.assertNotIn('aero_key.txt', unit)
+            self.assertNotIn('18778:', unit)
+            self.assertNotIn('credential-admin', unit)
+            with self.assertRaises(ValueError):
+                deployment.render(tracker, 'a' * 40, stage, {'home': '/home/pilot', 'uid': 1001}, access)
+
     def test_deployment_stages_validator_and_unit_without_key_material(self):
         config, apps = deployment.load_manifest()
         tracker = next(app for app in apps if app["name"] == "flight-tracker")
         target = "pilot@example.invalid"
         state = {"home": "/home/pilot", "uid": 1001, "present": True}
-        with (patch.object(deployment, "tracking_key_location", return_value=state) as discover,
+        with (patch.object(deployment, "credential_access_location", return_value=None),
+              patch.object(deployment, "tracking_key_location", return_value=state) as discover,
               patch.object(deployment, "prepare_remote_image"),
               patch.object(deployment, "run") as run,
               patch.object(deployment.subprocess, "run") as install):
@@ -601,6 +621,43 @@ console.log(JSON.stringify(result));});"""
             self.assertTrue(self.exists(cid))
         print('Lease sweep: expired resource removed; six active/foreign/unowned/malformed/mismatched resources preserved, including a caller run-ID collision')
 
+
+
+class CredentialProvisionTests(unittest.TestCase):
+    def test_remote_private_seed_capture_preserves_json_argument(self):
+        spec = importlib.util.spec_from_file_location('credential_controller', Path(__file__).with_name('credentials.py'))
+        controller = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(controller)
+        services = json.dumps(['flight-tracker', 'flight-planner'])
+        with patch.object(controller.subprocess, 'run') as run:
+            controller.remote('jkh@127.0.0.1', ['provision', '--services-json', services], capture=True)
+        args = run.call_args.args[0]
+        self.assertEqual(shlex.split(args[2]), ['sudo', '-n', 'python3', '-', 'provision', '--services-json', services])
+        self.assertEqual(run.call_args.kwargs['stdout'], subprocess.PIPE)
+        self.assertIsInstance(run.call_args.kwargs['input'], bytes)
+
+    def test_migration_preserves_rotated_values_and_tombstones(self):
+        spec = importlib.util.spec_from_file_location('credential_host', Path(__file__).with_name('credential-host.py'))
+        host = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(host)
+        profile = {'clients': {'flight-tracker': {}}, 'uid': os.getuid()}
+        calls = []
+        def invoke(request):
+            calls.append(request)
+            self.assertEqual(request['operation'], 'get')
+            if request['key'] == 'REVOKED_TOKEN':
+                return {'found': False, 'revision': 7}
+            return {'found': True, 'revision': 8, 'value': 'rotated-fixture'}
+        def read(path, **kwargs):
+            if str(path).endswith('pending-clients.json'):
+                return json.dumps(profile).encode()
+            return b'EXISTING_API_KEY=old-fixture\nREVOKED_TOKEN=revoked-fixture\n'
+        with patch.object(host, 'private_read', side_effect=read), patch.object(host, 'invoke', side_effect=invoke), patch.object(host, 'atomic_file'), patch.object(host.subprocess, 'run'), patch.object(host.pwd, 'getpwuid') as user:
+            user.return_value.pw_dir = '/nonexistent-fixture-home'
+            with patch.object(host.Path, 'exists', autospec=True, side_effect=lambda path: str(path).endswith('.env')):
+                result = host.migrate_and_activate()
+        self.assertEqual(result['migration'], {'created': 0, 'preserved': 1, 'revoked': 1})
+        self.assertTrue(all(call['operation'] == 'get' for call in calls))
 
 if __name__ == '__main__':
     unittest.main()

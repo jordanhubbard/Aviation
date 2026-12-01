@@ -8,6 +8,9 @@ on:
       - 'components/aviation-*/**'
       - 'components/legacy-project-wrapper/implementation/apps/weather-briefing/**'
       - 'components/legacy-project-wrapper/implementation/packages/**'
+      - 'components/legacy-project-wrapper/implementation/cmd/**'
+      - 'components/legacy-project-wrapper/implementation/internal/**'
+      - 'components/legacy-project-wrapper/implementation/deploy/credential*.py'
       - 'components/legacy-project-wrapper/implementation/pnpm-lock.yaml'
       - 'components/legacy-project-wrapper/implementation/go.mod'
       - 'components/legacy-project-wrapper/implementation/go.sum'
@@ -20,6 +23,9 @@ on:
       - 'components/aviation-*/**'
       - 'components/legacy-project-wrapper/implementation/apps/weather-briefing/**'
       - 'components/legacy-project-wrapper/implementation/packages/**'
+      - 'components/legacy-project-wrapper/implementation/cmd/**'
+      - 'components/legacy-project-wrapper/implementation/internal/**'
+      - 'components/legacy-project-wrapper/implementation/deploy/credential*.py'
       - 'components/legacy-project-wrapper/implementation/pnpm-lock.yaml'
       - 'components/legacy-project-wrapper/implementation/go.mod'
       - 'components/legacy-project-wrapper/implementation/go.sum'
@@ -187,3 +193,53 @@ jobs:
           go-version-file: components/legacy-project-wrapper/implementation/go.mod
       - name: Test Go shared packages
         run: go test ./...
+
+  credentials:
+    name: Local credential service boundaries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: components/legacy-project-wrapper/implementation
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: components/legacy-project-wrapper/implementation/go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: components/legacy-project-wrapper/implementation/package.json
+      - name: Build backend SDK bindings
+        run: |
+          pnpm install --frozen-lockfile --filter @aviation/keystore...
+          pnpm --filter @aviation/keystore... run build
+      - name: Install verified private test runner
+        env:
+          CREDENTIAL_TOOLS: ${{ runner.temp }}/credential-tools
+        run: |
+          python3 - <<'PY'
+          import hashlib,os,urllib.request
+          from pathlib import Path
+          root=Path(os.environ['CREDENTIAL_TOOLS']);(root/'bin').mkdir(parents=True)
+          data=urllib.request.urlopen('https://github.com/technomancy/leiningen/releases/download/2.13.1/leiningen-2.13.1-standalone.jar',timeout=60).read()
+          assert hashlib.sha256(data).hexdigest()=='2e4c36cbaef717d0fa589a1f95e4c526a1cb6c35b48dc92e6dbb30d6f8595b5c'
+          jar=root/'lein.jar';jar.write_bytes(data)
+          launcher=root/'bin/lein';launcher.write_text('#!/bin/sh\nexec java -cp "'+str(jar)+'" clojure.main -m leiningen.core.main "$@"\n');launcher.chmod(0o755)
+          with open(os.environ['GITHUB_PATH'],'a') as f:f.write(str(root/'bin')+'\n')
+          PY
+      - name: Verify encrypted state, auth, replay, namespace and concurrency controls
+        env:
+          CGO_ENABLED: '1'
+        run: go test -race -count=1 ./packages/shared-sdk/credentials
+      - name: Verify compiled identities and real cross-language/container access
+        run: python3 packages/shared-sdk/credentials/integration.py --docker --clojure

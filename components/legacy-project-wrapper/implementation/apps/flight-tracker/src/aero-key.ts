@@ -1,3 +1,4 @@
+import { CredentialStoreClient } from '@aviation/shared-sdk/credentials';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from "node:fs";
 import { userInfo } from "node:os";
 import { join } from "node:path";
@@ -56,6 +57,13 @@ export function loadAeroKey(
   mountPath = mountedKey,
 ): string | undefined {
   if (environment.AVIATION_TRACKING_ENABLED !== "1" || environment.AVIATION_E2E_RUN_ID) return undefined;
+  if (environment.AVIATION_CREDENTIAL_CLIENT) {
+    const key = new CredentialStoreClient({ executable: environment.AVIATION_CREDENTIAL_CLIENT,
+      endpoint: environment.AVIATION_CREDENTIAL_ENDPOINT, socket: environment.AVIATION_CREDENTIAL_SOCKET,
+      expectedService: 'flight-tracker' }).getSecret('AEROAPI_KEY');
+    if (key && (!/^[!-~]{1,4096}$/.test(key) || key.startsWith("AVIATION_TRACKING_AEROAPI_KEY="))) throw new Error('Invalid AeroAPI credential.');
+    return key;
+  }
   const modes = startupArgs.filter(arg => arg === "--tracking-container" || arg.startsWith("--tracking-container="));
   try {
     if (modes.length) {

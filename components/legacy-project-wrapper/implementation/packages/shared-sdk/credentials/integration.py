@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Real private-build, server, SDK, encrypted persistence and container qualification."""
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import socket
+import subprocess
+import tempfile
+import time
+import urllib.request
+import uuid
+
+ROOT=Path(__file__).resolve().parents[3]
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--docker',action='store_true');parser.add_argument('--clojure',action='store_true');args=parser.parse_args()
+    os.umask(0o077)
+    with tempfile.TemporaryDirectory(prefix='av-cred-int-') as temp:
+        temp=Path(temp);(temp/'seed').write_text(os.urandom(32).hex()+'\n');(temp/'seed').chmod(0o600)
+        spec=importlib.util.spec_from_file_location('credential_private_build',Path(__file__).with_name('build.py'));builder=importlib.util.module_from_spec(spec);spec.loader.exec_module(builder)
+        target=('darwin' if platform.system()=='Darwin' else 'linux')+'/'+('arm64' if platform.machine() in ('arm64','aarch64') else 'amd64')
+        services=['flight-tracker','flight-planner','aviation-missions-app']
+        output=temp/'identities';builder.build(temp/'seed',output,services,target,allow_dirty=True)
+        assert (ROOT/'internal/credentialidentity/identity.go').read_text().find('const KeyHex = ""')>=0
+        assert not any(p.name.startswith('aviation-private-build-') for p in output.iterdir())
+        info=json.loads((output/'build.json').read_text());assert info['development'] and set(info['files'])==set(services+['credential-store','credential-admin'])
+        for name,digest in info['files'].items():assert hashlib.sha256((output/name).read_bytes()).hexdigest()==digest
+        (temp/'socket').mkdir(mode=0o750);(temp/'socket').chmod(0o750);sock=temp/'socket/store.sock'
+        probe=socket.socket();probe.bind(('127.0.0.1',0));port=probe.getsockname()[1];probe.close()
+        endpoint='http://127.0.0.1:'+str(port)
+        hub=subprocess.Popen([str(output/'credential-store'),'--state-dir',str(temp/'state'),'--listen','127.0.0.1:'+str(port),'--socket',str(sock),'--services-file',str(output/'services.json')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env={k:v for k,v in os.environ.items() if k!='NOTIFY_SOCKET'})
+        def call(service,request,socket_transport=False):
+            env={**os.environ,'AVIATION_CREDENTIAL_ENDPOINT':endpoint,'AVIATION_CREDENTIAL_SOCKET':str(sock) if socket_transport else ''}
+            p=subprocess.run([str(output/service)],input=json.dumps(request),text=True,capture_output=True,env=env,timeout=5)
+            assert p.returncode==0,('helper request failed',service,p.returncode)
+            return json.loads(p.stdout)['data']
+        image='aviation/credential-fixture:'+uuid.uuid4().hex
+        try:
+            for _ in range(100):
+                try:
+                    with urllib.request.urlopen(endpoint+'/health',timeout=.2) as response:assert response.status==200
+                    break
+                except OSError:
+                    if hub.poll() is not None:raise AssertionError('credential server exited')
+                    time.sleep(.05)
+            else:raise AssertionError('credential server did not start')
+            for service in services:assert call(service,{'operation':'check-in'},True)['service']==service
+            for service in services:
+                data=call('credential-admin',{'operation':'put','namespace':service,'key':'TOKEN','value':'fixture-only-value-'+service,'expectedRevision':0})
+                assert data['found'] and data['revision']>0
+            env={**os.environ,'AVIATION_APP_ID':'flight-tracker','AVIATION_CREDENTIAL_CLIENT':str(output/'flight-tracker'),'AVIATION_CREDENTIAL_ENDPOINT':endpoint,'AVIATION_CREDENTIAL_SOCKET':str(sock)}
+            node="const {CredentialStoreClient}=require('./packages/shared-sdk/dist/credentials');const {createSecretLoader}=require('./packages/keystore/dist');if(new CredentialStoreClient({expectedService:'flight-tracker'}).getSecret('TOKEN')!=='fixture-only-value-flight-tracker'||createSecretLoader('flight-tracker').get('TOKEN')!=='fixture-only-value-flight-tracker')process.exit(1);"
+            subprocess.run(['node','-e',node],cwd=ROOT,env=env,check=True,timeout=10)
+            python="from aviation.credentials import CredentialStoreClient;from keystore import SecretLoader;assert CredentialStoreClient(expected_service='flight-planner').get_secret('TOKEN')=='fixture-only-value-flight-planner';assert SecretLoader('flight-planner').get('TOKEN')=='fixture-only-value-flight-planner'"
+            pyenv={**env,'AVIATION_APP_ID':'flight-planner','AVIATION_CREDENTIAL_CLIENT':str(output/'flight-planner'),'PYTHONPATH':os.pathsep.join([str(ROOT/'packages/shared-sdk/python'),str(ROOT/'packages/keystore/python')])}
+            subprocess.run(['python3','-c',python],cwd=ROOT,env=pyenv,check=True,timeout=10)
+            if args.clojure:
+                cljenv={**env,'AVIATION_APP_ID':'aviation-missions-app','AVIATION_CREDENTIAL_CLIENT':str(output/'aviation-missions-app')}
+                code='(require (quote aviation.credentials)) (print (aviation.credentials/get-record "TOKEN"))'
+                result=subprocess.run(['lein','run','-m','clojure.main','-e',code],cwd=ROOT/'packages/shared-sdk/clojure',env=cljenv,text=True,capture_output=True,timeout=90)
+                assert result.returncode==0,('clojure binding failed',result.stderr[-1000:])
+                assert json.loads(result.stdout)['data']['value']=='fixture-only-value-aviation-missions-app'
+                assert json.loads(result.stdout)['data']['service']=='aviation-missions-app'
+            if args.docker:
+                subprocess.run(['docker','build','--label','aviation.credentials.fixture='+image.split(':')[1],'-t',image,'-'],input='FROM scratch\nCMD ["/client"]\n',text=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,check=True,timeout=60)
+                cmd=['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65534:65534','--group-add',str(os.getgid()),'--mount','type=bind,src='+str(output/'flight-tracker')+',dst=/client,readonly','--mount','type=bind,src='+str(temp/'socket')+',dst=/socket,readonly','--env','AVIATION_CREDENTIAL_SOCKET=/socket/store.sock',image,'/client','check-in']
+                result=subprocess.run(cmd,capture_output=True,text=True,timeout=20,check=True)
+                assert json.loads(result.stdout)['data']['service']=='flight-tracker'
+            # A tombstone prevents a stale environment value from reappearing.
+            record=call('flight-tracker',{'operation':'get','key':'TOKEN'})
+            call('credential-admin',{'operation':'delete','namespace':'flight-tracker','key':'TOKEN','expectedRevision':record['revision']})
+            env['TOKEN']='fixture-stale-environment'
+            subprocess.run(['node','-e',"if(require('./packages/keystore/dist').createSecretLoader('flight-tracker').get('TOKEN')!==undefined)process.exit(1)"],cwd=ROOT,env=env,timeout=10,check=True)
+            assert b'fixture-only-value' not in (temp/'state/store.enc').read_bytes()
+            hub.terminate();hub.wait(timeout=10)
+            failed=subprocess.run(['node','-e',"try{require('./packages/keystore/dist').createSecretLoader('flight-tracker').get('TOKEN');process.exitCode=2}catch(e){}"],cwd=ROOT,env=env,timeout=10)
+            assert failed.returncode==0
+            print(json.dumps({'schema':'aviation/credential-integration@1','compiledIdentities':len(services),'node':True,'python':True,'clojure':args.clojure,'containerNetworkNone':args.docker,'socket':True,'encryptedState':True,'tombstoneRevocation':True,'outageFailsClosed':True,'externalProviderReads':0,'passed':True}))
+        finally:
+            if hub.poll() is None:hub.terminate();hub.wait(timeout=10)
+            if args.docker:subprocess.run(['docker','image','rm',image],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+
+if __name__=='__main__':main()

@@ -104,6 +104,22 @@ class SecretLoader:
         Returns:
             Secret value or None if not found
         """
+        if os.environ.get('AVIATION_CREDENTIAL_CLIENT') and not os.environ.get('AVIATION_E2E_RUN_ID'):
+            # Resolve the common SDK beside this package when it is not installed.
+            import importlib.util
+            sdk = Path(__file__).resolve().parents[2] / 'shared-sdk/python/aviation/credentials.py'
+            spec = importlib.util.spec_from_file_location('aviation_local_credentials', sdk)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            actor = os.environ.get('AVIATION_APP_ID') or self.service_name
+            central_key = key if actor == self.service_name else self.service_name + '.' + key
+            record = module.CredentialStoreClient(expected_service=actor).get(central_key)
+            if record['found']:
+                if not isinstance(record.get('value'), str):
+                    raise KeystoreError('Credential value must be a string')
+                return record['value']
+            if record['revision'] > 0:
+                return None  # A central tombstone revokes legacy/cache fallback.
         # Check cache first
         if use_cache and key in self._cache:
             return self._cache[key]
