@@ -149,6 +149,14 @@ never describe either as a guaranteed current location. Refresh SHALL require an
 explicit action; there SHALL be no automatic paid polling. Map assets SHALL be
 local; basemap tiles SHALL retain OpenStreetMap attribution.
 
+The map response and Leaflet tile layer SHALL use strict-origin referrer policy,
+so tile requests identify only the application origin, without route, query,
+registration or credentials. Direct HTTPS tile requests SHALL retain normal
+browser caching and attribution. Tile failures SHALL show a separate basemap
+unavailable message without disabling aircraft reports. Automated browser
+qualification SHALL intercept tiles locally and verify the browser-generated
+Referer; it SHALL NOT use the volunteer tile service as a CI dependency (#662).
+
 ## Follow-up diagnostic and timestamp interoperability (#657)
 
 The owner-authorized diagnostic for N74628 returned HTTP 200 for suppression and

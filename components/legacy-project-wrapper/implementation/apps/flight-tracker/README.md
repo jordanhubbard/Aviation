@@ -320,6 +320,9 @@ Tracker workspace dependencies. Run node tests/tail-map.browser.cjs from
 apps/flight-tracker. The check uses the real Meta App hostname ingress and v1
 gateway, compiled Flight Tracker HTTP service, SDK, map library and synthetic
 provider responses. It also verifies that a missing caller credential makes no
-provider request. Its default basemap tiles are
-deterministic fixtures. Set AVIATION_BROWSER_REAL_TILES=1 to inspect actual
-OpenStreetMap tiles; this still makes no external aircraft-data requests.
+provider request. Basemap tiles are always intercepted deterministic fixtures;
+automated checks make no external tile or aircraft-data requests. The browser
+checks the actual origin-only Referer and separate tile-failure message. The map
+uses strict-origin referrer policy and normal browser caching for interactive
+OpenStreetMap viewing, retaining visible attribution. See the
+[OSM tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
