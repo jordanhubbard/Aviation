@@ -283,7 +283,7 @@ jobs:
           node-version: '24'
       - uses: pnpm/action-setup@v6
       - name: Install chat service and SDK dependencies
-        run: pnpm install --frozen-lockfile --filter @aviation/aviation-chat...
+        run: pnpm install --frozen-lockfile --filter @aviation/aviation-chat... --filter @aviation/meta-app...
       - name: Build chat service and SDK dependencies
         run: pnpm --filter @aviation/aviation-chat... run build
       - name: Test exact conversation memory scopes

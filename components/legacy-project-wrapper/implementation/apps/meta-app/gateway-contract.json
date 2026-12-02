@@ -19,7 +19,13 @@
       "mcpTool": "v1.chat.request",
       "direct": "https://aviation-chat.jordanhubbard.net",
       "description": "Aviation chat API.",
-      "healthPath": "/health"
+      "healthPath": "/health",
+      "openapi": {
+        "path": "/api/chat/openapi.json",
+        "http": "/api/v1/chat/api/chat/openapi.json",
+        "resource": "aviation://v1/chat/openapi",
+        "describeTool": "v1.chat.describe"
+      }
     },
     {
       "namespace": "missions",

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Aviation Chat: validate bounded request strings before application effects, return fixed parse/dependency errors without replay, and publish the operation contract through common HTTP/MCP discovery.
+
 - Separate Clojure interop dependency setup from timed credential probes, close their input and retain safe timeout phase evidence (#688).
 
 - Require agents to register new or changed APIs, schemas and HTTP/MCP discovery in the same PR, preserving each interface’s exposure and transport limits (#685).
