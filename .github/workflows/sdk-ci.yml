@@ -247,6 +247,12 @@ jobs:
           launcher=root/'bin/lein';launcher.write_text('#!/bin/sh\nexec java -cp "'+str(jar)+'" clojure.main -m leiningen.core.main "$@"\n');launcher.chmod(0o755)
           with open(os.environ['GITHUB_PATH'],'a') as f:f.write(str(root/'bin')+'\n')
           PY
+      - name: Verify interop probe failure containment
+        run: python3 -m unittest discover -s packages/shared-sdk/credentials -p test_integration.py
+      - name: Resolve Clojure interop dependencies
+        working-directory: components/legacy-project-wrapper/implementation/packages/shared-sdk/clojure
+        timeout-minutes: 3
+        run: lein deps </dev/null
       - name: Verify encrypted state, auth, replay, namespace and concurrency controls
         env:
           CGO_ENABLED: '1'

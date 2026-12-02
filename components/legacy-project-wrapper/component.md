@@ -26,6 +26,10 @@ entrypoints:
     path: litai.harness.mk
 acceptance_contracts: []
 source_dependencies: []
+specification_roots:
+  - component.md
+  - specs/spec.md
+  - specs/credential-interop.md
 ---
 # Legacy Project Pipeline Wrapper
 
@@ -284,3 +288,28 @@ and disabled normal HTTP writes remain as specified by the
 - **WHEN** fixture seeding and configuration initialization run
 - **THEN** only the common tagged provider and permitted fixture defaults are used
 - **AND** untagged or wrong-run records cannot become fixture credentials
+
+
+### Requirement: Planner OpenAIP rechecks current credential authority
+
+OpenAIP collections and source discovery SHALL use the common public loader at
+operation time and preserve the literal Planner service identity, managed
+revocation/error fences and never-managed compatibility described by the
+[credential-authority contract](../../docs/architecture/credential-authority.md#planner-openaip-operation-authority).
+
+#### Scenario: An OpenAIP credential is revoked after a cache fill
+
+- **GIVEN** a cached OpenAIP collection and a conflicting raw legacy setting
+- **WHEN** current authority is revoked, empty or unavailable
+- **THEN** no cached collection, license request or provider request is admitted
+- **AND** source discovery reports unconfigured for absence and refuses errors
+
+#### Scenario: An authorized key changes while the application remains running
+
+- **GIVEN** an enrolled Planner with a cached collection for an older key
+- **WHEN** current authority supplies a different valid key
+- **THEN** transport uses the new key in its header and a different cache identity
+- **AND** source discovery exposes only current configuration status
+
+Private credential interoperability qualification is specified in the
+[interop contract](specs/credential-interop.md).

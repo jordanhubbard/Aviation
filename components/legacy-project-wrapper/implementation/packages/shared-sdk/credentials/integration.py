@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import signal
 import socket
 import subprocess
 import tempfile
@@ -16,6 +17,65 @@ import urllib.request
 import uuid
 
 ROOT=Path(__file__).resolve().parents[3]
+
+CLOJURE_PROBE_TIMEOUT=90
+CLOJURE_CLEANUP_TIMEOUT=5
+
+
+def clojure_probe(code, env, phase):
+    """Own a no-input process group; retain safe evidence without child values."""
+    if phase not in ('get-record', 'aliases-and-metadata'):
+        raise ValueError('Invalid Clojure probe phase')
+    command=['lein','run','-m','clojure.main','-e',code]
+    process=subprocess.Popen(command,cwd=ROOT/'packages/shared-sdk/clojure',env=env,
+        stdout=subprocess.PIPE,stderr=subprocess.PIPE,stdin=subprocess.DEVNULL,start_new_session=True)
+    cleanup_deadline=None
+
+    def stop_group():
+        nonlocal cleanup_deadline
+        if cleanup_deadline is not None:return
+        cleanup_deadline=time.monotonic()+CLOJURE_CLEANUP_TIMEOUT
+        try:
+            os.killpg(process.pid,signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+    try:
+        try:
+            output,diagnostic=process.communicate(timeout=CLOJURE_PROBE_TIMEOUT)
+        except subprocess.TimeoutExpired as error:
+            stop_group()
+            try:
+                output,diagnostic=process.communicate(timeout=max(.001,cleanup_deadline-time.monotonic()))
+            except subprocess.TimeoutExpired:
+                output=error.stdout if isinstance(error.stdout,(str,bytes)) else b''
+                diagnostic=error.stderr if isinstance(error.stderr,(str,bytes)) else b''
+            observed=False
+            for line in output[-262144:].splitlines():
+                if len(line)>262144:continue
+                try:
+                    reply=json.loads(line)
+                except (ValueError,UnicodeError,RecursionError):
+                    continue
+                if (isinstance(reply,dict) and reply.get('schema')=='aviation/credential-response@1'
+                        and isinstance(reply.get('data'),dict)
+                        and reply['data'].get('service')=='aviation-missions-app'):
+                    observed=True
+            evidence={'phase':phase,'timeoutSeconds':CLOJURE_PROBE_TIMEOUT,
+                      'stdoutLength':len(output),'stderrLength':len(diagnostic),
+                      'serviceReplyObserved':observed}
+            raise RuntimeError('Clojure credential probe timed out: '+json.dumps(evidence,sort_keys=True)) from None
+        return subprocess.CompletedProcess(command,process.returncode,
+            stdout=output.decode('utf-8',errors='replace'),stderr=diagnostic.decode('utf-8',errors='replace'))
+    finally:
+        stop_group()
+        try:
+            process.wait(timeout=max(.001,cleanup_deadline-time.monotonic()))
+        except subprocess.TimeoutExpired:
+            raise RuntimeError('Clojure credential probe cleanup failed') from None
+        finally:
+            for stream in (process.stdout,process.stderr):
+                if stream is not None:stream.close()
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--docker',action='store_true');parser.add_argument('--clojure',action='store_true');args=parser.parse_args()
@@ -117,12 +177,12 @@ assert all('value' not in e and 'createdAt' not in e for e in loader.entries())
             if args.clojure:
                 cljenv={**env,'AVIATION_APP_ID':'aviation-missions-app','AVIATION_CREDENTIAL_CLIENT':str(output/'aviation-missions-app')}
                 code='(require (quote aviation.credentials)) (print (aviation.credentials/get-record "TOKEN"))'
-                result=subprocess.run(['lein','run','-m','clojure.main','-e',code],cwd=ROOT/'packages/shared-sdk/clojure',env=cljenv,text=True,capture_output=True,timeout=90)
+                result=clojure_probe(code,cljenv,'get-record')
                 assert result.returncode==0,('clojure binding failed',result.stderr[-1000:])
                 assert json.loads(result.stdout)['data']['value']=='fixture-only-value-aviation-missions-app'
                 assert json.loads(result.stdout)['data']['service']=='aviation-missions-app'
                 code='(require (quote aviation.credentials)) (println (aviation.credentials/resolve-record ["UNKNOWN" "TOKEN"])) (println (aviation.credentials/entries)) (shutdown-agents)'
-                result=subprocess.run(['lein','run','-m','clojure.main','-e',code],cwd=ROOT/'packages/shared-sdk/clojure',env=cljenv,text=True,capture_output=True,timeout=90)
+                result=clojure_probe(code,cljenv,'aliases-and-metadata')
                 assert result.returncode==0,('clojure alias binding failed',result.stderr[-1000:])
                 resolved,metadata=map(json.loads,filter(str.strip,result.stdout.splitlines()))
                 assert resolved['data']['value']=='fixture-only-value-aviation-missions-app'

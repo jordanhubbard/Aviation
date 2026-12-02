@@ -85,8 +85,10 @@ NOAA retired the legacy wind/temp table service in November 2026.
 All operations SHALL be discoverable and callable through the existing planning
 MCP schema resource, describe tool and request tool, with the same bodies/statuses.
 
-Read credentials through the planner's existing server-side settings/keystore
-boundary. Do not read workstation credential files from application runtime or
+Read credentials through the planner's common server-side credential boundary.
+OpenAIP collection and discovery operations recheck current authority before
+cache/provider access as specified by the
+[credential-authority contract](credential-authority.md#planner-openaip-operation-authority). Do not read workstation credential files from application runtime or
 send credentials in URLs. Preserve openAIP attribution and CC BY-NC 4.0 terms;
 reject a changed license until reviewed. Unconfigured authenticated sources fail
 explicitly; provider errors must never fall back to invented or mock records.

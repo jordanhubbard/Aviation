@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+- Separate Clojure interop dependency setup from timed credential probes, close their input and retain safe timeout phase evidence (#688).
+
 - Require agents to register new or changed APIs, schemas and HTTP/MCP discovery in the same PR, preserving each interface’s exposure and transport limits (#685).
+
+- Recheck Planner OpenAIP credential authority before collection caches and source discovery; preserve central revocation and never-managed legacy compatibility.
 
 - Package FlightSchool’s common credential loader, refuse enrolled bootstrap/status fallback, and bind its existing bridge to private run-owned fixture storage (#672).
 

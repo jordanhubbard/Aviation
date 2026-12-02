@@ -568,8 +568,7 @@
           "keys": [
             "OPENWEATHERMAP_API_KEY",
             "OPENWEATHER_API_KEY",
-            "OPENTOPOGRAPHY_API_KEY",
-            "OPENAIP_API_KEY"
+            "OPENTOPOGRAPHY_API_KEY"
           ],
           "precedence": "Legacy Pydantic environment/keystore settings snapshots; actual current-weather requests use the separate OpenWeather authority contract",
           "missingBehavior": "provider features fail or report unavailable",
@@ -579,8 +578,41 @@
               "path": "apps/flight-planner/backend/app/config.py",
               "contains": [
                 "load_from_keystore",
-                "OPENWEATHERMAP_API_KEY",
-                "OPENAIP_API_KEY"
+                "OPENWEATHERMAP_API_KEY"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "openaip-operation-authority",
+          "provider": "common-credential-loader",
+          "namespace": "flight-planner",
+          "keys": [
+            "OPENAIP_API_KEY"
+          ],
+          "precedence": "Current managed binding before raw Settings; only successful never-managed resolution permits raw explicit/environment/dotenv then legacy encrypted-store/environment compatibility. No startup keystore snapshot.",
+          "missingBehavior": "Managed absence/blank reports unconfigured and refuses collections before cache/license/transport; schema/bootstrap/provider errors refuse with fixed unavailable diagnostics. Isolated runs never consult normal authority.",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/flight-planner/backend/app/services/aviation_sources.py",
+              "contains": [
+                "def _openaip_credentials",
+                "use_cache=False",
+                "def openaip_configured"
+              ]
+            },
+            {
+              "path": "apps/flight-planner/backend/app/routers/aviation_data.py",
+              "contains": [
+                "unavailable(sources.openaip_configured)"
+              ]
+            },
+            {
+              "path": "apps/flight-planner/tests/test_openaip_authority.py",
+              "contains": [
+                "test_routes_rotate_revoke_and_reauthorize_cached_identity",
+                "test_never_managed_does_not_swallow_legacy_provider_failure"
               ]
             }
           ]

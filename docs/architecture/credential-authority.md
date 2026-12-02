@@ -195,3 +195,35 @@ remain process-start snapshots. A fresh process reads current central values;
 live session rekey, connection rebinding and operation-time OAuth refresh remain
 separate #672 work. No credential import/rotation or normal HTTP writer activation
 is part of this slice.
+
+
+## Planner OpenAIP operation authority
+
+Planner OpenAIP collection operations and source discovery resolve the current
+`OPENAIP_API_KEY` through the public common loader before license checks,
+provider transport or response-cache access. The service is literally
+`flight-planner`; conflicting application identity refuses. Isolated E2E mode
+reports unconfigured and refuses collection access before consulting normal
+credentials. Provider/bootstrap/schema errors produce fixed unavailable errors.
+A managed tombstone or empty value reports unconfigured and refuses collections;
+managed malformed values refuse. No environment or explicit Settings value can
+replace managed absence or failure.
+
+The Settings field retains only raw explicit/environment/dotenv compatibility;
+it is not populated from a startup keystore snapshot. Unenrolled explicit values
+remain compatible without requiring the loader. Otherwise, resolve the loader
+with its local value cache disabled once per invocation. Only never-managed
+results permit raw Settings precedence (including an explicit blank), followed
+by the permitted legacy encrypted-store/current-environment result. No current
+central credential is cached on Settings or the application client.
+
+Response entries retain fifteen-minute caching partitioned by a private digest
+of service, credential key, managed state and value. Every invocation rechecks
+authority, including warm hits. Same-value authorized revisions may reuse that
+value-identity entry; different values cannot. An admitted in-flight operation
+retains its captured key. Fixed origin, header-only credentials, license review,
+pagination, sanitization and no retry remain unchanged. Source discovery reports
+configuration only, without provider transport. Both operations publish their
+HTTP 503 detail schema in the existing planning OpenAPI document and inherited
+HTTP/MCP discovery. Other Planner readers and worker
+or process-start credential lifetimes remain outside this slice.

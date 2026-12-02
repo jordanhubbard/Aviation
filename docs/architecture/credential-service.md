@@ -59,3 +59,21 @@ wrong identity, replay, clock skew, tampering, response substitution, namespace
 isolation, CAS concurrency, encrypted persistence/restart and fail-closed recovery.
 Deployment SHALL prove every declared service can authenticate, real credentials
 stay private, and the public/bridge interfaces cannot connect to the store.
+
+
+## Credential interop qualification ownership
+
+CI resolves the pinned Clojure project's dependencies in a separate bounded setup
+step before timed interop, so package-manager failures remain visible. Both
+standalone Clojure probes receive explicit stdin EOF, retain their ninety-second
+deadline and existing real binding assertions, and do not retry. Each launcher
+and its inherited descendants belong to a private POSIX process session. Stop
+that owned group on completion/failure, with at most five seconds for cleanup
+after the work deadline; no running descendant may escape a timeout. A probe timeout
+reports only its fixed phase, captured-output lengths and whether an expected
+service JSON envelope was observed. It never echoes child stdout/stderr or the
+exception's command/value diagnostics. Failure still aborts qualification and
+runs the existing private server/container cleanup. Controlled timeout fixtures
+must prove diagnostic containment and preserved deadline/input ownership.
+These are test-process rules; normal service credentials, SDK protocol and
+provider/runtime behavior remain unchanged.
