@@ -26,6 +26,10 @@ entrypoints:
     path: litai.harness.mk
 acceptance_contracts: []
 source_dependencies: []
+specification_roots:
+  - component.md
+  - specs/spec.md
+  - specs/credential-interop.md
 ---
 # Legacy Project Pipeline Wrapper
 
@@ -306,3 +310,6 @@ revocation/error fences and never-managed compatibility described by the
 - **WHEN** current authority supplies a different valid key
 - **THEN** transport uses the new key in its header and a different cache identity
 - **AND** source discovery exposes only current configuration status
+
+Private credential interoperability qualification is specified in the
+[interop contract](specs/credential-interop.md).
