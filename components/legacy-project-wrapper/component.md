@@ -35,6 +35,7 @@ specification_roots:
   - specs/aviation-chat-context.md
   - specs/aviation-chat-history.md
   - specs/openclaw-transport.md
+  - specs/chat-panel-recovery.md
 ---
 # Legacy Project Pipeline Wrapper
 

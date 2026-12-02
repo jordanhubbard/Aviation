@@ -222,6 +222,36 @@
               ]
             }
           ]
+        },
+        {
+          "id": "chat-panel-page-state",
+          "medium": "browser-memory",
+          "location": "shared ChatPanel internal store in the loaded page, separate from server history",
+          "schema": "32 scopes/8MiB charged state; canonical proxy/exact user/app/default-aliased conversation; protected32768-unit drafts and uncertainty; visible20 turns/512KiB; active settlement reservations",
+          "migration": "not persistent; no disk or browser-storage migration",
+          "backup": "explicit selectable draft/uncertain copies; caller must save before clearing/reloading",
+          "rollback": "page reload loses local drafts and uncertainty; remote effects may remain uncertain",
+          "classification": "application-private-ephemeral-state",
+          "testOracle": "store and DOM controls, emitted public chat entry and separately qualified desktop/mobile rendering",
+          "evidence": [
+            {
+              "path": "packages/ui-framework/src/chat/state.ts",
+              "contains": [
+                "export function chatScope",
+                "export function createChatStore",
+                "const UNCERTAIN",
+                "expectedVersion !== e.view.version"
+              ]
+            },
+            {
+              "path": "packages/ui-framework/src/chat/ChatPanel.tsx",
+              "contains": [
+                "Restore uncertain message",
+                "Saved conversations in this app",
+                "reloading or closing the page loses them"
+              ]
+            }
+          ]
         }
       ],
       "credentials": [
@@ -263,7 +293,7 @@
       "gaps": [
         "Caller-supplied IDs do not authenticate ownership; bounded context publication uses the packaged async Python helper; original audit/native/runtime acceptance remains #642",
         "Bounded ephemeral history and per-tuple reservations implemented; original audit/native/owner and actual consumer/runtime acceptance remains #643",
-        "Bounded server-side SDK transport and consumed-field admission implemented; original audit/native/owner and actual consumer/provider acceptance remains #644; UI uncertainty remains #645",
+        "Bounded server-side SDK transport and consumed-field admission implemented; original audit/native/owner and actual consumer/provider acceptance remains #644; Protected page-lifetime UI recovery implemented; original browser/native/owner/consumer/provider acceptance remains #645",
         "Synthetic request/gateway/MCP tests do not admit real consumer/provider/runtime compatibility (#641)"
       ]
     },
