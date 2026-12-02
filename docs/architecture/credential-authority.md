@@ -71,8 +71,13 @@ Authority failures deny authorization and reveal no supplied or stored values.
 Missions' mounted simple-admin login uses this policy while preserving its
 independent email-admin path and existing database session semantics. Revoking a
 simple-login password prevents new simple logins; session revocation is a separate
-policy. Isolated test runs refuse administrator login before consulting a normal
-credential provider.
+policy. Isolated test runs refuse normal administrator login before consulting a normal
+credential provider. Their existing synthetic administrator flow is permitted
+only for valid signed traffic supplying `E2E Admin` and that run's ID, with the
+process database bound to the canonical isolated H2 path. It creates a disposable
+session in that run's database. Invalid signatures, fixture inputs or database
+bindings deny before session creation; this path never reads normal credentials
+or email accounts.
 
 Accident Tracker's mounted ingestion trigger requires the same authoritative
 administrator token used by its retained admin helper. Authentication precedes

@@ -129,3 +129,42 @@
            (reset! entered false)
            (is (= 403 (:status (wrapped (assoc-in request [:headers "x-aviation-test-signature"] (apply str (repeat 64 "0")))))))
            (is (false? @entered)))))))
+
+
+(deftest signed-fixture-login-requires-the-isolated-database
+  (let [run (str "e2e_" (apply str (repeat 32 "b")))
+        secret "synthetic-signing-key-for-isolated-admin-fixture"
+        now 1800000000000 expiry (+ now 60000)
+        directory (str "/tmp/aviation-e2e/" run)
+        isolated {:subname (str "file:" directory "/missions")}
+        mac (Mac/getInstance "HmacSHA256") sessions (atom [])]
+    (.init mac (SecretKeySpec. (.getBytes secret StandardCharsets/UTF_8) "HmacSHA256"))
+    (let [signature (.formatHex (HexFormat/of) (.doFinal mac (.getBytes (str "aviation-missions-app\n" run "\n" expiry) StandardCharsets/UTF_8)))
+          request {:headers {"x-aviation-test-run" run "x-aviation-test-expires" (str expiry)
+                             "x-aviation-test-signature" signature}
+                   :body {:admin_name "E2E Admin" :password run}}]
+      (with-redefs-fn {#'e2e/run-id run #'e2e/secret secret #'e2e/current-time-ms (constantly now)
+                       #'e2e/test-data-dir directory #'db/db-spec isolated
+                       #'credentials/environment (fn [_] (throw (AssertionError. "normal environment reached")))
+                       #'credentials/simple-admin-configuration (fn [] (throw (AssertionError. "normal provider reached")))
+                       #'admin-auth/authenticate-admin (fn [& _] (throw (AssertionError. "normal account reached")))
+                       #'db/create-admin-session! (fn [name]
+                                                   (is (= isolated db/db-spec))
+                                                   (swap! sessions conj name) "synthetic-isolated-session")}
+        #(let [wrapped (e2e/wrap-test-traffic handlers/admin-login)
+               result (wrapped request)]
+           (is (= 200 (:status result)))
+           (is (= "synthetic-isolated-session" (get-in result [:body :token])))
+           (is (= 403 (:status (wrapped (assoc-in request [:body :password] "incorrect")))))
+           (is (= 403 (:status (wrapped (assoc-in request [:body :admin_name] "normal-admin")))))
+           (is (= 403 (:status (wrapped (assoc request :headers {})))))
+           (with-redefs [db/db-spec {:subname "file:normal-must-not-be-used"}]
+             (is (= 403 (:status (wrapped request)))))
+           (with-redefs [e2e/test-data-dir nil]
+             (is (= 403 (:status (wrapped request)))))
+           (with-redefs [db/create-admin-session! (fn [_] (throw (Exception. "private-fixture-session-error")))]
+             (let [failed (wrapped request)]
+               (is (= 503 (:status failed)))
+               (is (= "Isolated administrator session unavailable" (get-in failed [:body :error])))
+               (is (not (.contains (pr-str failed) "private-fixture-session-error")))))
+           (is (= ["E2E Admin"] @sessions)))))))

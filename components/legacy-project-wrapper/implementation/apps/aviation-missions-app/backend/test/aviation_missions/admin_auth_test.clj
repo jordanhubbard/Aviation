@@ -1,14 +1,14 @@
 (ns aviation-missions.admin-auth-test
   (:require [clojure.test :refer :all]
+            [aviation-missions.test-storage :as fixture-storage]
             [aviation-missions.admin-auth :as admin-auth]
             [cheshire.core :as json]
             [clojure.java.io :as io]))
 
-(def test-admins-file "/tmp/test-admins-aviation.json")
 
 (defn setup-test-file []
   "Create a test admins.json file for testing"
-  (spit test-admins-file 
+  (spit (fixture-storage/file-path "admins.json")
         (json/generate-string 
           {:admins [{:name "Test Admin"
                     :email "test@example.com"
@@ -24,14 +24,13 @@
 
 (defn teardown-test-file []
   "Clean up test file"
-  (io/delete-file test-admins-file true))
+  (io/delete-file (fixture-storage/file-path "admins.json") true))
 
-(use-fixtures :each
+(use-fixtures :each fixture-storage/with-storage
   (fn [test-fn]
     (setup-test-file)
-    (with-redefs [admin-auth/admins-file-path test-admins-file]
-      (test-fn))
-    (teardown-test-file)))
+    (try (test-fn)
+         (finally (teardown-test-file)))))
 
 ;; ===== Password Hashing Tests =====
 

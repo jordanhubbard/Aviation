@@ -1,5 +1,6 @@
 (ns aviation-missions.core-test
   (:require [clojure.test :refer :all]
+            [aviation-missions.test-storage :as fixture-storage]
             [ring.mock.request :as mock]
             [cheshire.core :as json]
             [aviation-missions.core :refer [app]]
@@ -31,7 +32,7 @@
         ; Ignore errors on cleanup
         ))))
 
-(use-fixtures :each 
+(use-fixtures :each fixture-storage/with-storage
   (fn [test-fn]
     (setup-test-db)
     (with-redefs [db/db-spec test-db-spec

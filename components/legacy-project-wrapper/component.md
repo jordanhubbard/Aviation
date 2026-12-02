@@ -203,3 +203,24 @@ revision compare-and-swap. Metadata SHALL omit values and fabricated timestamps.
   or deletion, including when it has cached a legacy value
 - **THEN** it observes the current central value or managed absence
 - **AND** explicit run-owned E2E fixtures remain separate from the normal store
+
+
+### Requirement: Isolate Missions backend test storage
+
+Missions backend tests SHALL allocate disposable mission and administrator files
+independently for each fixture invocation. They SHALL NOT read or write deployed
+or checkout mission/administrator files and SHALL remove fixture-owned storage
+after successful or failed setup and tests. Production path selection SHALL
+remain unchanged. This fixture contract supports concurrent test processes;
+it does not authorize parallel namespaces using global redefinitions in one JVM.
+
+#### Scenario: Concurrent complete backend suites
+
+- **WHEN** two ordinary `lein test` processes run concurrently
+- **THEN** both complete suites pass without sharing mission or administrator files
+- **AND** deployment-path sentinels remain unchanged and fixture-owned directories are removed
+
+#### Scenario: Fixture failure cleanup
+
+- **WHEN** fixture setup or its test callback throws
+- **THEN** only that fixture's allocated directory is removed and all overridden paths are restored

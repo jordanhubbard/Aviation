@@ -474,7 +474,14 @@
   "Admin login - supports both email-based and simple username/password"
   [request]
   (if (e2e/enabled?)
-    (-> (response {:error "Admin login is unavailable in E2E runs"}) (status 403))
+    (if (and (e2e/valid-admin-fixture? request)
+             (some? e2e/test-data-dir)
+             (= (:subname db/db-spec) (str "file:" e2e/test-data-dir "/missions")))
+      (try
+        (response {:token (db/create-admin-session! "E2E Admin") :admin_name "E2E Admin"})
+        (catch Exception _
+          (-> (response {:error "Isolated administrator session unavailable"}) (status 503))))
+      (-> (response {:error "Admin login is unavailable in E2E runs"}) (status 403)))
     (try
       (let [body (:body request)
             admin-name (:admin_name body)
