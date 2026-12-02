@@ -1,19 +1,15 @@
 """
 Settings API router for the ForeFlight Dashboard backend.
 
-Provides GET /api/settings and POST /api/settings/secrets endpoints
-that power the ConfigPanel React component.
+Provides read-only configuration status. Credential changes remain disabled
+until the common authenticated settings adapter is integrated.
 """
 
 from __future__ import annotations
 
-import subprocess
-import sys
-from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
 
 router = APIRouter()
 
@@ -55,14 +51,6 @@ _SERVICE_DEFINITIONS: list[dict[str, Any]] = [
         "fields": [{"key": "REDIS_URL"}],
     },
 ]
-
-
-def _packages_root() -> Path:
-    for parent in Path(__file__).resolve().parents:
-        candidate = parent / "packages"
-        if candidate.exists():
-            return candidate
-    return Path("/packages")
 
 
 def _load_secrets_module():
@@ -108,82 +96,17 @@ def _build_services_response() -> list[dict[str, Any]]:
     return services
 
 
-# ---------------------------------------------------------------------------
-# Request / Response models
-# ---------------------------------------------------------------------------
-
-
-class SaveSecretRequest(BaseModel):
-    service: str
-    key: str
-    value: str
-
-
-class SaveSecretResponse(BaseModel):
-    success: bool
-    service: Optional[str] = None
-    key: Optional[str] = None
-    error: Optional[str] = None
-
-
-# ---------------------------------------------------------------------------
-# Endpoints
-# ---------------------------------------------------------------------------
-
-
 @router.get("/api/settings")
 def get_settings() -> dict[str, Any]:
-    """Return configuration status for all services used by this app."""
+    """Retain status compatibility and explicitly disable normal credential edits."""
     return {
         "app_id": APP_ID,
         "services": _build_services_response(),
+        "write_access": {"enabled": False, "requires_token": False},
     }
 
 
-@router.post("/api/settings/secrets", response_model=SaveSecretResponse)
-def save_secret(body: SaveSecretRequest) -> SaveSecretResponse:
-    """Store a secret value in the keystore. Never returns the secret value."""
-    # Validate that the requested service/key is known for this app.
-    known_service_ids = {svc["id"] for svc in _SERVICE_DEFINITIONS}
-    if body.service not in known_service_ids:
-        raise HTTPException(status_code=400, detail=f"Unknown service: {body.service}")
-
-    svc_def = next(s for s in _SERVICE_DEFINITIONS if s["id"] == body.service)
-    known_keys = {f["key"] for f in svc_def["fields"]}
-    if body.key not in known_keys:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unknown key '{body.key}' for service '{body.service}'",
-        )
-
-    if not body.value or body.value.strip() == "":
-        raise HTTPException(status_code=400, detail="Secret value must not be empty")
-
-    # Store via keystore CLI.
-    keystore_root = _packages_root().parent
-    try:
-        result = subprocess.run(
-            ["npm", "run", "keystore", "set", APP_ID, body.key, body.value],
-            cwd=str(keystore_root),
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=15,
-        )
-        if result.returncode != 0:
-            error_detail = (result.stderr or result.stdout or "keystore CLI error").strip()
-            return SaveSecretResponse(success=False, error=error_detail)
-    except subprocess.TimeoutExpired:
-        return SaveSecretResponse(success=False, error="Keystore operation timed out")
-    except Exception as exc:
-        return SaveSecretResponse(success=False, error=str(exc))
-
-    # Invalidate the in-process cache so subsequent reads reflect the new value.
-    _s, _ka = _load_secrets_module()
-    if _ka and _s is not None:
-        try:
-            _s.clear_cache()
-        except Exception:
-            pass
-
-    return SaveSecretResponse(success=True, service=body.service, key=body.key)
+@router.post("/api/settings/secrets")
+def save_secret() -> None:
+    """Refuse before body parsing or credential effects."""
+    raise HTTPException(status_code=503, detail="Settings changes are disabled")

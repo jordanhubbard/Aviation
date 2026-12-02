@@ -112,3 +112,53 @@ startup credentials requires a normal restart after initial configuration;
 existing reporter instances and manual feedback can observe newly configured
 tokens without reconstruction. Credential errors return generic unavailable
 results without exposing supplied/provider values or escaping into error hooks.
+
+## Credentialed OpenWeather response caches
+
+The Python OpenWeather adapter resolves the ordered logical group
+`OPENWEATHERMAP_API_KEY`, `OPENWEATHER_API_KEY` once per invocation, before any
+fresh or stale response-cache access. An enrolled caller uses its compiled client
+and validated expected service identity. A managed tombstone, empty/malformed
+value, denied access, malformed authority or store error prevents cache access and
+provider transport; conflicting explicit or environment credentials cannot revive
+it. Explicit credentials and the existing canonical/alias environment precedence
+remain compatible only for unenrolled or atomically never-managed authority.
+Signed isolated runs refuse before normal-client access or provider transport.
+
+Cache entries are partitioned by a nonpublic digest of credential namespace,
+selected key/revision and value (or permitted legacy identity); raw credentials
+never appear in cache keys. Recheck authority on every invocation, including warm
+cache hits. Five-minute caching and stale fallback remain permitted only within
+the same currently authorized identity after a provider refresh failure. Rotation
+cannot reuse another identity's cached/stale response. The fixed OpenWeather URL,
+imperial provider fields, twenty-second request and no retry remain unchanged.
+Credential/transport failures expose only generic errors, without credential values,
+request URLs or private exception context.
+An already admitted in-flight request retains its credential snapshot; revocation
+controls subsequent invocations rather than cancelling an outbound request.
+
+Flight Planner's compatibility adapter supplies its literal `flight-planner`
+identity for its actual weather route. Acceptance exercises this application
+composition and the native-client boundary with disposable records and mocked
+HTTP, including rotation and revocation after warming the cache. Uncredentialed
+Open-Meteo/METAR behavior, normalization, other Planner providers/settings and
+Foreflight library/CSV paths are outside this delivery slice.
+
+## Legacy HTTP credential writes during migration
+
+Normal Planner, Foreflight and FlightSchool settings are explicitly read-only until the common authenticated
+settings adapter and its field compatibility are admitted. Each GET retains its current
+status shape and declares `write_access.enabled=false` and `requires_token=false`,
+which the existing shared panel uses to disable edits. POST refuses every payload
+with fixed HTTP503 before body validation, subprocess execution or credential-store mutation;
+no supplied value is passed in process arguments or echoed in an error. Environment
+flags and arbitrary Bearer headers cannot silently enable this legacy route.
+
+This bounded #682 repair removes the three unauthenticated legacy writers. The old
+CLI targets legacy storage, not native-client bindings; successful hosted mutation
+has not been established. It does not
+activate a new operator token or central mutation endpoint. The existing signed
+Planner isolation middleware and the common SDK's separately qualified isolated
+settings adapter retain their boundaries. Planner currently mounts no separate
+settings-write fixture flow. The complete authenticated/CAS settings migration and
+current status/provider resolution remain tracked under #672.
