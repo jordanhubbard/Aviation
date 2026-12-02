@@ -163,9 +163,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
+        id: public_maven
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
+          cache-jdk: false
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-dependency-path: |
+            components/legacy-project-wrapper/implementation/packages/shared-sdk/clojure/project.clj
+            .github/workflows/sdk-ci.yml
+          cache-path: |
+            ~/.m2/repository
+            !~/.m2/repository/**/*.lastUpdated
+      - name: Report public Maven dependency cache
+        env:
+          SDK_MAVEN_CACHE_HIT: ${{ steps.public_maven.outputs.cache-hit }}
+          SDK_MAVEN_CACHE_KEY: ${{ steps.public_maven.outputs.cache-primary-key }}
+        run: |
+          python3 - <<'PYCODE'
+          import json,os
+          print(json.dumps({'scope':'public-maven-dependencies','cacheHit':os.environ['SDK_MAVEN_CACHE_HIT'],'cacheKey':os.environ['SDK_MAVEN_CACHE_KEY']}))
+          PYCODE
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -193,6 +212,14 @@ jobs:
           with open(os.environ['GITHUB_PATH'],'a') as f:f.write(str(root/'bin')+'\n')
           PYCODE
 
+      - name: Resolve pinned JVM dependencies
+        working-directory: components/legacy-project-wrapper/implementation/packages/shared-sdk/clojure
+        timeout-minutes: 3
+        run: lein deps </dev/null
+      - name: Verify pinned JVM dependency reuse offline
+        working-directory: components/legacy-project-wrapper/implementation/packages/shared-sdk/clojure
+        timeout-minutes: 1
+        run: lein -o deps </dev/null
       - name: Test shared JVM policy and actual broker RPC
         working-directory: components/legacy-project-wrapper/implementation/packages/shared-sdk/clojure
         env:
@@ -233,9 +260,28 @@ jobs:
         with:
           python-version: '3.11'
       - uses: actions/setup-java@v6
+        id: public_maven
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
+          cache-jdk: false
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-dependency-path: |
+            components/legacy-project-wrapper/implementation/packages/shared-sdk/clojure/project.clj
+            .github/workflows/sdk-ci.yml
+          cache-path: |
+            ~/.m2/repository
+            !~/.m2/repository/**/*.lastUpdated
+      - name: Report public Maven dependency cache
+        env:
+          SDK_MAVEN_CACHE_HIT: ${{ steps.public_maven.outputs.cache-hit }}
+          SDK_MAVEN_CACHE_KEY: ${{ steps.public_maven.outputs.cache-primary-key }}
+        run: |
+          python3 - <<'PYCODE'
+          import json,os
+          print(json.dumps({'scope':'public-maven-dependencies','cacheHit':os.environ['SDK_MAVEN_CACHE_HIT'],'cacheKey':os.environ['SDK_MAVEN_CACHE_KEY']}))
+          PYCODE
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: components/legacy-project-wrapper/implementation/package.json
@@ -263,6 +309,10 @@ jobs:
         working-directory: components/legacy-project-wrapper/implementation/packages/shared-sdk/clojure
         timeout-minutes: 3
         run: lein deps </dev/null
+      - name: Verify pinned credential dependency reuse offline
+        working-directory: components/legacy-project-wrapper/implementation/packages/shared-sdk/clojure
+        timeout-minutes: 1
+        run: lein -o deps </dev/null
       - name: Verify encrypted state, auth, replay, namespace and concurrency controls
         env:
           CGO_ENABLED: '1'

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reuse public Maven dependencies across SDK Java jobs, exclude failed-download markers, and verify offline reuse before actual qualification without caching private builds or relaxing probes (#693).
+
 - Analyzer: resolve current provider credentials through the common local SDK, preserve per-completion configuration and refuse revocation/isolation errors with discoverable HTTP/MCP contracts (#672).
 
 - Align retained agent credential instructions with the common local store, private identity builds, current authority and required same-PR API registration (#672).
