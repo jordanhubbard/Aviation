@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Bounded stdin/stdout protocol for SDK consumers without npm or ts-node. */
 import * as path from 'node:path';
-import { SecureKeyStore } from './keystore';
+import { SecretLoader } from './loader';
 
 const requestSchema = 'aviation/keystore-request@1';
 const responseSchema = 'aviation/keystore-response@1';
@@ -18,24 +18,25 @@ async function main(): Promise<void> {
   }
   const request = JSON.parse(input);
   if (!request || Array.isArray(request) || request.schema !== requestSchema
-    || !['get', 'set', 'delete', 'keys', 'entries'].includes(request.operation)) throw new Error('Invalid request');
+    || !['get', 'set', 'delete', 'keys', 'entries', 'resolve'].includes(request.operation)) throw new Error('Invalid request');
   const operation: string = request.operation;
   if (operation !== 'entries' && !validIdentifier(request.service)) throw new Error('Invalid request');
-  if (['get', 'set', 'delete'].includes(operation) && !validIdentifier(request.key)) throw new Error('Invalid request');
+  if (['get', 'set', 'delete', 'resolve'].includes(operation) && !validIdentifier(request.key)) throw new Error('Invalid request');
   if (operation === 'set' && (typeof request.value !== 'string' || !request.value.length
     || Buffer.byteLength(request.value, 'utf8') > 16384)) throw new Error('Invalid request');
-  const store = new SecureKeyStore({
-    storePath: process.env.KEYSTORE_PATH || path.join(process.cwd(), '.keystore'),
-    testRunId: process.env.AVIATION_E2E_RUN_ID,
-  });
-  store.assertReadable();
+  const service = request.service ?? process.env.AVIATION_APP_ID ?? (operation === 'entries' ? 'keystore' : undefined);
+  if (!validIdentifier(service)) throw new Error('Invalid request');
+  if (process.env.AVIATION_E2E_RUN_ID !== undefined && !process.env.KEYSTORE_PATH) throw new Error('Explicit isolated store required');
+  const loader = new SecretLoader({ serviceName: service, fallbackToEnv: false,
+    keystorePath: process.env.KEYSTORE_PATH || path.join(process.cwd(), '.keystore') });
   let data: object;
   switch (operation) {
-    case 'get': data = { value: store.getSecret(request.service, request.key) ?? null }; break;
-    case 'set': store.setSecret(request.service, request.key, request.value); data = {}; break;
-    case 'delete': data = { deleted: store.deleteSecret(request.service, request.key) }; break;
-    case 'keys': data = { keys: store.listKeys(request.service).sort() }; break;
-    default: data = { entries: store.listEntries() };
+    case 'resolve': data = loader.resolve(request.key, request.aliases ?? []); break;
+    case 'get': data = { value: loader.get(request.key) ?? null }; break;
+    case 'set': loader.set(request.key, request.value); data = {}; break;
+    case 'delete': data = { deleted: loader.delete(request.key) }; break;
+    case 'keys': data = { keys: loader.listKeys() }; break;
+    default: data = { entries: loader.entries() };
   }
   process.stdout.write(JSON.stringify({ schema: responseSchema, ok: true, operation, data }) + '\n');
 }

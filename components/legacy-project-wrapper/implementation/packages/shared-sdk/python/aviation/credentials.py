@@ -1,5 +1,6 @@
 """Backend-only binding to an operator-compiled, service-scoped credential client."""
 import json
+import re
 import os
 from pathlib import Path
 import selectors
@@ -14,9 +15,9 @@ class CredentialError(RuntimeError):
 class CredentialStoreClient:
     def __init__(self, executable=None, endpoint=None, socket=None, expected_service=None):
         self.expected_service=expected_service
-        self.executable=executable or os.environ.get('AVIATION_CREDENTIAL_CLIENT')
-        self.endpoint=endpoint or os.environ.get('AVIATION_CREDENTIAL_ENDPOINT','')
-        self.socket=socket or os.environ.get('AVIATION_CREDENTIAL_SOCKET','')
+        self.executable=os.environ.get('AVIATION_CREDENTIAL_CLIENT') if executable is None else executable
+        self.endpoint=os.environ.get('AVIATION_CREDENTIAL_ENDPOINT','') if endpoint is None else endpoint
+        self.socket=os.environ.get('AVIATION_CREDENTIAL_SOCKET','') if socket is None else socket
 
     def request(self, request):
         path=Path(self.executable or '')
@@ -75,9 +76,28 @@ class CredentialStoreClient:
         if not isinstance(value,str) or not value:raise CredentialError('Invalid credential identity.')
         return value
     def get(self,key):return self.request({'operation':'get','key':key})
+    def resolve(self,keys):
+        if (not isinstance(keys,(list,tuple)) or not 1<=len(keys)<=17
+                or any(not isinstance(key,str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}',key) is None for key in keys)):
+            raise CredentialError('Invalid credential alias group.')
+        record=self.request({'operation':'resolve','keys':list(keys)})
+        if ((record['revision']>0 and record.get('key') not in keys)
+                or (record['revision']==0 and 'key' in record)):
+            raise CredentialError('Invalid credential selection.')
+        return record
     def put(self,key,value,expected_revision):return self.request({'operation':'put','key':key,'value':value,'expectedRevision':expected_revision})
     def delete(self,key,expected_revision):return self.request({'operation':'delete','key':key,'expectedRevision':expected_revision})
     def keys(self):return self.request({'operation':'keys'}).get('keys',[])
+    def entries(self):
+        entries=self.request({'operation':'entries'}).get('entries')
+        if (not isinstance(entries,list) or len(entries)>512
+                or any(not isinstance(entry,dict) or not isinstance(entry.get('key'),str)
+                    or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}',entry['key']) is None
+                    or type(entry.get('found')) is not bool or type(entry.get('revision')) is not int
+                    or not 1<=entry['revision']<=9007199254740991 or 'value' in entry for entry in entries)
+                or len({entry['key'] for entry in entries})!=len(entries)):
+            raise CredentialError('Invalid credential metadata.')
+        return entries
     def get_secret(self,key):
         record=self.get(key)
         if not record['found']:return None

@@ -12,6 +12,7 @@ export interface SecureKeyStoreConfig {
   storePath?: string;
   encryptionKey?: string;
   testRunId?: string;
+  environment?: Readonly<Record<string, string | undefined>>;
 }
 
 export interface SecretEntry {
@@ -43,7 +44,7 @@ export class SecureKeyStore {
     
     // In production, this should come from a secure source like environment variables
     // or a hardware security module (HSM)
-    const key = config.encryptionKey || process.env.KEYSTORE_ENCRYPTION_KEY || 'default-key-change-in-production';
+    const key = config.encryptionKey || (config.environment ?? process.env).KEYSTORE_ENCRYPTION_KEY || 'default-key-change-in-production';
     
     // Use a unique salt per installation for better security
     // In production, consider storing this salt separately or deriving from system ID

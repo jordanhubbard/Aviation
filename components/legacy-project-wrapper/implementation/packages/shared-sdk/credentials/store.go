@@ -154,6 +154,31 @@ func (s *Store) Get(namespace, key string) Record {
 	r := s.state.Namespaces[namespace][key]
 	return Record{Found: r.Revision > 0 && !r.Deleted, Value: append(json.RawMessage(nil), r.Value...), Revision: r.Revision}
 }
+
+// Resolve selects the first managed alias, including a tombstone, in one snapshot.
+func (s *Store) Resolve(namespace string, keys []string) Record {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, key := range keys {
+		r := s.state.Namespaces[namespace][key]
+		if r.Revision > 0 {
+			return Record{Key: key, Found: !r.Deleted, Value: append(json.RawMessage(nil), r.Value...), Revision: r.Revision}
+		}
+	}
+	return Record{}
+}
+
+// Entries exposes managed-key revisions, including tombstones, without values.
+func (s *Store) Entries(namespace string) []Metadata {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	entries := []Metadata{}
+	for key, record := range s.state.Namespaces[namespace] {
+		entries = append(entries, Metadata{Key: key, Found: !record.Deleted, Revision: record.Revision})
+	}
+	sort.Slice(entries, func(i, j int) bool { return entries[i].Key < entries[j].Key })
+	return entries
+}
 func (s *Store) Keys(namespace string) []string {
 	s.mu.RLock()
 	defer s.mu.RUnlock()

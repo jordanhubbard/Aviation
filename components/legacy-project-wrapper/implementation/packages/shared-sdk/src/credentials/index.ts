@@ -3,9 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { lstatSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 const identifier = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$/;
-export interface CredentialRecord<T = unknown> { found: boolean; revision: number; value?: T }
-export interface CredentialReply<T = unknown> extends CredentialRecord<T> { service?: string; keys?: string[] }
-export interface CredentialRequest { operation: 'check-in' | 'get' | 'put' | 'delete' | 'keys'; namespace?: string; key?: string; value?: unknown; expectedRevision?: number }
+export interface CredentialRecord<T = unknown> { key?: string; found: boolean; revision: number; value?: T }
+export interface CredentialMetadata { key: string; found: boolean; revision: number }
+export interface CredentialReply<T = unknown> extends CredentialRecord<T> { service?: string; keys?: string[]; entries?: CredentialMetadata[] }
+export interface CredentialRequest { operation: 'check-in' | 'get' | 'put' | 'delete' | 'keys' | 'resolve' | 'entries'; keys?: string[]; namespace?: string; key?: string; value?: unknown; expectedRevision?: number }
 export class CredentialStoreClient {
   constructor(private config: { executable?: string; endpoint?: string; socket?: string; expectedService?: string } = {}) {}
   request<T = unknown>(request: CredentialRequest): CredentialReply<T> {
@@ -34,8 +35,24 @@ export class CredentialStoreClient {
   }
   checkIn(): string { const value = this.request({ operation: 'check-in' }).service; if (!value || !identifier.test(value)) throw new Error('Invalid credential identity.'); return value; }
   get<T = unknown>(key: string): CredentialRecord<T> { return this.request<T>({ operation: 'get', key }); }
+  resolve<T = unknown>(keys: string[]): CredentialRecord<T> {
+    if (!Array.isArray(keys) || keys.length < 1 || keys.length > 17
+      || keys.some(key => typeof key !== 'string' || !identifier.test(key))) throw new Error('Invalid credential alias group.');
+    const record = this.request<T>({ operation: 'resolve', keys });
+    if ((record.revision > 0 && (!record.key || !keys.includes(record.key)))
+      || (record.revision === 0 && record.key !== undefined)) throw new Error('Invalid credential selection.');
+    return record;
+  }
   put<T>(key: string, value: T, expectedRevision: number): CredentialRecord<T> { return this.request<T>({ operation: 'put', key, value, expectedRevision }); }
   delete(key: string, expectedRevision: number): CredentialRecord { return this.request({ operation: 'delete', key, expectedRevision }); }
   keys(): string[] { return this.request({ operation: 'keys' }).keys ?? []; }
+  entries(): CredentialMetadata[] {
+    const entries = this.request({ operation: 'entries' }).entries;
+    if (!Array.isArray(entries) || entries.length > 512 || entries.some(entry => !entry
+      || typeof entry.key !== 'string' || !identifier.test(entry.key) || typeof entry.found !== 'boolean'
+      || !Number.isSafeInteger(entry.revision) || entry.revision < 1 || Object.prototype.hasOwnProperty.call(entry, 'value'))
+      || new Set(entries.map(entry => entry.key)).size !== entries.length) throw new Error('Invalid credential metadata.');
+    return entries;
+  }
   getSecret(key: string): string | undefined { const record = this.get(key); if (!record.found) return undefined; if (typeof record.value !== 'string') throw new Error('Credential value must be a string.'); return record.value; }
 }

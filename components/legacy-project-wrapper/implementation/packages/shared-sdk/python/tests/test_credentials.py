@@ -1,4 +1,5 @@
 import os
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -21,5 +22,18 @@ class CredentialsTest(unittest.TestCase):
                 self.assertNotIn('fixture-private-value',str(error.exception))
             helper=self.helper(temp,'print(1)',0o777)
             with self.assertRaises(CredentialError):CredentialStoreClient(helper).get('TOKEN')
+
+    def test_atomic_alias_selection_metadata(self):
+        cases=[{'found':False,'revision':1}, {'found':False,'revision':1,'key':'FOREIGN'},
+               {'found':False,'revision':0,'key':'TOKEN'}, {'found':False,'revision':1,'key':'TOKEN'}]
+        with tempfile.TemporaryDirectory() as temp:
+            for data in cases:
+                reply=json.dumps({'schema':'aviation/credential-response@1','data':data})
+                helper=self.helper(temp,'print('+repr(reply)+')')
+                client=CredentialStoreClient(helper)
+                if data.get('key')=='TOKEN' and data['revision']==1:
+                    self.assertEqual(client.resolve(['TOKEN','ALIAS']),data)
+                else:
+                    with self.assertRaises(CredentialError):client.resolve(['TOKEN','ALIAS'])
 
 if __name__=='__main__':unittest.main()
