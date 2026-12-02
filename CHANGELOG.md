@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align retained agent credential instructions with the common local store, private identity builds, current authority and required same-PR API registration (#672).
+
 - ChatPanel: protect scoped drafts and uncertain sends across page remounts, bound local state and transport, and require explicit recovery without replay or stale-response mixing (#645).
 
 - OpenClaw SDK: bound streamed replies and active sends, validate consumed fields, refuse credentialed redirects, and preserve uncertain capacity through cancellation settlement without exposing provider diagnostics (#644).
