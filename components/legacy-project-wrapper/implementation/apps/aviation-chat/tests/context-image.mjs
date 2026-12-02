@@ -86,7 +86,7 @@ try {
   assert.equal(retained.headers['access-control-expose-headers'], 'X-Aviation-History-Policy,X-Aviation-History-State');
   assert.deepEqual(calls.at(-1).messages.slice(-3).map(turn => turn.content), ['Synthetic context check', 'Synthetic fixture reply', 'Synthetic context check']);
   nextReply = { invalid: true };
-  assert.deepEqual(await request('fixture-invalid'), { status: 502, body: { error: 'Invalid chat response' } });
+  assert.deepEqual(await request('fixture-invalid'), { status: 500, body: { error: 'Chat request failed' } });
   const validAfterInvalid = await request('fixture-invalid', true);
   assert.equal(validAfterInvalid.status, 200); assert.equal(validAfterInvalid.headers['x-aviation-history-state'], 'empty');
   // Five retained scopes exist; fill the remaining123 using bounded sequential requests.

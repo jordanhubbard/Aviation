@@ -472,3 +472,80 @@ it('643 actual gateway HTTP/MCP preserve history headers, busy, invalid reply an
   expect(await e.http(capacityBody)).toEqual(capacity); expect(await e.mcp(capacityBody)).toEqual(capacity);
   expect(f.send).toHaveBeenCalledTimes(calls);
 }, 15000);
+
+async function withGateway(handler: (req: any, res: any) => void, action: () => Promise<void>, timeoutMs = 30000) {
+  const gateway = createServer(handler); gateway.listen(0, '127.0.0.1'); await once(gateway, 'listening');
+  try {
+    const sdk = await vi.importActual<typeof import('@aviation/shared-sdk')>('@aviation/shared-sdk');
+    const baseUrl = `http://127.0.0.1:${(gateway.address() as { port: number }).port}`;
+    f.client.mockImplementation(config => sdk.createOpenClawClient({ ...config, baseUrl, timeoutMs }));
+    await action();
+  } finally { gateway.closeAllConnections(); await new Promise<void>(resolve => gateway.close(() => resolve())); }
+}
+const wireReply = () => ({ choices: [{ message: { content: 'Wire reply', role: 'assistant' }, finish_reason: 'stop' }], model: 'wire-fixture' });
+it('644 HTTP: actual emitted SDK and memory compose through an owned native-fetch gateway', async () => {
+  await start(); const memory = await actualMemory(); let calls = 0;
+  await withGateway((req, res) => { calls++; expect(req.url).toBe('/v1/chat/completions');
+    expect(req.headers.authorization).toBe('Bearer SYNTHETIC_FIXTURE_KEY');
+    res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(wireReply()));
+  }, async () => {
+    const r = await post(valid()); expect(r.status).toBe(200); expect(JSON.parse(r.text)).toEqual({ content: 'Wire reply', model: 'wire-fixture', finishReason: 'stop' });
+    expect(memory.getHistory(valid().userId, valid().appId).map(t => t.content)).toEqual([valid().message, 'Wire reply']);
+  }); expect(calls).toBe(1);
+});
+for (const data of [{}, { ...wireReply(), model: { private: 'SYNTHETIC_PRIVATE_METADATA' } },
+  { ...wireReply(), ignored: 'SYNTHETIC_PRIVATE_'.repeat(20000) }]) it('644 HTTP: actual SDK refuses malformed/oversized wire data without publishing history', async () => {
+  await start(); const memory = await actualMemory(); memory.appendTurn(valid().userId, valid().appId, 'assistant', 'prior'); let calls = 0;
+  await withGateway((_req, res) => { calls++; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(data)); }, async () => {
+    const r = await post(valid()); expect(r.status).toBe(500); expect(JSON.parse(r.text)).toEqual({ error: 'Chat request failed' });
+    expect(console.error).toHaveBeenCalledWith('Aviation chat request failed');
+    expect(memory.getHistory(valid().userId, valid().appId)).toEqual([{ role: 'assistant', content: 'prior' }]);
+  }); expect(calls).toBe(1);
+});
+it('644 HTTP: native fetch refuses redirect without following the credentialed target', async () => {
+  await start(); const memory = await actualMemory(); let calls = 0, redirected = 0;
+  await withGateway((req, res) => { calls++;
+    if (req.url === '/redirect-target') { redirected++; res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(wireReply())); }
+    else { res.writeHead(302, { location: '/redirect-target' }); res.end('SYNTHETIC_PRIVATE_REDIRECT'); }
+  }, async () => { expect((await post(valid())).status).toBe(500); expect(memory.getHistory(valid().userId, valid().appId)).toEqual([]); });
+  expect(calls).toBe(1); expect(redirected).toBe(0);
+});
+it('644 HTTP: native upstream error body stays outside fixed caller/diagnostic responses', async () => {
+  await start(); const memory = await actualMemory(); let calls = 0;
+  await withGateway((_req, res) => { calls++; res.writeHead(503); res.end('SYNTHETIC_PRIVATE_PROVIDER_DETAIL'); }, async () => {
+    const r = await post(valid()); expect(r.status).toBe(500); expect(JSON.parse(r.text)).toEqual({ error: 'Chat request failed' });
+    expect(console.error).toHaveBeenCalledWith('Aviation chat request failed'); expect(memory.getHistory(valid().userId, valid().appId)).toEqual([]);
+  }); expect(calls).toBe(1);
+});
+for (const stall of ['headers', 'body']) it('644 HTTP: native deadline cancellation settles an owned stalled ' + stall + ' transport without committing/replaying', async () => {
+  await start(); const memory = await actualMemory(); memory.appendTurn(valid().userId, valid().appId, 'assistant', 'prior'); let calls = 0;
+  const closed = deferred<void>();
+  await withGateway((_req, res) => { calls++; res.once('close', () => closed.resolve());
+    if (stall === 'body') { res.setHeader('content-type', 'application/json'); res.write('{'); }
+  }, async () => {
+    expect((await post(valid())).status).toBe(500); await closed.promise;
+    expect(memory.getHistory(valid().userId, valid().appId)).toEqual([{ role: 'assistant', content: 'prior' }]);
+  }, 50); expect(calls).toBe(1);
+});
+
+it('644 actual emitted SDK replies and refusals preserve direct HTTP/gateway/MCP contracts', async () => {
+  await start(); const memory = await actualMemory(); const e = await edge();
+  let invalid = false, calls = 0;
+  await withGateway((_req, res) => { calls++; res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify(invalid ? { ...wireReply(), model: { private: 'SYNTHETIC_PRIVATE_METADATA' } } : wireReply()));
+  }, async () => {
+    const body = JSON.stringify(valid()), reply = { content: 'Wire reply', model: 'wire-fixture', finishReason: 'stop' };
+    const direct = await post(valid()); expect(direct.status).toBe(200); expect(JSON.parse(direct.text)).toEqual(reply);
+    expect(await e.http(body)).toEqual({ status: 200, value: reply });
+    expect(await e.mcp(body)).toEqual({ status: 200, value: reply });
+    const prior = memory.getHistory(valid().userId, valid().appId); expect(prior).toHaveLength(6);
+    invalid = true;
+    const refused = await post(valid()), expected = { status: 500, value: { error: 'Chat request failed' } };
+    expect({ status: refused.status, value: JSON.parse(refused.text) }).toEqual(expected);
+    expect(await e.http(body)).toEqual(expected); expect(await e.mcp(body)).toEqual(expected);
+    expect(memory.getHistory(valid().userId, valid().appId)).toEqual(prior);
+    expect(console.error).toHaveBeenCalledTimes(3);
+    for (const args of vi.mocked(console.error).mock.calls) expect(args).toEqual(['Aviation chat request failed']);
+  });
+  expect(calls).toBe(6);
+}, 15000);

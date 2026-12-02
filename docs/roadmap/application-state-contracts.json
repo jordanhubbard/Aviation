@@ -201,6 +201,27 @@
               ]
             }
           ]
+        },
+        {
+          "id": "openclaw-active-transports",
+          "medium": "memory",
+          "location": "loaded server-side SDK module; shared across client instances",
+          "schema": "at most32 active sends; no queue;30-second cancellation request,256KiB decoded response buffer and8192 reads; uncertain fetch/read/cancel holds capacity until settlement",
+          "migration": "not applicable",
+          "backup": "not applicable",
+          "rollback": "restart clears local reservations; remote side effects may remain uncertain",
+          "classification": "application-private-ephemeral-state",
+          "testOracle": "SDK schema/stream/deadline/capacity controls, actual emitted SDK/native-fetch Chat composition and isolated production image",
+          "evidence": [
+            {
+              "path": "packages/shared-sdk/src/openclaw/client.ts",
+              "contains": [
+                "let active = 0",
+                "redirect: 'error'",
+                "await reader?.cancel()"
+              ]
+            }
+          ]
         }
       ],
       "credentials": [
@@ -242,7 +263,7 @@
       "gaps": [
         "Caller-supplied IDs do not authenticate ownership; bounded context publication uses the packaged async Python helper; original audit/native/runtime acceptance remains #642",
         "Bounded ephemeral history and per-tuple reservations implemented; original audit/native/owner and actual consumer/runtime acceptance remains #643",
-        "Provider response schema and SDK transport admission remain #644; UI uncertainty remains #645",
+        "Bounded server-side SDK transport and consumed-field admission implemented; original audit/native/owner and actual consumer/provider acceptance remains #644; UI uncertainty remains #645",
         "Synthetic request/gateway/MCP tests do not admit real consumer/provider/runtime compatibility (#641)"
       ]
     },
