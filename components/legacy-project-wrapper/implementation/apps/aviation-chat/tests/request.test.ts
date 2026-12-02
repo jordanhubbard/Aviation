@@ -1,3 +1,6 @@
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createServer, request, type Server } from 'node:http';
 import { once } from 'node:events';
@@ -128,9 +131,9 @@ it('thrown values are never coerced and dependencies are never retried', async (
 });
 it('context failure has fixed errors before gateway and append', async () => {
   await start(); f.context.mockImplementationOnce(() => { throw Error('SYNTHETIC_PRIVATE_CONTEXT_PATH'); });
-  const r = await post(valid()); expect(JSON.parse(r.text)).toEqual({ error: 'Chat request failed' });
-  expect(console.error).toHaveBeenCalledWith('Aviation chat request failed');
-  expect(f.client).not.toHaveBeenCalled(); expect(f.append).not.toHaveBeenCalled();
+  const r = await post(valid()); expect(r.status).toBe(500); expect(JSON.parse(r.text)).toEqual({ error: 'App context unavailable' });
+  expect(console.error).toHaveBeenCalledWith('Aviation chat context unavailable');
+  expect(f.history).not.toHaveBeenCalled(); expect(f.client).not.toHaveBeenCalled(); expect(f.append).not.toHaveBeenCalled();
 });
 it('actual signed isolation gates remain mandatory and valid synthetic requests avoid dependencies', async () => {
   const run = createE2ERunId(), secret = 'SYNTHETIC_ONLY_'.repeat(3); await start({ run, secret });
@@ -320,3 +323,28 @@ it('actual gateway and MCP retain signed isolation access failures and synthetic
   }
   noEffects();
 }, 15000);
+
+it('642 actual helper forwards only admitted inert context before a synthetic reply',async()=>{
+ const base=fs.mkdtempSync(path.join(os.tmpdir(),'chat-642-http-')),root=path.join(base,'apps');
+ try{
+  fs.mkdirSync(path.join(root,'fixture-app'),{recursive:true});const text='SYNTHETIC_INERT_CONTEXT\nthrow new Error("NEVER_EXECUTE_CONTEXT");';
+  fs.writeFileSync(path.join(root,'fixture-app','CLAUDE.md'),text);vi.stubEnv('APPS_ROOT',root);await start();
+  const actual=await vi.importActual<typeof import('../src/context')>('../src/context');f.context.mockImplementation(actual.loadAppContext);
+  const response=await post(valid());expect(response.status).toBe(200);expect(f.send).toHaveBeenCalledTimes(1);
+  expect(f.send.mock.calls[0][0].appContextPrefix).toBe(text);
+ }finally{fs.rmSync(base,{recursive:true,force:true});}
+});
+it('642 actual unsafe context refuses before history and gateway over direct HTTP and MCP',async()=>{
+ const base=fs.mkdtempSync(path.join(os.tmpdir(),'chat-642-http-')),root=path.join(base,'apps');
+ try{
+  fs.mkdirSync(path.join(root,'fixture-app'),{recursive:true});const outside=path.join(base,'outside');fs.writeFileSync(outside,'SYNTHETIC_PRIVATE_OUTSIDE');
+  fs.symlinkSync(outside,path.join(root,'fixture-app','CLAUDE.md'));vi.stubEnv('APPS_ROOT',root);await start();
+  const actual=await vi.importActual<typeof import('../src/context')>('../src/context');f.context.mockImplementation(actual.loadAppContext);
+  const e=await edge();const direct=await post(valid()),expected={error:'App context unavailable'};
+  expect(direct.status).toBe(500);expect(JSON.parse(direct.text)).toEqual(expected);
+  expect(await e.http(JSON.stringify(valid()))).toEqual({status:500,value:expected});
+  expect(await e.mcp(JSON.stringify(valid()))).toEqual({status:500,value:expected});
+  expect(f.history).not.toHaveBeenCalled();expect(f.client).not.toHaveBeenCalled();expect(f.append).not.toHaveBeenCalled();
+  expect(console.error).toHaveBeenCalledTimes(3);expect(console.error).toHaveBeenCalledWith('Aviation chat context unavailable');
+ }finally{fs.rmSync(base,{recursive:true,force:true});}
+},15000);

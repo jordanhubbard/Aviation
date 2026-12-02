@@ -27,7 +27,7 @@ export const chatOpenAPI = {
         '403': { ...error, description: 'Invalid or rejected isolated-run credentials/route.' },
         '413': { ...error, description: 'Decoded JSON body exceeds 100 KiB.' },
         '415': { ...error, description: 'Unsupported JSON charset or content encoding.' },
-        '500': { ...error, description: 'Chat request failed; diagnostic values are not returned or inspected.' },
+        '500': { ...error, description: 'Fixed App context unavailable or Chat request failed JSON; diagnostic values are not returned or inspected.' },
         '503': { ...error, description: 'The configured gateway credential is unavailable.' },
       },
     } },

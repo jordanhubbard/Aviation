@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:a79d4663aa0b2c965fb833df817dee76c5e7ce93ecc998a376f1f1835fb3692a -->
+<!-- literate-ai:authority-reviewed sha256:129fb0fd74d14f34da5f6d2cf08eb13863a40bc0672c2c99b8d077c288d9fc28 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -146,3 +146,15 @@ credential IPC. An owned synthetic FastAPI/Meta gateway fixture checks identical
 direct HTTP, gateway HTTP and MCP auth/error behavior plus shared schema/resource/
 describe discovery. These controls do not admit real vendor access, pilot
 account actions, production approval or operational filing.
+
+
+Chat context selection is owned by
+`components/legacy-project-wrapper/specs/aviation-chat-context.md`. The visible
+packaged Python helper and async Node adapter bound and confine inert context
+reads; fixed context refusal precedes history/provider effects and remains in
+common operation discovery. Packaged controls, disposable-file races and actual
+HTTP/MCP composition establish the retained boundary; production-image checks
+use isolated synthetic context and loopback consumers with external networking
+disabled. Sequential fences and timeout signals do not establish atomic
+snapshots or arbitrary descendant settlement. Historical unpublished static-audit
+packets and original native/owner/runtime acceptance remain separate.

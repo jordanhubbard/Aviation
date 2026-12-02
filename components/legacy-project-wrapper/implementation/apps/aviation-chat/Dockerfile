@@ -1,7 +1,8 @@
 FROM node:24-alpine
 
 WORKDIR /app
-RUN corepack enable
+RUN corepack enable && apk add --no-cache python3
+RUN python3 -I -S -c "import sys; assert sys.version_info >= (3, 9)"
 
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY patches ./patches

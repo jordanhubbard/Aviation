@@ -1,4 +1,5 @@
 # GitHub work index
+- [#642 — Bounded Chat context selection](https://github.com/jordanhubbard/Aviation/issues/642): Component-owned `specs/aviation-chat-context.md`; packaged async helper, descriptor/publication checks and synthetic/image acceptance; original audit/native/runtime gates remain separate.
 - [#641 — Chat request validation and error containment](https://github.com/jordanhubbard/Aviation/issues/641): Component-owned `specs/aviation-chat-request.md`, bounded explicit strings, fixed errors and common HTTP/MCP discovery; runtime/provider acceptance remains separate.
 - [#688 — Credential interop setup and timeout evidence](https://github.com/jordanhubbard/Aviation/issues/688): explicit dependency setup, fixed work deadline, owned probe descendants and safe timeout diagnostics.
 - [#685 — Automatic API registration policy](https://github.com/jordanhubbard/Aviation/issues/685): `AGENTS.md` instructions require same-PR API/schema/discovery registration and qualification at the declared public or private boundary.

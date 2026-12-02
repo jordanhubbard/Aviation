@@ -164,6 +164,35 @@
               ]
             }
           ]
+        },
+        {
+          "id": "optional-application-context",
+          "medium": "filesystem-read-only",
+          "location": "APPS_ROOT or cwd/apps, validated app directory and primary/fallback names",
+          "schema": "strict UTF-8, single-link regular file, at most65536 bytes; sequential descriptor/file/path publication checks",
+          "migration": "not applicable; source context remains inert data",
+          "backup": "operator-owned context source",
+          "rollback": "restore reviewed context source; unsafe/error states refuse rather than fall back",
+          "classification": "application-private-runtime-state",
+          "testOracle": "packaged Node/Python controls and real-helper HTTP/MCP composition",
+          "evidence": [
+            {
+              "path": "apps/aviation-chat/src/context.ts",
+              "contains": [
+                "export async function loadAppContext",
+                "maxBuffer: 512 * 1024",
+                "child.stdin?.end()"
+              ]
+            },
+            {
+              "path": "apps/aviation-chat/src/context-reader.py",
+              "contains": [
+                "os.O_NOFOLLOW",
+                "before.st_nlink != 1",
+                "absent(NAMES[0], app_fd)"
+              ]
+            }
+          ]
         }
       ],
       "credentials": [
@@ -203,7 +232,7 @@
         }
       ],
       "gaps": [
-        "Caller-supplied IDs do not authenticate ownership; context-file confinement/publication remains #642",
+        "Caller-supplied IDs do not authenticate ownership; bounded context publication uses the packaged async Python helper; original audit/native/runtime acceptance remains #642",
         "No global conversation cap, expiry or concurrent/pair-atomic history reservation (#643)",
         "Provider response schema and SDK transport admission remain #644; UI uncertainty remains #645",
         "Synthetic request/gateway/MCP tests do not admit real consumer/provider/runtime compatibility (#641)"

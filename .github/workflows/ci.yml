@@ -281,16 +281,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Set up context-reader Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
       - uses: pnpm/action-setup@v6
       - name: Install chat service and SDK dependencies
         run: pnpm install --frozen-lockfile --filter @aviation/aviation-chat... --filter @aviation/meta-app...
-      - name: Build chat service and SDK dependencies
-        run: pnpm --filter @aviation/aviation-chat... run build
-      - name: Test exact conversation memory scopes
+      - name: Build chat service dependencies
+        run: pnpm --filter '@aviation/aviation-chat^...' run build
+      - name: Test request, context and conversation boundaries
         run: pnpm --filter @aviation/aviation-chat run test --maxWorkers=1
+
+      - name: Build production Chat context image
+        run: docker build --file apps/aviation-chat/Dockerfile --tag aviation-chat-context-qualification .
+      - name: Qualify packaged context in production image without external networking
+        run: >-
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,exec
+          --cap-drop ALL --security-opt no-new-privileges
+          aviation-chat-context-qualification sh -eu -c
+          'node --test apps/aviation-chat/tests/context.check.cjs &&
+          python3 -I -S apps/aviation-chat/tests/context-reader.check.py &&
+          node apps/aviation-chat/tests/context-image.mjs'
 
   # Lint and format check
   lint:

@@ -138,7 +138,7 @@
   "applicationPackages": [
     {"path":"apps/aviation-accident-tracker/backend","name":"@aviation/accident-tracker-backend","application":"aviation-accident-tracker","workspaceDependencies":["@aviation/ai-explainer","@aviation/keystore","@aviation/shared-sdk"],"buildScript":"tsc","testScript":"vitest run --reporter=verbose && python3 -m unittest discover -s tests -p 'test_*.py'"},
     {"path":"apps/aviation-accident-tracker/frontend","name":"@aviation/accident-tracker-frontend","application":"aviation-accident-tracker","workspaceDependencies":["@aviation/ai-explainer","@aviation/shared-sdk","@aviation/ui-framework"],"buildScript":"tsc && vite build","testScript":"vitest run"},
-    {"path":"apps/aviation-chat","name":"@aviation/aviation-chat","application":"aviation-chat","workspaceDependencies":["@aviation/ai-explainer","@aviation/keystore","@aviation/shared-sdk"],"buildScript":"tsc","testScript":"vitest run"},
+    {"path":"apps/aviation-chat","name":"@aviation/aviation-chat","application":"aviation-chat","workspaceDependencies":["@aviation/ai-explainer","@aviation/keystore","@aviation/shared-sdk"],"buildScript":"tsc && node -e \"require('node:fs').copyFileSync('src/context-reader.py', 'dist/context-reader.py')\"","testScript":"pnpm run build && node --test tests/context.check.cjs && python3 -I -S tests/context-reader.check.py && vitest run"},
     {"path":"apps/aviation-missions-app/frontend","name":"aviation-missions-frontend","application":"aviation-missions-app","workspaceDependencies":[],"buildScript":"echo 'Using pure JavaScript - no build needed' && exit 0","testScript":"echo 'No tests configured for pure JavaScript implementation'"},
     {"path":"apps/flight-planner/frontend","name":"flight-planner-frontend","application":"flight-planner","workspaceDependencies":["@aviation/ai-explainer","@aviation/g1000-avionics-sdk","@aviation/shared-sdk"],"buildScript":"tsc && vite build","testScript":"vitest run"},
     {"path":"apps/flight-tracker","name":"@aviation/flight-tracker","application":"flight-tracker","workspaceDependencies":["@aviation/ai-explainer","@aviation/keystore","@aviation/shared-sdk","@aviation/ui-framework"],"buildScript":"tsc && node -e \"require('node:fs').cpSync('public', 'dist/public', {recursive:true})\"","testScript":"vitest run"},
@@ -165,7 +165,7 @@
   ],
   "knownGaps": [
     "The TypeScript aviation.service.health realization is Component-owned; its Python realization and project release authority remain in the retained wrapper pending separate packaging and regenerative qualification.",
-    "Aviation Chat and the G1000 frontend have production builds but no package-owned test command.",
+    "The G1000 frontend has a production build but no package-owned test command.",
     "The Missions frontend test command is an explicit no-op and ForeFlight frontend permits an empty Vitest suite.",
     "The retained root npm scripts use npm workspace traversal even though pnpm is the pinned package manager; Make and CI are the current build authorities.",
     "Python, Go, and Clojure dependencies are outside pnpm's graph and remain explicitly orchestrated by Make, Docker, and CI."

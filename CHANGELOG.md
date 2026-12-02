@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Aviation Chat: read optional context through a packaged bounded async helper, refuse unsafe/publication races with fixed errors, and declare the Python runtime in images and CI.
+
 - Flight Planner: authenticate new private Flight Service requests against current common credential authority, preserve refusal before request effects, and expose matching HTTP/MCP error contracts.
 
 - Aviation Chat: validate bounded request strings before application effects, return fixed parse/dependency errors without replay, and publish the operation contract through common HTTP/MCP discovery.
