@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Require agents to register new or changed APIs, schemas and HTTP/MCP discovery in the same PR, preserving each interface’s exposure and transport limits (#685).
+
 - Package FlightSchool’s common credential loader, refuse enrolled bootstrap/status fallback, and bind its existing bridge to private run-owned fixture storage (#672).
 
 - Close Planner, Foreflight and FlightSchool anonymous credential-write handlers, remove secret-bearing process arguments and declare settings read-only pending the common authenticated adapter (#682).
