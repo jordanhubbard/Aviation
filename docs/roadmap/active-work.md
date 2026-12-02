@@ -1,4 +1,5 @@
 # GitHub work index
+- [#678 — Missions build-tool failure admission](https://github.com/jordanhubbard/Aviation/issues/678): retain bounded retries and artifact verification, and fail the image stage after exhausted installer attempts.
 - [#672 — Credential authority across consumers](https://github.com/jordanhubbard/Aviation/issues/672): [contract](../architecture/credential-authority.md). Shared adapters and native alias resolution are deployed at `900eb4f`; application scope includes Missions simple login and Accident manual ingestion. Remaining direct readers and worker enrollment stay open in the issue.
 - [#676 — Missions test storage isolation](https://github.com/jordanhubbard/Aviation/issues/676): preserve full CI coverage while removing deployment-path and shared temporary-file dependencies from backend fixtures.
 - [#664 — Local authenticated credential service](https://github.com/jordanhubbard/Aviation/issues/664): [contract](../architecture/credential-service.md), shared SDK, private build identities and same-machine deployment.

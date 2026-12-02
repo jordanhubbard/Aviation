@@ -224,3 +224,18 @@ it does not authorize parallel namespaces using global redefinitions in one JVM.
 
 - **WHEN** fixture setup or its test callback throws
 - **THEN** only that fixture's allocated directory is removed and all overridden paths are restored
+
+
+### Requirement: Fail closed on exhausted Missions build-tool installation
+
+The Missions image build SHALL admit Leiningen installation only after its version
+verification succeeds. Installation SHALL make at most three attempts and SHALL
+exit unsuccessfully when every download, permission or verification attempt fails.
+Retries SHALL preserve the upstream artifact-integrity verification. A failed
+installation SHALL NOT be converted to success by a delay command.
+
+#### Scenario: Bounded tool-installation failures
+
+- **WHEN** controlled download, permission or checksum-verification failures exhaust all attempts
+- **THEN** the actual Docker RUN shell program exits nonzero
+- **AND** first-attempt and transient-failure success remain admitted after successful verification

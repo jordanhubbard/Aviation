@@ -22,12 +22,17 @@ RUN apk add --no-cache \
     git
 
 # Install Leiningen for Clojure builds with retry logic
-RUN for i in 1 2 3; do \
-        curl -L -o /usr/local/bin/lein https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein && \
-        chmod +x /usr/local/bin/lein && \
-        LEIN_ROOT=1 lein version && \
-        break || sleep 10; \
-    done
+RUN set -eu; \
+    for attempt in 1 2 3; do \
+        if curl -L -o /usr/local/bin/lein https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein && \
+           chmod +x /usr/local/bin/lein && \
+           LEIN_ROOT=1 lein version; then \
+            exit 0; \
+        fi; \
+        if [ "$attempt" -lt 3 ]; then sleep 10; fi; \
+    done; \
+    echo "Leiningen installation failed after three attempts" >&2; \
+    exit 1
 
 # Install clj-kondo for comprehensive Clojure/ClojureScript linting
 RUN curl -sLO https://raw.githubusercontent.com/clj-kondo/clj-kondo/master/script/install-clj-kondo && \
