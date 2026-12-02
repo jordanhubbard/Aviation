@@ -52,6 +52,16 @@
                  (MessageDigest/isEqual expected supplied))))))
     (catch Exception _ false)))
 
+(defn valid-admin-fixture?
+  "Authorize only this signed run's synthetic login; never read normal credentials."
+  [request]
+  (let [password (get-in request [:body :password])]
+    (and (enabled?) (valid-headers? (:headers request))
+         (= "E2E Admin" (get-in request [:body :admin_name]))
+         (string? password) (<= (count password) 64)
+         (MessageDigest/isEqual (.getBytes ^String run-id StandardCharsets/UTF_8)
+                                (.getBytes ^String password StandardCharsets/UTF_8)))))
+
 (defn wrap-test-traffic [handler]
   (fn [request]
     (let [headers (:headers request)

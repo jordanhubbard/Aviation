@@ -48,5 +48,5 @@
        (fixture/with-storage
          (fn []
            (Files/createSymbolicLink (.resolve ^Path fixture/*directory* "link")
-                                    (.toPath (io/file sentinel)) (make-array FileAttribute 0))))
+                                    (.getParent (.toPath (io/file sentinel))) (make-array FileAttribute 0))))
        (is (= "preserve" (slurp sentinel))))))

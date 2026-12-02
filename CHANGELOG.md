@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve signed run-scoped Missions administrator login with an explicit isolated-database fence, without consulting normal credentials (#672).
+
 - Isolate Missions backend test files per fixture and clean them after failures, preserving production storage paths and complete CI coverage (#676).
 
 - Resolve current central credentials for Missions administrator login and Accident manual ingestion, remove implicit administrator defaults, and preserve revocation and isolated-test boundaries (#672).
