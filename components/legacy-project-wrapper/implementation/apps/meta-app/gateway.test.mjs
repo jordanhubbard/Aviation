@@ -18,11 +18,12 @@ async function listen(t, handler) {
   return `http://127.0.0.1:${server.address().port}`;
 }
 const domainPaths = {
+  '/api/chat/openapi.json': '/chat',
   '/api/openapi.json': '/api/aircraft/{identifier}',
   '/openapi.json': '/api/navigation/{airport}',
   '/api/registration/openapi.json': '/api/registration/{registration}/position',
 };
-const domainNamespaces = ['planning', 'avionics', 'tracking'];
+const domainNamespaces = ['planning', 'avionics', 'tracking', 'chat'];
 async function fixture(t, options = {}) {
   const calls = [];
   const origin = await listen(t, async (req, res) => {
@@ -32,9 +33,9 @@ async function fixture(t, options = {}) {
       if (options.schemaMode === 'unavailable') { sendJson(res, 503, { error: 'provider unavailable' }); return; }
       if (options.schemaMode === 'html') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<html>not a schema</html>'); return; }
       const path = domainPaths[req.url];
-      const name = path.match(/\{([^}]+)\}/)[1];
+      const name = path.match(/\{([^}]+)\}/)?.[1];
       const schema = { openapi: '3.1.0', info: { title: path, version: '1' },
-        paths: { [path]: { get: { parameters: [{ name, in: 'path', required: true, schema: { type: 'string' } }] } } } };
+        paths: { [path]: { get: { parameters: name ? [{ name, in: 'path', required: true, schema: { type: 'string' } }] : [] } } } };
       if (options.schemaMode === 'gzip') { res.writeHead(200, { 'content-type': 'application/json', 'content-encoding': 'gzip' }); res.end(gzipSync(JSON.stringify(schema))); return; }
       sendJson(res, 200, schema); return;
     }
@@ -54,7 +55,7 @@ async function fixture(t, options = {}) {
     if (req.url.startsWith('/api/aircraft-library/')) res.setHeader('cache-control', 'private, no-store');
     sendJson(res, 200, { path: req.url, method: req.method, body: body.toString(), auth: req.headers.authorization || null, cookie: req.headers.cookie || null });
   });
-  const gateway = createGateway({ bindings: { planning: { origin }, weather: { origin }, avionics: { origin }, tracking: { origin } }, ...options });
+  const gateway = createGateway({ bindings: { planning: { origin }, weather: { origin }, avionics: { origin }, tracking: { origin }, chat: { origin } }, ...options });
   t.after(() => gateway.close());
   const edge = await listen(t, async (req, res) => {
     if (!(await gateway.handle(req, res))) sendJson(res, 404, { error: { code: 'unknown_api_route' } });
@@ -349,7 +350,8 @@ test('MCP exposes domain OpenAPI as a resource and discoverable tool, including 
         const resource = await client.readResource({ uri: service.openapi.resource });
         const schema = JSON.parse(resource.contents[0].text);
         const operation = domainPaths[service.openapi.path];
-        assert.ok(schema.paths[operation].get.parameters[0].required);
+        if (operation.includes('{')) assert.ok(schema.paths[operation].get.parameters[0].required);
+        else assert.deepEqual(schema.paths[operation].get.parameters, []);
         const result = await client.callTool({ name: service.openapi.describeTool, arguments: {} });
         assert.deepEqual(JSON.parse(result.content[0].text), schema);
         const viaHttp = await (await fetch(edge + service.openapi.http)).json();
@@ -390,6 +392,7 @@ test('deployment discovery admits current additive tools and rejects stale catal
   assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.planning.describe')));
   assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.avionics.describe')));
   assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.tracking.describe')));
+  assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.chat.describe')));
   const drifted = structuredClone(tools);
   drifted.find(tool => tool.name === 'v1.planning.request').inputSchema = { type: 'object' };
   assert.throws(() => assertGatewayTools(drifted));

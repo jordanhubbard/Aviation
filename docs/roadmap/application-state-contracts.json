@@ -149,7 +149,7 @@
           "id": "conversation-history",
           "medium": "memory",
           "location": "process memory",
-          "schema": "last 10 user/assistant pairs per conversation",
+          "schema": "last20 individual turns per conversation; user and assistant appends are separate",
           "migration": "not applicable",
           "backup": "not applicable",
           "rollback": "restart clears state",
@@ -202,7 +202,12 @@
           ]
         }
       ],
-      "gaps": []
+      "gaps": [
+        "Caller-supplied IDs do not authenticate ownership; context-file confinement/publication remains #642",
+        "No global conversation cap, expiry or concurrent/pair-atomic history reservation (#643)",
+        "Provider response schema and SDK transport admission remain #644; UI uncertainty remains #645",
+        "Synthetic request/gateway/MCP tests do not admit real consumer/provider/runtime compatibility (#641)"
+      ]
     },
     {
       "id": "aviation-missions-app",

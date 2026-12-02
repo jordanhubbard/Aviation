@@ -6,7 +6,7 @@ Proxy service for OpenClaw in-app chat. Receives requests from app UIs, loads ea
 
 The public root URL is an informational page. Chat is an API-only integration through `POST /chat`; it has no standalone browser conversation interface.
 
-**Railway (and other platforms):** Config is read from **environment variables first**, then keystore. Set `OPENCLAW_GATEWAY_HOST` (or `OPENCLAW_BASE_URL`) and `OPENCLAW_API_KEY` (or `OPENCLAW_GATEWAY_TOKEN` / `OPENCLAW_GATEWAY_PASSWORD`) in the Railway service so the proxy can reach OpenClaw without a local key vault.
+Configuration is resolved per request through the common credential SDK. Enrolled services use their compiled local identity; current central values, revocations and authority failures take precedence. See [credential authority](../../../../../docs/architecture/credential-authority.md).
 
 ## Quick start
 
@@ -33,15 +33,31 @@ Request body:
 }
 ```
 
-Response:
+The body must be a JSON object. `userId` and `appId` are actual nonblank
+strings of at most 256 UTF-16 code units, without ASCII control or DEL characters.
+`conversationId`, when supplied, follows the same rule and may also be the empty
+string. Decoded identity values are preserved exactly. `message` is an actual
+string with non-whitespace content and at most 32768 UTF-16 code units; multiline
+messages are supported. The decoded JSON body is limited to 100 KiB. Unknown fields
+are ignored. These bounds do not authenticate the caller or bound global memory.
 
-```json
-{
-  "content": "Assistant reply text",
-  "model": "optional model id",
-  "finishReason": "optional"
-}
-```
+A successful response contains the current provider's `content`, `model` and
+`finishReason` fields when present. Those values remain opaque JSON; strict
+provider-response validation is tracked separately under #644.
+
+Invalid requests return fixed JSON 400 errors before context, history or gateway
+effects. Malformed JSON returns400, decoded-body overflow 413 and unsupported
+JSON encoding/charset 415. Caught dependency failures return fixed 500 JSON without
+private exception text or automatic replay. Existing gateway-unconfigured 503
+and signed isolated-mode 403 responses remain.
+
+### GET /api/chat/openapi.json
+
+Publishes the request and response/error contract without resolving credentials
+or loading context/history. The canonical Meta App registry exposes it through
+`/api/v1/chat/api/chat/openapi.json`, `aviation://v1/chat/openapi` and
+`v1.chat.describe`. Operations use `/api/v1/chat/chat` and `v1.chat.request`.
+HTTP and MCP preserve request admission, statuses and JSON response bodies.
 
 ### GET /health
 
@@ -49,20 +65,25 @@ Returns `{ "status": "ok", "service": "aviation-chat" }`.
 
 ## Configuration
 
-Configuration is resolved **environment variables first** (for Railway and other platforms without a local keystore), **then keystore** (for local/dev). This makes the proxy deployable on Railway by setting env vars only.
+The service resolves endpoint and token groups on each request. A central managed
+value overrides legacy configuration. Managed absence, revocation or an authority
+error prevents legacy fallback. Only an entirely never-managed group uses the
+existing local keystore/environment compatibility path. Credential values stay
+server-side; caller-supplied chat IDs are not service authentication.
 
 ### OpenClaw Gateway URL
 
-- **`OPENCLAW_BASE_URL`** – Full Gateway URL (e.g. `https://openclaw.example.com`). Preferred when you have the full URL.
-- **`OPENCLAW_GATEWAY_HOST`** – Gateway hostname only; URL is built as `OPENCLAW_GATEWAY_SCHEME://OPENCLAW_GATEWAY_HOST` (e.g. `openclaw.up.railway.app`).
-- **`OPENCLAW_GATEWAY_SCHEME`** – Optional; used with `OPENCLAW_GATEWAY_HOST` (default `https`).
-- Keystore fallback: `OPENCLAW_BASE_URL` or `OPENCLAW_GATEWAY_URL` for service `aviation-chat`.
-- Default when unset: `http://localhost:31415`.
+The endpoint group accepts `OPENCLAW_BASE_URL`, `OPENCLAW_GATEWAY_URL` or
+`OPENCLAW_GATEWAY_HOST`. A hostname uses `OPENCLAW_GATEWAY_SCHEME` (default
+`https`). The never-managed compatibility path defaults to
+`http://localhost:31415` if no endpoint is configured. See
+`src/gateway-configuration.ts` for the exact alias-group boundary.
 
 ### OpenClaw API key / password
 
-- **`OPENCLAW_API_KEY`** or **`OPENCLAW_GATEWAY_TOKEN`** or **`OPENCLAW_GATEWAY_PASSWORD`** – Gateway auth (env vars; use on Railway).
-- Keystore fallback: same key names for service `aviation-chat`.
+The token group accepts `OPENCLAW_API_KEY`, `OPENCLAW_GATEWAY_TOKEN` or
+`OPENCLAW_GATEWAY_PASSWORD`, scoped to service `aviation-chat`. Missing or revoked
+tokens return 503; unavailable authority refuses gateway transport.
 
 ### App context files
 
@@ -70,10 +91,17 @@ By default the proxy looks for `apps/<appId>/CLAUDE.md` or `AI_CONTEXT.md` under
 
 ## Memory
 
-Conversation history is kept in memory per (userId, appId, conversationId). Last 10 user/assistant pairs are sent to OpenClaw as `history` so the model has prior context. No persistence across restarts. Tuple fields are encoded separately, so separator characters in an ID cannot select another tuple. Omitted, empty and literal `default` conversation IDs retain the same default conversation. Caller-supplied IDs are routing data, not authentication.
+Conversation history is kept in memory per (userId, appId, conversationId). At most 20 individual turns are retained and supplied as `history`. User and assistant turns are appended separately after a provider reply; pair-atomic writes and concurrent request reservations are not implemented (#643). No persistence across restarts. Tuple fields are encoded separately, so separator characters in an ID cannot select another tuple. Omitted, empty and literal `default` conversation IDs retain the same default conversation. Caller-supplied IDs are routing data, not authentication.
 
-From the workspace root, run the isolated memory controls with `pnpm --filter @aviation/aviation-chat run test --maxWorkers=1`. These tests do not start the HTTP service, read gateway credentials or call OpenClaw.
+From the workspace root, run the isolated memory controls with `pnpm --filter @aviation/aviation-chat run test --maxWorkers=1`. The request tests start only owned ephemeral loopback Chat and Meta gateway listeners with synthetic dependencies. They cover direct HTTP, gateway HTTP and actual MCP discovery/request composition without reading normal credentials or calling OpenClaw. The memory controls use the actual in-process store.
 
 ## CORS
 
 CORS is enabled for all origins so app frontends can call the proxy. Restrict in production (e.g. specific app origins) if needed.
+
+## Remaining boundaries
+
+Context-file confinement and publication are tracked under #642. Global/expiring
+history limits and concurrent reservations remain under #643; SDK response and
+transport admission remain under #644; UI uncertainty remains under #645.
+Synthetic local composition does not prove real consumer/provider compatibility.

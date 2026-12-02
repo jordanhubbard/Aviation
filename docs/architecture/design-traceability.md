@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:67e67776d92a6f3c0293899ab5a37c1153833d13eb18d0ef310c4afb4c953104 -->
+<!-- literate-ai:authority-reviewed sha256:de319805216c4fa4ef88c17298235bdf145ba9715fc74f61818b96da94bfe718 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -124,3 +124,14 @@ collision, exact-Unicode, default-compatibility and retention controls. The
 application delegates health, signed-test policy and gateway request construction
 to shared adapters. Tuple encoding does not authenticate request identities or
 qualify HTTP/provider behavior; those remain separate runtime obligations.
+
+
+The Chat request contract in `components/legacy-project-wrapper/specs/aviation-chat-request.md`
+owns bounded actual-string admission and fixed parser/dependency errors. Actual
+Express and Meta gateway fixtures in `apps/aviation-chat/tests/request.test.ts`
+exercise direct HTTP, gateway HTTP and MCP discovery/request behavior with
+synthetic dependencies. The schema is owned by `src/openapi.ts`, registered in
+Meta's canonical gateway manifest and verified without provider effects. These
+controls preserve the current per-request credential adapter; they do not admit
+context confinement, concurrent history, strict provider responses or real
+consumer/provider/runtime compatibility (#641–#645).

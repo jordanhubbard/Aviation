@@ -30,6 +30,7 @@ specification_roots:
   - component.md
   - specs/spec.md
   - specs/credential-interop.md
+  - specs/aviation-chat-request.md
 ---
 # Legacy Project Pipeline Wrapper
 
@@ -313,3 +314,6 @@ revocation/error fences and never-managed compatibility described by the
 
 Private credential interoperability qualification is specified in the
 [interop contract](specs/credential-interop.md).
+
+Chat request admission and discovery are specified in the
+[Chat request contract](specs/aviation-chat-request.md).

@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import { chatOpenAPI } from './openapi';
 import { gatewayConfiguration } from './gateway-configuration';
 import { createHealthReport, createOpenClawClient } from '@aviation/shared-sdk';
 import { loadAppContext } from './context';
@@ -12,7 +13,23 @@ app.use(cors({ origin: true }));
 const explanation = createExplanationRuntime('aviation-chat');
 const isolatedRun = process.env.AVIATION_E2E_RUN_ID;
 app.use(explanation.middleware);
-app.use(express.json());
+app.use(express.json({ limit: 100 * 1024 }));
+app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  let type: unknown;
+  try {
+    // Classify parser-owned data without invoking an arbitrary getter.
+    if (error && typeof error === 'object') type = Object.getOwnPropertyDescriptor(error, 'type')?.value;
+  } catch (_error) { /* Uninspectable failures retain the fixed generic response. */ }
+  if (type === 'entity.too.large') return res.status(413).json({ error: 'JSON body too large' });
+  if (type === 'charset.unsupported' || type === 'encoding.unsupported') {
+    return res.status(415).json({ error: 'Unsupported JSON encoding' });
+  }
+  if (type === 'entity.parse.failed' || type === 'request.aborted' || type === 'request.size.invalid') {
+    return res.status(400).json({ error: 'Invalid JSON body' });
+  }
+  console.error('Aviation chat request failed');
+  return res.status(500).json({ error: 'Chat request failed' });
+});
 app.use((req, res, next) => {
   try {
     const runId = verifyE2EHeaders('aviation-chat', req.headers, process.env.AVIATION_E2E_SECRET);
@@ -24,6 +41,8 @@ app.use((req, res, next) => {
     return next();
   } catch (_error) { return res.status(403).json({ error: 'Invalid E2E credentials' }); }
 });
+
+app.get('/api/chat/openapi.json', (_req, res) => { res.json(chatOpenAPI); });
 
 app.get('/', (_req, res) => {
   res.type('html').send(`<!doctype html>
@@ -53,16 +72,31 @@ interface ChatBody {
   conversationId?: string;
 }
 
+function validIdentity(value: unknown, allowEmpty = false): value is string {
+  return typeof value === 'string' && value.length <= 256
+    && (value.trim().length > 0 || (allowEmpty && value === ''))
+    && !/[\u0000-\u001f\u007f]/u.test(value);
+}
+
+function chatBody(value: unknown): ChatBody | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const body = value as Record<string, unknown>;
+  if (!['userId', 'appId', 'message'].every(key => Object.prototype.hasOwnProperty.call(body, key))
+    || !validIdentity(body.userId) || !validIdentity(body.appId)
+    || typeof body.message !== 'string' || !body.message.trim() || body.message.length > 32768
+    || (Object.prototype.hasOwnProperty.call(body, 'conversationId') && !validIdentity(body.conversationId, true))) return undefined;
+  return { userId: body.userId, appId: body.appId, message: body.message,
+    conversationId: body.conversationId as string | undefined };
+}
+
 app.post('/chat', async (req, res) => {
   try {
-    const { userId, appId, message } = req.body as ChatBody;
-    if (!userId || !appId || !message || typeof message !== 'string') {
-      res.status(400).json({
-        error: 'Missing or invalid body: userId, appId, and message (string) are required',
-      });
+    const body = chatBody(req.body);
+    if (!body) {
+      res.status(400).json({ error: 'Invalid chat request' });
       return;
     }
-    const conversationId = typeof req.body.conversationId === 'string' ? req.body.conversationId : undefined;
+    const { userId, appId, message, conversationId } = body;
 
     if (res.locals.e2eRunId) {
       // Exercise the public chat contract without calling the gateway or writing memory.
@@ -99,10 +133,9 @@ app.post('/chat', async (req, res) => {
     appendTurn(userId, appId, 'assistant', result.content, conversationId);
 
     res.json({ content: result.content, model: result.model, finishReason: result.finishReason });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error('/chat error:', message);
-    res.status(500).json({ error: message });
+  } catch (_error) {
+    console.error('Aviation chat request failed');
+    res.status(500).json({ error: 'Chat request failed' });
   }
 });
 
