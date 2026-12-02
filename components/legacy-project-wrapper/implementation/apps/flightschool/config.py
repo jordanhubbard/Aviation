@@ -21,9 +21,11 @@ try:
     )
     KEYSTORE_AVAILABLE = True
 except Exception:
-    # Catch all exceptions (not just ImportError) in case secrets module
-    # loads but keystore isn't available
     KEYSTORE_AVAILABLE = False
+
+if not KEYSTORE_AVAILABLE:
+    if os.environ.get("AVIATION_CREDENTIAL_CLIENT") or "AVIATION_E2E_RUN_ID" in os.environ:
+        raise RuntimeError("Credential provider is unavailable")
     get_secret_key = lambda: os.environ.get('SECRET_KEY', 'dev')
     get_database_url = lambda: os.environ.get('DATABASE_URL', 'sqlite:///flightschool.db')
     get_csrf_secret_key = lambda: os.environ.get('WTF_CSRF_SECRET_KEY', 'csrf-key')
@@ -33,7 +35,7 @@ except Exception:
     get_mail_password = lambda: os.environ.get('MAIL_PASSWORD')
     get_google_client_id = lambda: os.environ.get('GOOGLE_CLIENT_ID')
     get_google_client_secret = lambda: os.environ.get('GOOGLE_CLIENT_SECRET')
-    get_google_redirect_uri = lambda: os.environ.get('GOOGLE_REDIRECT_URI')
+    get_google_redirect_uri = lambda: os.environ.get('GOOGLE_REDIRECT_URI') or 'http://localhost:5000/booking/google-callback'
 
 class Config:
     """Base configuration."""
@@ -66,7 +68,7 @@ class Config:
     # Google Calendar settings
     GOOGLE_CLIENT_ID = get_google_client_id()
     GOOGLE_CLIENT_SECRET = get_google_client_secret()
-    GOOGLE_REDIRECT_URI = get_google_redirect_uri() or 'http://localhost:5000/booking/google-callback'
+    GOOGLE_REDIRECT_URI = get_google_redirect_uri()
 
 class DevelopmentConfig(Config):
     """Development configuration."""

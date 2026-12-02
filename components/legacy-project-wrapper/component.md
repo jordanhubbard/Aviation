@@ -260,3 +260,27 @@ Common authenticated/CAS settings writes require their own admitted integration.
 - **THEN** the application returns a fixed HTTP 503 before validation or credential effects
 - **AND** no submitted value reaches subprocess arguments or error responses
 - **AND** read-only status keeps its service/field identities and declares writes disabled
+
+
+### Requirement: FlightSchool bootstrap preserves credential and fixture authority
+
+Normal images SHALL package the common Python loader and refuse enrolled bootstrap
+or status errors rather than revive environment/default credentials. Isolated
+startup SHALL select a run-owned store and synthetic encryption before seeding or
+Config import, using existing common explicit-selection and record guards. Optional redirect defaults
+SHALL NOT replace managed absence. Existing process-start configuration lifetimes
+and disabled normal HTTP writes remain as specified by the
+[credential-authority contract](../../docs/architecture/credential-authority.md).
+
+#### Scenario: An enrolled loader cannot initialize
+
+- **GIVEN** a compiled credential client and conflicting legacy environment values
+- **WHEN** provider import/bootstrap or authoritative status resolution fails
+- **THEN** startup/status refuses with fixed diagnostics before selecting legacy values
+
+#### Scenario: An isolated application starts with an empty fixture store
+
+- **GIVEN** a valid signed run and its explicitly selected private keystore path
+- **WHEN** fixture seeding and configuration initialization run
+- **THEN** only the common tagged provider and permitted fixture defaults are used
+- **AND** untagged or wrong-run records cannot become fixture credentials

@@ -11,6 +11,7 @@ JSON API endpoints for the ConfigPanel component.
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from flask import Blueprint, jsonify
@@ -61,13 +62,21 @@ _SERVICE_DEFINITIONS: list[dict[str, Any]] = [
 ]
 
 
+def _provider_required() -> bool:
+    return bool(os.environ.get("AVIATION_CREDENTIAL_CLIENT")) or "AVIATION_E2E_RUN_ID" in os.environ
+
+
 def _load_secrets_module():
-    """Lazily import the secrets module to avoid circular imports."""
+    """Refuse unavailable enrolled providers without selecting legacy values."""
+    provider, available = None, False
     try:
-        from app_secrets import _secrets as s, KEYSTORE_AVAILABLE as ka
-        return s, ka
+        from app_secrets import _secrets, KEYSTORE_AVAILABLE
+        provider, available = _secrets, KEYSTORE_AVAILABLE
     except Exception:
-        return None, False
+        pass
+    if _provider_required() and (not available or provider is None):
+        raise RuntimeError("Settings provider is unavailable")
+    return provider, available
 
 
 def _is_configured(key: str) -> bool:
@@ -78,8 +87,8 @@ def _is_configured(key: str) -> bool:
             value = s.get(key)
             return value is not None and value.strip() != ""
         except Exception:
-            pass
-    import os
+            if _provider_required():
+                raise RuntimeError("Settings provider is unavailable") from None
     value = os.environ.get(key)
     return value is not None and value.strip() != ""
 
@@ -112,10 +121,14 @@ def _build_services_response() -> list[dict[str, Any]]:
 @api_settings_bp.route("/api/settings", methods=["GET"])
 def get_settings():
     """Return configuration status for all services used by this app."""
+    try:
+        services = _build_services_response()
+    except Exception:
+        return jsonify({"error": "Settings could not be loaded"}), 503
     return jsonify(
         {
             "app_id": APP_ID,
-            "services": _build_services_response(),
+            "services": services,
             "write_access": {"enabled": False, "requires_token": False},
         }
     )

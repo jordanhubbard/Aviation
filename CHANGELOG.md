@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Package FlightSchool’s common credential loader, refuse enrolled bootstrap/status fallback, and bind its existing bridge to private run-owned fixture storage (#672).
+
 - Close Planner, Foreflight and FlightSchool anonymous credential-write handlers, remove secret-bearing process arguments and declare settings read-only pending the common authenticated adapter (#682).
 
 - Resolve OpenWeather credential authority before fresh/stale cache access, preserving atomic aliases and service-bound Planner requests (#672).
