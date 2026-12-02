@@ -87,7 +87,32 @@ tokens return 503; unavailable authority refuses gateway transport.
 
 ### App context files
 
-By default the proxy looks for `apps/<appId>/CLAUDE.md` or `AI_CONTEXT.md` under `process.cwd()/apps`. Override app root with **`APPS_ROOT`** (e.g. `/app/apps` in Docker/Railway).
+By default the proxy selects `apps/<appId>/CLAUDE.md` before `AI_CONTEXT.md`
+under `process.cwd()/apps`; `APPS_ROOT` selects another root. Non-path app IDs
+retain optional empty context. An operator-selected root alias may resolve once.
+Descendant directory/file symlinks, hardlinks, non-regular files, invalid UTF-8,
+files above65536 bytes and observed metadata/binding changes refuse. Missing
+context is optional only after absence/publication checks; an empty primary
+retains priority and a primary appearing during fallback reading refuses.
+
+The visible Python>=3.9 standard-library helper uses held directory descriptors,
+no-follow opens and bounded reads. The Node adapter waits asynchronously, supplies
+stdin EOF, limits each output stream to512KiB and requests SIGKILL after2s.
+It supplies only PATH to the isolated/no-site helper, never gateway credentials.
+At most four helper processes run concurrently, with no queue; busy admission
+returns the same fixed refusal. This is not global chat/history/provider rate
+limiting. Context text is inert. These are sequential observations, not an atomic snapshot
+or arbitrary kernel/descendant-settlement proof. Unsafe/unavailable reads return
+fixed500 `App context unavailable` before history/gateway effects, without
+fallback, private diagnostics or replay. The existing API/MCP schema declares
+this error alongside other fixed request failures.
+
+`pnpm run build` copies the helper beside `dist/context.js`. Default tests build
+that artifact, verify its bytes and run the Node/Python controls before Vitest.
+Python is an explicit Docker and CI runtime requirement; unavailable capability
+never falls back to the old unrestricted reader. Whole-language function-audit
+and original native/owner/runtime acceptance remain separate; historical
+unpublished packets do not describe current source.
 
 ## Memory
 
@@ -101,7 +126,9 @@ CORS is enabled for all origins so app frontends can call the proxy. Restrict in
 
 ## Remaining boundaries
 
-Context-file confinement and publication are tracked under #642. Global/expiring
+Context-file confinement/publication is implemented under #642 with retained
+synthetic and image qualification; broader audit/native/runtime acceptance
+remains tracked there. Global/expiring
 history limits and concurrent reservations remain under #643; SDK response and
 transport admission remain under #644; UI uncertainty remains under #645.
 Synthetic local composition does not prove real consumer/provider compatibility.

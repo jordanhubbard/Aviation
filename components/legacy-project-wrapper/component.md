@@ -32,6 +32,7 @@ specification_roots:
   - specs/credential-interop.md
   - specs/aviation-chat-request.md
   - specs/filing-credentials.md
+  - specs/aviation-chat-context.md
 ---
 # Legacy Project Pipeline Wrapper
 
@@ -321,3 +322,6 @@ Chat request admission and discovery are specified in the
 
 Flight Service request authentication is specified in the
 [private bearer contract](specs/filing-credentials.md).
+
+Chat context selection is specified in the
+[bounded context contract](specs/aviation-chat-context.md).

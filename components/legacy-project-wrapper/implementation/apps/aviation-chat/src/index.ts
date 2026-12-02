@@ -116,7 +116,13 @@ app.post('/chat', async (req, res) => {
       return;
     }
 
-    const appContextPrefix = loadAppContext(appId);
+    let appContextPrefix: string;
+    try { appContextPrefix = await loadAppContext(appId); }
+    catch (_error) {
+      console.error('Aviation chat context unavailable');
+      res.status(500).json({ error: 'App context unavailable' });
+      return;
+    }
     const history = getHistory(userId, appId, conversationId);
 
     const client = createOpenClawClient({ baseUrl, apiKey });
