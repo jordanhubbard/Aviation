@@ -83,27 +83,34 @@
       "credentials": [
         {
           "id": "admin-api",
-          "provider": "environment",
+          "provider": "common SecretLoader with compiled local service identity",
           "namespace": "aviation-accident-tracker",
           "keys": [
             "ADMIN_TOKEN"
           ],
-          "precedence": "environment, then hard-coded development default",
-          "missingBehavior": "accepts the known default admin-secret-token",
+          "precedence": "current central record; explicit legacy configuration only for never-managed absence",
+          "missingBehavior": "missing, empty, revoked or unavailable configuration denies administrator access with503",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
-              "path": "apps/aviation-accident-tracker/backend/src/middleware/auth.ts",
+              "path": "apps/aviation-accident-tracker/backend/src/middleware/adminAuth.ts",
               "contains": [
+                "createSecretLoader",
                 "ADMIN_TOKEN",
-                "admin-secret-token"
+                "authorizeAdminHeader",
+                "timingSafeEqual"
+              ]
+            },
+            {
+              "path": "apps/aviation-accident-tracker/backend/src/api/routes.ts",
+              "contains": [
+                "router.post(\"/ingest/run\", adminAuth"
               ]
             }
           ]
         }
       ],
       "gaps": [
-        "ADMIN_TOKEN fails open to a known value",
         "No versioned database migration, backup, or tested restore contract"
       ]
     },
@@ -225,27 +232,36 @@
       "credentials": [
         {
           "id": "admin-login",
-          "provider": "environment",
-          "namespace": "aviation-missions",
+          "provider": "common Clojure credential client with compiled local service identity",
+          "namespace": "aviation-missions-app",
           "keys": [
+            "ADMIN_USERNAME",
             "ADMIN_PASSWORD"
           ],
-          "precedence": "environment, then hard-coded development default",
-          "missingBehavior": "accepts aviation123",
+          "precedence": "current central record per attempt; explicit environment/default username only for never-managed absence",
+          "missingBehavior": "no implicit password; missing, empty, revoked or unavailable simple-login configuration returns503",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
+              "path": "apps/aviation-missions-app/backend/src/aviation_missions/credentials.clj",
+              "contains": [
+                "store/resolve-record",
+                "ADMIN_USERNAME",
+                "ADMIN_PASSWORD",
+                "unavailable"
+              ]
+            },
+            {
               "path": "apps/aviation-missions-app/backend/src/aviation_missions/handlers.clj",
               "contains": [
-                "ADMIN_PASSWORD",
-                "aviation123"
+                "credentials/simple-admin-configuration",
+                "credentials/matches?"
               ]
             }
           ]
         }
       ],
       "gaps": [
-        "ADMIN_PASSWORD fails open to a known value",
         "H2 and missions.json are dual authorities without an atomic snapshot contract"
       ]
     },
