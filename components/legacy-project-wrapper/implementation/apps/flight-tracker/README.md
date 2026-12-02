@@ -345,3 +345,14 @@ Provider suppression and reported-position validation remain mandatory.
 
 Without this explicit setting, the registration API retains its bearer requirement
 and the map displays its private access field. OpenAPI advertises the active mode.
+
+### Explicitly unavailable position data
+
+AeroAPI can return a matching flight but no position data. An explicit HTTP400
+`NO_DATA` problem at that selected flight's position endpoint maps to the existing
+HTTP200 `no_report` / `no_observed_position` result with `observation:null`. The map
+then reports no observed position; it cannot establish the aircraft's current
+location. Other errors remain failures, and the adapter does not retry or query
+another flight/provider. The same operation/schema remains registered through the
+Meta App tracking HTTP and MCP namespace. See issue #705 and the provider's
+[description of this position response](https://discussions.flightaware.com/t/getting-400-on-all-calls-to-position/99234).

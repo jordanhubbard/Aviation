@@ -5,7 +5,7 @@ const base = "https://aeroapi.flightaware.com/aeroapi";
 const registrationPattern = /^[A-Z0-9]{1,8}(?:-[A-Z0-9]{1,8})?$/;
 const recentSeconds = 120;
 const lookbackHours = 48;
-const coverage = "Latest position for the most recently departed exact registration on the first page of a 48-hour AeroAPI flight search. Detection depends on receiver coverage, provider visibility and subscription.";
+const coverage = "Latest position for the most recently departed exact registration on the first page of a 48-hour AeroAPI flight search. Position data may be unavailable even when a matching flight exists. Detection depends on receiver coverage, provider visibility and subscription.";
 const observationSources = new Map([
   ["A", "ADS-B"], ["S", "space-based"], ["Z", "radar"],
   ["M", "multilateration"], ["D", "datalink"], ["X", "surface receiver"],
@@ -87,16 +87,18 @@ class UpstreamError extends Error {
   }
 }
 
-async function providerGet(path: string, key: string, signal: AbortSignal, fetcher: typeof fetch) {
-  const response = await fetcher(base + path, {
-    headers: { accept: "application/json", "x-apikey": key },
-    redirect: "error", signal,
-  });
-  if (response.status !== 200) {
-    await response.body?.cancel();
-    throw new UpstreamError(response.status === 429 ? "rate_limited" : "upstream_unavailable");
-  }
-  if (!response.headers.get("content-type")?.toLowerCase().startsWith("application/json") || !response.body) {
+class NoPositionReport extends Error {}
+
+function isNoPositionProblem(value: unknown): boolean {
+  if (!object(value) || value.reason !== "NO_DATA" || (value.status !== 400 && value.status !== "400")
+    || typeof value.title !== "string" || typeof value.detail !== "string") return false;
+  const textFields = new Set(["title", "detail", "type", "instance"]);
+  return Object.entries(value).every(([name, item]) => name === "reason" || name === "status"
+    || (textFields.has(name) && typeof item === "string"));
+}
+
+async function providerObject(response: Response, signal: AbortSignal, limit: number) {
+  if (response.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase() !== "application/json" || !response.body) {
     await response.body?.cancel();
     throw new UpstreamError("invalid_upstream_response");
   }
@@ -108,7 +110,7 @@ async function providerGet(path: string, key: string, signal: AbortSignal, fetch
       const { value, done } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > 1024 * 1024) throw new UpstreamError("invalid_upstream_response");
+      if (bytes > limit) throw new UpstreamError("invalid_upstream_response");
       chunks.push(value);
     }
     const value: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)));
@@ -119,7 +121,28 @@ async function providerGet(path: string, key: string, signal: AbortSignal, fetch
     throw new UpstreamError("invalid_upstream_response");
   } finally {
     await reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
+}
+
+async function providerGet(path: string, key: string, signal: AbortSignal, fetcher: typeof fetch,
+  positionResponse = false) {
+  const response = await fetcher(base + path, {
+    headers: { accept: "application/json", "x-apikey": key },
+    redirect: "error", signal,
+  });
+  if (response.status !== 200) {
+    if (positionResponse && response.status === 400) {
+      let problem: unknown;
+      try { problem = await providerObject(response, signal, 8192); }
+      catch { /* Malformed/oversized problems retain ordinary upstream failure. */ }
+      if (isNoPositionProblem(problem)) throw new NoPositionReport();
+    } else {
+      await response.body?.cancel();
+    }
+    throw new UpstreamError(response.status === 429 ? "rate_limited" : "upstream_unavailable");
+  }
+  return providerObject(response, signal, 1024 * 1024);
 }
 
 function reportedFlight(data: JsonObject, registration: string, start: number, end: number) {
@@ -208,7 +231,7 @@ export function createRegistrationTracking(
       if (restricted) return result(503, "unavailable", "restricted");
       if (!flightId) return result(200, "no_report", "no_flight");
 
-      const data = await providerGet(`/flights/${flightId}/position`, key, signal, fetcher);
+      const data = await providerGet(`/flights/${flightId}/position`, key, signal, fetcher, true);
       const position = data.last_position;
       if (data.blocked === true) return result(503, "unavailable", "restricted");
       if (data.fa_flight_id !== flightId || (position !== null && !object(position))) {
@@ -235,6 +258,7 @@ export function createRegistrationTracking(
         latitude: position.latitude, longitude: position.longitude,
       });
     } catch (error) {
+      if (error instanceof NoPositionReport) return result(200, "no_report", "no_observed_position");
       const reason = error instanceof UpstreamError ? error.reason : "upstream_unavailable";
       return result(reason === "rate_limited" ? 429 : 503, "unavailable", reason);
     } finally {
