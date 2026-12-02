@@ -29,3 +29,14 @@ describe('compiled credential helper boundary', () => {
   }
  });
 });
+
+it('requires selected-key metadata to belong to the requested atomic alias group', () => {
+ for (const data of [{found:false,revision:1}, {found:false,revision:1,key:'FOREIGN'}, {found:false,revision:0,key:'TOKEN'}, {found:false,revision:1,key:'TOKEN'}]) {
+  const f=fixture(`console.log(JSON.stringify({schema:'aviation/credential-response@1',data:${JSON.stringify(data)}}))`);
+  try {
+   const client=new CredentialStoreClient({executable:f.file});
+   if(data.revision===1&&data.key==='TOKEN')expect(client.resolve(['TOKEN','ALIAS'])).toEqual(data);
+   else expect(()=>client.resolve(['TOKEN','ALIAS'])).toThrow('Invalid credential selection');
+  } finally { f.close(); }
+ }
+});

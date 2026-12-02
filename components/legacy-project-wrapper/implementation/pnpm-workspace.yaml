@@ -26,10 +26,10 @@ overrides:
   ip-address: "10.7.4"
   proxy-addr: "2.0.8"
   qs: "6.16.1"
-  tar: "7.5.22"
+  tar: "8.0.4"
   "uuid@11": "11.1.1"
   "uuid@13": "13.0.1"
-  ws: "8.22.0"
+  ws: "8.23.0"
   "react-router@7": "7.18.5"
   "react-router-dom@7": "7.18.5"
 
@@ -53,3 +53,5 @@ overrides:
   "@humanfs/node@0.16": "0.16.8"
   "esbuild@0.27": "0.28.2"
   fflate: "0.8.3"
+patchedDependencies:
+  '@vscode/sqlite3@5.1.12-vscode': patches/@vscode__sqlite3@5.1.12-vscode.patch

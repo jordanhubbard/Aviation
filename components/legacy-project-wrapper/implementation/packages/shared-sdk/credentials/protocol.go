@@ -17,6 +17,7 @@ import (
 
 const MaxRequest = 65536
 const MaxValue = 16384
+const MaxAliasKeys = 17
 const MaxResponse = 131072
 const DefaultAddress = "127.0.0.1:18778"
 
@@ -24,26 +25,35 @@ var identifier = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$`)
 var ErrUnavailable = errors.New("credential service unavailable")
 var ErrAuthentication = errors.New("credential authentication failed")
 var ErrConflict = errors.New("credential revision conflict")
+var ErrInvalidRequest = errors.New("invalid credential request")
 
 type Request struct {
 	Instance         string          `json:"instance,omitempty"`
 	Operation        string          `json:"operation"`
 	Namespace        string          `json:"namespace,omitempty"`
 	Key              string          `json:"key,omitempty"`
+	Keys             []string        `json:"keys,omitempty"`
 	Value            json.RawMessage `json:"value,omitempty"`
 	ExpectedRevision *uint64         `json:"expectedRevision,omitempty"`
 }
 type Record struct {
+	Key      string          `json:"key,omitempty"`
 	Found    bool            `json:"found"`
 	Value    json.RawMessage `json:"value,omitempty"`
 	Revision uint64          `json:"revision"`
+}
+type Metadata struct {
+	Key      string `json:"key"`
+	Found    bool   `json:"found"`
+	Revision uint64 `json:"revision"`
 }
 type Reply struct {
 	Instance string `json:"instance,omitempty"`
 	Service  string `json:"service,omitempty"`
 	Record
-	Keys  []string `json:"keys,omitempty"`
-	Error string   `json:"error,omitempty"`
+	Keys    []string    `json:"keys,omitempty"`
+	Entries *[]Metadata `json:"entries,omitempty"`
+	Error   string      `json:"error,omitempty"`
 }
 
 func DeriveKey(seed []byte, service string) []byte {

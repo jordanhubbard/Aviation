@@ -2,11 +2,12 @@ FROM node:24-alpine AS sdk
 WORKDIR /workspace
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 COPY packages ./packages
 COPY apps ./apps
 RUN pnpm install --frozen-lockfile --filter @aviation/ai-explainer...
 RUN pnpm --filter @aviation/ai-explainer... run build
-RUN pnpm --config.node-linker=hoisted --filter @aviation/ai-explainer deploy --legacy --prod /runtime/explanation
+RUN pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --legacy --prod /runtime/explanation
 
 FROM node:24-alpine
 WORKDIR /app

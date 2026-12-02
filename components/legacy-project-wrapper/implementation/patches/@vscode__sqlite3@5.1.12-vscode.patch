@@ -1,0 +1,10 @@
+diff --git a/deps/extract.js b/deps/extract.js
+--- a/deps/extract.js
++++ b/deps/extract.js
+@@ -6,5 +6,4 @@
+-tar.extract({
+-    sync: true,
++tar.extractSync({
+     file: tarball,
+     cwd: dirname,
+ });

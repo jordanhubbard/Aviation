@@ -131,7 +131,10 @@ export function createFlightTrackerServer(
         const content = readFileSync(asset[0] !== 'sdk' && __dirname.endsWith('/src') ? join(__dirname, '../public', asset[0]) : path);
         res.writeHead(200, { 'Content-Type': asset[1], 'Cache-Control': 'no-store',
           'Referrer-Policy': 'strict-origin', 'X-Content-Type-Options': 'nosniff' });
-        res.end(content);
+        const body = asset[0] === 'track.html' && environment.AVIATION_TRACKING_PUBLIC_READS === '1'
+          ? content.toString('utf8').replace('<details id="private-access">', '<details id="private-access" hidden>')
+          : content;
+        res.end(body);
       } catch { sendJson(503, { error: 'tracking_application_unavailable' }); }
       return;
     }

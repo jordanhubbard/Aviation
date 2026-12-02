@@ -150,6 +150,28 @@ func (c *Client) Get(ctx context.Context, key string) (Record, error) {
 	r, e := c.Do(ctx, Request{Operation: "get", Key: key})
 	return r.Record, e
 }
+func (c *Client) Resolve(ctx context.Context, keys []string) (Record, error) {
+	if len(keys) < 1 || len(keys) > MaxAliasKeys {
+		return Record{}, ErrInvalidRequest
+	}
+	for _, key := range keys {
+		if !identifier.MatchString(key) {
+			return Record{}, ErrInvalidRequest
+		}
+	}
+	r, e := c.Do(ctx, Request{Operation: "resolve", Keys: keys})
+	return r.Record, e
+}
+func (c *Client) Entries(ctx context.Context) ([]Metadata, error) {
+	r, err := c.Do(ctx, Request{Operation: "entries"})
+	if err != nil {
+		return nil, err
+	}
+	if r.Entries == nil {
+		return nil, ErrUnavailable
+	}
+	return *r.Entries, nil
+}
 func (c *Client) Put(ctx context.Context, key string, value any, revision uint64) (Record, error) {
 	data, e := json.Marshal(value)
 	if e != nil {

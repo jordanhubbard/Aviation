@@ -7,6 +7,7 @@ WORKDIR /app
 RUN corepack enable pnpm
 
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
+COPY patches ./patches
 # The lockfile describes every workspace member, so they must all be present
 # for --frozen-lockfile to succeed.
 COPY packages ./packages
@@ -14,7 +15,7 @@ COPY apps ./apps
 
 RUN pnpm install --frozen-lockfile --filter flight-planner-frontend... --filter @aviation/ai-explainer...
 RUN pnpm --filter flight-planner-frontend... --filter @aviation/ai-explainer... run build
-RUN pnpm --config.node-linker=hoisted --filter @aviation/ai-explainer deploy --legacy --prod /runtime/explanation
+RUN pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --legacy --prod /runtime/explanation
 
 
 FROM python:3.12-slim AS base

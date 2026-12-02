@@ -77,3 +77,5 @@ flight packages, disconnected operation and the local GDL90 receiver bridge.
 
 The [browser CI runner guide](development/browser-ci.md) records the supported
 managed-Chromium runner and the verification required before changing it.
+
+- [Credential authority](architecture/credential-authority.md): atomic aliases, revocations, shared settings and isolated fixture boundaries.

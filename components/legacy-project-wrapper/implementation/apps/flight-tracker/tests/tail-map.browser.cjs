@@ -8,7 +8,6 @@ const { mkdirSync, existsSync } = require('node:fs');
 const assert = require('node:assert/strict');
 const { createFlightTrackerServer } = require('../dist/index.js');
 const { FlightTrackerService } = require('../dist/service.js');
-const bearer = 'synthetic-gateway-only-token-1234567890';
 let calls = [], mode = 'reported';
 const nativeFetch = global.fetch;
 global.fetch = async (url) => {
@@ -25,7 +24,7 @@ global.fetch = async (url) => {
 };
 (async () => {
   const server = createFlightTrackerServer(new FlightTrackerService(), {
-    AVIATION_TRACKING_ENABLED: '1', AVIATION_TRACKING_BEARER: bearer, PORT: '0'
+    AVIATION_TRACKING_ENABLED: '1', AVIATION_TRACKING_PUBLIC_READS: '1', PORT: '0'
   }, 'synthetic-provider-key');
   server.listen(0, '127.0.0.1'); await once(server, 'listening');
   const providerOrigin = 'http://127.0.0.1:' + server.address().port;
@@ -58,12 +57,16 @@ global.fetch = async (url) => {
       await page.locator('#map .leaflet-tile-loaded').first().waitFor();
       assert.equal(await page.locator('h1').innerText(), 'Find an aircraft.');
       assert.equal(await page.locator('#map-status').isVisible(), false);
-      await page.locator('summary').click();
-      await page.locator('#access').fill(bearer);
+      assert.equal(await page.locator('#private-access').isVisible(), false);
+      assert.equal(await page.locator('#access').inputValue(), '');
+      const lookupHeaders = [];
+      page.on('request', request => { if (/\/api\/registration\/.*\/position/.test(request.url())) lookupHeaders.push(request.headers()); });
       await page.locator('#registration').fill('n123zz');
       await page.locator('#search').click();
       await page.locator('#report:not([hidden])').waitFor();
       assert.match(await page.locator('#coordinates').innerText(), /37.62000, -122.38000/);
+      assert.equal(lookupHeaders.length, 1);
+      assert.equal(lookupHeaders[0].authorization, undefined);
       assert.equal(await page.locator('.aircraft-pin').count(), 1);
       assert.match(await page.locator('#source').innerText(), /FlightAware AeroAPI/);
       assert.equal(await page.locator('#freshness').innerText(), 'Recent report');
@@ -146,7 +149,7 @@ global.fetch = async (url) => {
     }
     const gatewayClient = new RegistrationTrackingClient({
       baseUrl: 'http://127.0.0.1:' + edge.address().port + '/api/v1/tracking',
-      bearer, fetchFn: nativeFetch,
+      fetchFn: nativeFetch,
     });
     const viaVersionedApi = await gatewayClient.getPosition('N123ZZ');
     assert.equal(viaVersionedApi.status, 'reported');
@@ -154,8 +157,10 @@ global.fetch = async (url) => {
     const unauthenticatedClient = new RegistrationTrackingClient({
       baseUrl: 'http://127.0.0.1:' + edge.address().port + '/api/v1/tracking', fetchFn: nativeFetch,
     });
-    await assert.rejects(unauthenticatedClient.getPosition('N123ZZ'), /Tracking access is required/);
-    assert.equal(calls.length, 9, 'gateway denial makes no additional provider request');
+    const limited = await unauthenticatedClient.getPosition('N123ZZ');
+    assert.equal(limited.status, 'unavailable');
+    assert.equal(limited.reason, 'rate_limited');
+    assert.equal(calls.length, 9, 'public gateway rate limit makes no additional provider request');
     console.log('PASS desktop/mobile: hostname ingress + versioned gateway + real SDK + HTTP + provider fixtures, map marker, origin-only tile identification, tile denial state, no-report/restriction/rate-limit, input cancellation and clear; 9 synthetic provider calls, zero external aircraft reads.');
   } finally {
     await browser?.close(); gateway?.close();

@@ -6,6 +6,7 @@ encrypted keystore for managing secrets and API keys.
 """
 
 import os
+import re
 import subprocess
 import json
 from typing import Optional, List, Dict
@@ -93,54 +94,94 @@ class SecretLoader:
         # Cache for secrets to avoid multiple subprocess calls
         self._cache: Dict[str, str] = {}
     
-    def get(self, key: str, use_cache: bool = True) -> Optional[str]:
-        """
-        Get a secret value.
-        
-        Args:
-            key: Secret key name
-            use_cache: Whether to use cached value if available
-            
-        Returns:
-            Secret value or None if not found
-        """
-        if os.environ.get('AVIATION_CREDENTIAL_CLIENT') and not os.environ.get('AVIATION_E2E_RUN_ID'):
-            # Resolve the common SDK beside this package when it is not installed.
+    def _central_client(self):
+        if not os.environ.get('AVIATION_CREDENTIAL_CLIENT') or self.isolated_run is not None:
+            return None
+        try:
             import importlib.util
             sdk = Path(__file__).resolve().parents[2] / 'shared-sdk/python/aviation/credentials.py'
             spec = importlib.util.spec_from_file_location('aviation_local_credentials', sdk)
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             actor = os.environ.get('AVIATION_APP_ID') or self.service_name
-            central_key = key if actor == self.service_name else self.service_name + '.' + key
-            record = module.CredentialStoreClient(expected_service=actor).get(central_key)
-            if record['found']:
+            return module.CredentialStoreClient(expected_service=actor)
+        except Exception as error:
+            raise KeystoreError('Credential provider is unavailable') from error
+
+    def _central_key(self, key):
+        actor = os.environ.get('AVIATION_APP_ID') or self.service_name
+        return key if actor == self.service_name else self.service_name + '.' + key
+
+    def resolve(self, key: str, aliases=(), *, use_cache: bool = True) -> Dict:
+        """Resolve one bounded alias group; retain central revocation authority."""
+        valid = lambda name: isinstance(name, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}', name) is not None
+        if not valid(key) or not isinstance(aliases, (list, tuple)) or len(aliases) > 16 or any(not valid(name) for name in aliases):
+            raise KeystoreError('Invalid credential alias group')
+        client = self._central_client()
+        if client is not None:
+            names = list(dict.fromkeys([self._central_key(key), *aliases]))
+            try:
+                record = client.resolve(names)
+            except Exception as error:
+                raise KeystoreError('Credential provider is unavailable') from error
+            if record['revision'] > 0:
+                if not record['found']:
+                    return {'managed': True}
                 if not isinstance(record.get('value'), str):
                     raise KeystoreError('Credential value must be a string')
-                return record['value']
-            if record['revision'] > 0:
-                return None  # A central tombstone revokes legacy/cache fallback.
-        # Check cache first
+                return {'managed': True, 'value': record['value']}
         if use_cache and key in self._cache:
-            return self._cache[key]
-        
-        # Try keystore
-        try:
-            value = self._get_from_keystore(key)
-            if value is not None:
-                self._cache[key] = value
-                return value
-        except KeystoreError:
-            pass  # Continue to fallback
-        
-        # Fall back to environment variables if enabled
+            return {'managed': False, 'value': self._cache[key]}
+        if self.bridge_path is not None:
+            data = self._bridge('resolve', key=key, aliases=list(aliases))
+            if type(data.get('managed')) is not bool or ('value' in data and not isinstance(data['value'], str)):
+                raise KeystoreError('Invalid credential resolution')
+            if data['managed'] or 'value' in data:
+                if not data['managed'] and not aliases and 'value' in data:
+                    self._cache[key] = data['value']
+                return data
+        else:
+            if self.isolated_run is not None:
+                raise KeystoreError('Isolated keystore requires the compiled bridge')
+            if use_cache and key in self._cache:
+                return {'managed': False, 'value': self._cache[key]}
+            try:
+                value = self._get_from_keystore(key)
+                if value is not None:
+                    self._cache[key] = value
+                    return {'managed': False, 'value': value}
+                actor = os.environ.get('AVIATION_APP_ID') or self.service_name
+                for name in aliases:
+                    if actor != self.service_name:
+                        owner = SecretLoader(actor, keystore_path=str(self.keystore_path) if self.keystore_path else None,
+                                             fallback_to_env=False, npm_executable=self.npm_executable,
+                                             node_executable=self.node_executable)
+                        candidate = owner.resolve(name, use_cache=use_cache)
+                        if candidate['managed'] or 'value' in candidate:
+                            return candidate
+                    value = self._get_from_keystore(name)
+                    if value is not None:
+                        return {'managed': False, 'value': value}
+            except KeystoreError:
+                if client is not None:
+                    raise
         if self.fallback_to_env:
-            value = os.environ.get(key)
-            if value is not None:
-                return value
-        
-        return None
-    
+            for name in [key, *aliases]:
+                value = os.environ.get(name)
+                if value is not None:
+                    return {'managed': False, 'value': value}
+        return {'managed': False}
+
+    def get(self, key: str, use_cache: bool = True) -> Optional[str]:
+        if self.isolated_run is not None and self.bridge_path is None:
+            return None  # Optional legacy getter never probes a non-fixture provider.
+        try:
+            return self.resolve(key, use_cache=use_cache).get('value')
+        except KeystoreError:
+            if self.isolated_run is not None or os.environ.get('AVIATION_CREDENTIAL_CLIENT'):
+                raise
+            return os.environ.get(key) if self.fallback_to_env else None
+
     def get_required(self, key: str) -> str:
         """
         Get a required secret value.
@@ -163,19 +204,11 @@ class SecretLoader:
         return value
     
     def get_with_default(self, key: str, default: str) -> str:
-        """
-        Get a secret with a default value.
-        
-        Args:
-            key: Secret key name
-            default: Default value if secret not found
-            
-        Returns:
-            Secret value or default
-        """
-        value = self.get(key)
-        return value if value is not None else default
-    
+        result = self.resolve(key)
+        if result['managed'] and 'value' not in result:
+            raise SecretNotFoundError('Credential has been revoked')
+        return result.get('value', default)
+
     def has(self, key: str) -> bool:
         """
         Check if a secret exists.
@@ -189,6 +222,23 @@ class SecretLoader:
         return self.get(key) is not None
     
     def list_keys(self) -> List[str]:
+        client = self._central_client()
+        if client is None or self.bridge_path is not None:
+            return self._legacy_list_keys()
+        try:
+            entries = client.entries()
+        except Exception as error:
+            raise KeystoreError('Credential metadata is unavailable') from error
+        actor = os.environ.get('AVIATION_APP_ID') or self.service_name
+        prefix = '' if actor == self.service_name else self.service_name + '.'
+        managed = {entry['key']: entry for entry in entries}
+        keys = {entry['key'][len(prefix):] for entry in entries if entry['found'] and entry['key'].startswith(prefix)}
+        for key in self._legacy_list_keys():
+            if self._central_key(key) not in managed:
+                keys.add(key)
+        return sorted(keys)
+
+    def _legacy_list_keys(self) -> List[str]:
         """
         List all keys for this service.
         
@@ -300,22 +350,53 @@ class SecretLoader:
             raise KeystoreError("Keystore operation failed") from error
 
     def set(self, key: str, value: str) -> None:
-        """Persist through the compiled SDK provider; never send secrets in argv."""
-        self._bridge("set", key=key, value=value)
-        self._cache[key] = value
+        """Persist one CAS update; never pass values in argv or retry a conflict."""
+        if not isinstance(value, str) or not value or len(value.encode('utf-8')) > 16384:
+            raise KeystoreError('Invalid credential value')
+        client = self._central_client()
+        if client is not None:
+            try:
+                name = self._central_key(key)
+                previous = client.get(name)
+                client.put(name, value, previous['revision'])
+            except Exception as error:
+                raise KeystoreError('Credential update failed') from error
+        else:
+            self._bridge('set', key=key, value=value)
+            self._cache[key] = value
+            return
+        self._cache.pop(key, None)
 
     def delete(self, key: str) -> bool:
-        data = self._bridge("delete", key=key)
-        if not isinstance(data.get("deleted"), bool):
-            raise KeystoreError("Invalid keystore response")
+        client = self._central_client()
+        if client is not None:
+            try:
+                name = self._central_key(key)
+                previous = client.get(name)
+                client.delete(name, previous['revision'])
+                self._cache.pop(key, None)
+                return previous['found']
+            except Exception as error:
+                raise KeystoreError('Credential deletion failed') from error
+        data = self._bridge('delete', key=key)
+        if not isinstance(data.get('deleted'), bool):
+            raise KeystoreError('Invalid keystore response')
         self._cache.pop(key, None)
-        return data["deleted"]
+        return data['deleted']
 
     def entries(self) -> List[Dict]:
         """Return redacted ownership metadata, never secret values."""
-        entries = self._bridge("entries").get("entries")
-        if not isinstance(entries, list) or any(not isinstance(entry, dict) or "value" in entry for entry in entries):
-            raise KeystoreError("Invalid keystore response")
+        client = self._central_client()
+        if client is not None:
+            actor = os.environ.get('AVIATION_APP_ID') or self.service_name
+            try:
+                return [{'service': actor, 'key': entry['key'], 'revision': entry['revision']}
+                        for entry in client.entries() if entry['found']]
+            except Exception as error:
+                raise KeystoreError('Credential metadata is unavailable') from error
+        entries = self._bridge('entries').get('entries')
+        if not isinstance(entries, list) or any(not isinstance(entry, dict) or 'value' in entry for entry in entries):
+            raise KeystoreError('Invalid keystore response')
         return entries
 
     def _subprocess_env(self) -> Dict[str, str]:
