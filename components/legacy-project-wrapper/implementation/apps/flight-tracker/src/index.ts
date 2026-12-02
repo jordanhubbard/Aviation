@@ -15,6 +15,7 @@ import { loadAeroKey } from "./aero-key";
 import { createRegistrationTracking } from "./registration-tracking";
 
 const githubIssueCreator = new GitHubIssueCreator({
+  serviceId: "flight-tracker",
   requireDebug: true,
   debug: process.env.NODE_ENV !== "production",
 });

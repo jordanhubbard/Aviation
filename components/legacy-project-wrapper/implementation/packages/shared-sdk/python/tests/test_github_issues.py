@@ -7,6 +7,12 @@ import pytest
 from aviation.github_issues import GitHubIssueCreator
 
 
+@pytest.fixture(autouse=True)
+def credential_test_boundary(monkeypatch):
+    monkeypatch.delenv("AVIATION_CREDENTIAL_CLIENT", raising=False)
+    monkeypatch.delenv("AVIATION_E2E_RUN_ID", raising=False)
+
+
 @pytest.fixture
 def provider(monkeypatch):
     monkeypatch.setenv("GITHUB_ISSUES_AUTOREPORT", "1")

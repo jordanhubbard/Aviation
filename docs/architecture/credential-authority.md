@@ -86,3 +86,29 @@ Its GraphQL factory and ForeFlight's JWT helpers are currently retained, unmount
 code; helper qualification must not activate them or claim a hosted login path.
 JWT helper rotation, when qualified, uses only the current configured signing key
 and refuses revoked, missing or unavailable keys.
+
+
+## GitHub reporting credential consumers
+
+Shared Node and Python issue reporters, and Meta's manual feedback transport,
+resolve `GITHUB_ISSUES_TOKEN` for each effect using the actual application's
+service identity. A centrally managed value supersedes explicit constructor and
+environment values. Managed absence, empty or malformed values, identity/schema
+errors and unavailable helpers deny the effect without a legacy fallback.
+Only unenrolled or centrally never-managed credentials allow existing explicit
+constructor/current environment compatibility. Resolved central tokens are not
+retained on reporter instances. Token values are nonempty printable ASCII without
+whitespace, bounded to16KiB.
+
+Isolated E2E mode refuses credential access and GitHub HTTP effects before either
+occurs, including when automatic-reporting FORCE is enabled. Automatic reporting
+retains its opt-in/debug, five-attempt HTTP budget, deduplication and no-retry policies.
+Manual feedback retains its origin, payload and per-address limits. Repository
+and API URL options keep their existing construction-time configuration API.
+
+Process/log hook registration retains its existing startup installation policy.
+Installed hooks use current tokens for each event. A hook skipped for missing
+startup credentials requires a normal restart after initial configuration;
+existing reporter instances and manual feedback can observe newly configured
+tokens without reconstruction. Credential errors return generic unavailable
+results without exposing supplied/provider values or escaping into error hooks.

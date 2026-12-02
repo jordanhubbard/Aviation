@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Resolve current central GitHub reporting credentials for each effect, including manual feedback, with revocation and isolated-test fences (#672).
 - Fail the Missions image build when all bounded Leiningen installation attempts fail, preserving artifact verification (#678).
 
 - Preserve signed run-scoped Missions administrator login with an explicit isolated-database fence, without consulting normal credentials (#672).

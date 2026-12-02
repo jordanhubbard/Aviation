@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { resolveGitHubIssuesToken } from "./credentials.js";
 
 export type CreateIssueResult = {
   created: boolean;
@@ -10,6 +11,7 @@ export type GitHubIssueCreatorOptions = {
   repository?: string;
   apiUrl?: string;
   token?: string;
+  serviceId?: string;
   requireDebug?: boolean;
   debug?: boolean;
 };
@@ -47,14 +49,15 @@ export function redactIssueText(value: string): string {
     );
 }
 
-/** Opt-in, server-side GitHub reporter. No legacy tracker or credential fallback. */
+/** Opt-in, server-side GitHub reporter using current credential authority. */
 export class GitHubIssueCreator {
   private recent = new Map<string, number>();
   private inFlight = new Set<string>();
   private attempts: number[] = [];
   private repository: string;
   private apiUrl: string;
-  private token?: string;
+  private explicitToken?: string;
+  private serviceId?: string;
   private requireDebug: boolean;
   private debug: boolean;
 
@@ -87,22 +90,32 @@ export class GitHubIssueCreator {
         "GitHub issue API must use HTTPS or explicit loopback HTTP",
       );
     this.apiUrl = api.toString().replace(/\/$/, "");
-    this.token = options.token ?? process.env.GITHUB_ISSUES_TOKEN;
+    this.explicitToken = options.token;
+    this.serviceId = options.serviceId;
     this.requireDebug = options.requireDebug ?? false;
     this.debug = options.debug ?? false;
   }
-  enabled(): boolean {
-    if (!flag("GITHUB_ISSUES_AUTOREPORT")) return false;
+  private permitted(): boolean {
+    if (process.env.AVIATION_E2E_RUN_ID !== undefined || !flag("GITHUB_ISSUES_AUTOREPORT")) return false;
     if (
       !flag("GITHUB_ISSUES_AUTOREPORT_FORCE") &&
       (process.env.CI || process.env.NODE_ENV === "test")
     )
       return false;
-    return Boolean(this.token) && (!this.requireDebug || this.debug);
+    return !this.requireDebug || this.debug;
+  }
+  enabled(): boolean {
+    if (!this.permitted()) return false;
+    try { return Boolean(resolveGitHubIssuesToken({ serviceId: this.serviceId, legacyToken: this.explicitToken })); }
+    catch { return false; }
   }
   async createIssue(options: CreateIssueOptions): Promise<CreateIssueResult> {
-    if (!this.enabled())
+    if (!this.permitted())
       return { created: false, reason: "GitHub issue reporting disabled" };
+    let token: string | undefined;
+    try { token = resolveGitHubIssuesToken({ serviceId: this.serviceId, legacyToken: this.explicitToken }); }
+    catch { return { created: false, reason: "GitHub issue credentials unavailable" }; }
+    if (!token) return { created: false, reason: "GitHub issue reporting disabled" };
     const title = redactIssueText(options.title).slice(0, 180);
     const body = redactIssueText(options.body).slice(0, 60000);
     const signature = crypto
@@ -133,7 +146,7 @@ export class GitHubIssueCreator {
           headers: {
             Accept: "application/vnd.github+json",
             "Content-Type": "application/json",
-            Authorization: `Bearer ${this.token}`,
+            Authorization: `Bearer ${token}`,
             "X-GitHub-Api-Version": "2022-11-28",
             "User-Agent": "aviation-runtime-issue-reporter",
           },

@@ -108,6 +108,34 @@
               ]
             }
           ]
+        },
+        {
+          "id": "github-reporting",
+          "provider": "common SDK native credential binding per effect",
+          "namespace": "aviation-accident-tracker",
+          "keys": [
+            "GITHUB_ISSUES_TOKEN"
+          ],
+          "precedence": "current central record; explicit constructor/current environment only for unenrolled or never-managed absence",
+          "missingBehavior": "disabled/unavailable result without stale fallback; isolated E2E denies credentials/HTTP",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/aviation-accident-tracker/backend/src/issues.ts",
+              "contains": [
+                "GitHubIssueCreator",
+                "aviation-accident-tracker"
+              ]
+            },
+            {
+              "path": "packages/shared-sdk/src/github/credentials.ts",
+              "contains": [
+                "GITHUB_ISSUES_TOKEN",
+                "CredentialStoreClient",
+                "AVIATION_E2E_RUN_ID"
+              ]
+            }
+          ]
         }
       ],
       "gaps": [
@@ -687,6 +715,34 @@
               ]
             }
           ]
+        },
+        {
+          "id": "github-reporting",
+          "provider": "common SDK native credential binding per effect",
+          "namespace": "flight-planner",
+          "keys": [
+            "GITHUB_ISSUES_TOKEN"
+          ],
+          "precedence": "current central record; explicit constructor/current environment only for unenrolled or never-managed absence",
+          "missingBehavior": "disabled/unavailable result without stale fallback; isolated E2E denies credentials/HTTP",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/flight-planner/backend/app/services/issue_reporter.py",
+              "contains": [
+                "GitHubIssueCreator",
+                "flight-planner"
+              ]
+            },
+            {
+              "path": "packages/shared-sdk/python/aviation/github_issues.py",
+              "contains": [
+                "GITHUB_ISSUES_TOKEN",
+                "CredentialStoreClient",
+                "AVIATION_E2E_RUN_ID"
+              ]
+            }
+          ]
         }
       ],
       "gaps": [
@@ -835,6 +891,34 @@
                 "createSecretLoader('flight-tracker')",
                 "OPENSKY_USERNAME",
                 "OPENSKY_PASSWORD"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "github-reporting",
+          "provider": "common SDK native credential binding per effect",
+          "namespace": "flight-tracker",
+          "keys": [
+            "GITHUB_ISSUES_TOKEN"
+          ],
+          "precedence": "current central record; explicit constructor/current environment only for unenrolled or never-managed absence",
+          "missingBehavior": "disabled/unavailable result without stale fallback; isolated E2E denies credentials/HTTP",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/flight-tracker/src/index.ts",
+              "contains": [
+                "GitHubIssueCreator",
+                "flight-tracker"
+              ]
+            },
+            {
+              "path": "packages/shared-sdk/src/github/credentials.ts",
+              "contains": [
+                "GITHUB_ISSUES_TOKEN",
+                "CredentialStoreClient",
+                "AVIATION_E2E_RUN_ID"
               ]
             }
           ]
@@ -1094,20 +1178,28 @@
       "credentials": [
         {
           "id": "github-feedback",
-          "provider": "environment",
+          "provider": "common SDK native credential binding per manual effect",
           "namespace": "meta-app",
           "keys": [
             "GITHUB_ISSUES_TOKEN"
           ],
-          "precedence": "environment only",
-          "missingBehavior": "feedback submission reports not configured",
+          "precedence": "current central record; current environment only for unenrolled or never-managed absence",
+          "missingBehavior": "missing or unavailable credentials deny feedback; isolated E2E denies before credentials/HTTP",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
               "path": "apps/meta-app/server.mjs",
               "contains": [
+                "resolveGitHubIssuesToken",
+                "serviceId: 'meta-app'"
+              ]
+            },
+            {
+              "path": "packages/shared-sdk/src/github/credentials.ts",
+              "contains": [
                 "GITHUB_ISSUES_TOKEN",
-                "not configured"
+                "CredentialStoreClient",
+                "AVIATION_E2E_RUN_ID"
               ]
             }
           ]
@@ -1221,6 +1313,34 @@
               "contains": [
                 "new NotamClient(config.notamClientOptions ?? {})",
                 "briefing still usable without NOTAMs"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "github-reporting",
+          "provider": "common SDK native credential binding per effect",
+          "namespace": "weather-briefing",
+          "keys": [
+            "GITHUB_ISSUES_TOKEN"
+          ],
+          "precedence": "current central record; explicit constructor/current environment only for unenrolled or never-managed absence",
+          "missingBehavior": "disabled/unavailable result without stale fallback; isolated E2E denies credentials/HTTP",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/weather-briefing/src/index.ts",
+              "contains": [
+                "GitHubIssueCreator",
+                "weather-briefing"
+              ]
+            },
+            {
+              "path": "packages/shared-sdk/src/github/credentials.ts",
+              "contains": [
+                "GITHUB_ISSUES_TOKEN",
+                "CredentialStoreClient",
+                "AVIATION_E2E_RUN_ID"
               ]
             }
           ]
