@@ -324,6 +324,9 @@ In the protected `flight-planner.env`, explicitly select
 `FLIGHT_SERVICE_VENDOR_USERNAME` and `FLIGHT_SERVICE_VENDOR_PASSWORD`. These are
 Leidos vendor credentials, separate from FAA NMS and aircraft-library credentials.
 A pilot must grant the vendor permission in their Flight Service account.
+Use the common service-scoped credential store for enrolled Planner private
+request authentication; never-managed deployments retain environment-token
+compatibility. Central rotation/revocation is checked for each new request.
 Configure a separate random `FLIGHT_SERVICE_TOKEN` of at least 32 characters for
 private HTTP/MCP access. Do not publish credentials in the browser environment,
 source, command arguments or logs.

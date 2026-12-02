@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:de319805216c4fa4ef88c17298235bdf145ba9715fc74f61818b96da94bfe718 -->
+<!-- literate-ai:authority-reviewed sha256:a79d4663aa0b2c965fb833df817dee76c5e7ce93ecc998a376f1f1835fb3692a -->
 
 [Project guide](../README.md) → design traceability
 
@@ -135,3 +135,14 @@ Meta's canonical gateway manifest and verified without provider effects. These
 controls preserve the current per-request credential adapter; they do not admit
 context confinement, concurrent history, strict provider responses or real
 consumer/provider/runtime compatibility (#641–#645).
+
+
+Planner's private Flight Service bearer is specified in
+`components/legacy-project-wrapper/specs/filing-credentials.md` and the credential
+authority contract. Actual mounted guard/common-loader controls exercise current
+rotation/revocation, private fixed failures before body/dependency effects,
+never-managed compatibility, redacted readiness and event-loop progress during
+credential IPC. An owned synthetic FastAPI/Meta gateway fixture checks identical
+direct HTTP, gateway HTTP and MCP auth/error behavior plus shared schema/resource/
+describe discovery. These controls do not admit real vendor access, pilot
+account actions, production approval or operational filing.

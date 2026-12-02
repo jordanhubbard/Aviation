@@ -31,6 +31,7 @@ specification_roots:
   - specs/spec.md
   - specs/credential-interop.md
   - specs/aviation-chat-request.md
+  - specs/filing-credentials.md
 ---
 # Legacy Project Pipeline Wrapper
 
@@ -317,3 +318,6 @@ Private credential interoperability qualification is specified in the
 
 Chat request admission and discovery are specified in the
 [Chat request contract](specs/aviation-chat-request.md).
+
+Flight Service request authentication is specified in the
+[private bearer contract](specs/filing-credentials.md).
