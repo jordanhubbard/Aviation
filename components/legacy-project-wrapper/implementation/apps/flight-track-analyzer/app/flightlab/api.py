@@ -8,7 +8,6 @@ import shutil
 import sqlite3
 import threading
 import time
-from contextvars import ContextVar
 from pathlib import Path
 from typing import Literal
 
@@ -104,7 +103,6 @@ def create_app(data_dir: str | None = None) -> FastAPI:
     app.include_router(create_explanation_router('flight-track-analyzer'))
     store = Store(data_dir or os.environ.get("KMLAB_DATA_DIR", "data"))
     app.state.store = store
-    active = ContextVar("kmlab_store", default=store)
     test_root = store.root / "__e2e"
     test_stores: dict[str, Store] = {}
     test_lock = threading.RLock()
@@ -118,11 +116,12 @@ def create_app(data_dir: str | None = None) -> FastAPI:
                 test_stores.pop(child.name, None)
                 shutil.rmtree(child)
 
-    def current_store() -> Store:
-        return active.get()
+    def current_store(request: Request) -> Store:
+        return request.state.analysis_store
 
     @app.middleware("http")
     async def isolate_e2e(request: Request, call_next):
+        request.state.analysis_store = store
         if request.url.path == '/api/explain' or request.url.path.startswith('/api/explain/'):
             return await call_next(request)
         if not request.url.path.startswith(("/api/", "/__e2e/")):
@@ -153,18 +152,15 @@ def create_app(data_dir: str | None = None) -> FastAPI:
                         if "test_run_id" not in cols:
                             connection.execute(f"ALTER TABLE {table} ADD COLUMN test_run_id TEXT NOT NULL DEFAULT '{run}' CHECK(test_run_id='{run}')")
             selected = test_stores[run]
-        token = active.set(selected)
+        request.state.analysis_store = selected
         request.state.e2e_run = run
-        try:
-            return await call_next(request)
-        finally:
-            active.reset(token)
+        return await call_next(request)
 
     @app.get("/__e2e/runs/{run_id}")
     def e2e_status(run_id: str, request: Request):
         if run_id != request.state.e2e_run:
             raise HTTPException(403, "E2E run mismatch")
-        return {"count": len(current_store().list()), "is_test_data": True, "test_run_id": run_id}
+        return {"count": len(current_store(request).list()), "is_test_data": True, "test_run_id": run_id}
 
     @app.delete("/__e2e/runs/{run_id}")
     def e2e_cleanup(run_id: str, request: Request):
@@ -188,7 +184,7 @@ def create_app(data_dir: str | None = None) -> FastAPI:
             raise HTTPException(422, "invalid KML fixture") from None
         if len(data) > MAX_BYTES:
             raise HTTPException(413, "KML fixture too large")
-        flights = current_store().ingest(data, f"{run}.kml", "E2E")
+        flights = current_store(request).ingest(data, f"{run}.kml", "E2E")
         if not flights or any("error" in flight for flight in flights):
             raise HTTPException(422, "KML fixture analysis failed")
         return {"id": flights[0]["id"], "count": len(flights), "is_test_data": True, "test_run_id": run}
@@ -221,7 +217,7 @@ def create_app(data_dir: str | None = None) -> FastAPI:
         return llm.capabilities()
 
     @app.post("/api/flights")
-    def upload(files: list[UploadFile] = File(...), aircraft: list[str] = Form(default=[])):
+    def upload(request: Request, files: list[UploadFile] = File(...), aircraft: list[str] = Form(default=[])):
         """Each file must come with an aircraft tail number: one `aircraft` value per file (same order),
         or a single value applied to every file. Validated for all files before anything is parsed."""
         if len(files) > MAX_FILES:
@@ -233,7 +229,7 @@ def create_app(data_dir: str | None = None) -> FastAPI:
         if len(tails) != len(files):
             raise HTTPException(422, {"message": "an aircraft tail number is required for every file "
                                       f"(got {len(tails)} for {len(files)} file(s))", "files": names})
-        bad = [n for n, t in zip(names, tails) if not current_store().valid_tail(t)]
+        bad = [n for n, t in zip(names, tails) if not Store.valid_tail(t)]
         if bad:
             raise HTTPException(422, {"message": "aircraft tail number missing or invalid "
                                       "(letters, digits or '-', max 10)", "files": bad})
@@ -245,7 +241,7 @@ def create_app(data_dir: str | None = None) -> FastAPI:
                 results.append({"filename": name, "error": "file too large"})
                 continue
             try:
-                for r in current_store().ingest(data, name, tail):
+                for r in current_store(request).ingest(data, name, tail):
                     results.append({"filename": name, **r})
             except KmlError as e:
                 results.append({"filename": name, "error": str(e)})
@@ -254,76 +250,76 @@ def create_app(data_dir: str | None = None) -> FastAPI:
         return {"results": results}
 
     @app.get("/api/flights")
-    def list_flights():
-        return {"flights": current_store().list()}
+    def list_flights(request: Request):
+        return {"flights": current_store(request).list()}
 
     @app.get("/api/flights/{fid}")
-    def get_flight(fid: str, target_agl_ft: float | None = Query(None, gt=100, lt=5000)):
-        a = current_store().get(fid, target_agl_ft)
+    def get_flight(request: Request, fid: str, target_agl_ft: float | None = Query(None, gt=100, lt=5000)):
+        a = current_store(request).get(fid, target_agl_ft)
         if a is None:
             raise HTTPException(404, "flight not found")
         return a
 
     @app.delete("/api/flights/{fid}")
-    def delete_flight(fid: str):
-        if not current_store().delete(fid):
+    def delete_flight(request: Request, fid: str):
+        if not current_store(request).delete(fid):
             raise HTTPException(404, "flight not found")
         return {"deleted": fid}
 
     @app.get("/api/summary")
-    def summary(ids: str | None = None, aircraft: str | None = None):
-        want = [i for i in (ids or "").split(",") if i] or [r["id"] for r in current_store().list(_tail(aircraft) if aircraft else None)]
-        flights = [a for a in (current_store().get(i) for i in want) if a]
+    def summary(request: Request, ids: str | None = None, aircraft: str | None = None):
+        want = [i for i in (ids or "").split(",") if i] or [r["id"] for r in current_store(request).list(_tail(aircraft) if aircraft else None)]
+        flights = [a for a in (current_store(request).get(i) for i in want) if a]
         return aggregate.summarize(flights)
 
     @app.get("/api/flights/{fid}/meta")
-    def get_meta(fid: str):
-        a = current_store().get(fid)
+    def get_meta(request: Request, fid: str):
+        a = current_store(request).get(fid)
         if a is None:
             raise HTTPException(404, "flight not found")
-        return {**current_store().get_meta(fid), "aircraft_guess": poh.guess_aircraft(a), "field_elev_ft": (a["fields"] or [{}])[0].get("elev_ft")}
+        return {**current_store(request).get_meta(fid), "aircraft_guess": poh.guess_aircraft(a), "field_elev_ft": (a["fields"] or [{}])[0].get("elev_ft")}
 
     @app.put("/api/flights/{fid}/meta")
-    def put_meta(fid: str, body: MetaBody):
-        if current_store().get(fid) is None:
+    def put_meta(request: Request, fid: str, body: MetaBody):
+        if current_store(request).get(fid) is None:
             raise HTTPException(404, "flight not found")
         d = body.model_dump()
         d["aircraft"] = (d["aircraft"] or "").strip().upper()
-        if not current_store().valid_tail(d["aircraft"]):
+        if not current_store(request).valid_tail(d["aircraft"]):
             raise HTTPException(422, "every flight needs an aircraft tail number (letters, digits or '-', max 10)")
         if (d["wind_kt"] is None) != (d["wind_from_deg"] is None):
             raise HTTPException(422, "give both wind direction and speed, or neither")
-        return current_store().set_meta(fid, d)
+        return current_store(request).set_meta(fid, d)
 
     @app.get("/api/aircraft")
-    def aircraft_list():
-        return {"aircraft": current_store().aircraft_list()}
+    def aircraft_list(request: Request):
+        return {"aircraft": current_store(request).aircraft_list()}
 
     def _tail(t: str) -> str:
         t = t.upper()
-        if not current_store().valid_tail(t):
+        if not Store.valid_tail(t):
             raise HTTPException(422, "invalid aircraft id")
         return t
 
     @app.get("/api/aircraft/{tail}/poh")
-    def get_poh(tail: str):
-        return current_store().get_poh(_tail(tail))
+    def get_poh(request: Request, tail: str):
+        return current_store(request).get_poh(_tail(tail))
 
     @app.put("/api/aircraft/{tail}/poh")
-    def put_poh(tail: str, body: PohBody):
-        return current_store().set_poh(_tail(tail), body.model_dump())
+    def put_poh(request: Request, tail: str, body: PohBody):
+        return current_store(request).set_poh(_tail(tail), body.model_dump())
 
     @app.get("/api/performance")
-    def performance(aircraft: str | None = None):
+    def performance(request: Request, aircraft: str | None = None):
         want = _tail(aircraft) if aircraft else None
         by_tail: dict = {}
-        for r in current_store().list(want):
-            a = current_store().get(r["id"])
+        for r in current_store(request).list(want):
+            a = current_store(request).get(r["id"])
             if a:
-                by_tail.setdefault(r["aircraft"], []).extend(poh.event_rows(a, current_store().get_meta(r["id"])))
+                by_tail.setdefault(r["aircraft"], []).extend(poh.event_rows(a, current_store(request).get_meta(r["id"])))
         out = []
         for tail, rows in sorted(by_tail.items()):
-            ref = current_store().get_poh(tail)
+            ref = current_store(request).get_poh(tail)
             out.append({"aircraft": tail, "has_poh": bool(ref["takeoff"] or ref["landing"]), "poh_notes": ref.get("notes"),
                         "poh_weight_lb": ref.get("weight_lb"), "flights": len({x["flight_id"] for x in rows}),
                         "sections": poh.build(rows, ref)})
@@ -340,7 +336,7 @@ def create_app(data_dir: str | None = None) -> FastAPI:
     @app.post("/api/flights/{fid}/debrief", responses=LLM_RESPONSES)
     def debrief(fid: str, request: Request, body: DebriefBody | None = None):
         configuration = _need_llm(request)
-        a = current_store().get(fid)
+        a = current_store(request).get(fid)
         if a is None:
             raise HTTPException(404, "flight not found")
         try:
@@ -352,8 +348,8 @@ def create_app(data_dir: str | None = None) -> FastAPI:
     @app.post("/api/ask", responses=LLM_RESPONSES)
     def ask(body: AskBody, request: Request):
         configuration = _need_llm(request)
-        ids = body.flight_ids or [r["id"] for r in current_store().list()][:5]
-        flights = [a for a in (current_store().get(i) for i in ids) if a]
+        ids = body.flight_ids or [r["id"] for r in current_store(request).list()][:5]
+        flights = [a for a in (current_store(request).get(i) for i in ids) if a]
         if not flights:
             raise HTTPException(404, "no flights to ask about")
         try:

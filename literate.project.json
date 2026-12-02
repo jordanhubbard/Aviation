@@ -83,7 +83,7 @@
     "runner_identity": {
       "schema": "urn:literate-ai:schema:v1:content-identity",
       "algorithm": "sha256",
-      "digest": "9892ffbfe6182c77391e1bcedf7f5464bf4aa5c4216a1324b177335782d2b248"
+      "digest": "bf8f5c3969564403c0087f3bce5097fb284725b194716528ea404fd6ce786721"
     },
     "required_evidence_kinds": [
       "build-result",

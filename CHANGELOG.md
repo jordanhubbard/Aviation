@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bind Analyzer data selection to each Request so reused HTTP connections cannot inherit a signed fixture Store (#703).
+
 - Qualify native Analyzer packaging from isolated cold public metadata rather than assuming an offline pnpm cache (#700).
 
 - Keep native Analyzer SDK packaging inside its retained workspace and qualify actual artifact relocation and owned cleanup without reaching a deployment target (#700).

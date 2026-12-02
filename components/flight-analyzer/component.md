@@ -28,6 +28,7 @@ specification_roots:
   - specs/spec.md
   - specs/llm-credentials.md
   - specs/native-packaging.md
+  - specs/request-store.md
 ---
 # Flight track analyzer
 
