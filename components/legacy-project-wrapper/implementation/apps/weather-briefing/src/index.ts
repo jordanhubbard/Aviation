@@ -10,6 +10,7 @@ import { handleWeatherApi } from "./api";
 import { defaultRegionId, getRegion, regions } from "./regions";
 
 const githubIssueCreator = new GitHubIssueCreator({
+  serviceId: "weather-briefing",
   requireDebug: true,
   debug: process.env.NODE_ENV !== "production",
 });

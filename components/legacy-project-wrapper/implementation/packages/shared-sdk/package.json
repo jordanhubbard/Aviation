@@ -246,6 +246,17 @@
         "types": "./dist/credentials/index.d.ts",
         "default": "./dist/credentials/index.js"
       }
+    },
+    "./github/credentials": {
+      "browser": null,
+      "import": {
+        "types": "./dist-esm/github/credentials.d.ts",
+        "default": "./dist-esm/github/credentials.js"
+      },
+      "require": {
+        "types": "./dist/github/credentials.d.ts",
+        "default": "./dist/github/credentials.js"
+      }
     }
   },
   "scripts": {

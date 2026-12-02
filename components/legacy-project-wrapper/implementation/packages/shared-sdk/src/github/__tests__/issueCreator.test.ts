@@ -7,6 +7,8 @@ describe("GitHubIssueCreator", () => {
   const originalEnv = { ...process.env };
   const servers: Server[] = [];
   beforeEach(() => {
+    delete process.env.AVIATION_CREDENTIAL_CLIENT;
+    delete process.env.AVIATION_E2E_RUN_ID;
     process.env.GITHUB_ISSUES_AUTOREPORT = "1";
     process.env.GITHUB_ISSUES_AUTOREPORT_FORCE = "1";
     process.env.GITHUB_ISSUES_TOKEN = "synthetic-report-credential";

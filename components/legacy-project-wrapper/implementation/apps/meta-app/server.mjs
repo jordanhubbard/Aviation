@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { resolveGitHubIssuesToken } from '@aviation/shared-sdk/github/credentials';
 import { createGateway, sendJson } from './gateway.mjs';
 const gateway = createGateway();
 import { createExplanationRuntime } from '@aviation/ai-explainer';
@@ -39,7 +40,7 @@ export function validateFeedback(data, origin) {
 }
 
 export async function createIssue(feedback, userAgent) {
-  const token = process.env.GITHUB_ISSUES_TOKEN;
+  const token = resolveGitHubIssuesToken({ serviceId: 'meta-app' });
   if (!token) throw new Error('GitHub issue submission is not configured');
   const summary = feedback.message.split('\n')[0].slice(0, 100);
   const body = [feedback.message, '', '### Application context', `- App: ${feedback.app}`,

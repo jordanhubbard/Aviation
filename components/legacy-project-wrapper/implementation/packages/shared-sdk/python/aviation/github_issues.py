@@ -53,8 +53,40 @@ def _flag(name: str) -> bool:
     return os.environ.get(name, "").lower() in {"1", "true", "yes"}
 
 
+def resolve_github_issues_token(*, service_id=None, legacy_token=None):
+    """Resolve current central authority; no normal credential access in E2E."""
+    if "AVIATION_E2E_RUN_ID" in os.environ:
+        return None
+
+    def usable(value):
+        return value if isinstance(value, str) and re.fullmatch(r"[\x21-\x7e]{1,16384}", value) else None
+
+    def legacy():
+        return usable(legacy_token if legacy_token is not None else os.environ.get("GITHUB_ISSUES_TOKEN"))
+
+    if not os.environ.get("AVIATION_CREDENTIAL_CLIENT"):
+        return legacy()
+    try:
+        service = service_id if service_id is not None else os.environ.get("AVIATION_APP_ID")
+        if not isinstance(service, str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", service) is None:
+            raise ValueError()
+        from .credentials import CredentialStoreClient
+        record = CredentialStoreClient(expected_service=service).resolve(["GITHUB_ISSUES_TOKEN"])
+        if "error" in record or (not record["found"] and "value" in record):
+            raise ValueError()
+        if record["revision"] == 0:
+            return legacy()
+        if not record["found"]:
+            return None
+        if not isinstance(record["value"], str):
+            raise ValueError()
+        return usable(record["value"])
+    except Exception:
+        raise RuntimeError("GitHub issue credentials unavailable.") from None
+
+
 class GitHubIssueCreator:
-    """Opt-in GitHub reporting with server-side credentials and no tracker fallback."""
+    """Opt-in GitHub reporting using current service credential authority."""
 
     def __init__(
         self,
@@ -62,6 +94,7 @@ class GitHubIssueCreator:
         repository: Optional[str] = None,
         api_url: Optional[str] = None,
         token: Optional[str] = None,
+        service_id: Optional[str] = None,
         require_debug: bool = False,
         debug: bool = False,
     ) -> None:
@@ -99,31 +132,42 @@ class GitHubIssueCreator:
             )
         if not parsed.hostname:
             raise ValueError("Invalid GitHub issue API")
-        self._token = (
-            token if token is not None else os.environ.get("GITHUB_ISSUES_TOKEN")
-        )
+        self._explicit_token = token
+        self._service_id = service_id
         self._require_debug, self._debug = require_debug, debug
         self._lock = Lock()
         self._recent: dict[str, float] = {}
         self._in_flight: set[str] = set()
         self._attempts: list[float] = []
 
-    def enabled(self) -> bool:
-        if not _flag("GITHUB_ISSUES_AUTOREPORT"):
+    def _permitted(self) -> bool:
+        if "AVIATION_E2E_RUN_ID" in os.environ or not _flag("GITHUB_ISSUES_AUTOREPORT"):
             return False
         if not _flag("GITHUB_ISSUES_AUTOREPORT_FORCE") and (
             os.environ.get("CI") or os.environ.get("PYTEST_CURRENT_TEST")
         ):
             return False
-        return bool(self._token) and (not self._require_debug or self._debug)
+        return not self._require_debug or self._debug
+
+    def enabled(self) -> bool:
+        if not self._permitted():
+            return False
+        try:
+            return bool(resolve_github_issues_token(service_id=self._service_id, legacy_token=self._explicit_token))
+        except Exception:
+            return False
 
     def create_issue(
         self, *, title: str, body: str, dedupe_ttl_s: int = 900
     ) -> CreateIssueResult:
-        if not self.enabled():
-            return CreateIssueResult(
-                created=False, reason="GitHub issue reporting disabled"
-            )
+        if not self._permitted():
+            return CreateIssueResult(created=False, reason="GitHub issue reporting disabled")
+        try:
+            token = resolve_github_issues_token(service_id=self._service_id, legacy_token=self._explicit_token)
+        except Exception:
+            return CreateIssueResult(created=False, reason="GitHub issue credentials unavailable")
+        if not token:
+            return CreateIssueResult(created=False, reason="GitHub issue reporting disabled")
         title, body = redact_issue_text(title)[:180], redact_issue_text(body)[:60000]
         signature = hashlib.sha256((title + "\0" + body).encode("utf-8")).hexdigest()
         now = time.time()
@@ -151,7 +195,7 @@ class GitHubIssueCreator:
             headers={
                 "Accept": "application/vnd.github+json",
                 "Content-Type": "application/json",
-                "Authorization": f"Bearer {self._token}",
+                "Authorization": f"Bearer {token}",
                 "X-GitHub-Api-Version": "2022-11-28",
                 "User-Agent": "aviation-runtime-issue-reporter",
             },

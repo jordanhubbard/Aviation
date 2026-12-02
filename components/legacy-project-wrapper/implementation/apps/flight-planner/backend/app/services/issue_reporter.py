@@ -12,6 +12,7 @@ from aviation.github_issues import (
 from app.config import settings
 
 github_issue_creator = GitHubIssueCreator(
+    service_id="flight-planner",
     require_debug=True,
     debug=settings.debug,
 )
