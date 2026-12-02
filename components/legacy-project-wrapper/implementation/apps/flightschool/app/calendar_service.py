@@ -45,12 +45,14 @@ class GoogleCalendarService:
 
     def _initialize_auth(self):
         """Initialize Google Calendar auth from Flask config"""
-        config = GoogleOAuthConfig(
-            client_id=current_app.config.get("GOOGLE_CLIENT_ID", ""),
-            client_secret=current_app.config.get("GOOGLE_CLIENT_SECRET", ""),
-            redirect_uri=current_app.config.get("GOOGLE_REDIRECT_URI", ""),
-            scopes=SCOPES,
-        )
+        values = {
+            "client_id": current_app.config.get("GOOGLE_CLIENT_ID"),
+            "client_secret": current_app.config.get("GOOGLE_CLIENT_SECRET"),
+            "redirect_uri": current_app.config.get("GOOGLE_REDIRECT_URI"),
+        }
+        if any(not isinstance(value, str) or not value.strip() for value in values.values()):
+            return
+        config = GoogleOAuthConfig(**values, scopes=SCOPES)
         self.auth = GoogleCalendarAuth(config)
         self.client = GoogleCalendarClient(self.auth)
 

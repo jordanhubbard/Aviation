@@ -154,6 +154,20 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Set up Node.js for the actual settings bridge
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: components/legacy-project-wrapper/implementation/package.json
+
+      - name: Build common credential bridge for application tests
+        run: |
+          pnpm install --frozen-lockfile --filter @aviation/keystore...
+          pnpm --filter @aviation/keystore... run build
+
       - name: Install dependencies
         working-directory: apps/flightschool
         run: |

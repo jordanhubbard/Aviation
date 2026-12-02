@@ -1032,7 +1032,7 @@
       "credentials": [
         {
           "id": "application-and-integrations",
-          "provider": "keystore-and-environment",
+          "provider": "packaged common authoritative loader",
           "namespace": "flightschool",
           "keys": [
             "SECRET_KEY",
@@ -1040,8 +1040,8 @@
             "MAIL_PASSWORD",
             "GOOGLE_CLIENT_SECRET"
           ],
-          "precedence": "flightschool keystore, then environment fallback",
-          "missingBehavior": "SECRET_KEY and CSRF key use known development defaults; integrations are disabled",
+          "precedence": "current central authority; legacy keystore/environment compatibility only for unenrolled or never-managed records",
+          "missingBehavior": "enrolled bootstrap/transport/managed absence refuses; development defaults apply only to permitted legacy absence; Config remains process-start scoped",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
@@ -1087,10 +1087,69 @@
               ]
             }
           ]
+        },
+        {
+          "id": "credential-provider-bootstrap",
+          "provider": "packaged common Python loader and existing Node bridge",
+          "namespace": "flightschool",
+          "keys": [
+            "SECRET_KEY",
+            "WTF_CSRF_SECRET_KEY",
+            "DATABASE_URL",
+            "MAIL_SERVER",
+            "MAIL_PORT",
+            "MAIL_USERNAME",
+            "MAIL_PASSWORD",
+            "GOOGLE_CLIENT_ID",
+            "GOOGLE_CLIENT_SECRET",
+            "GOOGLE_REDIRECT_URI"
+          ],
+          "precedence": "current authoritative loader at process-start configuration; enrolled/isolate bootstrap errors never select environment/defaults; never-managed/unenrolled compatibility retained",
+          "missingBehavior": "fixed startup refusal or status503 on provider error; managed optional redirect absence stays unavailable; no live session/DB/SMTP/OAuth rebinding",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/flightschool/Dockerfile",
+              "contains": [
+                "COPY packages/keystore/python /packages/keystore/python",
+                "AVIATION_KEYSTORE_BRIDGE=/opt/aviation/explanation/node_modules/@aviation/keystore/dist/bridge.js"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app_secrets.py",
+              "contains": [
+                "_provider_required",
+                "Credential provider is unavailable",
+                "result = _secrets.resolve(\"GOOGLE_REDIRECT_URI\")"
+              ]
+            },
+            {
+              "path": "apps/flightschool/config.py",
+              "contains": [
+                "if not KEYSTORE_AVAILABLE:",
+                "GOOGLE_REDIRECT_URI = get_google_redirect_uri()"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/routes/api_settings.py",
+              "contains": [
+                "Settings could not be loaded",
+                "_provider_required()"
+              ]
+            },
+            {
+              "path": "deploy/isolated-e2e.mjs",
+              "contains": [
+                "KEYSTORE_PATH=/tmp/aviation-e2e/${runId}/settings.keystore",
+                "KEYSTORE_ENCRYPTION_KEY=synthetic-settings-fixture-${runId}"
+              ]
+            }
+          ]
         }
       ],
       "gaps": [
-        "Production configuration does not fail closed when SECRET_KEY or CSRF key is absent"
+        "Production configuration does not fail closed when SECRET_KEY or CSRF key is absent",
+        "Session/CSRF, DB/SMTP and Google configuration remain process-start snapshots; runtime reconfiguration and authenticated/CAS HTTP settings remain under #672"
       ]
     },
     {

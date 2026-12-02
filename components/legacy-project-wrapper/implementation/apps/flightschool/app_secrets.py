@@ -4,6 +4,7 @@ Secrets management for Flight School.
 This module provides centralized secret loading using the Aviation keystore.
 """
 
+import os
 import sys
 from pathlib import Path
 from typing import Optional
@@ -27,10 +28,17 @@ try:
     # Create secret loader for this service
     _secrets = create_secret_loader('flightschool')
     KEYSTORE_AVAILABLE = True
-except Exception as e:
-    print(f"Warning: Keystore not available: {e}")
+except Exception:
     _secrets = None
     KEYSTORE_AVAILABLE = False
+
+
+def _provider_required() -> bool:
+    return bool(os.environ.get("AVIATION_CREDENTIAL_CLIENT")) or "AVIATION_E2E_RUN_ID" in os.environ
+
+
+if not KEYSTORE_AVAILABLE and _provider_required():
+    raise RuntimeError("Credential provider is unavailable")
 
 
 def get_secret(key: str, default: Optional[str] = None, required: bool = False) -> Optional[str]:
@@ -49,8 +57,9 @@ def get_secret(key: str, default: Optional[str] = None, required: bool = False) 
         ValueError: If required=True and secret not found
     """
     if not KEYSTORE_AVAILABLE:
-        # Fallback to environment variables
-        import os
+        if _provider_required():
+            raise RuntimeError("Credential provider is unavailable")
+        # Compatibility is limited to an unenrolled normal process.
         value = os.getenv(key, default)
         if required and value is None:
             raise ValueError(f"Required secret not found: {key}")
@@ -115,5 +124,13 @@ def get_google_client_secret() -> Optional[str]:
 
 def get_google_redirect_uri() -> Optional[str]:
     """Get Google OAuth redirect URI."""
-    return get_secret('GOOGLE_REDIRECT_URI')
+    default = "http://localhost:5000/booking/google-callback"
+    if not KEYSTORE_AVAILABLE:
+        if _provider_required():
+            raise RuntimeError("Credential provider is unavailable")
+        return os.environ.get("GOOGLE_REDIRECT_URI") or default
+    result = _secrets.resolve("GOOGLE_REDIRECT_URI")
+    if result["managed"]:
+        return result.get("value")
+    return result.get("value") or default
 

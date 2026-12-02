@@ -26,6 +26,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY apps/flightschool/ .
 COPY packages/shared-sdk/python /packages/shared-sdk/python
+COPY packages/keystore/python /packages/keystore/python
 RUN pip install --no-cache-dir -e /packages/shared-sdk/python
 
 FROM base AS development

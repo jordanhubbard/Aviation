@@ -162,3 +162,36 @@ Planner isolation middleware and the common SDK's separately qualified isolated
 settings adapter retain their boundaries. Planner currently mounts no separate
 settings-write fixture flow. The complete authenticated/CAS settings migration and
 current status/provider resolution remain tracked under #672.
+
+## FlightSchool provider bootstrap and private fixtures
+
+The production image includes the existing Python keystore loader beside the shared
+SDK. If its provider cannot initialize while a compiled client is configured, or
+while an isolated run is selected, neither the secrets wrapper nor configuration
+import may choose environment/development defaults. Failure is fixed and redacted.
+Later wrapper reads and HTTP settings status retain the same refusal; status returns
+fixed503 on authority errors, not conflicting environment flags. Unenrolled or
+atomically never-managed records retain the existing legacy/.env compatibility.
+Defaulted credentials continue through the common loader's managed-absence fence.
+
+Optional Google redirect configuration applies its localhost default only to
+never-managed/unenrolled absence. Managed absence or blank remains unavailable;
+calendar auth is not constructed with incomplete startup configuration. This does
+not initiate an OAuth flow or change existing account grants.
+
+The already packaged Node bridge remains the provider for sealed fixture state.
+Before either seeding or importing Config, the isolated launcher supplies
+`/tmp/aviation-e2e/<run>/settings.keystore` and a synthetic run-specific encryption
+key, overriding `/data/.keystore`. Existing common explicit-store selection, record/run validation and
+signatures apply; no normal credential-client or environment fallback is allowed.
+Fixture reads/writes are tagged; untagged or wrong-run records are rejected.
+The launcher selects its private tmpfs path; the common library does not impose a
+general normal-directory denylist on every explicit store path.
+FlightSchool CI builds the existing common Node bridge before application tests;
+its actual tagged-provider checks are required rather than skipped when unbuilt.
+
+Existing Flask Config/session/CSRF, database engine, SMTP and Google configuration
+remain process-start snapshots. A fresh process reads current central values;
+live session rekey, connection rebinding and operation-time OAuth refresh remain
+separate #672 work. No credential import/rotation or normal HTTP writer activation
+is part of this slice.
