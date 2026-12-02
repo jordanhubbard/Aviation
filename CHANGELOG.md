@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reconcile Analyzer fragment history and per-flight target-altitude ownership while preserving duplicate-route edits and fencing late bootstrap/fleet responses (#651).
+
 - Bind Analyzer data selection to each Request so reused HTTP connections cannot inherit a signed fixture Store (#703).
 
 - Qualify native Analyzer packaging from isolated cold public metadata rather than assuming an offline pnpm cache (#700).

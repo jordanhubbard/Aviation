@@ -24,3 +24,9 @@ The native host deployment includes the bundled airport cache and sets
 The [Component specification](../../../../../components/flight-analyzer/component.md)
 defines intended behavior. The implementation is retained source while the
 Literate AI migration qualifies it as a native Component.
+
+Browser Back/Forward and navigation buttons select the same Flights, Summary,
+Performance or flight-detail view. Target pattern altitude belongs to the selected
+flight and resets when that flight changes. Duplicate history notifications keep
+the current editable view. Run `make test-navigation` for the controlled module/DOM
+checks; these are separate from actual-browser and provider acceptance.
