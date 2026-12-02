@@ -4,12 +4,12 @@ import { chatOpenAPI } from './openapi';
 import { gatewayConfiguration } from './gateway-configuration';
 import { createHealthReport, createOpenClawClient } from '@aviation/shared-sdk';
 import { loadAppContext } from './context';
-import { getHistory, appendTurn } from './memory';
+import { beginHistory, HISTORY_LIMITS, type HistoryOperation } from './memory';
 import { createExplanationRuntime } from '@aviation/ai-explainer';
 import { tagTestData, verifyE2EHeaders } from '@aviation/shared-sdk/e2e';
 
 const app = express();
-app.use(cors({ origin: true }));
+app.use(cors({ origin: true, exposedHeaders: ['X-Aviation-History-Policy', 'X-Aviation-History-State'] }));
 const explanation = createExplanationRuntime('aviation-chat');
 const isolatedRun = process.env.AVIATION_E2E_RUN_ID;
 app.use(explanation.middleware);
@@ -90,6 +90,7 @@ function chatBody(value: unknown): ChatBody | undefined {
 }
 
 app.post('/chat', async (req, res) => {
+  let operation: HistoryOperation | undefined;
   try {
     const body = chatBody(req.body);
     if (!body) {
@@ -123,7 +124,16 @@ app.post('/chat', async (req, res) => {
       res.status(500).json({ error: 'App context unavailable' });
       return;
     }
-    const history = getHistory(userId, appId, conversationId);
+    res.setHeader('X-Aviation-History-Policy', 'ephemeral; idle-seconds=1800');
+    const admission = beginHistory(userId, appId, message, conversationId);
+    if (admission.status !== 'ready') {
+      res.status(admission.status === 'busy' ? 409 : 503).json({ error:
+        admission.status === 'busy' ? 'Chat conversation busy' : 'Chat history capacity unavailable' });
+      return;
+    }
+    operation = admission.operation;
+    const history = operation.history;
+    res.setHeader('X-Aviation-History-State', history.length ? 'retained' : 'empty');
 
     const client = createOpenClawClient({ baseUrl, apiKey });
     const result = await client.sendMessage({
@@ -135,14 +145,17 @@ app.post('/chat', async (req, res) => {
       history: history.length ? history : undefined,
     });
 
-    appendTurn(userId, appId, 'user', message, conversationId);
-    appendTurn(userId, appId, 'assistant', result.content, conversationId);
+    if (typeof result?.content !== 'string' || Buffer.byteLength(result.content, 'utf8') > HISTORY_LIMITS.replyBytes) {
+      res.status(502).json({ error: 'Invalid chat response' });
+      return;
+    }
+    operation.commit(result.content);
 
     res.json({ content: result.content, model: result.model, finishReason: result.finishReason });
   } catch (_error) {
     console.error('Aviation chat request failed');
     res.status(500).json({ error: 'Chat request failed' });
-  }
+  } finally { operation?.cancel(); }
 });
 
 app.get('/health', (_req, res) => {

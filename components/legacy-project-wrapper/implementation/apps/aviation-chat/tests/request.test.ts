@@ -7,7 +7,7 @@ import { once } from 'node:events';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createE2ERunId, signE2EHeaders } from '@aviation/shared-sdk/e2e';
 
-const f = vi.hoisted(() => ({ app: undefined as any, context: vi.fn(), history: vi.fn(), append: vi.fn(),
+const f = vi.hoisted(() => ({ app: undefined as any, context: vi.fn(), begin: vi.fn(), commit: vi.fn(), cancel: vi.fn(),
   configuration: vi.fn(), middleware: vi.fn(), client: vi.fn(), send: vi.fn(), bootListen: vi.fn() }));
 vi.mock('express', async importOriginal => {
   const real = await importOriginal<typeof import('express')>();
@@ -26,7 +26,7 @@ vi.mock('@aviation/ai-explainer', () => ({ createExplanationRuntime: () => ({
   middleware: f.middleware, close: vi.fn(),
 }) }));
 vi.mock('../src/context', () => ({ loadAppContext: f.context }));
-vi.mock('../src/memory', () => ({ getHistory: f.history, appendTurn: f.append }));
+vi.mock('../src/memory', () => ({ beginHistory: f.begin, HISTORY_LIMITS: { replyBytes: 65536 } }));
 let server: Server | undefined, port: number;
 const valid = () => ({ userId: 'fixture-user', appId: 'fixture-app', message: 'Fixture question' });
 async function start(options: { run?: string; secret?: string; configured?: boolean } = {}) {
@@ -41,8 +41,9 @@ async function start(options: { run?: string; secret?: string; configured?: bool
 }
 beforeEach(() => {
   vi.clearAllMocks();
-  f.context.mockReturnValue('Fixture context'); f.history.mockReturnValue([]);
-  f.append.mockImplementation(() => {});
+  f.context.mockReturnValue('Fixture context');
+  f.begin.mockImplementation(() => ({ status: 'ready', operation: { history: [], commit: f.commit, cancel: f.cancel } }));
+  f.commit.mockImplementation(() => {}); f.cancel.mockImplementation(() => {});
   f.middleware.mockImplementation((_req: unknown, _res: unknown, next: () => void) => next());
   f.send.mockResolvedValue({ content: 'Fixture reply', model: 'fixture', finishReason: 'stop' });
   f.client.mockReturnValue({ sendMessage: f.send }); f.bootListen.mockReturnValue({ once: vi.fn() });
@@ -72,7 +73,7 @@ function post(body: unknown, headers: Record<string, string> = {}, raw = false) 
 }
 function noEffects(allowConfiguration = false) {
   if (!allowConfiguration) expect(f.configuration).not.toHaveBeenCalled();
-  for (const fn of [f.context, f.history, f.client, f.send, f.append]) expect(fn).not.toHaveBeenCalled();
+  for (const fn of [f.context, f.begin, f.client, f.send, f.commit, f.cancel]) expect(fn).not.toHaveBeenCalled();
 }
 it('641 preceding: truthy non-string identity is refused before dependencies', async () => {
   await start(); const r = await post({ ...valid(), userId: 17 }); expect(r.status).toBe(400); noEffects();
@@ -83,7 +84,7 @@ it('641 preceding: a null root is an input error, not a caught server exception'
 it('641 preceding: gateway exception detail never enters the response or diagnostic', async () => {
   await start(); f.send.mockRejectedValueOnce(new Error('SYNTHETIC_PRIVATE_PROVIDER_DETAIL'));
   const r = await post(valid()); expect(r.status).toBe(500); expect(JSON.parse(r.text)).toEqual({ error: 'Chat request failed' });
-  expect(console.error).toHaveBeenCalledWith('Aviation chat request failed'); expect(f.send).toHaveBeenCalledTimes(1); expect(f.append).not.toHaveBeenCalled();
+  expect(console.error).toHaveBeenCalledWith('Aviation chat request failed'); expect(f.send).toHaveBeenCalledTimes(1); expect(f.commit).not.toHaveBeenCalled();
 });
 it('641 preceding: malformed JSON has fixed JSON diagnostics', async () => {
   await start(); const r = await post('{"message":"SYNTHETIC_PRIVATE_BODY_DETAIL"', {}, true);
@@ -103,14 +104,14 @@ for (const value of [null, 1, [], '', ' \n ', 'x'.repeat(32769)]) it('rejects mi
 it('preserves admitted identity bytes, empty/default conversation and multiline message', async () => {
   await start(); const body = { userId: ' u:雪 " ', appId: ' app:雪 ', message: 'Line one\nLine two', conversationId: '', ignored: 'not forwarded' };
   const r = await post(body); expect(r.status).toBe(200);
-  expect(f.context).toHaveBeenCalledWith(body.appId); expect(f.history).toHaveBeenCalledWith(body.userId, body.appId, '');
+  expect(f.context).toHaveBeenCalledWith(body.appId); expect(f.begin).toHaveBeenCalledWith(body.userId, body.appId, body.message, '');
   expect(f.send).toHaveBeenCalledWith({ message: body.message, userId: body.userId, appId: body.appId,
     conversationId: '', appContextPrefix: 'Fixture context', history: undefined });
-  expect(f.append.mock.calls).toEqual([[body.userId, body.appId, 'user', body.message, ''], [body.userId, body.appId, 'assistant', 'Fixture reply', '']]);
+  expect(f.commit.mock.calls).toEqual([['Fixture reply']]); expect(f.cancel).toHaveBeenCalledTimes(1);
 });
 it('accepts inclusive field bounds and preserves an omitted conversation', async () => {
   await start(); const body = { userId: 'u'.repeat(256), appId: 'a'.repeat(256), message: 'm'.repeat(32768) };
-  expect((await post(body)).status).toBe(200); expect(f.history).toHaveBeenCalledWith(body.userId, body.appId, undefined);
+  expect((await post(body)).status).toBe(200); expect(f.begin).toHaveBeenCalledWith(body.userId, body.appId, body.message, undefined);
 });
 it('oversized decoded JSON gets fixed413 without dependencies', async () => {
   await start(); const r = await post({ ...valid(), ignored: 'SYNTHETIC_PRIVATE_'.repeat(7000) });
@@ -127,13 +128,13 @@ it('thrown values are never coerced and dependencies are never retried', async (
   await start(); const stringify = vi.fn(() => { throw Error('SYNTHETIC_PRIVATE_COERCION'); });
   f.send.mockRejectedValueOnce({ toString: stringify }); const r = await post(valid());
   expect(r.status).toBe(500); expect(JSON.parse(r.text)).toEqual({ error: 'Chat request failed' });
-  expect(stringify).not.toHaveBeenCalled(); expect(f.send).toHaveBeenCalledTimes(1); expect(f.append).not.toHaveBeenCalled();
+  expect(stringify).not.toHaveBeenCalled(); expect(f.send).toHaveBeenCalledTimes(1); expect(f.commit).not.toHaveBeenCalled();
 });
-it('context failure has fixed errors before gateway and append', async () => {
+it('context failure has fixed errors before gateway and reservation', async () => {
   await start(); f.context.mockImplementationOnce(() => { throw Error('SYNTHETIC_PRIVATE_CONTEXT_PATH'); });
   const r = await post(valid()); expect(r.status).toBe(500); expect(JSON.parse(r.text)).toEqual({ error: 'App context unavailable' });
   expect(console.error).toHaveBeenCalledWith('Aviation chat context unavailable');
-  expect(f.history).not.toHaveBeenCalled(); expect(f.client).not.toHaveBeenCalled(); expect(f.append).not.toHaveBeenCalled();
+  expect(f.begin).not.toHaveBeenCalled(); expect(f.client).not.toHaveBeenCalled(); expect(f.commit).not.toHaveBeenCalled();
 });
 it('actual signed isolation gates remain mandatory and valid synthetic requests avoid dependencies', async () => {
   const run = createE2ERunId(), secret = 'SYNTHETIC_ONLY_'.repeat(3); await start({ run, secret });
@@ -151,16 +152,16 @@ it('rejects an explicitly whitespace-only conversation without silently choosing
 });
 it('accepts the inclusive conversation bound without canonicalizing it', async () => {
   await start(); const conversationId = '雪'.repeat(256); expect((await post({ ...valid(), conversationId })).status).toBe(200);
-  expect(f.history).toHaveBeenCalledWith(valid().userId, valid().appId, conversationId);
+  expect(f.begin).toHaveBeenCalledWith(valid().userId, valid().appId, valid().message, conversationId);
 });
 it('unsupported content encoding has fixed415 diagnostics', async () => {
   await start(); const r = await post(valid(), { 'content-encoding': 'unsupported-fixture-encoding' });
   expect(r.status).toBe(415); expect(JSON.parse(r.text)).toEqual({ error: 'Unsupported JSON encoding' }); noEffects();
 });
-it('an uncertain history append failure is sanitized without retrying or claiming rollback', async () => {
-  await start(); f.append.mockImplementationOnce(() => { throw Error('SYNTHETIC_PRIVATE_HISTORY_FAILURE'); });
+it('an uncertain history commit failure is sanitized without retrying or claiming rollback', async () => {
+  await start(); f.commit.mockImplementationOnce(() => { throw Error('SYNTHETIC_PRIVATE_HISTORY_FAILURE'); });
   const r = await post(valid()); expect(r.status).toBe(500); expect(JSON.parse(r.text)).toEqual({ error: 'Chat request failed' });
-  expect(f.send).toHaveBeenCalledTimes(1); expect(f.append).toHaveBeenCalledTimes(1);
+  expect(f.send).toHaveBeenCalledTimes(1); expect(f.commit).toHaveBeenCalledTimes(1);
   expect(console.error).toHaveBeenCalledWith('Aviation chat request failed');
 });
 
@@ -182,7 +183,7 @@ it('discovery publishes actual limits and fixed errors without application effec
   const response = await fetch(`http://127.0.0.1:${port}/api/chat/openapi.json`, { signal: AbortSignal.timeout(3000) });
   expect(response.status).toBe(200); const schema = await response.json();
   expect(schema.paths['/chat'].post.security).toEqual([]);
-  expect(Object.keys(schema.paths['/chat'].post.responses).sort()).toEqual(['200', '400', '403', '413', '415', '500', '503']);
+  expect(Object.keys(schema.paths['/chat'].post.responses).sort()).toEqual(['200', '400', '403', '409', '413', '415', '500', '502', '503']);
   expect(schema.components.schemas.ChatRequest.properties.userId['x-maxUtf16CodeUnits']).toBe(256);
   expect(schema.components.schemas.ChatRequest.properties.message['x-maxUtf16CodeUnits']).toBe(32768);
   const forbidden = new RegExp(schema.components.schemas.ChatRequest.properties.userId.not.pattern);
@@ -249,16 +250,16 @@ async function edge() {
   const initialized = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'chat-boundary-fixture', version: '1.0' } });
   expect(typeof initialized.protocolVersion).toBe('string'); protocol = initialized.protocolVersion;
   await rpc('notifications/initialized', {}, true);
-  async function http(body: string, headers: Record<string, string> = {}) {
+  async function http(body: string, headers: Record<string, string> = {}, includeHeaders = false) {
     const response = await fetch(base + '/api/v1/chat/chat', { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body, signal: AbortSignal.timeout(5000) });
-    return { status: response.status, value: await response.json() };
+    return { status: response.status, value: await response.json(), ...(includeHeaders ? { headers: Object.fromEntries(response.headers) } : {}) };
   }
-  async function mcp(body: string, headers: Record<string, string> = {}) {
+  async function mcp(body: string, headers: Record<string, string> = {}, includeHeaders = false) {
     const result = await rpc('tools/call', { name: 'v1.chat.request', arguments: { method: 'POST', path: '/chat', headers: { 'content-type': 'application/json', ...headers }, body } });
     const response = result.structuredContent ?? JSON.parse(result.content[0].text);
     expect(Boolean(result.isError)).toBe(response.status >= 400);
     expect(response.bodyEncoding).toBe('utf8');
-    return { status: response.status, value: JSON.parse(response.body) };
+    return { status: response.status, value: JSON.parse(response.body), ...(includeHeaders ? { headers: response.headers } : {}) };
   }
   return { base, rpc, http, mcp };
 }
@@ -305,7 +306,7 @@ it('actual HTTP and MCP preserve request/parser and dependency failures without 
   expect({ status: direct.status, value: JSON.parse(direct.text) }).toEqual(expected);
   expect(await e.http(JSON.stringify(valid()))).toEqual(expected);
   expect(await e.mcp(JSON.stringify(valid()))).toEqual(expected);
-  expect(f.send).toHaveBeenCalledTimes(3); expect(f.append).not.toHaveBeenCalled();
+  expect(f.send).toHaveBeenCalledTimes(3); expect(f.commit).not.toHaveBeenCalled();
   expect(console.error).toHaveBeenCalledTimes(3);
   for (const args of vi.mocked(console.error).mock.calls) expect(args).toEqual(['Aviation chat request failed']);
 }, 15000);
@@ -344,7 +345,130 @@ it('642 actual unsafe context refuses before history and gateway over direct HTT
   expect(direct.status).toBe(500);expect(JSON.parse(direct.text)).toEqual(expected);
   expect(await e.http(JSON.stringify(valid()))).toEqual({status:500,value:expected});
   expect(await e.mcp(JSON.stringify(valid()))).toEqual({status:500,value:expected});
-  expect(f.history).not.toHaveBeenCalled();expect(f.client).not.toHaveBeenCalled();expect(f.append).not.toHaveBeenCalled();
+  expect(f.begin).not.toHaveBeenCalled();expect(f.client).not.toHaveBeenCalled();expect(f.commit).not.toHaveBeenCalled();
   expect(console.error).toHaveBeenCalledTimes(3);expect(console.error).toHaveBeenCalledWith('Aviation chat context unavailable');
  }finally{fs.rmSync(base,{recursive:true,force:true});}
 },15000);
+
+async function actualMemory(now?: () => number) {
+  const actual = await vi.importActual<typeof import('../src/memory')>('../src/memory');
+  const store = actual.createHistoryStore(now); f.begin.mockImplementation(store.beginHistory); return store;
+}
+function deferred<T>() {
+  let resolve!: (value: T) => void, reject!: (value: unknown) => void;
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject };
+}
+it('643 HTTP: same-scope overlap returns409; independent scope can settle first', async () => {
+  await start(); const memory = await actualMemory();
+  const entered = deferred<void>(), reply = deferred<any>();
+  f.send.mockImplementationOnce(() => { entered.resolve(); return reply.promise; });
+  const first = post(valid()); void first.catch(() => {}); await entered.promise;
+  try {
+    const busy = await post(valid()); expect(busy.status).toBe(409); expect(JSON.parse(busy.text)).toEqual({ error: 'Chat conversation busy' });
+    expect(f.send).toHaveBeenCalledTimes(1);
+    expect((await post({ ...valid(), conversationId: 'other' })).status).toBe(200);
+    expect(memory.getHistory(valid().userId, valid().appId)).toEqual([]);
+  } finally { reply.resolve({ content: 'First reply' }); await first; }
+  expect((await first).status).toBe(200);
+  expect(memory.getHistory(valid().userId, valid().appId)).toEqual([
+    { role: 'user', content: valid().message }, { role: 'assistant', content: 'First reply' }]);
+  expect(f.send).toHaveBeenCalledTimes(2);
+});
+it('643 HTTP: uncertain active operation survives idle TTL and a gateway rejection releases it without replay', async () => {
+  await start(); let time = 0; const memory = await actualMemory(() => time);
+  memory.appendTurn(valid().userId, valid().appId, 'assistant', 'prior');
+  const entered = deferred<void>(), reply = deferred<any>();
+  f.send.mockImplementationOnce(() => { entered.resolve(); return reply.promise; });
+  const first = post(valid()); void first.catch(() => {}); await entered.promise; time = 1800001;
+  try { expect((await post(valid())).status).toBe(409); expect(f.send).toHaveBeenCalledTimes(1); }
+  finally { reply.reject(Error('SYNTHETIC_PRIVATE_FAILURE')); await first; }
+  expect((await first).status).toBe(500); expect(f.send).toHaveBeenCalledTimes(1);
+  expect(memory.getHistory(valid().userId, valid().appId)).toEqual([{ role: 'assistant', content: 'prior' }]);
+  expect((await post(valid())).status).toBe(200); expect(f.send).toHaveBeenCalledTimes(2);
+});
+for (const content of [null, 17, {}, '雪'.repeat(21846)]) it('643 HTTP: invalid reply content cannot partially publish a pair: ' + typeof content, async () => {
+  await start(); const memory = await actualMemory(); memory.appendTurn(valid().userId, valid().appId, 'assistant', 'prior');
+  f.send.mockResolvedValueOnce({ content }); const r = await post(valid());
+  expect(r.status).toBe(502); expect(JSON.parse(r.text)).toEqual({ error: 'Invalid chat response' });
+  expect(memory.getHistory(valid().userId, valid().appId)).toEqual([{ role: 'assistant', content: 'prior' }]);
+  expect(f.send).toHaveBeenCalledTimes(1); expect((await post(valid())).status).toBe(200);
+});
+it('643 HTTP: inclusive UTF8 reply bound commits one intact pair', async () => {
+  await start(); const memory = await actualMemory(); const content = '雪'.repeat(21845) + 'x';
+  f.send.mockResolvedValueOnce({ content }); expect((await post(valid())).status).toBe(200);
+  expect(memory.getHistory(valid().userId, valid().appId).map(t => t.content)).toEqual([valid().message, content]);
+});
+it('643 HTTP: scope capacity gives fixed503 without constructing a gateway or evicting history', async () => {
+  await start(); const memory = await actualMemory();
+  for (let i = 0; i < 128; i++) memory.appendTurn('scope-' + i, 'chat', 'user', 'prior');
+  const r = await post(valid()); expect(r.status).toBe(503); expect(JSON.parse(r.text)).toEqual({ error: 'Chat history capacity unavailable' });
+  expect(f.client).not.toHaveBeenCalled(); expect(f.send).not.toHaveBeenCalled();
+  expect(memory.getHistory('scope-0', 'chat')[0].content).toBe('prior');
+});
+it('643 HTTP: memory policy and input state remain explicit across expiry', async () => {
+  await start(); let time = 0; await actualMemory(() => time);
+  const first = await post(valid()); expect(first.headers['x-aviation-history-policy']).toBe('ephemeral; idle-seconds=1800');
+  expect(first.headers['x-aviation-history-state']).toBe('empty');
+  expect(first.headers['access-control-expose-headers']).toBe('X-Aviation-History-Policy,X-Aviation-History-State');
+  expect((await post(valid())).headers['x-aviation-history-state']).toBe('retained');
+  time = 1800000; expect((await post(valid())).headers['x-aviation-history-state']).toBe('empty');
+  expect(f.send.mock.calls[2][0].history).toBeUndefined();
+});
+it('643 HTTP: client mutation of a gateway history snapshot cannot poison retained turns', async () => {
+  await start(); const memory = await actualMemory(); memory.appendTurn(valid().userId, valid().appId, 'assistant', 'prior');
+  f.send.mockImplementationOnce(async ({ history }) => { history[0].content = 'injected'; history.push({ role: 'user', content: 'injected' }); return { content: 'reply' }; });
+  expect((await post(valid())).status).toBe(200);
+  expect(memory.getHistory(valid().userId, valid().appId).map(t => t.content)).toEqual(['prior', valid().message, 'reply']);
+});
+
+it('643 HTTP: disconnect keeps the uncertain scope reserved until its gateway settles', async () => {
+  await start(); const memory = await actualMemory(); const entered = deferred<void>(), reply = deferred<any>();
+  f.send.mockImplementationOnce(() => { entered.resolve(); return reply.promise; });
+  const payload = JSON.stringify(valid());
+  const req = request({ hostname: '127.0.0.1', port, path: '/chat', method: 'POST', agent: false,
+    headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) } });
+  req.on('error', () => {}); req.end(payload); await entered.promise;
+  const closed = new Promise<void>(resolve => req.once('close', () => resolve())); req.destroy(); await closed;
+  try { expect((await post(valid())).status).toBe(409); expect(f.send).toHaveBeenCalledTimes(1); }
+  finally { reply.resolve({ content: 'settled reply' }); }
+  // Promise continuation precedes the next loopback admission; no elapsed-time guess.
+  await reply.promise;
+  expect((await post(valid())).status).toBe(200);
+  expect(memory.getHistory(valid().userId, valid().appId).map(t => t.content)).toEqual([
+    valid().message, 'settled reply', valid().message, 'Fixture reply']);
+  expect(f.send).toHaveBeenCalledTimes(2);
+});
+
+
+it('643 actual gateway HTTP/MCP preserve history headers, busy, invalid reply and capacity errors', async () => {
+  await start(); const memory = await actualMemory(); const e = await edge();
+  const body = JSON.stringify(valid());
+  const first = await e.http(body, {}, true); expect(first.status).toBe(200);
+  const next = await e.mcp(body, {}, true); expect(next.status).toBe(200);
+  for (const response of [first, next]) {
+    expect(response.headers?.['x-aviation-history-policy']).toBe('ephemeral; idle-seconds=1800');
+    expect(response.headers?.['access-control-expose-headers']).toBe('X-Aviation-History-Policy,X-Aviation-History-State');
+  }
+  expect(first.headers?.['x-aviation-history-state']).toBe('empty');
+  expect(next.headers?.['x-aviation-history-state']).toBe('retained');
+  const entered = deferred<void>(), reply = deferred<any>();
+  f.send.mockImplementationOnce(() => { entered.resolve(); return reply.promise; });
+  const pending = post(valid()); void pending.catch(() => {}); await entered.promise;
+  try {
+    const expected = { status: 409, value: { error: 'Chat conversation busy' } };
+    expect(await e.http(body)).toEqual(expected); expect(await e.mcp(body)).toEqual(expected);
+    expect(f.send).toHaveBeenCalledTimes(3);
+  } finally { reply.resolve({ content: 'Settled' }); await pending; }
+  expect((await pending).status).toBe(200);
+  const prior = memory.getHistory(valid().userId, valid().appId);
+  f.send.mockResolvedValue({ content: {} });
+  const invalid = { status: 502, value: { error: 'Invalid chat response' } };
+  expect(await e.http(body)).toEqual(invalid); expect(await e.mcp(body)).toEqual(invalid);
+  expect(memory.getHistory(valid().userId, valid().appId)).toEqual(prior);
+  for (let i = 0; i < 127; i++) memory.appendTurn('full-' + i, 'fixture-app', 'user', 'prior');
+  const capacityBody = JSON.stringify({ ...valid(), userId: 'unadmitted' });
+  const calls = f.send.mock.calls.length;
+  const capacity = { status: 503, value: { error: 'Chat history capacity unavailable' } };
+  expect(await e.http(capacityBody)).toEqual(capacity); expect(await e.mcp(capacityBody)).toEqual(capacity);
+  expect(f.send).toHaveBeenCalledTimes(calls);
+}, 15000);

@@ -149,18 +149,26 @@
           "id": "conversation-history",
           "medium": "memory",
           "location": "process memory",
-          "schema": "last20 individual turns per conversation; user and assistant appends are separate",
+          "schema": "128 exact tuple scopes;20 turns and3MiB charged per scope;8MiB charged globally including active reservations;30-minute monotonic inactive expiry; detached snapshots and atomic reserved pairs",
           "migration": "not applicable",
           "backup": "not applicable",
           "rollback": "restart clears state",
           "classification": "application-private-ephemeral-state",
-          "testOracle": "application tests",
+          "testOracle": "actual store capacity/expiry/snapshot/token controls and synthetic HTTP/MCP composition; production image and consumer admission tracked in #643",
           "evidence": [
             {
               "path": "apps/aviation-chat/README.md",
               "contains": [
                 "Conversation history is kept in memory",
                 "No persistence across restarts"
+              ]
+            },
+            {
+              "path": "apps/aviation-chat/src/memory.ts",
+              "contains": [
+                "export function createHistoryStore",
+                "const reserved = Math.max",
+                "history: copy(prior)"
               ]
             }
           ]
@@ -233,7 +241,7 @@
       ],
       "gaps": [
         "Caller-supplied IDs do not authenticate ownership; bounded context publication uses the packaged async Python helper; original audit/native/runtime acceptance remains #642",
-        "No global conversation cap, expiry or concurrent/pair-atomic history reservation (#643)",
+        "Bounded ephemeral history and per-tuple reservations implemented; original audit/native/owner and actual consumer/runtime acceptance remains #643",
         "Provider response schema and SDK transport admission remain #644; UI uncertainty remains #645",
         "Synthetic request/gateway/MCP tests do not admit real consumer/provider/runtime compatibility (#641)"
       ]

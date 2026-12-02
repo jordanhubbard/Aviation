@@ -116,7 +116,13 @@ unpublished packets do not describe current source.
 
 ## Memory
 
-Conversation history is kept in memory per (userId, appId, conversationId). At most 20 individual turns are retained and supplied as `history`. User and assistant turns are appended separately after a provider reply; pair-atomic writes and concurrent request reservations are not implemented (#643). No persistence across restarts. Tuple fields are encoded separately, so separator characters in an ID cannot select another tuple. Omitted, empty and literal `default` conversation IDs retain the same default conversation. Caller-supplied IDs are routing data, not authentication.
+Conversation history is kept in memory per exact (userId, appId, conversationId) tuple. No persistence across restarts. Omitted, empty and literal `default` conversation IDs share the default conversation; other admitted strings remain distinct. Caller-supplied IDs are routing data, not authentication.
+
+The store admits at most128 scopes, twenty turns per scope,3MiB per scope and8MiB globally including active reservations. Charges are128 bytes per scope plus the UTF-8 JSON tuple key, and64 bytes per turn plus UTF-8 content; direct turns are limited to128KiB. These are deterministic accounting limits, not JavaScript heap or provider transport bounds. Inactive scopes expire after30 minutes on the next history operation, with monotonic inactivity renewed by successful reads, appends, admission or settlement. Capacity refuses growth without evicting unexpired history. Snapshots copy both arrays and turn objects.
+
+Before gateway construction, reserve capacity for a user turn and up to64KiB UTF-8 reply content. Same-conversation overlap returns409 `Chat conversation busy`; exhausted capacity returns503 `Chat history capacity unavailable`. A current operation synchronously commits both turns together. Invalid/oversized reply content returns502 `Invalid chat response`. Failure preserves prior history and releases the reservation without replay. Active work cannot expire or release on client disconnect while its gateway promise is uncertain; a hung operation can hold bounded capacity until settlement or process restart. Full provider schema/transport/deadline guarantees remain separate.
+
+Successful normal replies expose `X-Aviation-History-Policy: ephemeral; idle-seconds=1800` and `X-Aviation-History-State: empty|retained`, including CORS exposure. Empty describes input state without identifying expiry, restart or never-existing history. HTTP delivery can fail after a pair commits; there is no automatic replay. Signed synthetic replies avoid history and omit these headers.
 
 From the workspace root, run the isolated memory controls with `pnpm --filter @aviation/aviation-chat run test --maxWorkers=1`. The request tests start only owned ephemeral loopback Chat and Meta gateway listeners with synthetic dependencies. They cover direct HTTP, gateway HTTP and actual MCP discovery/request composition without reading normal credentials or calling OpenClaw. The memory controls use the actual in-process store.
 
@@ -128,7 +134,7 @@ CORS is enabled for all origins so app frontends can call the proxy. Restrict in
 
 Context-file confinement/publication is implemented under #642 with retained
 synthetic and image qualification; broader audit/native/runtime acceptance
-remains tracked there. Global/expiring
-history limits and concurrent reservations remain under #643; SDK response and
+remains tracked there. History limits and concurrent reservations are specified
+under #643; full runtime/consumer admission remains pending. SDK response and
 transport admission remain under #644; UI uncertainty remains under #645.
 Synthetic local composition does not prove real consumer/provider compatibility.
