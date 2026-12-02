@@ -1,5 +1,6 @@
 (ns aviation-missions.handlers-test
   (:require [clojure.test :refer :all]
+            [aviation-missions.test-storage :as fixture-storage]
             [ring.mock.request :as mock]
             [cheshire.core :as json]
             [aviation-missions.handlers :as handlers]
@@ -24,7 +25,7 @@
       (clojure.java.jdbc/execute! test-db-spec ["DROP ALL OBJECTS"])
       (catch Exception e))))
 
-(use-fixtures :each 
+(use-fixtures :each fixture-storage/with-storage
   (fn [test-fn]
     (setup-test-db)
     (with-redefs [db/db-spec test-db-spec

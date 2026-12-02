@@ -511,3 +511,10 @@ A: The web interface is fully responsive and works well on mobile devices. A nat
 Made with ❤️ for the general aviation community
 
 </div>
+### Backend test storage
+
+Run the complete backend suite with `lein test` from `backend/`. Tests allocate
+private disposable mission and administrator files, with cleanup on success or
+failure; no deployment storage variables or `/app` write access are required.
+Separate test processes may run concurrently. Test namespaces use global
+redefinitions and must run serially within each JVM.
