@@ -1,4 +1,5 @@
 # GitHub work index
+- [#685 — Automatic API registration policy](https://github.com/jordanhubbard/Aviation/issues/685): `AGENTS.md` instructions require same-PR API/schema/discovery registration and qualification at the declared public or private boundary.
 - [#682 — Legacy credential-write admission](https://github.com/jordanhubbard/Aviation/issues/682): normal Planner, Foreflight and FlightSchool HTTP settings stay read-only until the common authenticated/CAS adapter is admitted; no anonymous credential effects.
 - [#678 — Missions build-tool failure admission](https://github.com/jordanhubbard/Aviation/issues/678): retain bounded retries and artifact verification, and fail the image stage after exhausted installer attempts.
 - [#672 — Credential authority across consumers](https://github.com/jordanhubbard/Aviation/issues/672): [contract](../architecture/credential-authority.md). Service-scoped aliases/CRUD, application authentication/provider/status consumers, cache fences and worker enrollment; admitted delivery evidence lives in the issue.
