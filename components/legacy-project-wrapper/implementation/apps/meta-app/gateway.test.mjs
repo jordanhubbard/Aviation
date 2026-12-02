@@ -545,3 +545,21 @@ test('METAR consistency is identical through public HTTP and real MCP with no-st
   const result=await client.callTool({name:'v1.planning.request',arguments:{path}});
   assert.equal(result.structuredContent.status,200);assert.deepEqual(JSON.parse(result.structuredContent.body),payload);assert.equal(result.structuredContent.headers['cache-control'],'no-store');
 });
+
+test('tracking missing-position result agrees across direct HTTP, v1 HTTP and actual MCP', async t => {
+  const path = '/api/registration/N123ZZ/position';
+  const body = { registration: 'N123ZZ', status: 'no_report', reason: 'no_observed_position', observation: null,
+    source: 'FlightAware AeroAPI', checkedAt: '2026-11-30T12:00:00Z', coverage: 'Synthetic selected-flight position is unavailable.' };
+  const origin = await listen(t, (req, res) => { assert.equal(req.url, path); assert.equal(req.method, 'GET');
+    assert.equal(req.headers.authorization, undefined); res.setHeader('cache-control', 'no-store'); sendJson(res, 200, body); });
+  const gateway = createGateway({ bindings: { tracking: { origin } } }); t.after(() => gateway.close());
+  const edge = await listen(t, async (req, res) => { if (!(await gateway.handle(req, res))) sendJson(res, 404, {}); });
+  const direct = await fetch(origin + path), http = await fetch(edge + '/api/v1/tracking' + path);
+  assert.equal(direct.status, 200); assert.equal(http.status, 200);
+  assert.deepEqual(await direct.json(), body); assert.deepEqual(await http.json(), body);
+  assert.equal(http.headers.get('cache-control'), 'no-store');
+  const client = new Client({ name: 'tracking-no-data-test', version: '1' }); t.after(() => client.close());
+  await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp')));
+  const tool = await client.callTool({ name: 'v1.tracking.request', arguments: { path } });
+  assert.equal(tool.structuredContent.status, 200); assert.deepEqual(JSON.parse(tool.structuredContent.body), body);
+});

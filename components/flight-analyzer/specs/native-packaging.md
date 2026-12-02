@@ -42,3 +42,30 @@ The preceding root-stage/absolute-target behavior must fail the same catalog-res
 regression. Synthetic failure fixtures only qualify cleanup; they do not replace
 the actual public dependency packaging and relocation evidence. Original native
 Component acceptance, deployed runtime and provider behavior remain separate.
+
+### Requirement: Admit cold public dependency metadata without user credentials
+
+The packaging fixture SHALL isolate effective npm/pnpm user and global
+configuration, home and metadata cache. Allow only the official public npm
+registry for package resolution, with finite command/fetch deadlines and no
+automatic fetch retries. Do not assume an earlier frozen install populated the
+metadata needed by the existing pinned legacy deploy command. Preserve frozen
+workspace inputs, and assert the workspace lockfile identity remains unchanged
+through success, failure and termination. Actual artifact closure and relocation
+checks remain mandatory; a frozen workspace install alone does not establish
+version-for-version identity of legacy resolution.
+
+#### Scenario: A fresh CI runner has package contents but no registry metadata
+
+- **WHEN** the real packager qualifies against an initially empty private metadata cache
+- **THEN** bounded public dependency resolution may obtain its required metadata
+- **AND** operator authentication/configuration and real target/provider effects remain excluded
+- **AND** network/setup failures fail visibly without retries or skipped assertions
+- **AND** all artifact, source-lock identity, preceding-residue and owned-cleanup controls remain required
+
+A command deadline SHALL terminate the invocation's owned process group and reap
+its direct launcher with bounded TERM/grace/KILL cleanup, while retaining timeout as a failure even
+when a TERM handler exits0. A synthetic timed-out parent/descendant control SHALL
+prove both ordinary and TERM-ignoring redirected descendants stop executing, even
+when their launcher exits and closes its pipes. Killing only the direct deploy
+shell is insufficient; do not claim to reap non-child orphans awaiting the OS.

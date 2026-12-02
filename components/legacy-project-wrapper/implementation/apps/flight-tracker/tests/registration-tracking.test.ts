@@ -266,3 +266,101 @@ describe("one registration observation", () => {
     }
   });
 });
+
+describe("explicit missing-position problems (#705)", () => {
+  const problem = (status: number | string = 400) => ({
+    title: "No data", reason: "NO_DATA", detail: "PRIVATE_UPSTREAM_DETAIL", status,
+  });
+  it.each([400, "400"])("admits only selected-position NO_DATA with status %s", async status => {
+    const api = fixture([open, flights, () => new Response(JSON.stringify(problem(status)), {
+      status: 400, headers: { "content-type": "Application/JSON; charset=utf-8" },
+    })]);
+    const [http, result] = await api.call();
+    expect(http).toBe(200);
+    expect(result).toMatchObject({ status: "no_report", reason: "no_observed_position", observation: null });
+    expect(JSON.stringify(result)).not.toContain("PRIVATE_UPSTREAM_DETAIL");
+    expect(api.fetcher).toHaveBeenCalledTimes(3);
+  });
+  it.each(["suppression", "flight-list"])("does not soften NO_DATA at %s", async stage => {
+    const responses = stage === "suppression" ? [() => json(problem(), 400)] : [open, () => json(problem(), 400)];
+    const api = fixture(responses);
+    expect(await api.call()).toMatchObject([503, { status: "unavailable", reason: "upstream_unavailable", observation: null }]);
+    expect(api.fetcher).toHaveBeenCalledTimes(stage === "suppression" ? 1 : 2);
+  });
+  it.each([
+    { ...problem(), reason: "INVALID_ARGUMENT" }, { ...problem(), reason: "NO_DATA " },
+    { ...problem(), status: 404 }, { ...problem(), status: "0400" },
+    { ...problem(), title: null }, { ...problem(), detail: {} },
+    { ...problem(), blocked: true }, { ...problem(), last_position: {} },
+    { ...problem(), fa_flight_id: "different-flight" }, [problem()], null,
+  ].map(body => ({ body })))("refuses an unrecognized or contradictory problem $body", async ({ body }) => {
+    const api = fixture([open, flights, () => json(body, 400)]);
+    expect(await api.call()).toMatchObject([503, { status: "unavailable", reason: "upstream_unavailable", observation: null }]);
+    expect(api.fetcher).toHaveBeenCalledTimes(3);
+  });
+  it.each([401, 403, 404, 429, 500])("preserves HTTP%s even with a NO_DATA body", async http => {
+    const api = fixture([open, flights, () => json(problem(), http)]);
+    expect(await api.call()).toMatchObject([http === 429 ? 429 : 503, {
+      status: "unavailable", reason: http === 429 ? "rate_limited" : "upstream_unavailable", observation: null,
+    }]);
+    expect(api.fetcher).toHaveBeenCalledTimes(3);
+  });
+  it("does not reinterpret a malformed successful position as NO_DATA", async () => {
+    expect(await fixture([open, flights, () => json(problem())]).call())
+      .toMatchObject([503, { reason: "invalid_upstream_response", observation: null }]);
+  });
+  it.each([
+    () => new Response('{', { status: 400, headers: { 'content-type': 'application/json' } }),
+    () => new Response(new Uint8Array([255]), { status: 400, headers: { 'content-type': 'application/json' } }),
+    () => new Response(JSON.stringify(problem()), { status: 400, headers: { 'content-type': 'text/plain' } }),
+    () => new Response(JSON.stringify(problem()), { status: 400, headers: { "content-type": "application/jsonp" } }),
+    () => new Response(JSON.stringify(problem()), { status: 400, headers: { "content-type": "application/json-bogus" } }),
+  ])("rejects malformed UTF-8/JSON or non-JSON position errors", async response => {
+    const api = fixture([open, flights, response]);
+    expect(await api.call()).toMatchObject([503, { reason: "upstream_unavailable", observation: null }]);
+    expect(api.fetcher).toHaveBeenCalledTimes(3);
+  });
+  it("bounds problem bytes and cancels oversized bodies without another request", async () => {
+    const cancel = vi.fn();
+    const stream = new ReadableStream({ start(controller) {
+      controller.enqueue(new TextEncoder().encode(JSON.stringify({ ...problem(), detail: 'x'.repeat(9000) })));
+    }, cancel });
+    const api = fixture([open, flights, () => new Response(stream, { status: 400, headers: { 'content-type': 'application/json' } })]);
+    expect(await api.call()).toMatchObject([503, { reason: "upstream_unavailable", observation: null }]);
+    expect(cancel).toHaveBeenCalledOnce(); expect(api.fetcher).toHaveBeenCalledTimes(3);
+  });
+  it("serves anonymous no-report and its schema through the normal HTTP entry point", async () => {
+    // This normal HTTP server uses its real clock, unlike fixture() with an injected clock.
+    const recentFlight = { ...data.flights.at(-1), actual_off: new Date(Date.now() - 60000).toISOString() };
+    const queue = [open, () => json({ flights: [recentFlight] }), () => json(problem(), 400)];
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      const next = queue.shift(); if (!next) throw Error('Unexpected provider request'); return next();
+    });
+    let server: ReturnType<typeof createFlightTrackerServer> | undefined;
+    try {
+      server = createFlightTrackerServer(new FlightTrackerService({ name: 'missing-position-http', enabled: true }),
+        { AVIATION_TRACKING_ENABLED: '1', AVIATION_TRACKING_PUBLIC_READS: '1' }, providerKey);
+      server.listen(0, '127.0.0.1'); await once(server, 'listening');
+      const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+      const request = (path: string) => new Promise<{ status: number | undefined; headers: IncomingMessage['headers']; body: any }>((resolve, reject) => {
+        get(base + path, async response => {
+          try { const chunks: Buffer[] = []; for await (const c of response) chunks.push(c);
+            resolve({ status: response.statusCode, headers: response.headers, body: JSON.parse(Buffer.concat(chunks).toString()) }); }
+          catch (error) { reject(error); }
+        }).on('error', reject);
+      });
+      const schema = await request(schemaPath);
+      expect(schema.body.components.schemas.RegistrationResult.properties.reason.enum).toContain("no_observed_position");
+      expect(schema.body.components.schemas.RegistrationResult.properties.status.enum).toContain("no_report");
+      expect(schema.body.paths['/api/registration/{registration}/position'].get.security).toEqual([]);
+      const response = await request(lookup);
+      expect(response.status).toBe(200); expect(response.headers['cache-control']).toBe('no-store');
+      expect(response.body).toMatchObject({ status: 'no_report', reason: 'no_observed_position', observation: null });
+      expect(JSON.stringify(response.body)).not.toContain('PRIVATE_UPSTREAM_DETAIL');
+      expect(fetcher).toHaveBeenCalledTimes(3);
+    } finally {
+      fetcher.mockRestore();
+      if (server?.listening) { server.closeAllConnections(); await new Promise<void>(resolve => server!.close(() => resolve())); }
+    }
+  });
+});
