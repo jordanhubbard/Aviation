@@ -396,8 +396,8 @@ const options: swaggerJsdoc.Options = {
         BearerAuth: {
           type: 'http',
           scheme: 'bearer',
-          bearerFormat: 'JWT',
-          description: 'Bearer token for ingestion endpoint',
+          bearerFormat: 'opaque',
+          description: 'Administrator token for the protected ingestion endpoint',
         },
       },
     },

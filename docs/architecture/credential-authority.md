@@ -57,3 +57,27 @@ This is a staged delivery under #672. Direct credentials in the other applicatio
 adapters, worker enrollment, native environment migration and hosted qualification
 remain separate acceptance items on that issue; passing these shared checks does
 not establish those application paths.
+
+
+## Administrator credential consumers
+
+Privileged authentication requires an explicit nonempty configured credential;
+never-managed absence does not authorize a published password/token or an empty
+comparison. Credential resolution occurs for each authentication attempt, so
+rotation and revocation apply to subsequent decisions without rebuilding callers.
+Malformed or missing authentication input is rejected before any operator effect.
+Authority failures deny authorization and reveal no supplied or stored values.
+
+Missions' mounted simple-admin login uses this policy while preserving its
+independent email-admin path and existing database session semantics. Revoking a
+simple-login password prevents new simple logins; session revocation is a separate
+policy. Isolated test runs refuse administrator login before consulting a normal
+credential provider.
+
+Accident Tracker's mounted ingestion trigger requires the same authoritative
+administrator token used by its retained admin helper. Authentication precedes
+calling ingestion. Signed isolated-test traffic cannot invoke this operator effect.
+Its GraphQL factory and ForeFlight's JWT helpers are currently retained, unmounted
+code; helper qualification must not activate them or claim a hosted login path.
+JWT helper rotation, when qualified, uses only the current configured signing key
+and refuses revoked, missing or unavailable keys.

@@ -67,31 +67,8 @@ export async function validateApiKey(apiKey: string): Promise<boolean> {
   return !!(record?.is_active);
 }
 
-/**
- * Middleware for admin-only endpoints
- */
-export async function adminAuth(req: Request, res: Response, next: NextFunction) {
-  const token = req.headers['authorization']?.replace('Bearer ', '');
-
-  if (!token) {
-    return res.status(401).json({
-      error: 'Unauthorized',
-      message: 'Admin authentication required.',
-    });
-  }
-
-  // Simple token-based admin auth (should use proper JWT in production)
-  const adminToken = process.env.ADMIN_TOKEN || 'admin-secret-token';
-
-  if (token !== adminToken) {
-    return res.status(403).json({
-      error: 'Forbidden',
-      message: 'Admin access required.',
-    });
-  }
-
-  next();
-}
+// Compatibility export; the live ingestion route imports the standalone guard.
+export { adminAuth } from './adminAuth.js';
 
 /**
  * API key authentication middleware (alias for backward compatibility)

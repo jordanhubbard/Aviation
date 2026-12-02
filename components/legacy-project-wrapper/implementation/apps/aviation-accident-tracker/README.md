@@ -492,3 +492,19 @@ pnpm run build
 - Secrets: use keystore for DB/proxy credentials.
 - Data window: only >= 2000; normalize all timestamps to Zulu.
 - Uniqueness: (date_z, registration) primary; fuzzy merge fallback (date_z±1d, country, type).
+
+### Administrator credentials for manual ingestion
+
+`POST /api/ingest/run` requires `Authorization: Bearer <token>` with an opaque
+`ADMIN_TOKEN` configured in the local credential service namespace
+`aviation-accident-tracker`. There is no implicit administrator token. Configure
+it through the credential service administrator, outside source code. Explicit
+legacy configuration is accepted only while the key has never been centrally
+managed. Each request checks the current value, so rotation and revocation take
+effect without restarting the service.
+
+Missing or malformed bearer headers return 401; an incorrect token returns 403.
+Missing, empty, revoked or unavailable credential configuration returns 503.
+Isolated E2E requests cannot trigger normal ingestion or consult normal credentials.
+The retained GraphQL server factory uses the same administrator decision if invoked;
+it is not mounted by the hosted REST service.

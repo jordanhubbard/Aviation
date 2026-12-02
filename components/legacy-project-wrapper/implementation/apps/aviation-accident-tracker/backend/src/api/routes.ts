@@ -7,6 +7,7 @@ import { EventRepository } from "../db/repository.js";
 import { config } from "../config.js";
 import { githubIssueCreator } from "../issues.js";
 import { AccidentE2EManager } from '../e2e/manager.js';
+import { adminAuth } from '../middleware/adminAuth.js';
 
 type IssueErrorReport = {
   source: "frontend" | "backend" | "log" | string;
@@ -300,6 +301,8 @@ export function createRouter(repository: EventRepository, e2e?: AccidentE2EManag
    *   post:
    *     summary: Manually trigger recent ingest
    *     tags: [Ingest]
+   *     security:
+   *       - BearerAuth: []
    *     responses:
    *       200:
    *         description: Ingest executed
@@ -313,10 +316,16 @@ export function createRouter(repository: EventRepository, e2e?: AccidentE2EManag
    *                   example: ok
    *                 result:
    *                   type: object
+   *       401:
+   *         description: Administrator bearer token required
+   *       403:
+   *         description: Administrator access denied
+   *       503:
+   *         description: Administrator credential unavailable
    *       500:
    *         description: Ingest failed
    */
-  router.post("/ingest/run", (_req, res) => {
+  router.post("/ingest/run", adminAuth, (_req, res) => {
     if (res.locals.e2eRepository) return res.status(403).json({ error: 'Ingest is unavailable in E2E runs' });
     runRecentIngest(repository)
       .then((result) => res.json({ status: "ok", result }))

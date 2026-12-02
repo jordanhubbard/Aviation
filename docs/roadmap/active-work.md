@@ -1,4 +1,6 @@
 # GitHub work index
+- [#672 — Credential authority across consumers](https://github.com/jordanhubbard/Aviation/issues/672): [contract](../architecture/credential-authority.md). Shared adapters and native alias resolution are deployed at `900eb4f`; the next reviewed slice covers Missions simple login and Accident manual ingestion. Remaining direct readers and worker enrollment stay open in the issue.
+- [#676 — Missions test storage isolation](https://github.com/jordanhubbard/Aviation/issues/676): preserve full CI coverage while removing deployment-path and shared temporary-file dependencies from backend fixtures.
 - [#664 — Local authenticated credential service](https://github.com/jordanhubbard/Aviation/issues/664): [contract](../architecture/credential-service.md), shared SDK, private build identities and same-machine deployment.
 - [#662 — OSM tile identification](https://github.com/jordanhubbard/Aviation/issues/662): correct origin-only referrers and qualify tile requests and failures in the rendered map.
 - [#661 — Patched dependency audit blockers](https://github.com/jordanhubbard/Aviation/issues/661): resolve the affected React Router and cross-spawn packages and retain the full audit gate.
