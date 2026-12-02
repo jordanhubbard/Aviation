@@ -1,5 +1,17 @@
 # AGENTS.md - LLM-Friendly Repository Guidelines
 
+## Required repository policies
+
+Read the repository-root [AGENTS.md](../../../AGENTS.md) and [SKILL.md](../../../SKILL.md)
+before applying this retained implementation guide. GitHub Issues/PRs own work and
+review. Every new or changed API requires the root guide's same-PR registration,
+OpenAPI, HTTP/MCP discovery, client and qualification work. Declare exposure first:
+private credential/KVS interfaces stay local and are not added to the public gateway.
+
+For credentials, the [common service contract](../../../docs/architecture/credential-service.md)
+and [SDK/operator guide](packages/shared-sdk/credentials/README.md) govern current
+production integration. Legacy keystore examples are migration references only.
+
 This document provides comprehensive guidelines for LLM agents working with this aviation monorepo. It follows best practices for making codebases easy to understand and work with for both humans and AI assistants.
 
 ---
@@ -80,7 +92,7 @@ Dockerfiles build an app together with its workspace packages.
 
 1. **Modular Services**: Each aviation application is self-contained
 2. **Shared Infrastructure**: Common functionality via shared packages
-3. **Security First**: Encrypted keystore for API keys and secrets
+3. **Security First**: Common authenticated local credential authority for backend API keys and secrets
 4. **Multi-Modal UI**: Support for web, mobile, and multi-tab interfaces
 5. **Polyglot**: Multiple languages optimized for each use case
 6. **Organized**: All user facing documentation must be in docs/
@@ -281,11 +293,11 @@ If the app will offer an OpenClaw in-app chat, add a **CLAUDE.md** (or **AI_CONT
 
 #### 8. Add Secrets Configuration
 
-```bash
-# Set up secrets for your service
-npm run keystore set my-aviation-app API_KEY "your-api-key"
-npm run keystore set my-aviation-app SECRET_KEY "your-secret"
-```
+Enroll the owning backend service using the common SDK/operator guide linked above.
+Build/deploy authority supplies private identity input outside source; use the existing
+private build/installation flow. Do not put secret values in CLI arguments, environment
+variables for private identity builds, logs, source, public images or browser bundles.
+Application user authentication is separate from backend service authentication.
 
 #### 9. Implement the Application
 
@@ -301,8 +313,7 @@ export class MyAviationService extends BackgroundService {
 
   protected async onStart(): Promise<void> {
     console.log('Starting My Aviation Service...');
-    const apiKey = this.secrets.getRequired('API_KEY');
-    // Initialize your service
+    // Initialize nonsecret resources. Resolve credentials inside each operation.
   }
 
   protected async onStop(): Promise<void> {
@@ -325,10 +336,14 @@ service.start();
 
 **Python Example:**
 
+Package the common `packages/keystore/python/keystore.py` loader and its required
+SDK dependencies on the backend runtime import path (see FlightSchool packaging).
+Do not assume a new service has an app-local `app_secrets` wrapper.
+
 ```python
 # backend/main.py
 from fastapi import FastAPI
-from app_secrets import create_secret_loader
+from keystore import create_secret_loader
 
 app = FastAPI(title="My Aviation App")
 secrets = create_secret_loader('my-aviation-app')
@@ -519,7 +534,7 @@ Apps can offer an in-app chat so users can ask OpenClaw for advice in context. E
 
 - **Component:** `ChatPanel` with props `appId`, `userId`, `apiBaseUrl` (proxy URL), and optional `conversationId`.
 - **App context:** Add a **CLAUDE.md** (or **AI_CONTEXT.md**) at the app root; the proxy loads it by `appId` and sends it to OpenClaw so answers are app-aware.
-- **Proxy:** The `apps/aviation-chat` service exposes `POST /chat` with body `{ userId, appId, message, conversationId? }`. It reads Gateway URL and API key from **environment variables first** (for Railway/deploy), then keystore: set `OPENCLAW_GATEWAY_HOST` (or `OPENCLAW_BASE_URL`) and `OPENCLAW_API_KEY` (or `OPENCLAW_GATEWAY_TOKEN` / `OPENCLAW_GATEWAY_PASSWORD`) in env or in keystore for service `aviation-chat`.
+- **Proxy:** `apps/aviation-chat` exposes `POST /chat` with `{ userId, appId, message, conversationId? }`. Its current configuration adapter resolves the `aviation-chat` canonical/alias group through common credential authority on each request. Preserve central rotation, tombstone and error fences; never add environment-first lookup or `centralValue ?? process.env[...]` fallback. See the service README and the common credential contract before changing aliases or endpoint/token resolution.
 
 #### 4. Independent Deployment
 
@@ -996,9 +1011,9 @@ mypy>=1.7                     # Type checker
 #### Shared Packages
 
 **@aviation/keystore:**
-- Core encryption library
-- AES-256-CBC implementation
-- Node.js `crypto` module
+- Central-aware Node secret loaders for enrolled backend services
+- Legacy AES-256-CBC storage retained for explicitly never-managed migration keys
+- Common credential/KVS protocol and private builds live in `packages/shared-sdk/credentials`
 
 **@aviation/shared-sdk:**
 - Base classes for services
@@ -1121,40 +1136,32 @@ git secrets --install
 git secrets --register-aws
 ```
 
-#### 2. Use Keystore for All Secrets
+#### 2. Use the Common Credential Authority
 
-```typescript
-// ✅ CORRECT: Use keystore
-import { createSecretLoader } from '@aviation/keystore';
-const secrets = createSecretLoader('my-app');
-const apiKey = secrets.getRequired('API_KEY');
+Use the common SDK bindings or central-aware loaders with a fixed owning service
+identity. Resolve current credential authority before each provider/authentication
+effect and before returning credential-dependent cached results. Do not capture
+provider secrets at module load, construction or startup for indefinite reuse.
+Resolve canonical/legacy aliases as one authoritative group; never catch central
+errors or turn a tombstone into environment or legacy fallback.
 
-// ❌ WRONG: Hardcoded secrets
-const apiKey = 'sk-abc123xyz';
+#### 3. Keep Build Identities Private
 
-// ❌ WRONG: Direct env access (less secure)
-const apiKey = process.env.API_KEY;
-```
+Use the existing private credential build/installation flow, with an owner-only
+seed file outside source and disposable private build/cache inputs. Services embed
+only their derived identities; the store embeds the seed. Do not pass identity
+secrets through environment variables or linker arguments. Public CI artifacts
+remain unprovisioned and fail closed. Rotation requires a coordinated private
+server/client generation while preserving the independent state key and data.
 
-#### 3. Set Production Encryption Key
+#### 4. Preserve Local Transport and Protected State
 
-```bash
-# Generate secure key
-openssl rand -base64 32
-
-# Set in production environment
-export KEYSTORE_ENCRYPTION_KEY="your-generated-key-here"
-```
-
-#### 4. Restrict File Permissions
-
-   ```bash
-# Keystore file (if using in production)
-chmod 600 .keystore
-
-# Scripts with sensitive operations
-chmod 700 scripts/deploy.sh
-```
+The store listens on literal loopback only (default `127.0.0.1:18778`). Docker
+clients use its protected Unix socket, not a bridge/wildcard TCP listener or a
+published port. Keep state directories private and encrypted state/key files
+owner-only. Do not overwrite existing credentials, tombstones, keys or recovery
+copies while enrolling services. Follow the common operator guide's exact paths,
+permissions and recovery procedure rather than creating another store.
 
 #### 5. Regular Security Audits
 
@@ -1431,42 +1438,12 @@ export class E6B {
 
 ### Shared API Clients
 
-Create reusable API clients:
-
-```typescript
-// packages/shared-sdk/src/api/aviation-weather.ts
-import { createSecretLoader } from '@aviation/keystore';
-
-export class AviationWeatherClient {
-  private apiKey: string;
-  private baseUrl = 'https://api.aviationweather.gov';
-
-  constructor(serviceName: string) {
-    const secrets = createSecretLoader(serviceName);
-    this.apiKey = secrets.get('AVIATION_WEATHER_API_KEY') || '';
-  }
-
-  async getMetar(station: string): Promise<string> {
-    const response = await fetch(
-      `${this.baseUrl}/api/data/metar?ids=${station}&format=raw`,
-      {
-        headers: { 'X-API-Key': this.apiKey }
-      }
-    );
-    return response.text();
-  }
-
-  async getTaf(station: string): Promise<string> {
-    const response = await fetch(
-      `${this.baseUrl}/api/data/taf?ids=${station}&format=raw`,
-      {
-        headers: { 'X-API-Key': this.apiKey }
-      }
-    );
-    return response.text();
-  }
-}
-```
+Reuse the maintained shared SDK adapter for the provider. Keep its owning backend
+identity fixed in trusted composition, not supplied by HTTP parameters or callers.
+Resolve credential authority for each operation before cache access or network
+requests; validate endpoint/token alias groups atomically. Providers without a key
+must not acquire an invented credential requirement. Preserve each adapter's
+payload bounds, deadlines, error contract and explicit retry policy.
 
 ### Logging Standards
 
@@ -1797,10 +1774,8 @@ export class MyAviationService extends BackgroundService {
   protected async onStart(): Promise<void> {
     this.logger.info('Starting aviation service...');
 
-    const apiKey = this.secrets.getRequired('API_KEY');
-
-    // Initialize your service
-    await this.initialize(apiKey);
+    // Initialize nonsecret resources only.
+    await this.initialize();
 
     this.logger.info('Aviation service started successfully');
   }
@@ -1814,8 +1789,8 @@ export class MyAviationService extends BackgroundService {
     this.logger.info('Aviation service stopped');
   }
 
-  private async initialize(apiKey: string): Promise<void> {
-    // Initialization logic
+  private async initialize(): Promise<void> {
+    // Resolve current credentials inside each subsequent provider operation.
   }
 
   private async cleanup(): Promise<void> {
@@ -2068,29 +2043,11 @@ async function withRetry<T>(
 ```
 
 3. **API Client Pattern:**
-```typescript
-export class WeatherApiClient {
-  constructor(
-    private baseUrl: string,
-    private apiKey: string
-  ) {}
 
-  async getMetar(station: string): Promise<string> {
-    return withRetry(async () => {
-      const response = await fetch(
-        `${this.baseUrl}/metar/${station}`,
-        {
-          headers: { 'X-API-Key': this.apiKey }
-        }
-      );
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      return response.text();
-    });
-  }
-}
-```
+Use an existing SDK adapter with current credential authority as described under
+Shared API Clients. A generic retry helper is not authorization to retry credential
+writes, authentication failures or uncertain provider effects. Preserve the owning
+operation's explicit retry policy; common credential transport never retries writes.
 
 ---
 
@@ -2114,78 +2071,40 @@ to check the GitHub tracking contract. No separate task-service review is needed
 
 ## Security & Secrets Management
 
-### Keystore System
+### Common Credential and KVS Service
 
-All secrets are stored in an encrypted `.keystore` file using AES-256-CBC encryption.
+The common service is authoritative for enrolled services. Read the common contract
+and SDK/operator guide linked at the top of this file for actual Node, Python,
+Clojure and native Go bindings, private identity builds, check-in, CAS and deployment.
+The store uses AES-256-GCM for state and transport. The older AES-256-CBC `.keystore`
+is a migration source; it is not the current common service or a substitute for it.
 
-#### Setting Secrets
-
-```bash
-# Set a secret
-npm run keystore set <service-name> <KEY_NAME> "value"
-
-# Examples
-npm run keystore set flight-planner OPENWEATHERMAP_API_KEY "abc123"
-npm run keystore set foreflight-dashboard SECRET_KEY "xyz789"
-```
-
-#### Using Secrets in Code
-
-**TypeScript:**
-```typescript
-import { createSecretLoader } from '@aviation/keystore';
-
-const secrets = createSecretLoader('my-service');
-
-// Get a secret (returns undefined if not found)
-const apiKey = secrets.get('API_KEY');
-
-// Get a required secret (throws if not found)
-const secretKey = secrets.getRequired('SECRET_KEY');
-
-// Get with default value
-const port = secrets.getWithDefault('PORT', '3000');
-```
-
-**Python:**
-```python
-from app_secrets import create_secret_loader
-
-secrets = create_secret_loader('my-service')
-
-# Get a secret (returns None if not found)
-api_key = secrets.get('API_KEY')
-
-# Get a required secret (raises error if not found)
-secret_key = secrets.get_required('SECRET_KEY')
-
-# Get with default value
-port = secrets.get_with_default('PORT', '5000')
-```
-
-#### Production Security
-
-```bash
-# Generate secure encryption key
-openssl rand -base64 32
-
-# Set in production environment
-export KEYSTORE_ENCRYPTION_KEY="your-generated-key-here"
-
-# Restrict file permissions
-chmod 600 .keystore
-```
+- Bind each adapter to its fixed owning service. Only the private operator admin
+  helper may address another namespace; caller-supplied service names are not auth.
+- Use central-aware loaders/alias groups per effect. Legacy configuration is allowed
+  only for explicitly never-managed migration keys. Tombstones, unavailable/invalid
+  responses and authentication failures must refuse without legacy fallback.
+- Keep provider credentials and compiled identities backend-only. Use bounded helper
+  stdin/stdout for interpreted services; never secret-bearing process arguments.
+- Common settings mutations require an explicitly authorized adapter and exact CAS
+  revision. Do not restore anonymous legacy settings writes or print values while
+  listing/diagnosing configuration. Read-only settings remain read-only until the
+  tracked authenticated adapter is delivered.
+- Keep synthetic fixture credentials isolated from normal enrollment, environment,
+  encrypted stores and provider effects. Test rotation, aliases, tombstones, outage,
+  namespace isolation and actual application composition with synthetic inputs.
+- Preserve existing private identity/state/recovery files during ordinary app deploys.
+  Credential provisioning and coordinated identity rotation are distinct operator
+  actions; do not run them merely to qualify an API registration change.
 
 ### Security Checklist
 
-- [ ] Never commit `.env` files with secrets
-- [ ] Never commit `.keystore` file
-- [ ] Set `KEYSTORE_ENCRYPTION_KEY` in production
-- [ ] Use keystore for all sensitive configuration
-- [ ] Restrict file permissions (`chmod 600`)
-- [ ] Rotate secrets regularly
-- [ ] Review security scan results in GitHub Security tab
-- [ ] Keep dependencies updated (Dependabot runs weekly)
+- [ ] No secret values or private compiled identities in source, logs, argv, public images or browser bundles.
+- [ ] Fixed owning service, authoritative alias groups, fresh resolution and fail-closed revocation/error handling.
+- [ ] Loopback-only TCP/private socket, protected state and independent state key preserved.
+- [ ] Authenticated exact-CAS settings mutations only; existing read-only restrictions preserved.
+- [ ] Isolated synthetic integration tests and required independent review/CI evidence recorded.
+
 
 ---
 
@@ -2594,25 +2513,11 @@ async def get_airport(icao: str):
 
 ### Secrets Management
 
-```bash
-# List all services
-npm run keystore services
-
-# List secrets for a service
-npm run keystore list my-app
-
-# Get a secret
-npm run keystore get my-app API_KEY
-
-# Set a secret
-npm run keystore set my-app API_KEY "value"
-
-# Delete a secret
-npm run keystore delete my-app OLD_KEY
-
-# Migrate from .env files
-npm run secrets:migrate
-```
+Follow the common SDK/operator guide linked above. Use bounded stdin requests to
+private per-service helpers; administrative writes require the operator identity
+and expected revision. Never use a value-bearing `keystore set` command, print
+provider credentials with a generic `get`, or migrate legacy files over managed
+central values/tombstones. Ordinary API/schema checks use isolated synthetic inputs.
 
 ### Building
 
@@ -2759,7 +2664,7 @@ docker-compose down -v --rmi all
 - [ ] Create `README.md` with documentation
 - [ ] Implement the application code
 - [ ] Add tests (aim for 80%+ coverage)
-- [ ] Add secrets to keystore
+- [ ] Enroll backend credentials through the common service and qualify fail-closed authority
 - [ ] Add to root `package.json` workspaces
 - [ ] Add to root `Makefile` run targets
 - [ ] Update root `README.md` with app description
