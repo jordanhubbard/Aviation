@@ -171,3 +171,17 @@ def test_never_managed_does_not_swallow_legacy_provider_failure(client, authorit
     assert client.get(URL).json() == {'detail': 'OpenAIP credentials unavailable'}
     assert client.get(CATALOG).json() == {'detail': 'OpenAIP credentials unavailable'}
     assert len(authority.calls()) == 2 and not authority.headers and not authority.licenses
+
+
+
+def test_discovery_schemas_declare_credential_unavailability(client):
+    response = client.get('/api/openapi.json')
+    assert response.status_code == 200
+    schema = response.json()
+    for path in ['/api/aviation-data/openaip/{resource}', CATALOG]:
+        unavailable = schema['paths'][path]['get']['responses']['503']
+        assert unavailable['content']['application/json']['schema'] == {
+            '$ref': '#/components/schemas/SourceUnavailableResponse'
+        }
+    detail = schema['components']['schemas']['SourceUnavailableResponse']
+    assert detail['properties']['detail']['type'] == 'string' and detail['required'] == ['detail']

@@ -23,6 +23,10 @@ Point = tuple[Latitude, Longitude]
 Resource = Literal["airports", "airspaces", "navaids", "reporting-points", "hotspots", "obstacles"]
 
 
+class SourceUnavailableResponse(BaseModel):
+    detail: str
+
+
 class PressureLevel(IntEnum):
     HPA1000 = 1000
     HPA925 = 925
@@ -284,6 +288,7 @@ def winds_aloft(
 @router.get(
     "/aviation-data/openaip/{resource}",
     response_model=OpenAIPResponse,
+    responses={503: {"model": SourceUnavailableResponse, "description": "Credential authority or provider unavailable"}},
     summary="Query bounded, paginated openAIP reference data with server-side credentials",
 )
 def openaip(
@@ -335,6 +340,7 @@ def airport_events(airport_id: str | None = Query(None, pattern=r"^[A-Za-z0-9]{3
 @router.get(
     "/aviation-data/sources",
     response_model=SourcesResponse,
+    responses={503: {"model": SourceUnavailableResponse, "description": "Credential authority unavailable"}},
     summary="Discover aviation data sources, API operations, coverage and configuration readiness",
 )
 def source_catalog():

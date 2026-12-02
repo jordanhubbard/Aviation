@@ -223,5 +223,7 @@ authority, including warm hits. Same-value authorized revisions may reuse that
 value-identity entry; different values cannot. An admitted in-flight operation
 retains its captured key. Fixed origin, header-only credentials, license review,
 pagination, sanitization and no retry remain unchanged. Source discovery reports
-configuration only, without provider transport. Other Planner readers and worker
+configuration only, without provider transport. Both operations publish their
+HTTP 503 detail schema in the existing planning OpenAPI document and inherited
+HTTP/MCP discovery. Other Planner readers and worker
 or process-start credential lifetimes remain outside this slice.
