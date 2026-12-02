@@ -129,3 +129,19 @@ Node SDK/keystore, run `python3 packages/shared-sdk/credentials/integration.py
 network-isolated container/socket access, tombstones and fail-closed outage. It
 creates fresh private fixture identities, removes its build cache/fixtures and
 owned scratch image, and makes no external provider or aircraft requests.
+
+
+### CI public dependency reuse
+
+The SDK JVM and credential jobs share a dependency cache keyed by runner platform,
+the committed Clojure project and workflow tool setup. Only the public Maven
+repository is selected; negative download markers are excluded. JDK caching is
+explicitly disabled and PRs restore read-only. Maven publishing settings, private
+identity builds, compiler caches, credential state and probe outputs are not cache
+inputs. Main may save successful dependency caches.
+
+Both jobs resolve the pinned project before testing and run `lein -o deps` to
+prove offline reuse. Actual JVM policy/broker and private credential tests still
+run; no retry loop or relaxed setup/probe deadline is introduced. A cold miss may
+still encounter upstream rate limits. Hosted cache-hit output is evidence of
+restoration, not provider or native Component acceptance.
