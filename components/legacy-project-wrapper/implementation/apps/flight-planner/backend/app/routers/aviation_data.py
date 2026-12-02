@@ -374,7 +374,7 @@ def source_catalog():
             "openAIP",
             "Worldwide community-contributed reference data",
             "OPENAIP_API_KEY (server-side)",
-            bool(settings.openaip_api_key),
+            unavailable(sources.openaip_configured),
             ["GET /api/aviation-data/openaip/{resource}"],
             "https://docs.openaip.net/",
             sources.LICENSE,

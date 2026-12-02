@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import os
 import re
 
 from aviation.weather import (
@@ -77,8 +79,55 @@ def winds_aloft(lat, lon, levels, hours):
     return data.cached(("pressure-level-winds", lat, lon, levels, hours), 1800, load)
 
 
+def _openaip_record():
+    from app.utils.paths import add_package_path
+
+    add_package_path("keystore/python")
+    from keystore import create_secret_loader
+
+    return create_secret_loader("flight-planner").resolve("OPENAIP_API_KEY", use_cache=False)
+
+
+def _openaip_credentials():
+    # Resolve before license/cache access; no normal credentials in isolated runs.
+    if "AVIATION_E2E_RUN_ID" in os.environ:
+        return None, "isolated"
+    if os.environ.get("AVIATION_APP_ID", "flight-planner") != "flight-planner":
+        raise data.DataUnavailable("OpenAIP credentials unavailable")
+    raw = settings.openaip_api_key
+    managed = False
+    if not os.environ.get("AVIATION_CREDENTIAL_CLIENT") and raw is not None:
+        value = raw
+    else:
+        record = None
+        try:
+            candidate = _openaip_record()
+            if (not isinstance(candidate, dict) or type(candidate.get("managed")) is not bool
+                    or ("value" in candidate and not isinstance(candidate["value"], str))):
+                raise ValueError()
+            record = candidate
+        except Exception:
+            pass
+        if record is None:
+            raise data.DataUnavailable("OpenAIP credentials unavailable")
+        managed = record["managed"]
+        value = record.get("value") if managed or raw is None else raw
+    if value is not None and (not isinstance(value, str)
+            or (value and re.fullmatch(r"[\x21-\x7e]{1,16384}", value) is None)):
+        raise data.DataUnavailable("OpenAIP credentials unavailable")
+    key = value or None
+    identity = hashlib.sha256(json.dumps(
+        ["flight-planner", "OPENAIP_API_KEY", managed, key], separators=(",", ":")
+    ).encode()).hexdigest()
+    return key, identity
+
+
+def openaip_configured():
+    return _openaip_credentials()[0] is not None
+
+
 def openaip(resource, country, search, page, limit):
-    key = settings.openaip_api_key
+    key, credential_id = _openaip_credentials()
     if not key:
         raise data.DataUnavailable("OpenAIP is not configured: set OPENAIP_API_KEY server-side")
 
@@ -134,7 +183,6 @@ def openaip(resource, country, search, page, limit):
             "limitations": "Community-contributed reference data under CC BY-NC 4.0. Preserve original geometry, units and update fields. Pagination is explicit; not certified navigation or complete obstacle coverage.",
         }
 
-    credential_id = hashlib.sha256(key.encode()).hexdigest()
     return data.cached(
         ("openaip", credential_id, resource, country, search, page, limit), 900, load
     )

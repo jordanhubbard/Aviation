@@ -46,7 +46,7 @@ class Settings(BaseSettings):
         description="Airport cache file path",
     )
     
-    @field_validator('openweather_api_key', 'opentopography_api_key', 'openaip_api_key', mode='before')
+    @field_validator('openweather_api_key', 'opentopography_api_key', mode='before')
     @classmethod
     def load_from_keystore(cls, v: Optional[str], info) -> Optional[str]:
         """Load API keys from keystore if not in environment."""
@@ -62,7 +62,6 @@ class Settings(BaseSettings):
             key_mapping = {
                 'openweather_api_key': ['OPENWEATHERMAP_API_KEY', 'OPENWEATHER_API_KEY'],
                 'opentopography_api_key': ['OPENTOPOGRAPHY_API_KEY'],
-                'openaip_api_key': ['OPENAIP_API_KEY'],
             }
             
             if field_name in key_mapping:

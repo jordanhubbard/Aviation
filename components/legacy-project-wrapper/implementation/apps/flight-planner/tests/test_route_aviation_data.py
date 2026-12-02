@@ -43,6 +43,7 @@ def taf(code, **fields):
 def isolated(monkeypatch):
     ga_data._CACHE.clear()
     monkeypatch.setattr(settings, "openaip_api_key", None)
+    monkeypatch.setattr(sources, "_openaip_record", lambda: {"managed": False})
 
     def blocked(*a, **kw):
         raise AssertionError("Unexpected external request")
