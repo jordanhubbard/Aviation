@@ -23,6 +23,10 @@ entrypoints:
     path: components/legacy-project-wrapper/implementation/apps/flight-track-analyzer/app/run.py
 acceptance_contracts: []
 source_dependencies: []
+specification_roots:
+  - component.md
+  - specs/spec.md
+  - specs/llm-credentials.md
 ---
 # Flight track analyzer
 
@@ -152,9 +156,10 @@ Shared decision explanations follow the
 and RCC configuration. The capability and visibility rules below describe this
 application's optional debrief and free-form analysis features.
 
-The service may be configured with an LLM through environment variables (Anthropic key,
-or any OpenAI-compatible endpoint). `GET /api/capabilities` reports whether one is
-usable.
+The service supports Anthropic or an explicitly configured OpenAI-compatible endpoint.
+Provider credentials follow the common local credential authority specification; environment
+values remain only explicit never-managed migration compatibility.
+`GET /api/capabilities` reports whether a current configuration is usable.
 
 - **No LLM configured:** the API refuses LLM routes and the UI shows no LLM control,
   panel, tab or message that mentions one.
@@ -205,3 +210,6 @@ arithmetic at sub-ULP boundaries.
 - **THEN** common shortest-turn geometry determines their separation
 - **AND** clustering preserves the analyzer's sorting, threshold and greedy selection
   behavior for wraparound, opposite and threshold-adjacent headings
+
+Current optional-LLM credential and discovery requirements are in the explicit
+[LLM authority specification](specs/llm-credentials.md).

@@ -23,7 +23,7 @@ const domainPaths = {
   '/openapi.json': '/api/navigation/{airport}',
   '/api/registration/openapi.json': '/api/registration/{registration}/position',
 };
-const domainNamespaces = ['planning', 'avionics', 'tracking', 'chat'];
+const domainNamespaces = ['planning', 'avionics', 'tracking', 'chat', 'analysis'];
 async function fixture(t, options = {}) {
   const calls = [];
   const origin = await listen(t, async (req, res) => {
@@ -55,7 +55,7 @@ async function fixture(t, options = {}) {
     if (req.url.startsWith('/api/aircraft-library/')) res.setHeader('cache-control', 'private, no-store');
     sendJson(res, 200, { path: req.url, method: req.method, body: body.toString(), auth: req.headers.authorization || null, cookie: req.headers.cookie || null });
   });
-  const gateway = createGateway({ bindings: { planning: { origin }, weather: { origin }, avionics: { origin }, tracking: { origin }, chat: { origin } }, ...options });
+  const gateway = createGateway({ bindings: { planning: { origin }, weather: { origin }, avionics: { origin }, tracking: { origin }, chat: { origin }, analysis: { origin } }, ...options });
   t.after(() => gateway.close());
   const edge = await listen(t, async (req, res) => {
     if (!(await gateway.handle(req, res))) sendJson(res, 404, { error: { code: 'unknown_api_route' } });

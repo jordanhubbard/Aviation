@@ -3,6 +3,7 @@ PYTHON ?= python3
 PNPM   ?= pnpm
 VENV   ?= $(abspath ../../_build/venv/flight-track-analyzer)
 PY     := $(VENV)/bin/python
+INSTALL_STAMP := $(VENV)/.aviation-installed
 PORT   ?= 8000
 DEPLOY_HOST ?= do-host1
 HOST   ?= 127.0.0.1
@@ -16,18 +17,20 @@ help:
 	@echo "make deploy     ship the committed tree to $(DEPLOY_HOST) (override DEPLOY_HOST=)"
 	@echo "make clean     remove the venv and caches"
 
-$(PY): app/requirements.txt ../../packages/shared-sdk/python/setup.py ../../packages/flight-dynamics/setup.py
+$(PY):
 	$(PYTHON) -m venv $(VENV)
+
+$(INSTALL_STAMP): app/requirements.txt ../../packages/shared-sdk/python/setup.py ../../packages/flight-dynamics/setup.py | $(PY)
 	$(PY) -m pip install -q --upgrade pip
 	$(PY) -m pip install -q -r app/requirements.txt
 	$(PY) -m pip install -q -e ../../packages/shared-sdk/python
 	$(PY) -m pip install -q -e ../../packages/flight-dynamics
-	@touch $(PY)
+	@touch $(INSTALL_STAMP)
 
-install: $(PY)
+install: $(INSTALL_STAMP)
 
 build-explanation:
-	cd ../.. && $(PNPM) install --frozen-lockfile --filter @aviation/ai-explainer...
+	cd ../.. && $(PNPM) install --frozen-lockfile --filter @aviation/ai-explainer... --filter @aviation/meta-app...
 	cd ../.. && $(PNPM) --filter @aviation/ai-explainer... run build
 
 build: install build-explanation

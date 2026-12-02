@@ -58,7 +58,13 @@
       "mcpTool": "v1.analysis.request",
       "direct": "https://kmlab.jordanhubbard.net",
       "description": "Flight track upload, analysis and performance summaries.",
-      "healthPath": "/api/health"
+      "healthPath": "/api/health",
+      "openapi": {
+        "path": "/api/openapi.json",
+        "http": "/api/v1/analysis/api/openapi.json",
+        "resource": "aviation://v1/analysis/openapi",
+        "describeTool": "v1.analysis.describe"
+      }
     },
     {
       "namespace": "tracking",

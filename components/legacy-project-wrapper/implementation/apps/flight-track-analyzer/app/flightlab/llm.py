@@ -4,6 +4,8 @@ Environment:
   ANTHROPIC_API_KEY [+ KMLAB_LLM_MODEL]                       -> Anthropic Messages API
   KMLAB_LLM_BASE_URL (+ KMLAB_LLM_API_KEY, KMLAB_LLM_MODEL)    -> any OpenAI-compatible endpoint
   KMLAB_LLM_DISABLE=1                                          -> force off
+Enrolled provider keys use current common credential authority; environment keys
+are retained only for never-managed migration compatibility.
 Only a compact numeric digest of an analysis is ever sent; raw tracklog points never are.
 """
 from __future__ import annotations
@@ -12,6 +14,7 @@ import json
 import os
 
 import httpx
+from aviation.credentials import CredentialError, CredentialStoreClient
 
 DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5"
 
@@ -20,14 +23,37 @@ class LlmDisabled(RuntimeError):
     pass
 
 
+class LlmCredentialUnavailable(RuntimeError):
+    """Fixed refusal; never expose credential-client or provider diagnostics."""
+
+
+def _provider_key(name: str) -> str:
+    # Membership matters: explicitly empty/broken enrollment must not downgrade.
+    if "AVIATION_CREDENTIAL_CLIENT" not in os.environ:
+        return os.environ.get(name, "")
+    try:
+        record = CredentialStoreClient(expected_service="flight-track-analyzer").get(name)
+    except (CredentialError, OSError):
+        raise LlmCredentialUnavailable("LLM credential authority unavailable") from None
+    if "error" in record or (not record["found"] and "value" in record):
+        raise LlmCredentialUnavailable("LLM credential authority unavailable")
+    if record["revision"] == 0:
+        return os.environ.get(name, "")
+    value = record.get("value")
+    if (not record["found"] or not isinstance(value, str) or not 1 <= len(value) <= 16384
+            or any(not 0x21 <= ord(char) <= 0x7e for char in value)):
+        raise LlmCredentialUnavailable("LLM credential authority unavailable")
+    return value
+
+
 def config() -> dict | None:
     if os.environ.get("KMLAB_LLM_DISABLE") == "1":
         return None
     base = os.environ.get("KMLAB_LLM_BASE_URL")
     if base:
         return {"provider": "openai-compatible", "base_url": base.rstrip("/"),
-                "key": os.environ.get("KMLAB_LLM_API_KEY", ""), "model": os.environ.get("KMLAB_LLM_MODEL", "default")}
-    key = os.environ.get("ANTHROPIC_API_KEY")
+                "key": _provider_key("KMLAB_LLM_API_KEY"), "model": os.environ.get("KMLAB_LLM_MODEL", "default")}
+    key = _provider_key("ANTHROPIC_API_KEY")
     if key:
         return {"provider": "anthropic", "key": key, "model": os.environ.get("KMLAB_LLM_MODEL", DEFAULT_ANTHROPIC_MODEL)}
     return None
@@ -45,8 +71,8 @@ SYSTEM = ("You are an experienced flight instructor reviewing numbers derived fr
           "observations, and say when the data cannot support a conclusion.")
 
 
-def complete(system: str, user: str, max_tokens: int = 1200) -> str:
-    c = config()
+def complete(system: str, user: str, max_tokens: int = 1200, *, configuration: dict | None = None) -> str:
+    c = configuration if configuration is not None else config()
     if not c:
         raise LlmDisabled("no LLM configured")
     if c["provider"] == "anthropic":
@@ -90,15 +116,15 @@ def digest(a: dict) -> dict:
     }
 
 
-def debrief(a: dict, focus: str | None = None) -> str:
+def debrief(a: dict, focus: str | None = None, *, configuration: dict | None = None) -> str:
     prompt = ("Write a flight debrief for the pilot: take-off, pattern work, approaches/landings, and precision of "
               "altitude and airspeed. End with up to three prioritised drills." + (f" Focus: {focus}" if focus else "") +
               "\n\nDIGEST:\n" + json.dumps(digest(a), separators=(",", ":")))
-    return complete(SYSTEM, prompt)
+    return complete(SYSTEM, prompt, configuration=configuration)
 
 
-def ask(analyses: list[dict], question: str) -> str:
+def ask(analyses: list[dict], question: str, *, configuration: dict | None = None) -> str:
     docs = {a["id"]: digest(a) for a in analyses}
     prompt = ("Answer the pilot's question from the digests only.\n\nQUESTION: " + question[:2000] +
               "\n\nDIGESTS:\n" + json.dumps(docs, separators=(",", ":")))
-    return complete(SYSTEM, prompt)
+    return complete(SYSTEM, prompt, configuration=configuration)

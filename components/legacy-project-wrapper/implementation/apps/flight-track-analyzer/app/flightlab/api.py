@@ -10,6 +10,7 @@ import threading
 import time
 from contextvars import ContextVar
 from pathlib import Path
+from typing import Literal
 
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
@@ -25,6 +26,39 @@ from .store import Store
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
 MAX_FILES = 25
+
+
+class LlmCapabilities(BaseModel):
+    llm: bool
+    provider: Literal["anthropic", "openai-compatible"] | None
+    model: str | None
+
+
+class LlmReply(BaseModel):
+    text: str
+    model: str
+
+
+class LlmError(BaseModel):
+    error: str
+
+
+class LlmAuthorityError(BaseModel):
+    error: Literal["LLM credential authority unavailable"]
+
+
+class LlmValidationError(LlmError):
+    detail: list[str]
+
+
+LLM_RESPONSES = {
+    200: {"model": LlmReply, "description": "Completion and model from one admitted configuration."},
+    403: {"model": LlmError, "description": "Invalid or foreign isolated-run authorization."},
+    404: {"model": LlmError, "description": "LLM disabled/unconfigured, isolated run, or no matching flight."},
+    422: {"model": LlmValidationError, "description": "Invalid request; no LLM effect."},
+    502: {"model": LlmError, "description": "Fixed provider HTTP failure without dependency diagnostics."},
+    503: {"model": LlmAuthorityError, "description": "Current credential authority refused before analysis/provider effects."},
+}
 
 
 class AskBody(BaseModel):
@@ -165,6 +199,10 @@ def create_app(data_dir: str | None = None) -> FastAPI:
             return JSONResponse({"error": e.detail.get("message", "error"), **{k: v for k, v in e.detail.items() if k != "message"}}, status_code=e.status_code)
         return JSONResponse({"error": e.detail}, status_code=e.status_code)
 
+    @app.exception_handler(llm.LlmCredentialUnavailable)
+    async def _llm_credential(_: Request, __: llm.LlmCredentialUnavailable):
+        return JSONResponse({"error": "LLM credential authority unavailable"}, status_code=503)
+
     @app.exception_handler(RequestValidationError)
     async def _val(_: Request, e: RequestValidationError):
         return JSONResponse({"error": "invalid request", "detail": [x["msg"] for x in e.errors()]}, status_code=422)
@@ -173,8 +211,13 @@ def create_app(data_dir: str | None = None) -> FastAPI:
     def health():
         return {"status": "ok"}
 
-    @app.get("/api/capabilities")
-    def capabilities():
+    @app.get("/api/capabilities", responses={
+        200: {"model": LlmCapabilities, "description": "Current optional LLM configuration; no provider request."},
+        403: LLM_RESPONSES[403], 503: LLM_RESPONSES[503],
+    })
+    def capabilities(request: Request):
+        if getattr(request.state, "e2e_run", None) is not None:
+            return {"llm": False, "provider": None, "model": None}
         return llm.capabilities()
 
     @app.post("/api/flights")
@@ -286,30 +329,36 @@ def create_app(data_dir: str | None = None) -> FastAPI:
                         "sections": poh.build(rows, ref)})
         return {"aircraft": out}
 
-    def _need_llm():
-        if llm.config() is None:
+    def _need_llm(request: Request):
+        if getattr(request.state, "e2e_run", None) is not None:
             raise HTTPException(404, "not found")
+        configuration = llm.config()
+        if configuration is None:
+            raise HTTPException(404, "not found")
+        return configuration
 
-    @app.post("/api/flights/{fid}/debrief")
-    def debrief(fid: str, body: DebriefBody | None = None):
-        _need_llm()
+    @app.post("/api/flights/{fid}/debrief", responses=LLM_RESPONSES)
+    def debrief(fid: str, request: Request, body: DebriefBody | None = None):
+        configuration = _need_llm(request)
         a = current_store().get(fid)
         if a is None:
             raise HTTPException(404, "flight not found")
         try:
-            return {"text": llm.debrief(a, body.focus if body else None), "model": llm.capabilities()["model"]}
+            return {"text": llm.debrief(a, body.focus if body else None, configuration=configuration),
+                    "model": configuration["model"]}
         except httpx.HTTPError as e:
             raise HTTPException(502, f"LLM request failed ({type(e).__name__})")
 
-    @app.post("/api/ask")
-    def ask(body: AskBody):
-        _need_llm()
+    @app.post("/api/ask", responses=LLM_RESPONSES)
+    def ask(body: AskBody, request: Request):
+        configuration = _need_llm(request)
         ids = body.flight_ids or [r["id"] for r in current_store().list()][:5]
         flights = [a for a in (current_store().get(i) for i in ids) if a]
         if not flights:
             raise HTTPException(404, "no flights to ask about")
         try:
-            return {"text": llm.ask(flights, body.question), "model": llm.capabilities()["model"]}
+            return {"text": llm.ask(flights, body.question, configuration=configuration),
+                    "model": configuration["model"]}
         except httpx.HTTPError as e:
             raise HTTPException(502, f"LLM request failed ({type(e).__name__})")
 
