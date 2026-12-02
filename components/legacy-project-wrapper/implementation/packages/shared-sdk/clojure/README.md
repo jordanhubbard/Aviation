@@ -22,3 +22,11 @@ The tests launch a private real SDK broker with a minimal environment and synthe
 credentials. They cover queued results, follow-ups, result-token isolation, cleanup,
 destination policy, foreign identities, redirects, size bounds and a stalled stream.
 They never call a live model. The Common Aviation SDK workflow runs these tests.
+
+Dependency setup uses Maven's [official Central HTTPS endpoint](https://maven.apache.org/guides/mini/guide-mirror-settings.html)
+through the project-local named `central` repository, with snapshots disabled
+and checksum failures refused. Exact dependency versions and inherited Clojars
+remain in effect. This avoids relying on Leiningen's default Central hostname;
+network/rate-limit failures still fail setup visibly. No global Maven settings or
+retry loop is installed. Credential CI retains its explicit three-minute
+`lein deps </dev/null` setup before the separately bounded probes (#693).
