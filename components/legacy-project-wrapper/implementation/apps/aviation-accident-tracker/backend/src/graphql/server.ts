@@ -16,6 +16,9 @@ import { resolvers, GraphQLContext } from './resolvers';
 import type { Express, RequestHandler } from 'express';
 import type { Server as HTTPServer } from 'http';
 import DataLoader from 'dataloader';
+import { GraphQLError } from 'graphql';
+import type { IncomingHttpHeaders } from 'node:http';
+import { authorizeAdminHeader, readAdminToken, type AdminCredentialReader } from '../middleware/adminAuth.js';
 
 /**
  * Load GraphQL schema from file
@@ -58,8 +61,18 @@ function createLoaders(repository: EventRepository) {
 }
 
 /**
- * Create Apollo Server
+ * Resolve the current administrator decision for a retained HTTP context.
  */
+export function createHttpGraphQLContext(repository: EventRepository, headers: IncomingHttpHeaders,
+  read: AdminCredentialReader = readAdminToken): GraphQLContext & { loaders: ReturnType<typeof createLoaders> } {
+  const decision = authorizeAdminHeader(headers.authorization, read);
+  if (decision.authorized === false && decision.status === 503) throw new GraphQLError(
+    'Administrator authentication unavailable.', { extensions: { code: 'SERVICE_UNAVAILABLE' } },
+  );
+  return { repository, apiKey: typeof headers['x-api-key'] === 'string' ? headers['x-api-key'] : undefined,
+    isAdmin: decision.authorized, loaders: createLoaders(repository) };
+}
+
 export async function createGraphQLServer(
   app: Express,
   httpServer: HTTPServer,
@@ -144,24 +157,7 @@ export async function createGraphQLServer(
   app.use(
     '/graphql',
     expressMiddleware(server, {
-      context: async ({ req }: any) => {
-        // Check authentication
-        const apiKey = req.headers['x-api-key'] as string;
-        const authHeader = req.headers['authorization'] as string;
-        const adminToken = authHeader?.replace('Bearer ', '');
-        
-        const isAdmin = adminToken === (process.env.ADMIN_TOKEN || 'admin-secret-token');
-
-        // Create context with loaders
-        const loaders = createLoaders(repository);
-
-        return {
-          repository,
-          apiKey,
-          isAdmin,
-          loaders,
-        } as GraphQLContext & { loaders: ReturnType<typeof createLoaders> };
-      },
+      context: async ({ req }: any) => createHttpGraphQLContext(repository, req.headers),
     }) as unknown as RequestHandler
   );
 

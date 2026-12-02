@@ -3,6 +3,7 @@
             [ring.mock.request :as mock]
             [cheshire.core :as json]
             [aviation-missions.handlers :as handlers]
+            [aviation-missions.credentials :as admin-credentials]
             [aviation-missions.db :as db]))
 
 ;; Test database configuration
@@ -26,7 +27,9 @@
 (use-fixtures :each 
   (fn [test-fn]
     (setup-test-db)
-    (with-redefs [db/db-spec test-db-spec]
+    (with-redefs [db/db-spec test-db-spec
+                  admin-credentials/simple-admin-configuration
+                  (constantly {:username "admin" :password "synthetic-admin-password"})]
       (test-fn))
     (teardown-test-db)))
 
@@ -279,7 +282,7 @@
   "Test admin-related handlers"
   
   (testing "admin-login with valid credentials"
-    (let [credentials {:admin_name "admin" :password "aviation123"}
+    (let [credentials {:admin_name "admin" :password "synthetic-admin-password"}
           request (mock-request :post "/admin/login" :body credentials)
           response (handlers/admin-login request)]
       (is (= 200 (:status response)))

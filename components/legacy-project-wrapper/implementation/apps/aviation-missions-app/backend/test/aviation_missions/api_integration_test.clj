@@ -5,6 +5,7 @@
             [aviation-missions.core :refer [app]]
             [aviation-missions.db :as db]
             [aviation-missions.handlers :as handlers]
+            [aviation-missions.credentials :as admin-credentials]
             [clojure.java.jdbc :as jdbc])
   (:import [java.net URLEncoder]))
 
@@ -29,7 +30,9 @@
 (use-fixtures :each
   (fn [test-fn]
     (setup-test-db)
-    (with-redefs [db/db-spec test-db-spec]
+    (with-redefs [db/db-spec test-db-spec
+                  admin-credentials/simple-admin-configuration
+                  (constantly {:username "admin" :password "synthetic-admin-password"})]
       (test-fn))
     (teardown-test-db)))
 
@@ -285,7 +288,7 @@
 ;; Admin authentication tests
 (deftest test-admin-authentication
   (testing "POST /admin/login with valid credentials"
-    (let [credentials {:admin_name "admin" :password "aviation123"}
+    (let [credentials {:admin_name "admin" :password "synthetic-admin-password"}
           response (app (json-request :post "/admin/login" credentials))]
 
       (is (= 200 (:status response)))

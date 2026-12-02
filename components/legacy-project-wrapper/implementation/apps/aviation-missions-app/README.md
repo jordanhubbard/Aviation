@@ -294,7 +294,18 @@ The application also supports deployment on:
 | `DATABASE_URL` | `./data/aviation-missions` | H2 database location |
 | `ENVIRONMENT` | `production` | Runtime environment |
 | `ADMIN_USERNAME` | `admin` | Admin login username |
-| `ADMIN_PASSWORD` | `aviation123` | Admin login password (change in production!) |
+| `ADMIN_PASSWORD` | None | Required explicit password for simple administrator login |
+
+Simple administrator login reads `ADMIN_USERNAME` and `ADMIN_PASSWORD` from the
+local credential service namespace `aviation-missions-app` on each attempt.
+Configure the password through the credential service administrator; do not put it
+in source code. Explicit environment values remain compatible only while the
+corresponding key has never been managed centrally. The username defaults to
+`admin` only in that never-managed case. A missing, empty or revoked password,
+a revoked username, or an unavailable credential service returns HTTP 503.
+Rotation applies to new login attempts immediately; existing database sessions
+retain their separate expiration and revocation policy. Email administrator
+login retains its existing policy.
 
 **Note**: Both frontend and API are served on the same port, with API endpoints under `/api/*` path.
 

@@ -5,7 +5,8 @@
             [aviation-missions.core :refer [app]]
             [aviation-missions.db :as db]
             [aviation-missions.e2e :as e2e]
-            [aviation-missions.handlers :as handlers]))
+            [aviation-missions.handlers :as handlers]
+            [aviation-missions.credentials :as admin-credentials]))
 
 ;; Test database configuration for testing
 (def test-db-spec
@@ -33,7 +34,9 @@
 (use-fixtures :each 
   (fn [test-fn]
     (setup-test-db)
-    (with-redefs [db/db-spec test-db-spec]
+    (with-redefs [db/db-spec test-db-spec
+                  admin-credentials/simple-admin-configuration
+                  (constantly {:username "admin" :password "synthetic-admin-password"})]
       (test-fn))
     (teardown-test-db)))
 
@@ -79,7 +82,7 @@
   
   (testing "Admin login endpoint"
     (let [response (app (json-request :post "/admin/login" 
-                                     {:admin_name "admin" :password "aviation123"}))]
+                                     {:admin_name "admin" :password "synthetic-admin-password"}))]
       (is (= 200 (:status response)))))
   
   (testing "Frontend routes (may return 404 in test environment without static files)"
@@ -207,7 +210,7 @@
   (testing "Admin authentication flow"
     ; Test login
     (let [login-response (app (json-request :post "/admin/login" 
-                                          {:admin_name "admin" :password "aviation123"}))
+                                          {:admin_name "admin" :password "synthetic-admin-password"}))
           body (json/parse-string (:body login-response) true)]
       (is (= 200 (:status login-response)))
       (is (some? (:token body)))

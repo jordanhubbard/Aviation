@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Resolve current central credentials for Missions administrator login and Accident manual ingestion, remove implicit administrator defaults, and preserve revocation and isolated-test boundaries (#672).
+
 - Add a local authenticated credential/KVS service and common SDK clients with private build-time identities, encrypted state/transport and per-service namespaces (#664).
 
 - Flight Tracker map: identify tile requests with only the application origin, retain OSM attribution and normal browser caching, and show a separate tile-failure message (#662).
