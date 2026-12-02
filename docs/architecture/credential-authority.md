@@ -227,3 +227,23 @@ configuration only, without provider transport. Both operations publish their
 HTTP 503 detail schema in the existing planning OpenAPI document and inherited
 HTTP/MCP discovery. Other Planner readers and worker
 or process-start credential lifetimes remain outside this slice.
+
+
+## Planner private Flight Service request authority
+
+The mounted Flight Service guard resolves `FLIGHT_SERVICE_TOKEN` on each new
+request using the common public Python loader, `use_cache=False` and literal
+`flight-planner` identity. A managed value overrides the environment; managed
+absence, an empty/short value or unavailable/malformed authority refuses access.
+Only a never-managed record preserves the existing environment-token path.
+Unenrolled compatibility also retains that path. Isolated runs never consult
+normal authority. Existing minimum32-character validation remains.
+
+Blocking local credential IPC runs off the async request event loop under the
+existing client deadlines. Resolution and bearer comparison precede body consumption, workflow/dependency
+construction, storage and provider operations. Refusals retain fixed401/503 JSON
+and private/no-store headers. Public capabilities report current redacted bearer
+readiness; missing/revoked/short tokens report false, while authority failures
+return fixed503 without provider access. No existing admitted operation is
+cancelled or replayed when a token changes. Vendor credentials, confirmation,
+action fingerprints, idempotency and operational approval gates are unchanged.

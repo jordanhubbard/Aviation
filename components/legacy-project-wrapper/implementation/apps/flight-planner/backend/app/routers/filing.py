@@ -12,6 +12,7 @@ from fastapi.routing import APIRoute
 from fastapi.security import HTTPBearer
 
 from pydantic import StrictInt, StrictBool
+from starlette.concurrency import run_in_threadpool
 
 from ..services.filing.provider import AccessDenied, Client, Configuration, Unavailable
 from ..services.filing.schema import Action, Plan, Strict, Validation, validate
@@ -21,15 +22,49 @@ from ..services.filing.workflow import Workflow
 PRIVATE = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
 
 
+UNAVAILABLE = "Private Flight Service access is not configured"
+
+
+def _private_token_record():
+    from ..utils.paths import add_package_path
+    add_package_path("keystore/python")
+    from keystore import create_secret_loader
+    return create_secret_loader("flight-planner").resolve("FLIGHT_SERVICE_TOKEN", use_cache=False)
+
+
+def private_token():
+    # Isolated applications never consult normal credential authority.
+    if "AVIATION_E2E_RUN_ID" in os.environ:
+        return None
+    if os.environ.get("AVIATION_APP_ID", "flight-planner") != "flight-planner":
+        raise HTTPException(503, UNAVAILABLE, headers=PRIVATE)
+    value = os.environ.get("FLIGHT_SERVICE_TOKEN", "")
+    if os.environ.get("AVIATION_CREDENTIAL_CLIENT"):
+        record = None
+        try:
+            candidate = _private_token_record()
+            if (not isinstance(candidate, dict) or type(candidate.get("managed")) is not bool
+                    or ("value" in candidate and not isinstance(candidate["value"], str))):
+                raise ValueError()
+            record = candidate
+        except Exception:
+            pass
+        if record is None:
+            raise HTTPException(503, UNAVAILABLE, headers=PRIVATE)
+        if record["managed"]:
+            value = record.get("value")
+    return value if isinstance(value, str) and len(value) >= 32 else None
+
+
 class PrivateRoute(APIRoute):
     def get_route_handler(self):
         handler = super().get_route_handler()
 
         async def guarded(request):
-            expected = os.environ.get("FLIGHT_SERVICE_TOKEN", "")
-            if len(expected) < 32:
+            expected = await run_in_threadpool(private_token)
+            if expected is None:
                 raise HTTPException(
-                    503, "Private Flight Service access is not configured", headers=PRIVATE
+                    503, UNAVAILABLE, headers=PRIVATE
                 )
             supplied = request.headers.get("authorization", "")
             if not secrets.compare_digest(supplied.encode(), ("Bearer " + expected).encode()):
@@ -213,10 +248,21 @@ class Capabilities(Strict):
     private_api_configured: bool
 
 
+class PrivateAccessError(Strict):
+    detail: str
+
+
+PRIVATE_FAILURES = {
+    401: {"model": PrivateAccessError, "description": "Current private bearer required; private, no-store."},
+    503: {"model": PrivateAccessError, "description": "Private access, credential authority or operation unavailable; private, no-store."},
+}
+
+
 router = APIRouter(
     prefix="/api/filing",
     tags=["Flight Service"],
     route_class=PrivateRoute,
+    responses=PRIVATE_FAILURES,
     dependencies=[Depends(HTTPBearer(auto_error=False, scheme_name="FlightServiceBearer"))],
 )
 
@@ -350,10 +396,12 @@ def install(app):
             response.headers.update(PRIVATE)
         return response
 
-    @app.get("/api/filing/capabilities", tags=["Flight Service"], response_model=Capabilities)
+    @app.get("/api/filing/capabilities", tags=["Flight Service"], response_model=Capabilities,
+             responses={503: PRIVATE_FAILURES[503]})
     def capabilities():
+        configured = private_token() is not None
         result = Configuration.load().capabilities()
-        result["private_api_configured"] = len(os.environ.get("FLIGHT_SERVICE_TOKEN", "")) >= 32
+        result["private_api_configured"] = configured
         return result
 
     app.include_router(router)

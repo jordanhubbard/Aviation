@@ -110,6 +110,12 @@ jobs:
         with:
           node-version: '24'
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install actual gateway fixture dependencies
+        run: pnpm install --frozen-lockfile --filter @aviation/meta-app...
+
       - name: Install Python dependencies
         working-directory: apps/flight-planner
         run: |
@@ -124,9 +130,6 @@ jobs:
 
       # This frontend depends on workspace packages via the "workspace:" protocol,
       # which npm cannot resolve; install from the workspace root with pnpm.
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v6
-
       - name: Install frontend dependencies
         run: pnpm install --frozen-lockfile --filter flight-planner-frontend...
 

@@ -851,6 +851,41 @@
               ]
             }
           ]
+        },
+        {
+          "id": "filing-private-bearer",
+          "provider": "common-credential-loader",
+          "namespace": "flight-planner",
+          "keys": [
+            "FLIGHT_SERVICE_TOKEN"
+          ],
+          "precedence": "Current managed record per request before authentication/body/workflow/storage/provider effects; only never-managed records preserve the existing environment-token path. Blocking credential IPC runs off the async event loop.",
+          "missingBehavior": "Absent, revoked, blank or short token denies private requests with fixed503; authority errors refuse without stale environment fallback. Public capabilities report current redacted readiness or fixed503 for authority failures.",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/flight-planner/backend/app/routers/filing.py",
+              "contains": [
+                "def private_token",
+                "use_cache=False",
+                "await run_in_threadpool(private_token)",
+                "configured = private_token() is not None"
+              ]
+            },
+            {
+              "path": "apps/flight-planner/tests/test_filing_authority.py",
+              "contains": [
+                "test_current_token_rotates_without_reconstructing_guard",
+                "test_guard_does_not_block_event_loop_while_authority_waits"
+              ]
+            },
+            {
+              "path": "apps/flight-planner/tests/test_filing_gateway.py",
+              "contains": [
+                "test_current_private_authority_and_discovery_agree_over_direct_http_gateway_and_mcp"
+              ]
+            }
+          ]
         }
       ],
       "gaps": [

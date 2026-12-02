@@ -25,6 +25,12 @@ Select `FLIGHT_SERVICE_ENVIRONMENT=lab|production` explicitly. Origins are fixed
 `https://www.1800wxbrief.com/Website/rest`. Vendor username/password stay in
 `FLIGHT_SERVICE_VENDOR_USERNAME` / `FLIGHT_SERVICE_VENDOR_PASSWORD` on the server.
 Require a separate private API bearer `FLIGHT_SERVICE_TOKEN` of at least 32 characters.
+Resolve the bearer for each new request through the common service-scoped
+[credential authority](credential-authority.md#planner-private-flight-service-request-authority).
+Central rotation/revocation and errors fence stale environment values; only a
+never-managed group retains environment compatibility. Authentication still
+precedes body/workflow/storage/provider effects, and already admitted operations
+retain their existing receipt/idempotency behavior.
 Missing/invalid configuration is unavailable, never successful filing or an empty
 pilot account. Production mutations additionally require an explicit operator
 `FLIGHT_SERVICE_OPERATIONS_APPROVAL_REFERENCE`; configuration is an operator
