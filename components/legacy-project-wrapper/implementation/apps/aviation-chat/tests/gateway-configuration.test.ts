@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { CredentialStoreClient } from '@aviation/shared-sdk/credentials';
 import { SecretLoader } from '@aviation/keystore';
@@ -36,4 +39,26 @@ it('central host authority overrides a stale legacy URL', () => {
     ? { managed: false } : { managed: true, value: 'synthetic-token' });
   expect(gatewayConfiguration().baseUrl).toBe('https://central.invalid');
   expect(central).toHaveBeenCalledExactlyOnceWith(['OPENCLAW_BASE_URL', 'OPENCLAW_GATEWAY_URL', 'OPENCLAW_GATEWAY_HOST']);
+});
+
+it('a revoked central scheme fences a legacy host and stale scheme', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'aviation-chat-scheme-'));
+  try {
+    const executable = join(directory, 'client');
+    writeFileSync(executable, `#!${process.execPath}
+let input='';process.stdin.on('data',chunk=>input+=chunk);process.stdin.on('end',()=>{
+const request=JSON.parse(input),revoked=request.keys[0]==='OPENCLAW_GATEWAY_SCHEME';
+console.log(JSON.stringify({schema:'aviation/credential-response@1',data:{service:'aviation-chat',found:false,revision:revoked?1:0,...(revoked?{key:'OPENCLAW_GATEWAY_SCHEME'}:{})}}));});
+`, { mode: 0o700 });
+    vi.stubEnv('AVIATION_CREDENTIAL_CLIENT', executable);
+    vi.stubEnv('AVIATION_APP_ID', 'aviation-chat');
+    vi.stubEnv('KEYSTORE_PATH', join(directory, 'legacy.keystore'));
+    vi.stubEnv('KEYSTORE_ENCRYPTION_KEY', 'synthetic-chat-scheme-master-key-32-characters');
+    vi.stubEnv('OPENCLAW_BASE_URL', undefined);
+    vi.stubEnv('OPENCLAW_GATEWAY_URL', undefined);
+    vi.stubEnv('OPENCLAW_GATEWAY_HOST', 'legacy.invalid');
+    vi.stubEnv('OPENCLAW_GATEWAY_SCHEME', 'https');
+    vi.stubEnv('OPENCLAW_API_KEY', 'synthetic-stale-token');
+    expect(() => gatewayConfiguration()).toThrow('Credential has been revoked');
+  } finally { rmSync(directory, { recursive: true, force: true }); }
 });

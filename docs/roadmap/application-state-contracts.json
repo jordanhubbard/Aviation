@@ -134,23 +134,34 @@
       "credentials": [
         {
           "id": "openclaw",
-          "provider": "environment-and-keystore",
+          "provider": "compiled-local-credential-client-with-never-managed-legacy-compatibility",
           "namespace": "aviation-chat",
           "keys": [
             "OPENCLAW_API_KEY",
             "OPENCLAW_GATEWAY_TOKEN",
-            "OPENCLAW_GATEWAY_PASSWORD"
+            "OPENCLAW_GATEWAY_PASSWORD",
+            "OPENCLAW_BASE_URL",
+            "OPENCLAW_GATEWAY_URL",
+            "OPENCLAW_GATEWAY_HOST",
+            "OPENCLAW_GATEWAY_SCHEME"
           ],
-          "precedence": "environment aliases, then aviation-chat keystore aliases",
-          "missingBehavior": "chat endpoint returns 503",
+          "precedence": "per-request atomic central canonical/alias groups, then legacy store/environment only when the complete group is never managed; central tombstones and errors fence fallback",
+          "missingBehavior": "missing or revoked API token returns 503; unavailable credential authority or revoked endpoint refuses gateway transport",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
+              "path": "apps/aviation-chat/src/gateway-configuration.ts",
+              "contains": [
+                "createSecretLoader('aviation-chat',",
+                "resolve(endpointKeys)",
+                "secrets.getWithAliases('OPENCLAW_API_KEY'"
+              ]
+            },
+            {
               "path": "apps/aviation-chat/src/index.ts",
               "contains": [
-                "createSecretLoader('aviation-chat')",
-                "function resolveApiKey",
-                "return 503"
+                "const { baseUrl, apiKey } = gatewayConfiguration();",
+                "res.status(503)"
               ]
             }
           ]
