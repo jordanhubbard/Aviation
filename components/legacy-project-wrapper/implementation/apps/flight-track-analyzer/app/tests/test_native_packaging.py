@@ -1,11 +1,15 @@
 """Exercise the actual native packager in an isolated Git tree; SSH is a sink."""
 from pathlib import Path
 import os
+import hashlib
 import signal
 import shutil
 import subprocess
 import tarfile
 import time
+import sys
+
+import pytest
 
 
 IMPLEMENTATION = Path(__file__).resolve().parents[4]
@@ -13,16 +17,92 @@ DEPLOY = IMPLEMENTATION / 'apps/flight-track-analyzer/deploy/deploy.sh'
 
 
 def command(args, cwd, env, timeout=180):
-    result = subprocess.run(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            timeout=timeout)
-    assert result.returncode == 0, result.stdout.decode(errors='replace')[-12000:]
-    return result.stdout
+    process = subprocess.Popen(args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               start_new_session=True)
+    try:
+        output, _ = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        # The shell and its pnpm/build descendants belong to this invocation.
+        # Give EXIT/TERM traps a bounded opportunity, then fail even if they exit0.
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        # Observe launcher exit without reaping it: keeping its PID reserved
+        # prevents signaling a reused process group during final descendant kill.
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if hasattr(os, 'waitid') and hasattr(os, 'WNOWAIT'):
+                if os.waitid(os.P_PID, process.pid,
+                             os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None:
+                    break
+            time.sleep(.02)
+        # EOF/launcher exit alone cannot settle a TERM-ignoring, redirected child.
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.communicate(timeout=5)
+        raise
+    assert process.returncode == 0, output.decode(errors='replace')[-12000:]
+    return output
 
 
 def executable(path, body):
     path.write_text(body)
     path.chmod(0o700)
+
+
+
+@pytest.mark.parametrize('detached_output', [False, True])
+def test_packaging_command_timeout_settles_owned_descendant(tmp_path, detached_output):
+    pidfile = tmp_path / 'child.pid'
+    program = r"""
+import os,signal,subprocess,sys,time
+from pathlib import Path
+base=Path(sys.argv[1]); detached=sys.argv[2]=='True'
+child_code="import signal,time;from pathlib import Path;import sys;"+(
+    "signal.signal(signal.SIGTERM,signal.SIG_IGN);" if detached else ""
+)+"Path(sys.argv[1]).write_text('ready');time.sleep(15)"
+child=subprocess.Popen([sys.executable,'-c',child_code,str(base)+'.ready'],
+    stdout=subprocess.DEVNULL if detached else None,
+    stderr=subprocess.DEVNULL if detached else None)
+def stop(*_):
+    if not detached: child.wait(timeout=2)
+    raise SystemExit(0)
+signal.signal(signal.SIGTERM,stop)
+while not Path(str(base)+'.ready').exists(): time.sleep(.01)
+base.write_text(str(child.pid)+' '+str(os.getpgid(child.pid)))
+time.sleep(15)
+child.wait()
+"""
+    started = time.monotonic()
+    try:
+        with pytest.raises(subprocess.TimeoutExpired):
+            command([sys.executable, '-c', program, str(pidfile), str(detached_output)],
+                    tmp_path, {'PATH': os.environ['PATH']}, timeout=3)
+        assert time.monotonic() - started < 12, 'Timeout cleanup was not bounded'
+        pid, group = map(int, pidfile.read_text().split())
+        # An orphan can briefly await the OS reaper as a zombie. It must have
+        # stopped executing; only command()'s direct launcher is ours to reap.
+        status = subprocess.run(['ps', '-o', 'stat=', '-p', str(pid)],
+                                capture_output=True, text=True, timeout=3)
+        assert status.returncode in (0, 1), status.stderr
+        if status.returncode == 0:
+            assert status.stdout.strip().startswith('Z')
+        else:
+            assert not status.stdout.strip()
+    finally:
+        # Preserve a failed control while settling only its still-owned group.
+        # The synthetic child also has its own finite 15-second lease.
+        if pidfile.exists():
+            pid, group = map(int, pidfile.read_text().split())
+            try:
+                if os.getpgid(pid) == group:
+                    os.killpg(group, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
 
 
 def test_native_packaging_closure_and_owned_cleanup(tmp_path):
@@ -31,8 +111,24 @@ def test_native_packaging_closure_and_owned_cleanup(tmp_path):
     # ordinary clean-tree gate and git archive both execute without bypasses.
     env = {key: os.environ[key] for key in ('PATH', 'PNPM_HOME', 'SYSTEMROOT')
            if key in os.environ}
-    env.update(npm_config_offline='true', GIT_CONFIG_NOSYSTEM='1',
-               GIT_CONFIG_GLOBAL=os.devnull)
+    # Frozen installation does not populate the metadata required by legacy
+    # deploy. Exercise its real bounded public resolution from a fresh cache,
+    # without reading the operator's npm/pnpm configuration or credentials.
+    home, config, cache = (tmp_path / name for name in ('home', 'config', 'cache'))
+    for directory in (home, config, cache):
+        directory.mkdir(mode=0o700)
+    user_config, global_config = config / 'user.npmrc', config / 'global.npmrc'
+    for file in (user_config, global_config):
+        file.write_text('')
+        file.chmod(0o600)
+    env.update(HOME=str(home), XDG_CONFIG_HOME=str(config),
+               XDG_CACHE_HOME=str(cache),
+               npm_config_userconfig=str(user_config),
+               npm_config_globalconfig=str(global_config),
+               npm_config_registry='https://registry.npmjs.org/',
+               npm_config_fetch_retries='0', npm_config_fetch_timeout='20000',
+               npm_config_network_concurrency='4',
+               GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull)
     prefix = 'components/legacy-project-wrapper/implementation/'
     paths = [
         '.gitignore', '.npmrc', 'package.json', 'pnpm-lock.yaml',
@@ -79,6 +175,7 @@ def test_native_packaging_closure_and_owned_cleanup(tmp_path):
              'user.email=fixture@invalid', 'commit', '-qm', 'Public packaging fixture'],
             fixture, env)
     revision = command(['git', 'rev-parse', 'HEAD'], fixture, env).decode().strip()
+    lock_identity = hashlib.sha256((fixture_impl / 'pnpm-lock.yaml').read_bytes()).digest()
 
     roots = [fixture / '_build', fixture / 'components/legacy-project-wrapper/_build',
              fixture_impl / '_build']
@@ -88,6 +185,7 @@ def test_native_packaging_closure_and_owned_cleanup(tmp_path):
     before = {root: (root / 'unrelated-sentinel').stat() for root in roots}
 
     def check_cleanup():
+        assert hashlib.sha256((fixture_impl / 'pnpm-lock.yaml').read_bytes()).digest() == lock_identity
         for root in roots:
             assert sorted(p.name for p in root.iterdir()) == ['unrelated-sentinel']
             sentinel = root / 'unrelated-sentinel'

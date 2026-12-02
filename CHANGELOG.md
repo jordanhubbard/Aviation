@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+- Qualify native Analyzer packaging from isolated cold public metadata rather than assuming an offline pnpm cache (#700).
+
 - Keep native Analyzer SDK packaging inside its retained workspace and qualify actual artifact relocation and owned cleanup without reaching a deployment target (#700).
+
+- Distinguish explicit AeroAPI missing-position results from provider outages in registration lookups (#705).
 
 - Reuse public Maven dependencies across SDK Java jobs, exclude failed-download markers, and verify offline reuse before actual qualification without caching private builds or relaxing probes (#693).
 
