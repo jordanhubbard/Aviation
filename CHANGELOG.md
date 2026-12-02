@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Analyzer: resolve current provider credentials through the common local SDK, preserve per-completion configuration and refuse revocation/isolation errors with discoverable HTTP/MCP contracts (#672).
+
 - Align retained agent credential instructions with the common local store, private identity builds, current authority and required same-PR API registration (#672).
 
 - ChatPanel: protect scoped drafts and uncertain sends across page remounts, bound local state and transport, and require explicit recovery without replay or stale-response mixing (#645).

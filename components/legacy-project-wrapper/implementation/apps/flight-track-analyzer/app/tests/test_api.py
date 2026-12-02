@@ -66,7 +66,7 @@ def test_llm_disabled_fails_closed(client, kmls):
 def test_llm_enabled_sends_digest_only(client, kmls, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
     seen = {}
-    monkeypatch.setattr(llm, "complete", lambda system, user, max_tokens=1200: seen.update(user=user) or "Nice pattern work.")
+    monkeypatch.setattr(llm, "complete", lambda system, user, max_tokens=1200, **kwargs: seen.update(user=user) or "Nice pattern work.")
     assert client.get("/api/capabilities").json()["llm"] is True
     fid = up(client, [("a.kml", kmls[0])]).json()["results"][0]["id"]
     r = client.post(f"/api/flights/{fid}/debrief", json={"focus": "landings"})

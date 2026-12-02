@@ -226,6 +226,25 @@ jobs:
       - name: Build frontend
         run: pnpm --filter foreflight-dashboard-frontend run build
 
+  test-flight-track-analyzer:
+    name: Test Flight Track Analyzer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: components/legacy-project-wrapper/implementation/go.mod
+      - uses: pnpm/action-setup@v6
+      - name: Build and qualify Analyzer, including private native credential identities
+        run: make -C apps/flight-track-analyzer build PYTHON=python3
+
   test-flight-tracker:
     name: Test Flight Tracker
     # Match the locked Playwright browser/dependency support matrix.

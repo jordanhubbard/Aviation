@@ -1052,21 +1052,24 @@
       "credentials": [
         {
           "id": "optional-llm",
-          "provider": "environment",
+          "provider": "compiled-local-credential-client-with-never-managed-legacy-compatibility",
           "namespace": "flight-track-analyzer",
           "keys": [
             "ANTHROPIC_API_KEY",
             "KMLAB_LLM_API_KEY"
           ],
-          "precedence": "KMLAB_LLM_BASE_URL mode, otherwise Anthropic environment key",
-          "missingBehavior": "LLM capability is disabled",
+          "precedence": "Selected KMLAB endpoint mode, otherwise Anthropic; distinct keys resolve current central authority per operation with literal Analyzer identity. Only unenrolled/never-managed absence permits legacy environment or explicit keyless endpoint compatibility. One configuration snapshot per admitted completion; no credential cache or provider failover.",
+          "missingBehavior": "Explicit off/verified isolated run or unconfigured never-managed provider disables LLM routes; managed tombstone/invalid/blank/error refuses fixed503 before analysis/provider effects. Verified run metadata setup remains isolated and permitted.",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
               "path": "apps/flight-track-analyzer/app/flightlab/llm.py",
               "contains": [
                 "KMLAB_LLM_API_KEY",
-                "ANTHROPIC_API_KEY"
+                "ANTHROPIC_API_KEY",
+                "CredentialStoreClient(expected_service=\"flight-track-analyzer\")",
+                "\"error\" in record",
+                "LlmCredentialUnavailable"
               ]
             }
           ]
