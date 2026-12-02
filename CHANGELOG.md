@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Aviation Chat: bound ephemeral history by scope count, charged UTF-8 bytes and idle expiry, return detached snapshots, and reserve one operation per conversation for atomic reply pairs with discoverable HTTP/MCP errors and history headers.
+
 - Aviation Chat: read optional context through a packaged bounded async helper, refuse unsafe/publication races with fixed errors, and declare the Python runtime in images and CI.
 
 - Flight Planner: authenticate new private Flight Service requests against current common credential authority, preserve refusal before request effects, and expose matching HTTP/MCP error contracts.

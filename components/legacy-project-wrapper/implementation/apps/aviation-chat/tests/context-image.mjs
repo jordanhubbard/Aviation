@@ -1,4 +1,4 @@
-// Exercise the production image with disposable context and a loopback SDK peer.
+// Exercise context/history in the production image with disposable state and an actual SDK loopback peer.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -12,15 +12,25 @@ const apps = path.join(root, 'apps'), app = path.join(apps, 'fixture-app');
 fs.mkdirSync(app, { recursive: true }); fs.mkdirSync(path.join(root, 'home'));
 const primary = path.join(app, 'CLAUDE.md'), text = 'SYNTHETIC_INERT_CONTEXT\nthrow new Error("NEVER_EXECUTE_CONTEXT");';
 fs.writeFileSync(primary, text);
-const calls = []; let gatewayFailure = false, child;
+const calls = []; let gatewayFailure = false, child, nextReply, releaseHeld;
+function deferred() { let resolve; const promise = new Promise(yes => { resolve = yes; }); return { promise, resolve }; }
+async function bounded(promise) {
+  let timer;
+  try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Owned peer deadline')), 5000); })]); }
+  finally { clearTimeout(timer); }
+}
 const peer = createServer(async (req, res) => {
   try {
     assert.equal(req.method, 'POST'); assert.equal(req.url, '/v1/chat/completions');
     assert.equal(req.headers.authorization, 'Bearer SYNTHETIC_IMAGE_TOKEN');
     let raw = ''; for await (const chunk of req) { raw += chunk; assert(Buffer.byteLength(raw) <= 1024 * 1024); }
     calls.push(JSON.parse(raw));
+    const mode = nextReply; nextReply = undefined;
+    let content = 'Synthetic fixture reply';
+    if (mode?.entered) { mode.entered.resolve(); await mode.release.promise; }
+    if (mode?.invalid) content = {};
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ model: 'synthetic-image-peer', choices: [{ message: { content: 'Synthetic fixture reply' }, finish_reason: 'stop' }] }));
+    res.end(JSON.stringify({ model: 'synthetic-image-peer', choices: [{ message: { content }, finish_reason: 'stop' }] }));
   } catch { gatewayFailure = true; res.writeHead(500); res.end(); }
 });
 let closed;
@@ -43,10 +53,10 @@ try {
     await new Promise(resolve => setTimeout(resolve, 50));
   }
   assert(ready, 'Owned production fixture did not start');
-  async function request(userId) {
+  async function request(userId, includeHeaders = false) {
     const response = await fetch('http://127.0.0.1:31416/chat', { method: 'POST', signal: AbortSignal.timeout(5000),
       headers: { 'content-type': 'application/json' }, body: JSON.stringify({ userId, appId: 'fixture-app', message: 'Synthetic context check' }) });
-    return { status: response.status, body: await response.json() };
+    return { status: response.status, body: await response.json(), ...(includeHeaders ? { headers: Object.fromEntries(response.headers) } : {}) };
   }
   assert.equal((await request('fixture-loaded')).status, 200);
   assert.equal(calls.length, 1); assert(calls[0].messages[0].content.includes(text));
@@ -56,8 +66,40 @@ try {
   fs.unlinkSync(primary); fs.writeFileSync(primary, ''); fs.writeFileSync(path.join(app, 'AI_CONTEXT.md'), 'MUST_NOT_USE_FALLBACK');
   assert.equal((await request('fixture-empty-primary')).status, 200);
   assert.equal(calls.length, 2); assert(!calls[1].messages[0].content.includes('MUST_NOT_USE_FALLBACK')); assert(!gatewayFailure);
-  console.log(JSON.stringify({ productionImage: true, actualSDKLoopbackPeer: true, contextLoaded: true, unsafeContextRefused: true, emptyPrimaryPriority: true, externalProviderOperations: 0 }));
+  const entered = deferred(), release = deferred(); releaseHeld = release.resolve;
+  nextReply = { entered, release };
+  const pending = request('fixture-overlap', true);
+  // Observe early rejection while other assertions run; the original promise still fails on await.
+  void pending.catch(() => {});
+  try {
+    await bounded(entered.promise);
+    assert.deepEqual(await request('fixture-overlap'), { status: 409, body: { error: 'Chat conversation busy' } });
+    assert.equal(calls.length, 3);
+    assert.equal((await request('fixture-independent')).status, 200);
+    assert.equal(calls.length, 4);
+  } finally { release.resolve(); await pending; }
+  const settled = await pending;
+  assert.equal(settled.status, 200); assert.equal(settled.headers['x-aviation-history-state'], 'empty');
+  const retained = await request('fixture-overlap', true);
+  assert.equal(retained.status, 200); assert.equal(retained.headers['x-aviation-history-state'], 'retained');
+  assert.equal(retained.headers['x-aviation-history-policy'], 'ephemeral; idle-seconds=1800');
+  assert.equal(retained.headers['access-control-expose-headers'], 'X-Aviation-History-Policy,X-Aviation-History-State');
+  assert.deepEqual(calls.at(-1).messages.slice(-3).map(turn => turn.content), ['Synthetic context check', 'Synthetic fixture reply', 'Synthetic context check']);
+  nextReply = { invalid: true };
+  assert.deepEqual(await request('fixture-invalid'), { status: 502, body: { error: 'Invalid chat response' } });
+  const validAfterInvalid = await request('fixture-invalid', true);
+  assert.equal(validAfterInvalid.status, 200); assert.equal(validAfterInvalid.headers['x-aviation-history-state'], 'empty');
+  // Five retained scopes exist; fill the remaining123 using bounded sequential requests.
+  for (let i = 0; i < 123; i++) assert.equal((await request('fixture-capacity-' + i)).status, 200);
+  const beforeCapacity = calls.length;
+  assert.deepEqual(await request('fixture-unadmitted'), { status: 503, body: { error: 'Chat history capacity unavailable' } });
+  assert.equal(calls.length, beforeCapacity);
+  assert.equal((await request('fixture-overlap', true)).headers['x-aviation-history-state'], 'retained');
+  assert(!gatewayFailure);
+  console.log(JSON.stringify({ productionImage: true, actualSDKLoopbackPeer: true, contextLoaded: true, unsafeContextRefused: true, emptyPrimaryPriority: true,
+    overlapRefused: true, independentScope: true, atomicHistory: true, invalidReplyReleased: true, capacityRefused: true, explicitHistoryHeaders: true, externalProviderOperations: 0 }));
 } finally {
+  releaseHeld?.();
   try {
     if (child?.pid) {
       try { process.kill(-child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }

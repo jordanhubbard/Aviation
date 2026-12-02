@@ -33,6 +33,7 @@ specification_roots:
   - specs/aviation-chat-request.md
   - specs/filing-credentials.md
   - specs/aviation-chat-context.md
+  - specs/aviation-chat-history.md
 ---
 # Legacy Project Pipeline Wrapper
 
