@@ -97,6 +97,16 @@ jobs:
       - name: Verify shared explanation UI, follow-ups and request cleanup
         timeout-minutes: 3
         run: node packages/ai-explainer/tests/explanation-browser.mjs
+      - name: Verify emitted ChatPanel recovery in desktop and mobile browsers
+        timeout-minutes: 3
+        run: pnpm --filter @aviation/ui-framework run test:browser
+      - name: Retain ChatPanel browser qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: chat-panel-browser-qualification
+          path: _build/chat-panel-browser/
+          if-no-files-found: ignore
       - name: Test common SDK and Component conformance
         run: |
           pnpm --filter @aviation/keystore run test

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- ChatPanel: protect scoped drafts and uncertain sends across page remounts, bound local state and transport, and require explicit recovery without replay or stale-response mixing (#645).
+
 - OpenClaw SDK: bound streamed replies and active sends, validate consumed fields, refuse credentialed redirects, and preserve uncertain capacity through cancellation settlement without exposing provider diagnostics (#644).
 
 - Use the official Maven Central HTTPS endpoint with strict checksums for pinned Clojure SDK dependency setup, preserving existing bounded credential probes (#693).
