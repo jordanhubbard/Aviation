@@ -989,13 +989,13 @@
         {
           "id": "analysis-store",
           "medium": "sqlite-and-files",
-          "location": "KMLAB_DATA_DIR or data, containing kmlab.sqlite3 and raw/*.kml",
+          "location": "--data-dir, KMLAB_DATA_DIR or data, containing kmlab.sqlite3 and raw/*.kml; verified signed runs use __e2e/<run>",
           "schema": "DDL constant plus per-analysis SCHEMA version",
           "migration": "lazy reanalysis when stored schema_version differs",
           "backup": "copy the data root while quiesced",
           "rollback": "restore SQLite, WAL files, and raw KML as one set",
           "classification": "application-private-runtime-state",
-          "testOracle": "app/tests/test_store.py and app/tests/test_e2e.py",
+          "testOracle": "app/tests/test_store.py, app/tests/test_e2e.py and Makefile test-request-store (actual HTTP/gateway/MCP)",
           "evidence": [
             {
               "path": "apps/flight-track-analyzer/app/flightlab/store.py",
@@ -1003,6 +1003,23 @@
                 "kmlab.sqlite3",
                 "schema_version",
                 "journal_mode=WAL"
+              ]
+            },
+            {
+              "path": "apps/flight-track-analyzer/app/flightlab/api.py",
+              "contains": [
+                "request.state.analysis_store = store",
+                "request.state.analysis_store = selected",
+                "return request.state.analysis_store"
+              ]
+            },
+            {
+              "path": "apps/flight-track-analyzer/app/tests/request-store-transport.mjs",
+              "contains": [
+                "maxSockets: 1",
+                "unsigned reused socket must remain normal",
+                "v1.analysis.request",
+                "transport-parity.json"
               ]
             }
           ]

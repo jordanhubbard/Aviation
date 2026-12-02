@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bind Analyzer data selection to each Request so reused HTTP connections cannot inherit a signed fixture Store (#703).
+
 - Keep native Analyzer SDK packaging inside its retained workspace and qualify actual artifact relocation and owned cleanup without reaching a deployment target (#700).
 
 - Reuse public Maven dependencies across SDK Java jobs, exclude failed-download markers, and verify offline reuse before actual qualification without caching private builds or relaxing probes (#693).
