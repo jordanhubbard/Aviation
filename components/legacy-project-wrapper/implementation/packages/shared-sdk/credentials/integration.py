@@ -53,12 +53,67 @@ def main():
             for service in services:
                 data=call('credential-admin',{'operation':'put','namespace':service,'key':'TOKEN','value':'fixture-only-value-'+service,'expectedRevision':0})
                 assert data['found'] and data['revision']>0
-            env={**os.environ,'AVIATION_APP_ID':'flight-tracker','AVIATION_CREDENTIAL_CLIENT':str(output/'flight-tracker'),'AVIATION_CREDENTIAL_ENDPOINT':endpoint,'AVIATION_CREDENTIAL_SOCKET':str(sock)}
+            env={**{key:value for key,value in os.environ.items() if not key.startswith('AVIATION_E2E_')},'KEYSTORE_PATH':str(temp/'legacy.keystore'),'KEYSTORE_ENCRYPTION_KEY':'disposable-interop-master-key-32-characters','AVIATION_KEYSTORE_BRIDGE':str(ROOT/'packages/keystore/dist/bridge.js'),'AVIATION_APP_ID':'flight-tracker','AVIATION_CREDENTIAL_CLIENT':str(output/'flight-tracker'),'AVIATION_CREDENTIAL_ENDPOINT':endpoint,'AVIATION_CREDENTIAL_SOCKET':str(sock)}
             node="const {CredentialStoreClient}=require('./packages/shared-sdk/dist/credentials');const {createSecretLoader}=require('./packages/keystore/dist');if(new CredentialStoreClient({expectedService:'flight-tracker'}).getSecret('TOKEN')!=='fixture-only-value-flight-tracker'||createSecretLoader('flight-tracker').get('TOKEN')!=='fixture-only-value-flight-tracker')process.exit(1);"
             subprocess.run(['node','-e',node],cwd=ROOT,env=env,check=True,timeout=10)
             python="from aviation.credentials import CredentialStoreClient;from keystore import SecretLoader;assert CredentialStoreClient(expected_service='flight-planner').get_secret('TOKEN')=='fixture-only-value-flight-planner';assert SecretLoader('flight-planner').get('TOKEN')=='fixture-only-value-flight-planner'"
-            pyenv={**env,'AVIATION_APP_ID':'flight-planner','AVIATION_CREDENTIAL_CLIENT':str(output/'flight-planner'),'PYTHONPATH':os.pathsep.join([str(ROOT/'packages/shared-sdk/python'),str(ROOT/'packages/keystore/python')])}
+            pyenv={**env,'AVIATION_APP_ID':'flight-planner','AVIATION_CREDENTIAL_CLIENT':str(output/'flight-planner'),'PYTHONPATH':os.pathsep.join([str(ROOT/'packages/shared-sdk/python'),str(ROOT/'packages/keystore/python'),str(ROOT/'packages/aviation-config/python')])}
             subprocess.run(['python3','-c',python],cwd=ROOT,env=pyenv,check=True,timeout=10)
+            # Cross-language callers must use the same atomic alias/CAS authority.
+            node_authority = """
+const assert=require('node:assert/strict');
+const {CredentialStoreClient}=require('./packages/shared-sdk/dist/credentials');
+const {createSecretLoader}=require('./packages/keystore/dist');
+const client=new CredentialStoreClient({expectedService:'flight-tracker'});
+const loader=createSecretLoader('provider',{useLegacyStore:false});
+process.env.ALIAS='stale-environment';
+client.put('ALIAS','first',0);
+assert.equal(loader.getWithAliases('token',['ALIAS']),'first');
+const alias=client.get('ALIAS');client.put('ALIAS','rotated',alias.revision);
+assert.equal(loader.getWithAliases('token',['ALIAS']),'rotated');
+loader.set('token','canonical');
+assert.equal(loader.getWithAliases('token',['ALIAS']),'canonical');
+assert.equal(loader.delete('token'),true);
+assert.deepEqual(loader.resolve('token',['ALIAS']),{managed:true});
+assert.throws(()=>loader.getWithDefault('token','unsafe-default'));
+assert.equal(loader.delete('never-managed'),false);
+assert.deepEqual(loader.resolve('never-managed'),{managed:true});
+const entries=client.entries();
+assert(entries.some(e=>e.key==='provider.token'&&!e.found&&e.revision>0));
+assert(entries.every(e=>Object.keys(e).sort().join(',')==='found,key,revision'));
+assert(loader.entries().every(e=>!('value' in e)&&!('createdAt' in e)));
+"""
+            subprocess.run(['node','-e',node_authority],cwd=ROOT,env=env,check=True,timeout=15)
+            python_authority = """
+from aviation.credentials import CredentialStoreClient
+from keystore import SecretLoader, KeystoreError
+import os
+client=CredentialStoreClient(expected_service='flight-planner')
+loader=SecretLoader('provider',keystore_path=os.environ['KEYSTORE_PATH'],bridge_path=os.environ['AVIATION_KEYSTORE_BRIDGE'])
+os.environ['ALIAS']='stale-environment'
+client.put('ALIAS','first',0)
+assert loader.resolve('token',['ALIAS'])=={'managed':True,'value':'first'}
+alias=client.get('ALIAS');client.put('ALIAS','rotated',alias['revision'])
+assert loader.get('token') is None
+assert loader.resolve('token',['ALIAS'])['value']=='rotated'
+loader.set('token','canonical')
+assert loader.resolve('token',['ALIAS'])['value']=='canonical'
+assert loader.delete('token') is True
+assert loader.resolve('token',['ALIAS'])=={'managed':True}
+try:
+    loader.get_with_default('token','unsafe-default')
+except KeystoreError:
+    pass
+else:
+    raise AssertionError('revocation used a default')
+assert loader.delete('never-managed') is False
+assert loader.resolve('never-managed')=={'managed':True}
+entries=client.entries()
+assert any(e['key']=='provider.token' and not e['found'] and e['revision']>0 for e in entries)
+assert all(set(e)=={'key','found','revision'} for e in entries)
+assert all('value' not in e and 'createdAt' not in e for e in loader.entries())
+"""
+            subprocess.run(['python3','-c',python_authority],cwd=ROOT,env=pyenv,check=True,timeout=15)
             if args.clojure:
                 cljenv={**env,'AVIATION_APP_ID':'aviation-missions-app','AVIATION_CREDENTIAL_CLIENT':str(output/'aviation-missions-app')}
                 code='(require (quote aviation.credentials)) (print (aviation.credentials/get-record "TOKEN"))'
@@ -66,6 +121,13 @@ def main():
                 assert result.returncode==0,('clojure binding failed',result.stderr[-1000:])
                 assert json.loads(result.stdout)['data']['value']=='fixture-only-value-aviation-missions-app'
                 assert json.loads(result.stdout)['data']['service']=='aviation-missions-app'
+                code='(require (quote aviation.credentials)) (println (aviation.credentials/resolve-record ["UNKNOWN" "TOKEN"])) (println (aviation.credentials/entries)) (shutdown-agents)'
+                result=subprocess.run(['lein','run','-m','clojure.main','-e',code],cwd=ROOT/'packages/shared-sdk/clojure',env=cljenv,text=True,capture_output=True,timeout=90)
+                assert result.returncode==0,('clojure alias binding failed',result.stderr[-1000:])
+                resolved,metadata=map(json.loads,filter(str.strip,result.stdout.splitlines()))
+                assert resolved['data']['value']=='fixture-only-value-aviation-missions-app'
+                entry,=metadata['data']['entries']
+                assert set(entry)=={'key','found','revision'} and entry['key']=='TOKEN' and entry['found'] and entry['revision']>0
             if args.docker:
                 subprocess.run(['docker','build','--label','aviation.credentials.fixture='+image.split(':')[1],'-t',image,'-'],input='FROM scratch\nCMD ["/client"]\n',text=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,check=True,timeout=60)
                 cmd=['docker','run','--rm','--network','none','--read-only','--cap-drop','ALL','--security-opt','no-new-privileges','--user','65534:65534','--group-add',str(os.getgid()),'--mount','type=bind,src='+str(output/'flight-tracker')+',dst=/client,readonly','--mount','type=bind,src='+str(temp/'socket')+',dst=/socket,readonly','--env','AVIATION_CREDENTIAL_SOCKET=/socket/store.sock',image,'/client','check-in']
@@ -80,7 +142,7 @@ def main():
             hub.terminate();hub.wait(timeout=10)
             failed=subprocess.run(['node','-e',"try{require('./packages/keystore/dist').createSecretLoader('flight-tracker').get('TOKEN');process.exitCode=2}catch(e){}"],cwd=ROOT,env=env,timeout=10)
             assert failed.returncode==0
-            print(json.dumps({'schema':'aviation/credential-integration@1','compiledIdentities':len(services),'node':True,'python':True,'clojure':args.clojure,'containerNetworkNone':args.docker,'socket':True,'encryptedState':True,'tombstoneRevocation':True,'outageFailsClosed':True,'externalProviderReads':0,'passed':True}))
+            print(json.dumps({'schema':'aviation/credential-integration@1','compiledIdentities':len(services),'node':True,'python':True,'clojure':args.clojure,'containerNetworkNone':args.docker,'socket':True,'encryptedState':True,'atomicAliases':True,'centralWrites':True,'redactedMetadata':True,'tombstoneRevocation':True,'outageFailsClosed':True,'externalProviderReads':0,'passed':True}))
         finally:
             if hub.poll() is None:hub.terminate();hub.wait(timeout=10)
             if args.docker:subprocess.run(['docker','image','rm',image],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)

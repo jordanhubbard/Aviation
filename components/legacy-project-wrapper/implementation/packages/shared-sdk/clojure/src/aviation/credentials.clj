@@ -1,6 +1,7 @@
 (ns aviation.credentials
   "Backend JSON binding to the compiled per-service credential client.
   Callers may decode the returned JSON using their application JSON library."
+  (:require [clojure.string :as string])
   (:import [java.io File]
            [java.nio.file Files LinkOption]
            [java.nio.file.attribute PosixFilePermission]
@@ -49,3 +50,14 @@
   (when-not (and (string? key) (re-matches #"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}" key))
     (throw (ex-info "Invalid credential key." {})))
   (request-json (str "{\"operation\":\"get\",\"key\":\"" key "\"}")))
+
+(defn resolve-record
+  "Atomically select the first managed key/tombstone from one bounded alias group."
+  [keys]
+  (when-not (and (vector? keys) (<= 1 (count keys) 17)
+                 (every? #(and (string? %) (re-matches #"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}" %)) keys))
+    (throw (ex-info "Invalid credential alias group." {})))
+  (request-json (str "{\"operation\":\"resolve\",\"keys\":["
+                     (string/join "," (map #(str "\"" % "\"") keys)) "]}")))
+
+(defn entries [] (request-json "{\"operation\":\"entries\"}"))

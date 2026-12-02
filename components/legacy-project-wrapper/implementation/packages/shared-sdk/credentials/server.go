@@ -221,12 +221,35 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.send(w, 403, Reply{Error: "forbidden"}, key, nonce)
 		return
 	}
+	if len(request.Keys) > 0 && request.Operation != "resolve" {
+		s.send(w, 400, Reply{Error: "invalid_request"}, key, nonce)
+		return
+	}
 	if request.Operation == "check-in" && request.Key == "" && len(request.Value) == 0 && request.ExpectedRevision == nil {
 		s.send(w, 200, Reply{Service: service, Instance: s.instance}, key, nonce)
 		return
 	}
 	if request.Instance != s.instance {
 		s.send(w, 503, Reply{Error: "stale_instance"}, key, nonce)
+		return
+	}
+	if request.Operation == "resolve" {
+		if request.Key != "" || len(request.Value) != 0 || request.ExpectedRevision != nil || len(request.Keys) < 1 || len(request.Keys) > MaxAliasKeys {
+			s.send(w, 400, Reply{Error: "invalid_request"}, key, nonce)
+			return
+		}
+		for _, alias := range request.Keys {
+			if !identifier.MatchString(alias) {
+				s.send(w, 400, Reply{Error: "invalid_request"}, key, nonce)
+				return
+			}
+		}
+		s.send(w, 200, Reply{Record: s.store.Resolve(namespace, request.Keys)}, key, nonce)
+		return
+	}
+	if request.Operation == "entries" && request.Key == "" && len(request.Value) == 0 && request.ExpectedRevision == nil {
+		entries := s.store.Entries(namespace)
+		s.send(w, 200, Reply{Entries: &entries}, key, nonce)
 		return
 	}
 	if request.Operation == "keys" && request.Key == "" && len(request.Value) == 0 && request.ExpectedRevision == nil {

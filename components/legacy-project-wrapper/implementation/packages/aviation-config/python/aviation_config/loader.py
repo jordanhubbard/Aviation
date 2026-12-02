@@ -99,31 +99,58 @@ class AviationConfig:
                 return field.env_var
         return None
 
-    def _raw_get(self, service_id: str, key: str, *, refresh: bool = False) -> Optional[str]:
-        """Try keystore first, then fall back to the registered env var."""
+    def _raw_resolve(self, service_id: str, key: str, *, refresh: bool = False) -> dict:
+        """Resolve canonical + registered aliases before any legacy/env fallback."""
+        env_var = self._env_var_for(service_id, key)
+        aliases = tuple(dict.fromkeys(((env_var,) if env_var else ()) + self._legacy_aliases.get((service_id, key), ())))
+        enrolled = bool(os.environ.get('AVIATION_CREDENTIAL_CLIENT')) and self.isolated_run is None
+
+        def read(loader, name, alternatives=()):
+            resolve = getattr(loader, 'resolve', None)
+            if callable(resolve):
+                try:
+                    result = resolve(name, alternatives, use_cache=not (refresh or self.isolated_run is not None))
+                except Exception:
+                    if enrolled or self.isolated_run is not None:
+                        raise
+                    return {'managed': False, 'unavailable': True}
+                if (not isinstance(result, dict) or type(result.get('managed')) is not bool
+                        or ('value' in result and not isinstance(result['value'], str))):
+                    raise RuntimeError('Invalid configuration resolution')
+                return result
+            if enrolled or self.isolated_run is not None:
+                raise RuntimeError('Configuration provider lacks authoritative resolution')
+            # Compatibility for older explicitly unenrolled provider adapters.
+            try:
+                value = loader.get(name, use_cache=not refresh)
+                return {'managed': False, **({'value': value} if value is not None else {})}
+            except Exception:
+                return {'managed': False}
+
         loader = self._loaders.get(service_id)
         if loader is not None:
-            try:
-                value = loader.get(key, use_cache=not (refresh or self.isolated_run is not None))  # type: ignore[attr-defined]
-                if value is not None:
-                    return value
-            except Exception:
-                pass
+            result = read(loader, key, aliases)
+            if result.get('unavailable') or result['managed'] or 'value' in result:
+                return result
+        elif enrolled:
+            raise RuntimeError('Configuration provider is unavailable')
 
-        env_var = self._env_var_for(service_id, key)
-        aliases = ((env_var,) if env_var else ()) + self._legacy_aliases.get((service_id, key), ())
-        if self._legacy_loader is not None:
+        # Enrolled resolution already included every flat alias in one snapshot.
+        if self._legacy_loader is not None and not enrolled:
             for alias in aliases:
-                value = self._legacy_loader.get(alias, use_cache=not refresh)
-                if value is not None:
-                    return value
+                result = read(self._legacy_loader, alias)
+                if result.get('unavailable') or result['managed'] or 'value' in result:
+                    return result
         if not self.fallback_to_env:
-            return None
+            return {'managed': False}
         for alias in aliases or (key,):
             value = os.environ.get(alias)
             if value is not None:
-                return value
-        return None
+                return {'managed': False, 'value': value}
+        return {'managed': False}
+
+    def _raw_get(self, service_id: str, key: str, *, refresh: bool = False) -> Optional[str]:
+        return self._raw_resolve(service_id, key, refresh=refresh).get('value')
 
     # ------------------------------------------------------------------
     # Public API
@@ -132,6 +159,8 @@ class AviationConfig:
     @property
     def writes_available(self) -> bool:
         """Writes require the compiled provider, never the legacy npm reader."""
+        if self.isolated_run is None and os.environ.get('AVIATION_CREDENTIAL_CLIENT'):
+            return bool(self._loaders) and Path(os.environ['AVIATION_CREDENTIAL_CLIENT']).is_file()
         return bool(self._loaders) and all(
             getattr(loader, "bridge_path", None) is not None
             and loader.bridge_path.is_file() for loader in self._loaders.values()
@@ -221,11 +250,18 @@ class AviationConfig:
         self._run_record_loader.delete(self.isolated_run)
         return self.test_run_state()
 
-    def get(self, service_id: str, key: str, default: Optional[str] = None) -> Optional[str]:
-        """Get a config value. Returns *default* if not found."""
+    def resolve(self, service_id: str, key: str, *, refresh: bool = False) -> dict:
+        """Retain managed absence for callers composing endpoint/default policy."""
         if self.isolated_run is not None:
             self._checked_test_state(check_expiry=True)
-        value = self._raw_get(service_id, key)
+        return self._raw_resolve(service_id, key, refresh=refresh)
+
+    def get(self, service_id: str, key: str, default: Optional[str] = None) -> Optional[str]:
+        """Defaults apply only to never-managed, available configuration."""
+        result = self.resolve(service_id, key)
+        if result['managed'] or result.get('unavailable'):
+            return result.get('value')
+        value = result.get('value')
         return value if value is not None else default
 
     def get_required(self, service_id: str, key: str) -> str:

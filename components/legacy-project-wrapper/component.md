@@ -186,3 +186,20 @@ number of conversations, or authorize context-file or gateway access.
 - **THEN** each tuple retains and returns only its own messages
 - **AND** the existing default conversation and per-conversation truncation
   semantics remain unchanged
+
+### Requirement: Preserve credential authority across configuration adapters
+
+Enrolled service configuration SHALL resolve the canonical key and its explicitly
+registered aliases in one authenticated store snapshot, as specified in the
+[credential-authority contract](../../docs/architecture/credential-authority.md).
+A managed tombstone SHALL prevent stale environment, legacy-store or default
+values from reappearing. Credential failures SHALL NOT enable another authority.
+Normal settings mutations SHALL use the same app namespace and one observed
+revision compare-and-swap. Metadata SHALL omit values and fabricated timestamps.
+
+#### Scenario: Rotate or revoke an enrolled service credential
+
+- **WHEN** a running enrolled service reads a logical credential after central rotation
+  or deletion, including when it has cached a legacy value
+- **THEN** it observes the current central value or managed absence
+- **AND** explicit run-owned E2E fixtures remain separate from the normal store

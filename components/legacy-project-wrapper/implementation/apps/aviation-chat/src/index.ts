@@ -1,6 +1,6 @@
 import express from 'express';
 import cors from 'cors';
-import { createSecretLoader } from '@aviation/keystore';
+import { gatewayConfiguration } from './gateway-configuration';
 import { createHealthReport, createOpenClawClient } from '@aviation/shared-sdk';
 import { loadAppContext } from './context';
 import { getHistory, appendTurn } from './memory';
@@ -39,45 +39,12 @@ app.get('/', (_req, res) => {
     application: 'Aviation Chat', decision: 'Chat request acceptance and conversation scope',
     requiredFields: ['userId', 'appId', 'message'],
     conversationScope: 'User, application and optional conversation identity',
-    gatewayConfigured: Boolean(apiKey),
+    gatewayConfigured: Boolean(gatewayConfiguration().apiKey),
   }).replace(/</g, '\\u003c')}),
   'Explain the chat request requirements and conversation scope using these supplied facts.');
 </script>
 <script defer data-aviation-app="aviation-chat" src="https://meta-app.jordanhubbard.net/feedback-widget.js"></script></body></html>`);
 });
-
-const secrets = isolatedRun ? undefined : createSecretLoader('aviation-chat');
-
-// Resolve OpenClaw Gateway URL: env first (Railway/deploy), then keystore, then default.
-function resolveBaseUrl(): string {
-  if (isolatedRun) return 'http://127.0.0.1';
-  const fromEnv =
-    process.env.OPENCLAW_BASE_URL ||
-    (process.env.OPENCLAW_GATEWAY_HOST
-      ? `${process.env.OPENCLAW_GATEWAY_SCHEME || 'https'}://${process.env.OPENCLAW_GATEWAY_HOST}`
-      : undefined);
-  if (fromEnv) return fromEnv;
-  const fromKeystore = secrets?.get('OPENCLAW_BASE_URL') ?? secrets?.get('OPENCLAW_GATEWAY_URL');
-  return fromKeystore ?? 'http://localhost:31415';
-}
-
-// Resolve API key/password: env first (Railway/deploy), then keystore.
-function resolveApiKey(): string | undefined {
-  if (isolatedRun) return undefined;
-  const fromEnv =
-    process.env.OPENCLAW_API_KEY ||
-    process.env.OPENCLAW_GATEWAY_TOKEN ||
-    process.env.OPENCLAW_GATEWAY_PASSWORD;
-  if (fromEnv) return fromEnv;
-  return (
-    secrets?.get('OPENCLAW_API_KEY') ??
-    secrets?.get('OPENCLAW_GATEWAY_TOKEN') ??
-    secrets?.get('OPENCLAW_GATEWAY_PASSWORD')
-  );
-}
-
-const baseUrl = resolveBaseUrl();
-const apiKey = resolveApiKey();
 
 interface ChatBody {
   userId: string;
@@ -106,6 +73,7 @@ app.post('/chat', async (req, res) => {
       return;
     }
 
+    const { baseUrl, apiKey } = gatewayConfiguration();
     if (!apiKey) {
       res.status(503).json({
         error:
@@ -145,10 +113,6 @@ app.get('/health', (_req, res) => {
 const port = Number(process.env.PORT ?? 31416);
 const server = app.listen(port, () => {
   console.log(`Aviation Chat proxy listening on port ${port}`);
-  if (!apiKey && !isolatedRun) {
-    console.warn(
-      'OpenClaw API key not set; /chat will return 503. Set OPENCLAW_API_KEY (or OPENCLAW_GATEWAY_TOKEN / OPENCLAW_GATEWAY_PASSWORD) in environment or keystore.'
-    );
-  }
+
 });
 server.once('close', () => explanation.close());
