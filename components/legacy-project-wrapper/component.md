@@ -231,7 +231,9 @@ it does not authorize parallel namespaces using global redefinitions in one JVM.
 The Missions image build SHALL admit Leiningen installation only after its version
 verification succeeds. Installation SHALL make at most three attempts and SHALL
 exit unsuccessfully when every download, permission or verification attempt fails.
-Retries SHALL preserve the upstream artifact-integrity verification. A failed
+Both the launcher and standalone JAR SHALL be pinned and SHA256-verified before
+installation or execution, using the [recorded publisher provenance](../../docs/development/missions-build-tools.md). Launcher startup SHALL use the verified
+preseeded JAR. A failed
 installation SHALL NOT be converted to success by a delay command.
 
 #### Scenario: Bounded tool-installation failures

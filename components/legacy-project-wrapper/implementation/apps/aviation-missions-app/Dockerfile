@@ -21,12 +21,24 @@ RUN apk add --no-cache \
     unzip \
     git
 
-# Install Leiningen for Clojure builds with retry logic
+# Install pinned, verified Leiningen artifacts; see docs/development/missions-build-tools.md.
+ENV LEIN_HOME=/opt/lein
 RUN set -eu; \
+    mkdir -p "$LEIN_HOME/self-installs"; \
     for attempt in 1 2 3; do \
-        if curl -L -o /usr/local/bin/lein https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein && \
-           chmod +x /usr/local/bin/lein && \
+        if curl --fail --location --connect-timeout 15 --max-time 120 --max-filesize 33554432 \
+             -H 'Accept: application/vnd.github.raw+json' \
+             -o /tmp/aviation-lein-launcher https://api.github.com/repos/technomancy/leiningen/git/blobs/230cb0962931b3d6329f027094b04b1aec6e3f54 && \
+           echo 'ebe1a55e545ef48d83c465d5f4989f8765a7d57c901e8b7b939b33892256fb81  /tmp/aviation-lein-launcher' | sha256sum -c - && \
+           curl --fail --location --connect-timeout 15 --max-time 120 --max-filesize 33554432 \
+             -o /tmp/aviation-lein.jar https://github.com/technomancy/leiningen/releases/download/2.13.1/leiningen-2.13.1-standalone.jar && \
+           echo '2e4c36cbaef717d0fa589a1f95e4c526a1cb6c35b48dc92e6dbb30d6f8595b5c  /tmp/aviation-lein.jar' | sha256sum -c - && \
+           cp /tmp/aviation-lein-launcher /usr/local/bin/lein && \
+           chmod 0755 /usr/local/bin/lein && \
+           cp /tmp/aviation-lein.jar "$LEIN_HOME/self-installs/leiningen-2.13.1-standalone.jar" && \
+           chmod 0644 "$LEIN_HOME/self-installs/leiningen-2.13.1-standalone.jar" && \
            LEIN_ROOT=1 lein version; then \
+            rm -f /tmp/aviation-lein-launcher /tmp/aviation-lein.jar; \
             exit 0; \
         fi; \
         if [ "$attempt" -lt 3 ]; then sleep 10; fi; \
