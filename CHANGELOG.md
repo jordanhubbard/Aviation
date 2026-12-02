@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- OpenClaw SDK: bound streamed replies and active sends, validate consumed fields, refuse credentialed redirects, and preserve uncertain capacity through cancellation settlement without exposing provider diagnostics (#644).
+
 - Use the official Maven Central HTTPS endpoint with strict checksums for pinned Clojure SDK dependency setup, preserving existing bounded credential probes (#693).
 
 - Aviation Chat: bound ephemeral history by scope count, charged UTF-8 bytes and idle expiry, return detached snapshots, and reserve one operation per conversation for atomic reply pairs with discoverable HTTP/MCP errors and history headers.

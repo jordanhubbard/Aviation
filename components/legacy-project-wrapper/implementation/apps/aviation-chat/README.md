@@ -120,7 +120,7 @@ Conversation history is kept in memory per exact (userId, appId, conversationId)
 
 The store admits at most128 scopes, twenty turns per scope,3MiB per scope and8MiB globally including active reservations. Charges are128 bytes per scope plus the UTF-8 JSON tuple key, and64 bytes per turn plus UTF-8 content; direct turns are limited to128KiB. These are deterministic accounting limits, not JavaScript heap or provider transport bounds. Inactive scopes expire after30 minutes on the next history operation, with monotonic inactivity renewed by successful reads, appends, admission or settlement. Capacity refuses growth without evicting unexpired history. Snapshots copy both arrays and turn objects.
 
-Before gateway construction, reserve capacity for a user turn and up to64KiB UTF-8 reply content. Same-conversation overlap returns409 `Chat conversation busy`; exhausted capacity returns503 `Chat history capacity unavailable`. A current operation synchronously commits both turns together. Invalid/oversized reply content returns502 `Invalid chat response`. Failure preserves prior history and releases the reservation without replay. Active work cannot expire or release on client disconnect while its gateway promise is uncertain; a hung operation can hold bounded capacity until settlement or process restart. Full provider schema/transport/deadline guarantees remain separate.
+Before gateway construction, reserve capacity for a user turn and up to64KiB UTF-8 reply content. Same-conversation overlap returns409 `Chat conversation busy`; exhausted capacity returns503 `Chat history capacity unavailable`. A current operation synchronously commits both turns together. Invalid/oversized reply content returns502 `Invalid chat response`. Failure preserves prior history and releases the reservation without replay. Active work cannot expire or release on client disconnect while its gateway promise is uncertain; a hung operation can hold bounded capacity until settlement or process restart. The server-side SDK now bounds transport and validates consumed fields as described below; neither layer promises remote settlement or a hard JS heap bound.
 
 Successful normal replies expose `X-Aviation-History-Policy: ephemeral; idle-seconds=1800` and `X-Aviation-History-State: empty|retained`, including CORS exposure. Empty describes input state without identifying expiry, restart or never-existing history. HTTP delivery can fail after a pair commits; there is no automatic replay. Signed synthetic replies avoid history and omit these headers.
 
@@ -136,5 +136,31 @@ Context-file confinement/publication is implemented under #642 with retained
 synthetic and image qualification; broader audit/native/runtime acceptance
 remains tracked there. History limits and concurrent reservations are specified
 under #643; full runtime/consumer admission remains pending. SDK response and
-transport admission remain under #644; UI uncertainty remains under #645.
+transport admission are specified under #644; original real-provider/consumer
+and audit/native acceptance remains pending. UI uncertainty remains under #645.
 Synthetic local composition does not prove real consumer/provider compatibility.
+
+## Server-side SDK transport
+
+The OpenClaw SDK preserves system/context/history/user request order and reads no
+credentials or environment itself. Configured URL/key/model and request identity,
+context and history fields are bounded before a serialized4MiB request is sent.
+Only HTTP(S) base URLs without userinfo, query or fragment are admitted; configured
+base paths are preserved. Credentialed requests refuse redirects and never retry.
+
+The SDK admits at most32 active sends across client instances in each loaded SDK
+module, with no queue. It requests cancellation by30 seconds (a direct server-side
+client may choose a shorter integer `timeoutMs`); fetch/read/cancel promises retain
+capacity until they settle. Chat retains its history token for the same lifetime.
+A hung transport can hold bounded capacity until settlement/restart. Cancellation
+is not a hard deadline or proof of remote quiescence.
+
+A fixed256KiB buffer and8192 reads bound decoded provider responses independently
+of headers. JSON media with optional UTF-8 charset, strict UTF-8 and exactly one
+completion are required. Actual string content is limited to64KiB UTF-8, optional
+model/finish strings to256/64 UTF-16 units without ASCII controls/DEL. Missing
+content is refused; actual empty text remains valid. Unknown fields are ignored
+within the body cap. Error bodies are canceled unread; fixed SDK errors contain
+no provider text or dependency diagnostics. SDK failures produce fixed500
+`Chat request failed`, preserving prior history; the handler's defensive502
+content guard remains. No failure authorizes replay.

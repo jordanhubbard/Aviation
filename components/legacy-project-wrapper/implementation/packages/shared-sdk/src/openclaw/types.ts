@@ -8,6 +8,8 @@ export interface OpenClawClientConfig {
   apiKey: string;
   /** Optional model/agent id (e.g. "openclaw:main"). Defaults to a sensible default if not set. */
   model?: string;
+  /** Cancellation request after integer1..30000ms (default30000); not a hard settlement deadline. */
+  timeoutMs?: number;
 }
 
 export interface SendMessageParams {

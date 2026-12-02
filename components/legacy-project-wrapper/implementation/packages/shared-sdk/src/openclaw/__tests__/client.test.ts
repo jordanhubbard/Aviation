@@ -9,13 +9,10 @@ describe('createOpenClawClient', () => {
   });
 
   it('builds system content with appId, userId, and appContextPrefix', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
+    mockFetch.mockResolvedValueOnce(new Response(JSON.stringify({
         choices: [{ message: { content: 'Hello', role: 'assistant' }, finish_reason: 'stop' }],
         model: 'openclaw:main',
-      }),
-    });
+    }), { headers: { 'content-type': 'application/json' } }));
 
     const client = createOpenClawClient({
       baseUrl: 'http://openclaw.local',
@@ -48,12 +45,9 @@ describe('createOpenClawClient', () => {
   });
 
   it('includes history when provided', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
+    mockFetch.mockResolvedValueOnce(new Response(JSON.stringify({
         choices: [{ message: { content: 'Follow-up reply', role: 'assistant' }, finish_reason: 'stop' }],
-      }),
-    });
+    }), { headers: { 'content-type': 'application/json' } }));
 
     const client = createOpenClawClient({ baseUrl: 'http://oc', apiKey: 'k' });
     await client.sendMessage({
@@ -74,7 +68,7 @@ describe('createOpenClawClient', () => {
   });
 
   it('throws on API error', async () => {
-    mockFetch.mockResolvedValueOnce({ ok: false, status: 401, text: async () => 'Unauthorized' });
+    mockFetch.mockResolvedValueOnce(new Response('Unauthorized', { status: 401 }));
 
     const client = createOpenClawClient({ baseUrl: 'http://oc', apiKey: 'k' });
     await expect(

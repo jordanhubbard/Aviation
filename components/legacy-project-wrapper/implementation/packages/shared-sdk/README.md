@@ -379,3 +379,23 @@ The client validates identity, coordinates, observation age and source, preserve
 no_report and unavailable, bounds response size and does not retry. Supply an
 Aviation caller token, never a provider key. Non-loopback credentials require HTTPS.
 A report is a timestamped observation, not a guaranteed current position.
+
+### OpenClaw server-side transport admission
+
+`createOpenClawClient` accepts explicit server-side configuration only; it does
+not resolve environment or credentials. `OpenClawClientConfig.timeoutMs` may
+shorten the default30000ms cancellation request within integer1..30000. At most32
+active sends share a budget within each loaded module, across client instances;
+capacity remains charged through fetch/read/cancel settlement, with no queue or
+retry. Cancellation does not guarantee hard settlement or remote quiescence.
+
+Input composition preserves system/context/history/user order. Configured HTTP(S)
+base paths are preserved, while userinfo/query/fragment and redirect following
+are refused. Serialized requests are capped at4MiB. Successful responses require
+JSON/UTF-8, a decoded256KiB stream cap and at most8192 reads, exactly one completion
+with actual content<=64KiB UTF-8, and admitted optional model/finish metadata.
+Missing content is refused; actual empty content is valid. Error bodies are never
+read into diagnostics. Fixed errors contain no provider/dependency values.
+These are application adapter accounting/transport rules, not aviation-domain
+algorithms, authenticated conversation ownership or a hard heap/deadline claim.
+See the [owning transport contract](../../../specs/openclaw-transport.md) (#644).

@@ -34,6 +34,7 @@ specification_roots:
   - specs/filing-credentials.md
   - specs/aviation-chat-context.md
   - specs/aviation-chat-history.md
+  - specs/openclaw-transport.md
 ---
 # Legacy Project Pipeline Wrapper
 
