@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Close Planner, Foreflight and FlightSchool anonymous credential-write handlers, remove secret-bearing process arguments and declare settings read-only pending the common authenticated adapter (#682).
+
+- Resolve OpenWeather credential authority before fresh/stale cache access, preserving atomic aliases and service-bound Planner requests (#672).
+
 - Resolve current central GitHub reporting credentials for each effect, including manual feedback, with revocation and isolated-test fences (#672).
 - Fail the Missions image build when all bounded Leiningen installation attempts fail, preserving artifact verification (#678).
 

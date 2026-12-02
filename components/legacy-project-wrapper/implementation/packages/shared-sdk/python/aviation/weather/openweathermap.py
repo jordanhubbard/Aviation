@@ -2,17 +2,21 @@
 OpenWeatherMap API Client
 
 Fetches current weather data from OpenWeatherMap.org for a given location.
-Requires an API key set in the environment variable OPENWEATHERMAP_API_KEY.
+Resolves current service credential authority before response-cache access.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import re
 from typing import Any, Dict, Optional
 
 import httpx
 
 from .cache import weather_cache
+from ..credentials import CredentialStoreClient
 
 
 class OpenWeatherMapError(RuntimeError):
@@ -21,68 +25,79 @@ class OpenWeatherMapError(RuntimeError):
     pass
 
 
-def _get_current_weather_uncached(
-    *, lat: float, lon: float, api_key: Optional[str] = None
-) -> Dict[str, Any]:
-    """
-    Fetch current weather from OpenWeatherMap.
+def _usable_key(value: Any) -> Optional[str]:
+    return value if isinstance(value, str) and re.fullmatch(r"[\x21-\x7e]{1,16384}", value) else None
 
-    Args:
-        lat: Latitude
-        lon: Longitude
-        api_key: OpenWeatherMap API key (defaults to OPENWEATHERMAP_API_KEY env var)
 
-    Returns:
-        Dict containing current weather data from OpenWeatherMap API
+def _resolve_key(api_key: Optional[str], service_id: Optional[str]) -> tuple[str, str]:
+    # Authority refusal must happen outside the response cache's stale-error handler.
+    if "AVIATION_E2E_RUN_ID" in os.environ:
+        raise OpenWeatherMapError("OpenWeatherMap credentials unavailable")
 
-    Raises:
-        OpenWeatherMapError: If API key is missing or request fails
+    def legacy() -> Optional[str]:
+        return _usable_key(api_key or os.environ.get("OPENWEATHERMAP_API_KEY")
+                           or os.environ.get("OPENWEATHER_API_KEY"))
 
-    Example:
-        >>> weather = get_current_weather(lat=37.7749, lon=-122.4194)
-        >>> print(weather['main']['temp'])  # Temperature in Fahrenheit
-        65.5
-    """
-    key = (
-        api_key
-        or os.environ.get("OPENWEATHERMAP_API_KEY")
-        or os.environ.get("OPENWEATHER_API_KEY")
-    )
-    if not key:
-        raise OpenWeatherMapError(
-            "Missing OPENWEATHERMAP_API_KEY for OpenWeatherMap requests"
-        )
+    if not os.environ.get("AVIATION_CREDENTIAL_CLIENT"):
+        key = legacy()
+        if key is None:
+            raise OpenWeatherMapError("Missing OPENWEATHERMAP_API_KEY for OpenWeatherMap requests")
+        identity = ["legacy", key]
+    else:
+        service = service_id if service_id is not None else os.environ.get("AVIATION_APP_ID")
+        if not isinstance(service, str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", service) is None:
+            raise OpenWeatherMapError("OpenWeatherMap credentials unavailable")
+        record = None
+        try:
+            result = CredentialStoreClient(expected_service=service).resolve(
+                ["OPENWEATHERMAP_API_KEY", "OPENWEATHER_API_KEY"])
+            if "error" in result or (not result["found"] and "value" in result):
+                raise ValueError()
+            record = result
+        except Exception:
+            pass
+        if record is None:
+            raise OpenWeatherMapError("OpenWeatherMap credentials unavailable")
+        key = legacy() if record["revision"] == 0 else (
+            _usable_key(record.get("value")) if record["found"] else None)
+        identity = ["enrolled", service, record.get("key"), record["revision"], key]
+    if key is None:
+        raise OpenWeatherMapError("OpenWeatherMap credentials unavailable")
+    fingerprint = hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return key, fingerprint
 
-    params = {
-        "lat": lat,
-        "lon": lon,
-        "appid": key,
-        "units": "imperial",  # Fahrenheit, mph
-    }
 
+def _fetch_current_weather(*, lat: float, lon: float, key: str) -> Dict[str, Any]:
+    params = {"lat": lat, "lon": lon, "appid": key, "units": "imperial"}
     try:
-        resp = httpx.get(
-            "https://api.openweathermap.org/data/2.5/weather", params=params, timeout=20
-        )
+        resp = httpx.get("https://api.openweathermap.org/data/2.5/weather", params=params, timeout=20)
         resp.raise_for_status()
         return resp.json()
-    except httpx.HTTPStatusError as e:
-        raise OpenWeatherMapError(
-            f"OpenWeatherMap API error: {e.response.status_code}"
-        ) from e
-    except Exception as e:
-        raise OpenWeatherMapError(f"Failed to fetch weather data: {e}") from e
+    except httpx.HTTPStatusError as error:
+        message = f"OpenWeatherMap API error: {error.response.status_code}"
+    except Exception:
+        message = "OpenWeatherMap request failed"
+    # Raise after the handler so credential-bearing URLs/exceptions are not chained.
+    raise OpenWeatherMapError(message)
+
+
+def _get_current_weather_uncached(
+    *, lat: float, lon: float, api_key: Optional[str] = None, service_id: Optional[str] = None
+) -> Dict[str, Any]:
+    key, _identity = _resolve_key(api_key, service_id)
+    return _fetch_current_weather(lat=lat, lon=lon, key=key)
 
 
 def get_current_weather(
-    *, lat: float, lon: float, api_key: Optional[str] = None
+    *, lat: float, lon: float, api_key: Optional[str] = None, service_id: Optional[str] = None
 ) -> Dict[str, Any]:
-    """Fetch current weather with a five-minute stale-on-error cache."""
-    cache_key = f"owm:current:{round(lat, 3)}:{round(lon, 3)}"
+    """Fetch weather with current authority and a credential-partitioned five-minute cache."""
+    key, identity = _resolve_key(api_key, service_id)
+    cache_key = f"owm:current:{identity}:{round(lat, 3)}:{round(lon, 3)}"
     return weather_cache.get_or_set(
         cache_key,
         ttl_s=300,
-        fn=lambda: _get_current_weather_uncached(lat=lat, lon=lon, api_key=api_key),
+        fn=lambda: _fetch_current_weather(lat=lat, lon=lon, key=key),
         allow_stale_on_error=True,
     )
 

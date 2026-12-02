@@ -161,3 +161,19 @@ no Node gzip facilities. Planner's generic transport implements decompression;
 its compatibility adapter retains the 24-hour bounded cache, existing source
 URL/timestamp/count fields and located-row tuple. Discovery and route selection
 stay application policy; failures remain unavailable/503 without stale success.
+
+## Credentialed Python OpenWeather compatibility adapter
+
+`get_current_weather(*, lat, lon, api_key=None, service_id=None)` retains the fixed
+OpenWeather current-weather endpoint, imperial fields, twenty-second request,
+five-minute cache and no retry. Optional explicit credentials remain available
+where enrollment/never-managed authority permits legacy compatibility. An enrolled
+caller resolves the canonical `OPENWEATHERMAP_API_KEY` and legacy
+`OPENWEATHER_API_KEY` atomically through its compiled namespace before any cache
+access. Rotation partitions cached and stale responses by nonpublic credential
+identity; revocation, invalid authority or resolution failure denies before cache
+and HTTP. Signed isolated runs consult neither normal credentials nor this
+provider. Missing/invalid authority uses `OpenWeatherMapError` with a generic
+message and no private transport/credential context. Planner supplies its explicit
+service identity at the compatibility boundary. Provider normalization and all
+uncredentialed adapter behavior remain unchanged.

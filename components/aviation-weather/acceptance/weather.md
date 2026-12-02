@@ -75,3 +75,18 @@ fixed URL and one-call failure behavior without private context. Real applicatio
 transport tests cover gzip CRC/truncation/trailing/concatenated rejection, both
 byte ceilings, timeout, cache/source compatibility and route discovery. Existing
 weather operations remain compatible; no live provider is needed by acceptance.
+
+
+### Scenario: Credential authority precedes cached OpenWeather responses
+
+With a private native-client fixture and intercepted fixed-URL HTTP, warm a cache
+under an enrolled key, rotate it, and revoke it. Verify current credentials govern
+each invocation; rotation misses the old partition and revocation makes zero HTTP
+requests and returns neither fresh nor stale data. Cover atomic canonical/alias
+selection, store errors, malformed records/values, conflicting explicit/environment
+values, and E2E denial before helper access. Preserve never-managed/unenrolled
+compatibility, same-identity five-minute hits and stale provider-error fallback;
+rotation plus provider failure must not reuse the old partition. Error messages,
+tracebacks and cache keys must omit raw credentials. Exercise the actual Planner
+weather route through its service-bound compatibility adapter. All transports and
+credentials are synthetic; no real provider calls or normal store access.

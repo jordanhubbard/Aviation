@@ -85,10 +85,24 @@ Provider adapters SHALL use bounded timeouts, normalize station identifiers, rej
 provider error responses, and support finite-TTL caching with stale-on-error behavior
 where an earlier successful observation exists.
 
+Credentialed adapters SHALL resolve current credential authority before either a
+fresh cache hit or stale fallback. Entries SHALL be partitioned by a nonpublic
+credential identity; raw credentials SHALL NOT appear in cache keys or errors.
+Authorization refusal, revocation or resolution errors are not provider refresh
+failures and SHALL NOT return cached data or invoke provider transport. Application
+credential wiring follows the [credential-authority contract](../../docs/architecture/credential-authority.md).
+
 #### Scenario: A provider is temporarily unavailable
 
 - **WHEN** a cached value has expired and refresh fails
 - **THEN** an adapter configured for stale fallback may return the last successful value
+
+#### Scenario: An OpenWeather key is revoked after a successful request
+
+- **GIVEN** the Python adapter has cached a response under an enrolled service key
+- **WHEN** central authority revokes that logical canonical/alias group
+- **THEN** a subsequent invocation refuses before cache access and provider transport
+- **AND** conflicting explicit and environment values cannot resurrect access
 
 ### Requirement: Independent acceptance owns parity
 

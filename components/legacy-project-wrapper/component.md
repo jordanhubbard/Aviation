@@ -241,3 +241,22 @@ installation SHALL NOT be converted to success by a delay command.
 - **WHEN** controlled download, permission or checksum-verification failures exhaust all attempts
 - **THEN** the actual Docker RUN shell program exits nonzero
 - **AND** first-attempt and transient-failure success remain admitted after successful verification
+
+
+### Requirement: Legacy credential changes remain read-only until authenticated
+
+Normal Planner, Foreflight and FlightSchool settings SHALL expose disabled write access and reject every
+credential POST with a fixed unavailable response before body parsing, subprocess
+execution or credential-storage mutation, as specified by the
+[credential-authority contract](../../docs/architecture/credential-authority.md).
+The legacy secret-bearing argv/error-echo implementation SHALL be removed. Existing
+read-only field/status compatibility and signed test isolation SHALL remain intact.
+Common authenticated/CAS settings writes require their own admitted integration.
+
+#### Scenario: An anonymous caller submits a legacy credential change
+
+- **GIVEN** a normal Planner, Foreflight or FlightSchool application
+- **WHEN** a caller submits a credential POST with valid, malformed or oversized content
+- **THEN** the application returns a fixed HTTP 503 before validation or credential effects
+- **AND** no submitted value reaches subprocess arguments or error responses
+- **AND** read-only status keeps its service/field identities and declares writes disabled

@@ -571,7 +571,7 @@
             "OPENTOPOGRAPHY_API_KEY",
             "OPENAIP_API_KEY"
           ],
-          "precedence": "Pydantic environment aliases, then flight-planner keystore",
+          "precedence": "Legacy Pydantic environment/keystore settings snapshots; actual current-weather requests use the separate OpenWeather authority contract",
           "missingBehavior": "provider features fail or report unavailable",
           "classification": "application-private-credential-adapter",
           "evidence": [
@@ -743,12 +743,84 @@
               ]
             }
           ]
+        },
+        {
+          "id": "openweather-current-observations",
+          "provider": "common SDK atomic native credential binding before cache access",
+          "namespace": "flight-planner",
+          "keys": [
+            "OPENWEATHERMAP_API_KEY",
+            "OPENWEATHER_API_KEY"
+          ],
+          "precedence": "current atomic canonical/alias central selection; explicit/environment compatibility only when unenrolled or never-managed; literal Planner identity",
+          "missingBehavior": "503 without cached/stale data or provider calls after managed absence or authority error; signed isolated runs refuse before normal credentials/provider transport",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/flight-planner/backend/app/services/openweathermap.py",
+              "contains": [
+                "service_id=\"flight-planner\"",
+                "_get_current_weather"
+              ]
+            },
+            {
+              "path": "packages/shared-sdk/python/aviation/weather/openweathermap.py",
+              "contains": [
+                "CredentialStoreClient(expected_service=service).resolve",
+                "OPENWEATHER_API_KEY",
+                "key, identity = _resolve_key(api_key, service_id)",
+                "hashlib.sha256",
+                "allow_stale_on_error=True"
+              ]
+            },
+            {
+              "path": "apps/flight-planner/tests/test_weather_credential_authority.py",
+              "contains": [
+                "test_actual_weather_route_observes_rotation_and_revocation_after_cache_warming",
+                "test_actual_weather_route_cannot_serve_warm_data_after_store_outage"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "normal-http-credential-writes",
+          "provider": "disabled pending common authenticated settings integration",
+          "namespace": "flight-planner",
+          "keys": [
+            "OPENWEATHER_API_KEY",
+            "OPENAIP_API_KEY",
+            "OPENTOPOGRAPHY_API_KEY",
+            "SENTRY_DSN",
+            "DATABASE_URL",
+            "REDIS_URL"
+          ],
+          "precedence": "normal HTTP writes are unconditionally disabled; arbitrary body/Bearer/environment values cannot enable legacy effects",
+          "missingBehavior": "fixed503 before request body validation, subprocess or storage mutation; existing shared panel receives enabled=false",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/flight-planner/backend/app/routers/settings.py",
+              "contains": [
+                "\"write_access\": {\"enabled\": False, \"requires_token\": False}",
+                "def save_secret() -> None:",
+                "detail=\"Settings changes are disabled\""
+              ]
+            },
+            {
+              "path": "apps/flight-planner/tests/test_settings_read_only.py",
+              "contains": [
+                "test_normal_credential_posts_refuse_before_body_validation_or_subprocess",
+                "assert effects == []"
+              ]
+            }
+          ]
         }
       ],
       "gaps": [
         "JSON stores have no schema version, atomic write, backup, or rollback",
         "Browser preference hooks have no direct tests",
-        "The tile API key is intentionally browser-visible and must not be treated as a secret"
+        "The tile API key is intentionally browser-visible and must not be treated as a secret",
+        "Planner provider settings snapshots, other credentialed providers, settings CRUD and separately rendered workers remain under #672; OpenWeather current-observation authority is a bounded delivery slice"
       ]
     },
     {
@@ -981,6 +1053,40 @@
               ]
             }
           ]
+        },
+        {
+          "id": "normal-http-credential-writes",
+          "provider": "disabled pending common authenticated settings integration",
+          "namespace": "flightschool",
+          "keys": [
+            "GOOGLE_CLIENT_ID",
+            "GOOGLE_CLIENT_SECRET",
+            "MAIL_SERVER",
+            "MAIL_USERNAME",
+            "MAIL_PASSWORD",
+            "DATABASE_URL",
+            "SENTRY_DSN"
+          ],
+          "precedence": "normal HTTP writes are unconditionally disabled; arbitrary body/Bearer/environment values cannot enable legacy effects",
+          "missingBehavior": "fixed503 before body validation, subprocess or credential mutation; additive enabled=false status preserves field keys",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/flightschool/app/routes/api_settings.py",
+              "contains": [
+                "\"write_access\": {\"enabled\": False, \"requires_token\": False}",
+                "def save_secret()",
+                "Settings changes are disabled"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/test_settings_read_only.py",
+              "contains": [
+                "test_normal_credential_posts_refuse_before_body_validation_or_subprocess",
+                "assert effects == []"
+              ]
+            }
+          ]
         }
       ],
       "gaps": [
@@ -1053,6 +1159,38 @@
                 "create_secret_loader('foreflight-dashboard')",
                 "FOREFLIGHT_API_SECRET",
                 "SENTRY_DSN"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "normal-http-credential-writes",
+          "provider": "disabled pending common authenticated settings integration",
+          "namespace": "foreflight-dashboard",
+          "keys": [
+            "FOREFLIGHT_API_KEY",
+            "FOREFLIGHT_API_SECRET",
+            "SENTRY_DSN",
+            "DATABASE_URL",
+            "REDIS_URL"
+          ],
+          "precedence": "normal HTTP writes are unconditionally disabled; arbitrary body/Bearer/environment values cannot enable legacy effects",
+          "missingBehavior": "fixed503 before body validation, subprocess or credential mutation; additive enabled=false status preserves field keys",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/foreflight-dashboard/src/api/settings.py",
+              "contains": [
+                "\"write_access\": {\"enabled\": False, \"requires_token\": False}",
+                "def save_secret()",
+                "Settings changes are disabled"
+              ]
+            },
+            {
+              "path": "apps/foreflight-dashboard/tests/test_settings_read_only.py",
+              "contains": [
+                "test_normal_credential_posts_refuse_before_body_validation_or_subprocess",
+                "assert effects == []"
               ]
             }
           ]
