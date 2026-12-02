@@ -17,8 +17,12 @@ cd "$REPO"
   echo "uncommitted changes in flight-track-analyzer or airport data: commit first" >&2; exit 1;
 }
 # Build the same closed, pure-JavaScript SDK closure used by container applications.
-mkdir -p "$REPO/_build"
-SDK_STAGE=$(mktemp -d "$REPO/_build/kmlab-explanation.XXXXXX")
+# pnpm must stage inside its physical retained workspace. An ancestor absolute
+# target can leave hoisted bin shims in the authored Component catalog.
+SDK_ROOT=$(cd "$REPO/$IMPLEMENTATION" && pwd -P)
+mkdir -p "$SDK_ROOT/_build"
+SDK_STAGE=$(mktemp -d "$SDK_ROOT/_build/kmlab-explanation.XXXXXX")
+SDK_TARGET=_build/${SDK_STAGE##*/}/runtime
 trap 'rm -rf "$SDK_STAGE"' EXIT
 trap 'exit 1' HUP INT TERM
 if command -v pnpm >/dev/null 2>&1; then
@@ -27,10 +31,10 @@ else
   run_pnpm() { corepack pnpm "$@"; }
 fi
 (
-  cd "$IMPLEMENTATION"
+  cd -P "$SDK_ROOT"
   run_pnpm install --frozen-lockfile --filter @aviation/ai-explainer...
   run_pnpm --filter @aviation/ai-explainer... run build
-  run_pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --legacy --prod "$SDK_STAGE/runtime"
+  run_pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --legacy --prod "$SDK_TARGET"
 )
 python3 - "$SDK_STAGE/runtime" "$REVISION" "$IMPLEMENTATION/deploy/apps.json" <<'PY'
 from pathlib import Path
