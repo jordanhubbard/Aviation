@@ -1,9 +1,8 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import 'leaflet/dist/leaflet.css';
 import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 // import MarkerClusterGroup from 'react-leaflet-cluster'; // Package doesn't exist, clustering temporarily disabled
-import debounce from 'lodash.debounce';
 import { distanceKM } from '@aviation/shared-sdk/aviation/navigation';
 import { Badge } from './components/Badge';
 import { AccidentExplanation } from './components/AccidentExplanation';
@@ -80,6 +79,7 @@ export function App() {
   const [syncStatus, setSyncStatus] = useState<{ lastSuccessAt: string | null; lastError: string | null } | null>(null);
   const [page, setPage] = useState(0);
   const pageSize = 50;
+  const listOwner = useRef<AbortController | null>(null);
 
   // For detail modal
   const [selected, setSelected] = useState<EventRecord | null>(null);
@@ -98,30 +98,28 @@ export function App() {
   const [options, setOptions] = useState<{ countries: string[]; regions: string[] }>({ countries: [], regions: [] });
   const today = formatInputDate(new Date());
 
-  const fetchAirports = useMemo(
-    () =>
-      debounce((q: string) => {
-        if (!q.trim()) return setAirportOptions([]);
-        fetch(`/api/airports?search=${encodeURIComponent(q)}`)
-          .then((r) => r.json())
-          .then((data) => {
-            setAirportOptions(
-              (data || []).map((a: any) => ({
-                label: `${a.icao}${a.iata ? ` / ${a.iata}` : ''} — ${a.name}`,
-                code: a.icao,
-              }))
-            );
-          })
-          .catch((err) => {
-            void reportFrontendError(err, {
-              kind: 'fetch',
-              extra: { endpoint: '/api/airports', query: q },
-            });
-            setAirportOptions([]);
-          });
-      }, 300),
-    []
-  );
+  useEffect(() => {
+    setAirportOptions([]);
+    if (!airportQuery.trim()) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetch(`/api/airports?search=${encodeURIComponent(airportQuery)}`, { signal: controller.signal })
+        .then(r => controller.signal.aborted ? undefined : r.json())
+        .then(data => {
+          if (controller.signal.aborted) return;
+          setAirportOptions((data || []).map((a: any) => ({
+            label: `${a.icao}${a.iata ? ` / ${a.iata}` : ''} — ${a.name}`,
+            code: a.icao,
+          })));
+        })
+        .catch(err => {
+          if (controller.signal.aborted) return;
+          void reportFrontendError(err, { kind: 'fetch', extra: { endpoint: '/api/airports', query: airportQuery } });
+          setAirportOptions([]);
+        });
+    }, 300);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [airportQuery]);
 
   const clampToToday = (value: string) => (value && value > today ? today : value);
 
@@ -140,7 +138,12 @@ export function App() {
   };
 
   useEffect(() => {
+    const controller = new AbortController();
+    listOwner.current = controller;
     setLoading(true);
+    setError(null);
+    setEvents([]);
+    setSelected(null);
     setExpandedId(null);
     const params = new URLSearchParams();
     params.set('limit', String(pageSize));
@@ -153,13 +156,15 @@ export function App() {
     if (region) params.set('region', region);
     if (from) params.set('from', from);
     if (to) params.set('to', to);
-    fetch(`/api/events?${params.toString()}`)
-      .then((r) => r.json())
+    fetch(`/api/events?${params.toString()}`, { signal: controller.signal })
+      .then(r => controller.signal.aborted ? undefined : r.json())
       .then((data) => {
+        if (controller.signal.aborted) return;
         setEvents(data.data ?? data?.data ?? data);
         setLoading(false);
       })
       .catch((err) => {
+        if (controller.signal.aborted) return;
         void reportFrontendError(err, {
           kind: 'fetch',
           extra: { endpoint: '/api/events', query: params.toString() },
@@ -167,13 +172,26 @@ export function App() {
         setError(String(err));
         setLoading(false);
       });
+    return () => {
+      controller.abort();
+      if (listOwner.current === controller) listOwner.current = null;
+    };
   }, [search, cause, category, page, airportQuery, country, region, from, to]);
 
   useEffect(() => {
-    const refresh = () => fetch('/api/ingest/status').then(r => r.json()).then(setSyncStatus).catch(() => setSyncStatus(null));
-    void refresh();
+    let request: AbortController | undefined;
+    const refresh = () => {
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      void fetch('/api/ingest/status', { signal: controller.signal })
+        .then(r => controller.signal.aborted ? undefined : r.json())
+        .then(data => { if (!controller.signal.aborted) setSyncStatus(data); })
+        .catch(() => { if (!controller.signal.aborted) setSyncStatus(null); });
+    };
+    refresh();
     const timer = window.setInterval(refresh, 60_000);
-    return () => window.clearInterval(timer);
+    return () => { window.clearInterval(timer); request?.abort(); };
   }, []);
 
   const applyNaturalQuery = () => {
@@ -189,35 +207,56 @@ export function App() {
     setPage(0);
   };
 
-  const toggleSources = async (event: EventRecord) => {
-    if (expandedId === event.id) {
-      setExpandedId(null);
-      return;
-    }
-    setExpandedId(event.id);
-    setExpandedError(null);
-    if (event.sources?.length) return;
-    setExpandedLoading(true);
-    try {
-      const response = await fetch(`/api/events/${encodeURIComponent(event.id)}`);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const detail: EventRecord = await response.json();
-      setEvents(previous => previous.map(row => row.id === detail.id ? { ...row, ...detail } : row));
-    } catch (error) {
-      setExpandedError(String(error));
-    } finally {
-      setExpandedLoading(false);
-    }
+  const openDetails = (event: EventRecord) => {
+    setExpandedId(null);
+    setSelected(event);
+    setSelectedError(null);
+  };
+
+  const toggleSources = (event: EventRecord) => {
+    setSelected(null);
+    setExpandedId(current => current === event.id ? null : event.id);
   };
 
   useEffect(() => {
-    fetch('/api/filters/options')
-      .then((r) => r.json())
-      .then((data) => setOptions(data))
-      .catch((err) => {
+    setExpandedError(null);
+    setExpandedLoading(false);
+    if (!expandedId) return;
+    const event = events.find(row => row.id === expandedId);
+    if (!event || event.sources?.length) return;
+    const controller = new AbortController();
+    const scope = listOwner.current;
+    const current = () => !controller.signal.aborted && listOwner.current === scope;
+    setExpandedLoading(true);
+    void (async () => {
+      try {
+        const response = await fetch(`/api/events/${encodeURIComponent(expandedId)}`, { signal: controller.signal });
+        if (!current()) return;
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const detail: EventRecord = await response.json();
+        if (!current()) return;
+        if (detail?.id !== expandedId) throw new Error('Failed to load event citations (unexpected event)');
+        setEvents(previous => current() ? previous.map(row => row.id === expandedId ? { ...row, ...detail } : row) : previous);
+      } catch (error) {
+        if (current()) setExpandedError(String(error));
+      } finally {
+        if (current()) setExpandedLoading(false);
+      }
+    })();
+    return () => controller.abort();
+  }, [expandedId]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/filters/options', { signal: controller.signal })
+      .then(r => controller.signal.aborted ? undefined : r.json())
+      .then(data => { if (!controller.signal.aborted) setOptions(data); })
+      .catch(err => {
+        if (controller.signal.aborted) return;
         void reportFrontendError(err, { kind: 'fetch', extra: { endpoint: '/api/filters/options' } });
         setOptions({ countries: [], regions: [] });
       });
+    return () => controller.abort();
   }, []);
 
   useEffect(() => {
@@ -234,23 +273,28 @@ export function App() {
     }
 
     const controller = new AbortController();
+    const scope = listOwner.current;
+    const current = () => !controller.signal.aborted && listOwner.current === scope;
     setSelectedLoading(true);
     setSelectedError(null);
 
     fetch(`/api/events/${encodeURIComponent(selected.id)}`, { signal: controller.signal })
       .then(async (r) => {
+        if (!current()) return;
         if (!r.ok) {
           throw new Error(`Failed to load event detail (HTTP ${r.status})`);
         }
         return r.json();
       })
       .then((detail: EventRecord) => {
-        setEvents((prev) => prev.map((e) => (e.id === detail.id ? { ...e, ...detail } : e)));
-        setSelected((prev) => (prev && prev.id === detail.id ? { ...prev, ...detail } : prev));
+        if (!current()) return;
+        if (detail?.id !== selected.id) throw new Error('Failed to load event detail (unexpected event)');
+        setEvents(prev => current() ? prev.map(e => e.id === selected.id ? { ...e, ...detail } : e) : prev);
+        setSelected(prev => current() && prev && prev.id === selected.id ? { ...prev, ...detail } : prev);
         setSelectedLoading(false);
       })
       .catch((err) => {
-        if (controller.signal.aborted) return;
+        if (!current()) return;
 
         void reportFrontendError(err, {
           kind: 'fetch',
@@ -456,7 +500,6 @@ export function App() {
             onChange={(e) => {
               const q = e.target.value;
               setAirportQuery(q);
-              fetchAirports(q);
               setPage(0);
             }}
             placeholder="ICAO/IATA or name"
@@ -519,8 +562,7 @@ export function App() {
                 eventHandlers={{
                   click: () => {
                     if (!evt) return;
-                    setSelected(evt);
-                    setSelectedError(null);
+                    openDetails(evt);
                   },
                 }}
               >
@@ -565,14 +607,13 @@ export function App() {
                   tabIndex={0}
                   aria-label={`View details for ${e.registration || 'unknown aircraft'}`}
                   onClick={() => {
-                    setSelected(e);
-                    setSelectedError(null);
+                    openDetails(e);
                   }}
                   onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
                     if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault();
-                      setSelected(e);
-                      setSelectedError(null);
+                      openDetails(e);
                     }
                   }}
                   style={{ cursor: 'pointer' }}

@@ -3,6 +3,15 @@
 ## Unreleased
 
 - Reconcile Analyzer fragment history and per-flight target-altitude ownership while preserving duplicate-route edits and fencing late bootstrap/fleet responses (#651).
+- Fence superseded Accident Tracker reads, citation/modal handover and nested-control keyboard dispatch (#647).
+
+- Document reproducible Node caller-search membership, inspected launcher contexts and historical review limits (#640).
+
+- Qualify the Analyzer JavaScript parser with explicit grammar, valid/invalid controls, bounded child output and visible unavailable results (#640).
+
+- Refresh all twelve declared application source unions against current accepted code, with complete bounded membership and explicit pending template/generated coverage (#650, #652, #442).
+
+- Bootstrap bounded static application source readers with explicit pending coverage, controlled parser fixtures and a fresh Weather Briefing source packet (#639, #646, #648, #649, #650, #652).
 
 - Bind Analyzer data selection to each Request so reused HTTP connections cannot inherit a signed fixture Store (#703).
 

@@ -1,6 +1,7 @@
 # Flight track analyzer: install, build, run (GNU Make 3.81 compatible).
 PYTHON ?= python3
 PNPM   ?= pnpm
+NODE   ?= node
 VENV   ?= $(abspath ../../_build/venv/flight-track-analyzer)
 PY     := $(VENV)/bin/python
 INSTALL_STAMP := $(VENV)/.aviation-installed
@@ -8,7 +9,7 @@ PORT   ?= 8000
 DEPLOY_HOST ?= do-host1
 HOST   ?= 127.0.0.1
 
-.PHONY: help install build test test-request-store test-navigation run deploy clean build-explanation
+.PHONY: help install build test test-static test-request-store run deploy clean build-explanation test-navigation
 
 help:
 	@echo "make install   create venv and install app/requirements.txt"
@@ -37,10 +38,11 @@ build: install build-explanation
 	$(MAKE) test-navigation
 	$(MAKE) test-request-store
 	$(PY) -m compileall -q app/flightlab app/run.py
-	@if command -v node >/dev/null 2>&1; then \
-	  for f in app/static/*.js; do node --input-type=module --check < $$f || exit 1; done; \
-	else echo "node not found: skipping JS syntax check"; fi
+	$(MAKE) test-static
 	cd app && PYTHONPATH=$(abspath ../../packages/shared-sdk/python) $(PY) -m pytest -q
+
+test-static:
+	$(PYTHON) -I -S -B ../../scripts/qualify_node_syntax.py --node "$(NODE)" --grammar module app/static/*.js
 
 test-request-store:
 	AVIATION_ANALYZER_PYTHON="$(PY)" $(PNPM) exec node app/tests/request-store-transport.mjs

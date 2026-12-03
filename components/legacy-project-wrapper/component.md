@@ -37,6 +37,12 @@ specification_roots:
   - specs/openclaw-transport.md
   - specs/chat-panel-recovery.md
   - specs/tracking-no-data.md
+  - specs/application-function-audit.md
+  - specs/multi-root-audit.md
+  - specs/clojure-function-audit.md
+  - specs/paged-function-audit.md
+  - specs/template-source-audit.md
+  - specs/accident-request-lifecycle.md
 ---
 # Legacy Project Pipeline Wrapper
 

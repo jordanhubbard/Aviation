@@ -30,3 +30,4 @@ Performance or flight-detail view. Target pattern altitude belongs to the select
 flight and resets when that flight changes. Duplicate history notifications keep
 the current editable view. Run `make test-navigation` for the controlled module/DOM
 checks; these are separate from actual-browser and provider acceptance.
+JavaScript syntax acceptance requires an available Node carrier. `make test-static` qualifies module stdin parsing with nonexecuting valid/invalid controls before accepting the actual static inputs; missing tools are unavailable and fail that qualification. Select a carrier with `NODE=/absolute/path/to/node`. This is syntax proof only; see the [caller inventory](../../../../../docs/development/node-syntax-qualification.md).

@@ -19,6 +19,11 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#647 — Accident Tracker UI read ownership](https://github.com/jordanhubbard/Aviation/issues/647): the private UI contract registered in the owning Component and collection. Current-main adoption, controlled ownership/keyboard regressions and independent review precede lifecycle, CI and browser/runtime acceptance.
+- [#640 — Explicit Node syntax qualification](https://github.com/jordanhubbard/Aviation/issues/640): [caller/context inventory](../development/node-syntax-qualification.md). Qualify the selected Analyzer parser without target execution; retain the reproducible package/process membership, historical/upstream context and wider-inventory limits.
+
+- [#650 — Current application source admission](https://github.com/jordanhubbard/Aviation/issues/650): [reader and packet guide](../development/application-function-audit.md). Current declared source unions are admitted separately from pending template/generated, semantic and runtime acceptance. Artifact transport is tracked in #708.
+
 - [#503 — Activate provided NMS access](https://github.com/jordanhubbard/Aviation/issues/503): use the owner-authorized staging source, preserve source environment and all existing data, seed from the retained all-class AIXM response, then admit live coordinated deltas, shared consumers and hosted desktop/mobile acceptance. Production-host authentication is not a prerequisite for this selected feed.
 
 - [#607 — Owned browser shutdown recurrence](https://github.com/jordanhubbard/Aviation/issues/607): [native macOS close contract](../development/browser-ci.md#macos-regular-chromium-termination-607-recurrence). PR#615deployment exposed two graceful-close timeouts and ownedSIGKILL recoveries despite successful startup targets. Preserve prior passing evidence and all new native controls. Qualify regular Chromium selection, owned native termination and observed-exit validation through all local, fresh-process, CI and deployment gates before closure.
