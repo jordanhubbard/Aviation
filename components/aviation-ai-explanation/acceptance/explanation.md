@@ -25,3 +25,12 @@ Execute every case in [vectors.json](vectors.json) independently of a live model
 SDK implementation tests remain retained-source evidence until qualified through
 the project's declared lifecycle; their existence is not native generation or
 native Component acceptance evidence.
+
+7. Qualify the private SDK process adapter with actual synthetic backend processes:
+   graceful stop, nonzero/signaled exit, stop followed by backend failure,
+   TERM-ignoring backend, surviving descendants, repeat stop and concurrent exit.
+   Distinguish expected requested SIGTERM/POSIX143 from spontaneous143, unrelated
+   signal/code, SIGKILL and a stop received only after failure was observed.
+   Assert fixed lifecycle records, exact observed code/signal or explicit unknown
+   state, one non-resetting 1000ms deadline, truthful escalation/cleanup failure
+   and closure of the owned listener. Use no normal credentials or live provider.

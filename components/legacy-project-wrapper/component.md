@@ -43,6 +43,7 @@ specification_roots:
   - specs/paged-function-audit.md
   - specs/template-source-audit.md
   - specs/accident-request-lifecycle.md
+  - specs/explanation-process-lifecycle.md
 ---
 # Legacy Project Pipeline Wrapper
 

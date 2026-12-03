@@ -399,3 +399,11 @@ read into diagnostics. Fixed errors contain no provider/dependency values.
 These are application adapter accounting/transport rules, not aviation-domain
 algorithms, authenticated conversation ownership or a hard heap/deadline claim.
 See the [owning transport contract](../../../specs/openclaw-transport.md) (#644).
+
+## Private host foreground supervision
+
+The existing e2eHostDeadlineCommand preserves literal argv/stdin/stdout and emits
+an E2EHostExitRecord on stderr. Raw child outcomes remain distinct from a narrowly
+accepted requested POSIX soft-stop convention. Expiry124, failure125, escalation
+and unrelated nonzero results remain failures. Diagnostics carry no command or
+environment values and never authorize cleanup. See the [private process contract](../../../specs/explanation-process-lifecycle.md#private-sdk-host-foreground-command-adapter).

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve shared explanation-broker child exit and escalation outcomes without treating requested stop as success (#717).
+
 - Start Analyzer delayed-read browser qualification from a distinct settled view, preserving duplicate-route drafts and the existing race assertions (#651).
 
 - Reconcile Analyzer fragment history and per-flight target-altitude ownership while preserving duplicate-route edits and fencing late bootstrap/fleet responses (#651).

@@ -115,3 +115,17 @@ SDK provider mocks, bypass production credentials and verify zero residual state
 - **WHEN** the owning HTTP caller disconnects before receiving its ticket
 - **THEN** the SDK aborts the local submission and releases owned request state
 - **AND** a later provider callback cannot revive the removed request
+
+### Requirement: Runtime shutdown preserves backend outcomes
+
+The SDK process adapter SHALL implement the private lifecycle contract in
+[interfaces/explanation.md](interfaces/explanation.md). Requested stop SHALL NOT
+turn unrelated failure, forced, incomplete or unobserved backend cleanup into
+success. Repeated stop and concurrent child exit SHALL settle one owned lifecycle
+without resetting its deadline or exposing process arguments or secrets.
+
+#### Scenario: A backend ignores graceful termination
+
+- **WHEN** its owned process group survives the existing 1000ms stop deadline
+- **THEN** the adapter requests bounded escalation and reports a failed outcome
+- **AND** exit0 is not reported merely because stop was requested
