@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reconcile Analyzer fragment history and per-flight target-altitude ownership while preserving duplicate-route edits and fencing late bootstrap/fleet responses (#651).
 - Fence superseded Accident Tracker reads, citation/modal handover and nested-control keyboard dispatch (#647).
 
 - Document reproducible Node caller-search membership, inspected launcher contexts and historical review limits (#640).

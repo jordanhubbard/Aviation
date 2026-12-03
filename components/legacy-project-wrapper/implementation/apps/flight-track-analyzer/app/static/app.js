@@ -52,27 +52,45 @@ document.getElementById('nav').addEventListener('click', (e) => {
 function setNav() {
   document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.view === (state.view === 'detail' ? 'flights' : state.view)));
 }
-function go(view, id = null) {
-  state.view = view; state.flightId = id;
-  if (view !== 'detail') state.targetAgl = null;
-  location.hash = id ? `#/flight/${id}` : `#/${view}`;
+function readRoute(hash) {
+  if (typeof hash === 'string' && hash.length <= 128) {
+    const top = /^#\/(flights|summary|performance)$/.exec(hash);
+    if (top && top[0] === hash) return { view: top[1], flightId: null, hash };
+    const detail = /^#\/flight\/([0-9a-f]{12}-[0-9]+)$/.exec(hash);
+    if (detail && detail[0] === hash) return { view: 'detail', flightId: detail[1], hash };
+  }
+  return { view: 'flights', flightId: null, hash: '#/flights' };
+}
+function selectRoute(route, force = false) {
+  if (!force && state.view === route.view && state.flightId === route.flightId) return;
+  if (route.view !== 'detail' || state.flightId !== route.flightId) state.targetAgl = null;
+  state.view = route.view;
+  state.flightId = route.flightId;
   setNav();
   render();
 }
-window.addEventListener('hashchange', () => {
-  const m = location.hash.match(/^#\/flight\/([0-9a-f-]+)$/);
-  if (m && state.flightId !== m[1]) { state.view = 'detail'; state.flightId = m[1]; setNav(); render(); }
-});
+function selectHash(force = false) {
+  const route = readRoute(location.hash);
+  if (location.hash !== route.hash) history.replaceState(history.state, '', route.hash);
+  selectRoute(route, force);
+}
+function go(view, id = null) {
+  const route = readRoute(view === 'detail' ? `#/flight/${id}` : `#/${view}`);
+  selectRoute(route);
+  if (location.hash !== route.hash) location.hash = route.hash;
+}
+window.addEventListener('hashchange', () => selectHash());
 async function render() {
   const generation = ++renderGeneration;
+  const current = () => generation === renderGeneration;
   const display = (...children) => {
-    if (generation === renderGeneration) $view.replaceChildren(...children);
+    if (current()) $view.replaceChildren(...children);
   };
   display(h('p', { class: 'mute' }, 'Loading…'));
   try {
     if (state.view === 'flights') await viewFlights(display);
-    else if (state.view === 'summary') await viewSummary(display);
-    else if (state.view === 'performance') await viewPerformance(display);
+    else if (state.view === 'summary') await viewSummary(display, current);
+    else if (state.view === 'performance') await viewPerformance(display, current);
     else await viewDetail(state.flightId, display);
   } catch (e) { display(panel(null, h('p', { class: 'err' }, e.message))); }
 }
@@ -289,10 +307,12 @@ async function viewDetail(id, display) {
 }
 
 // ---------- summary ----------
-async function viewSummary(display) {
+async function viewSummary(display, current) {
   const { aircraft: fleet } = await api('/api/aircraft');
+  if (!current()) return;
   if (state.sumTail && !fleet.some((x) => x.tail === state.sumTail)) state.sumTail = null;
   const s = await api(`/api/summary${state.sumTail ? `?aircraft=${encodeURIComponent(state.sumTail)}` : ''}`);
+  if (!current()) return;
   const pick = h('select', { 'aria-label': 'aircraft', onchange: (e) => { state.sumTail = e.target.value || null; render(); } },
     h('option', { value: '' }, 'All aircraft'), fleet.map((x) => h('option', { value: x.tail, selected: x.tail === state.sumTail ? '' : null }, `${x.tail} (${x.flights})`)));
   const els = [h('div', { class: 'row', style: 'margin-bottom:10px' }, h('h2', { style: 'margin:0' }, 'Summary'), pick)];
@@ -337,11 +357,10 @@ async function viewSummary(display) {
 
 // ---------- boot ----------
 (async () => {
+  const initialGeneration = renderGeneration;
   try { state.caps = await api('/api/capabilities'); } catch { state.caps = { llm: false }; }
-  const m = location.hash.match(/^#\/(flight\/([0-9a-f-]+)|summary|performance)$/);
-  if (m && m[2]) { state.view = 'detail'; state.flightId = m[2]; } else if (m) state.view = m[1];
-  setNav();
-  render();
+  // A user-selected route already owns its content, including any unsaved inputs.
+  if (renderGeneration === initialGeneration) selectHash(true);
 })();
 
 // ---------- flight conditions (inputs a tracklog cannot supply) ----------
@@ -447,13 +466,15 @@ async function pohEditor(tail) {
   return d;
 }
 
-async function viewPerformance(display) {
+async function viewPerformance(display, current) {
   const { aircraft } = await api('/api/aircraft');
+  if (!current()) return;
   if (!aircraft.length) { display(panel('Performance', h('p', { class: 'mute' }, 'Upload flights first.'))); return; }
   if (!state.perfTail || !aircraft.some((a) => a.tail === state.perfTail)) state.perfTail = aircraft[0].tail;
   const sel = h('select', { 'aria-label': 'aircraft', onchange: (e) => { state.perfTail = e.target.value; render(); } },
     aircraft.map((a) => h('option', { value: a.tail, selected: a.tail === state.perfTail ? '' : null }, `${a.tail} (${a.flights} flight${a.flights === 1 ? '' : 's'})`)));
   const { aircraft: [ac] } = await api(`/api/performance?aircraft=${encodeURIComponent(state.perfTail)}`);
+  if (!current()) return;
   const els = [h('div', { class: 'row', style: 'margin-bottom:12px' }, h('h2', { style: 'margin:0' }, 'Performance'), sel,
     h('span', { class: 'mute' }, 'derived from measured take-offs and landings, laid out like an AFM/POH table'))];
   const sourceReference = h('aviation-performance-reference', { registration: state.perfTail });

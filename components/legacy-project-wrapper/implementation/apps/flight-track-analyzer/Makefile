@@ -9,7 +9,7 @@ PORT   ?= 8000
 DEPLOY_HOST ?= do-host1
 HOST   ?= 127.0.0.1
 
-.PHONY: help install build test test-static test-request-store run deploy clean build-explanation
+.PHONY: help install build test test-static test-request-store run deploy clean build-explanation test-navigation
 
 help:
 	@echo "make install   create venv and install app/requirements.txt"
@@ -35,6 +35,7 @@ build-explanation:
 	cd ../.. && $(PNPM) --filter @aviation/ai-explainer... run build
 
 build: install build-explanation
+	$(MAKE) test-navigation
 	$(MAKE) test-request-store
 	$(PY) -m compileall -q app/flightlab app/run.py
 	$(MAKE) test-static
@@ -45,6 +46,9 @@ test-static:
 
 test-request-store:
 	AVIATION_ANALYZER_PYTHON="$(PY)" $(PNPM) exec node app/tests/request-store-transport.mjs
+
+test-navigation:
+	$(PNPM) exec node --experimental-vm-modules --test app/tests/navigation.test.cjs
 
 test: build
 

@@ -2568,9 +2568,9 @@
             },
             {
               "path": "app/static/app.js",
-              "sha256": "b0eb4a6cc97548dd9c3d4b90c015cd0e67d30a95de2c63aa52a4f84d8aa9c870",
+              "sha256": "9f691f0753286311b8e3643552c2ee921a72b6860bc97b67275e8a9252414070",
               "kind": "script",
-              "sourceBodies": 122,
+              "sourceBodies": 126,
               "inlineBodies": 0
             },
             {
