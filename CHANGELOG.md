@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document reproducible Node caller-search membership, inspected launcher contexts and historical review limits (#640).
+
 - Qualify the Analyzer JavaScript parser with explicit grammar, valid/invalid controls, bounded child output and visible unavailable results (#640).
 
 - Refresh all twelve declared application source unions against current accepted code, with complete bounded membership and explicit pending template/generated coverage (#650, #652, #442).
