@@ -44,6 +44,7 @@ specification_roots:
   - specs/template-source-audit.md
   - specs/accident-request-lifecycle.md
   - specs/explanation-process-lifecycle.md
+  - specs/missions-dependency-setup.md
 ---
 # Legacy Project Pipeline Wrapper
 
