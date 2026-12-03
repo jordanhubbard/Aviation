@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Resolve Missions dependencies from strict official Central, reuse public Maven artifacts and separate bounded resolution, offline reuse and backend test phases (#719).
+
 - Preserve shared explanation-broker child exit and escalation outcomes without treating requested stop as success (#717).
 
 - Start Analyzer delayed-read browser qualification from a distinct settled view, preserving duplicate-route drafts and the existing race assertions (#651).

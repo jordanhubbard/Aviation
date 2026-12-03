@@ -22,6 +22,11 @@
                  [clj-commons/clj-yaml "1.0.29"]
                  [ch.qos.logback/logback-classic "1.4.14"]
                  [buddy/buddy-hashers "1.8.158"]]
+  ;; Use official Central with strict checksums; retain inherited Clojars.
+  :repositories [["central" {:url "https://repo.maven.apache.org/maven2/"
+                              :snapshots false :checksum :fail}]]
+  :plugin-repositories [["central" {:url "https://repo.maven.apache.org/maven2/"
+                                     :snapshots false :checksum :fail}]]
   :plugins [[jonase/eastwood "1.4.2"]]
   :main ^:skip-aot aviation-missions.core
   :source-paths ["src" "../../../packages/shared-sdk/clojure/src"]
