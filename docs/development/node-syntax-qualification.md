@@ -29,3 +29,78 @@ The initial inspection used clean source `503a7a792` (tree-identical to accepted
 | `scripts/check_application_function_audit.cjs` | Pinned TypeScript syntax census, not Node `--check` | Separate bounded AST evidence; does not establish Node runtime-language validity or effective package grammar |
 
 Literal tracked caller searches are evidence for their declared inspection scope. They do not prove absence of dynamically assembled/private historical commands, or qualify earlier unrecorded source/tool environments. Wider/historical claim review and framework authority disposition remain open in #640. The retired Flight Tracker React scaffold's source classification remains in #442; no application source is removed or relabeled merely to pass syntax admission.
+
+
+## Bounded package and process-construction review
+
+A read-only review of tracked package scripts and process/Make/wrapper construction at `79ed6badc69c2e1cf0456b61197364635c2aa9ac`, plus the separately reviewed qualifier changes delivered in [PR #711](https://github.com/jordanhubbard/Aviation/pull/711), identified no additional fixed Node syntax-check producer within its inspected scope. Generic command launchers have no single inferable grammar: their selected caller commands determine it.
+
+| Inspected boundary | Grammar/context disposition |
+| --- | --- |
+| Root/package build delegation | Inspected manifest scripts delegate build/test names to TypeScript, Vite, test runners or runtime entries; no additional constructed syntax-check flag was identified |
+| `deploy/browser-runtime.mjs` | Forwards `process.execArgv` and entry arguments during runtime re-execution; does not construct a syntax check locally |
+| `packages/ai-explainer/src/run.ts` | Launches caller-supplied backend positionals; grammar depends on the selected command |
+| `packages/shared-sdk/src/e2e/index.ts` | Wraps caller vectors with shell or a Node `-e` supervisor; supervisor/application execution is separate from syntax-only evidence |
+| `deploy/isolated-e2e.mjs`, `deploy/isolated-native-e2e.mjs` | Launch fixed `deploy/remote-e2e.mjs` runtime entries with explicit module context |
+| `deploy/browser-runner.test.mjs` | Uses explicit module `-e` execution, not syntax-only acceptance |
+| Static source readers and `application_reader_transport.py` | Separately bounded parser and transport contracts, not additional Node syntax-check callers |
+
+Review depth matters. All script mappings and `type` values were read from 26 tracked manifest paths, including the root compatibility symlink; these are not 26 independent packages. Full bodies were read for `browser-runtime.mjs` and `ai-explainer/src/run.ts`; selected ranges were read for SDK E2E command wrappers (lines 220–288 at the pinned revision), source-auditor parser construction (1–85), workspace graph checker (1–90) and reader transport (15–57). Analyzer Makefile/module entry/import/export evidence and the service-health baseline manifest/source were read. Isolated E2E, deployment helpers, root/Missions Makefiles, Analyzer deployment and CI were inspected through matching call-site excerpts; some excerpt output was truncated, so this is not a complete-body review of those files. The new qualifier scripts/specification/docs were reviewed separately from the base revision membership below.
+
+### Reproduce the selected path membership
+
+These reconstructed records bind ordered **path names**, not file contents, contemporary execution custody or completed individual review. The base tree has 1,203 selected path entries, 103 process-pattern candidates and 26 manifest paths. The 103 candidates were not all individually reviewed. The original candidate-name display used `head -130`; the reconstructed 103-name membership is below that limit. Preserve returned ordering and the final LF when reproducing the hashes.
+
+Run this source-only inventory from a checkout containing the pinned Git revision. It reads Git objects and does not run application, parser or historical commands:
+
+```sh
+python3 - <<'PYCODE'
+import fnmatch
+import hashlib
+import json
+import subprocess
+
+rev = "79ed6badc69c2e1cf0456b61197364635c2aa9ac"
+selectors = ["*.py", "*.js", "*.cjs", "*.mjs", "*.ts", "*.sh",
+             "*Makefile*", "*package.json", ".github/*"]
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True)
+
+raw = git("ls-tree", "-r", "--name-only", "-z", rev)
+assert raw.endswith("\0")
+all_names = raw[:-1].split("\0")
+assert all("\n" not in p and "\r" not in p for p in all_names)
+selected = [p for p in all_names if not p.startswith(".literate/")
+            and any(fnmatch.fnmatchcase(p, s) for s in selectors)]
+pattern = (r"(spawnSync|spawn\(|execFile|execSync|subprocess\.|Popen\("
+           r"|process\.execPath|process\.execArgv"
+           r"|NODE[[:space:]]*[?:+]?=|nodejs|node )")
+lines = git("grep", "-l", "-E", pattern, rev, "--",
+            *selectors, ":!.literate/*").splitlines()
+prefix = rev + ":"
+assert all(p.startswith(prefix) for p in lines)
+candidates = [p[len(prefix):] for p in lines]
+assert set(candidates) <= set(selected)
+packages = [p for p in all_names if not p.startswith(".literate/")
+            and fnmatch.fnmatchcase(p, "*package.json")]
+
+def record(names):
+    payload = ("\n".join(names) + "\n").encode("utf-8")
+    return len(names), hashlib.sha256(payload).hexdigest()
+
+actual = {"selected": record(selected), "candidates": record(candidates),
+          "packages": record(packages)}
+expected = {
+    "selected": (1203, "ce7408fdffd4b1e289b200512df904b700ed86272fafe0bbfe277fdfa1e507ea"),
+    "candidates": (103, "fc903638dc1920db209c653a734d366d06976df65038037ea172eaeb4af4b297"),
+    "packages": (26, "c8ecd8a72443030914ee08a1b2c52d5b9780f83d0e309a89e8680aac4a0b17ed"),
+}
+assert actual == expected, actual
+print(json.dumps({"revision": rev, "verified": actual}, indent=2))
+PYCODE
+```
+
+Selected and manifest membership use `git ls-tree` names filtered by Python `fnmatchcase`. Candidate membership uses Git pathspec matching and strips the revision prefix; no general equivalence of those matching rules is assumed. No sorting, deduplication or mutable-index membership is substituted. Additional syntax/context searches used `(--input-type|--check|checkSyntax|syntaxCheck|check_syntax|syntax_check|NODE_OPTIONS|execArgv)` over the selected boundary.
+
+`.literate/` is excluded from this process inventory; known copied-framework guidance is separately classified above. Other filename patterns, dependency interiors, generated output, untracked/private operator artifacts, external command vectors and historical commands were not exhaustively enumerated. The review does not establish transitive computed-command coverage or retroactively qualify earlier source/tool environments. #640 remains open for upstream guidance disposition and any further required evidence; its immutable promotion baseline and copied authority remain unchanged.
