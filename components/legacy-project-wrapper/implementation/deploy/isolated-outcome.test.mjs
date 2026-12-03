@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { admitIsolatedShutdown, validateIsolatedContainer, admitIsolatedTunnel } from './isolated-outcome.mjs';
+import { admitIsolatedShutdown, validateIsolatedContainer, admitIsolatedTunnel, admitIsolatedDaemonExit, admitIsolatedCompletion, observeIsolatedHostExit } from './isolated-outcome.mjs';
 const appId = 'flightschool';
 const fixture = () => [
   { schema: 'aviation/explanation-broker-ready@1', app_id: appId, url: 'http://127.0.0.1:42123/' },
@@ -137,4 +137,52 @@ test('requires actual namespace-linked in-process PID and observed bounded resou
   assert.throws(() => direct([...rows, fixture()[0]]));
   assert.throws(() => admitIsolatedShutdown(text(rows).replace('"normal":true', '"normal":false,"normal":true'), '', appId, 'in-process'));
   assert.throws(() => admitIsolatedShutdown(text(rows), '', appId, 'broker-static'));
+});
+
+test('requires complete identity-bound daemon history, zero exit, automatic removal and no OOM/force', () => {
+  const { expected, info } = resource();
+  const row = action => ({ Type: 'container', Action: action, Actor: { ID: expected.id,
+    Attributes: { ...info.Config.Labels, name: expected.name, image: expected.imageId,
+      ...(action === 'die' ? { exitCode: '0' } : {}) } }, timeNano: 1796333000000000000 });
+  const events = ['create', 'start', 'die', 'destroy'].map(row);
+  const admit = value => admitIsolatedDaemonExit(text(value), expected);
+  assert.equal(admit(events).removed, true);
+  for (let n = 0; n < events.length; n++) {
+    assert.throws(() => admit(events.filter((_, i) => i !== n)));
+    assert.throws(() => admit([...events, events[n]]));
+  }
+  assert.throws(() => admit([events[1], events[0], ...events.slice(2)]));
+  for (const action of ['oom', 'kill']) {
+    const bad = row(action); bad.Actor.Attributes.signal = '9';
+    assert.throws(() => admit([...events.slice(0, 2), bad, ...events.slice(2)]));
+  }
+  const stop = row('kill'); stop.Actor.Attributes.signal = '15';
+  assert.equal(admit([...events.slice(0, 2), stop, ...events.slice(2)]).exitCode, 0);
+  for (const [key, value] of Object.entries({ image: 'sha256:' + 'f'.repeat(64), name: 'foreign',
+    'aviation.e2e.owner': 'f'.repeat(32), 'aviation.e2e.lease': '{}', exitCode: '137' })) {
+    const bad = structuredClone(events); bad[2].Actor.Attributes[key] = value; assert.throws(() => admit(bad), key);
+  }
+  const foreign = structuredClone(events); foreign[2].Actor.ID = 'f'.repeat(64); assert.throws(() => admit(foreign));
+  const malformed = text(events) + '\n{'; assert.throws(() => admitIsolatedDaemonExit(malformed, expected));
+  assert.throws(() => admitIsolatedDaemonExit('x'.repeat(1024 * 1024 + 1), expected));
+});
+test('separates observed host failure from admitted natural completion and requested tunnel stop', () => {
+  const row = { schema: 'aviation/e2e-host-exit@1', pid: 31, child: { pid: 32, code: 0, signal: null },
+    childExitObserved: true, stopRequestedBeforeExit: false, expired: false, graceExpired: false,
+    escalationRequested: false, spawnFailed: false, acceptedSoftStop: false, exitCode: 0,
+    is_test_data: true, test_run_id: 'e2e_' + 'a'.repeat(32) };
+  const complete = value => admitIsolatedCompletion('', text([value]), 31, row.test_run_id);
+  const observe = value => observeIsolatedHostExit('', text([value]), 31, row.test_run_id);
+  assert.equal(complete(row).child.code, 0);
+  assert.throws(() => admitIsolatedTunnel(text([row]), 31, row.test_run_id));
+  for (const key of ['expired', 'graceExpired', 'escalationRequested', 'spawnFailed', 'stopRequestedBeforeExit', 'acceptedSoftStop']) {
+    const bad = structuredClone(row); bad[key] = true; assert.equal(observe(bad)[key], true); assert.throws(() => complete(bad));
+  }
+  const failed = structuredClone(row); failed.child.code = 23; failed.exitCode = 23;
+  assert.equal(observe(failed).child.code, 23); assert.throws(() => complete(failed));
+  const unknown = { ...row, child: null, childExitObserved: false, spawnFailed: true, exitCode: 125 };
+  assert.equal(observe(unknown).child, null); assert.throws(() => complete(unknown));
+  assert.throws(() => observe({ ...row, childExitObserved: false }));
+  assert.throws(() => observe({ ...row, test_run_id: 'e2e_' + 'b'.repeat(32) }));
+  assert.throws(() => observe({ ...row, extra: true }));
 });

@@ -124,6 +124,7 @@ export class FlightTrackerService extends BackgroundService {
   private trackedAircraft: Map<string, TrackedAircraft> = new Map();
   private lastLiveFetch = 0;
   private isLiveFetchInProgress = false;
+  private readonly pendingPolls = new Set<Promise<void>>();
   private readonly maxTrackPoints = Number(process.env.FLIGHT_TRACK_MAX_POINTS ?? '60');
   private readonly livePollMs = Number(process.env.FLIGHT_LIVE_POLL_MS ?? '10000');
   private readonly liveMinFetchMs = Number(process.env.FLIGHT_LIVE_MIN_FETCH_MS ?? '9000');
@@ -152,18 +153,18 @@ export class FlightTrackerService extends BackgroundService {
 
     // Start polling for weather data
     this.intervalId = setInterval(() => {
-      this.pollFlightData();
+      void this.observePoll(this.pollFlightData());
     }, 120000); // Poll every 2 minutes
 
     this.liveIntervalId = setInterval(() => {
-      void this.pollLiveFlights();
+      void this.observePoll(this.pollLiveFlights());
     }, this.livePollMs);
 
     console.log('✈️  Flight Tracker Service is now monitoring flights...');
     
     // Do initial poll
-    await this.pollFlightData();
-    await this.pollLiveFlights();
+    await this.observePoll(this.pollFlightData());
+    await this.observePoll(this.pollLiveFlights());
   }
 
   protected async onStop(): Promise<void> {
@@ -175,8 +176,16 @@ export class FlightTrackerService extends BackgroundService {
       clearInterval(this.liveIntervalId);
       this.liveIntervalId = undefined;
     }
+    await Promise.all([...this.pendingPolls]);
     this.clearTracking();
     console.log('✈️  Flight Tracker Service stopped monitoring flights.');
+  }
+
+  /** Retain actual admitted work; the caller still observes its original result. */
+  private observePoll(pending: Promise<void>): Promise<void> {
+    const observed = pending.finally(() => { this.pendingPolls.delete(observed); });
+    this.pendingPolls.add(observed);
+    return observed;
   }
 
   /**

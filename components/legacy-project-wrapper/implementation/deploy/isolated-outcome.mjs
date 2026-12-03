@@ -105,26 +105,73 @@ export function admitIsolatedShutdown(stdout, stderr, appId, processModel) {
   need((zero || soft) && broker.acceptedSoftStop === Boolean(soft));
   return { namespace, broker, child };
 }
-export function validateIsolatedContainer(info, expected) {
-  need(object(info) && object(expected) && /^[a-f0-9]{64}$/.test(expected.id)
+function validateIdentity(id, name, image, labels, expected) {
+  need(object(expected) && /^[a-f0-9]{64}$/.test(expected.id)
     && /^sha256:[a-f0-9]{64}$/.test(expected.imageId) && /^[a-f0-9]{32}$/.test(expected.owner));
   need(typeof expected.runId === 'string' && classifyE2ELease(expected.lease, expected.appId) !== 'unowned'
     && expected.lease.test_run_id === expected.runId
     && expected.name === `aviation-e2e-${expected.appId}-${expected.runId.slice(-12)}`);
-  need(info.Id === expected.id && info.Name === '/' + expected.name && info.Image === expected.imageId);
-  const labels = info.Config?.Labels; need(object(labels));
+  need(id === expected.id && name === '/' + expected.name && image === expected.imageId && object(labels));
   need(labels['aviation.e2e.app'] === expected.appId && labels['aviation.e2e.run'] === expected.runId
     && labels['aviation.e2e.owner'] === expected.owner);
   let lease; try { lease = JSON.parse(labels['aviation.e2e.lease']); } catch { need(false); }
   need(isDeepStrictEqual(lease, expected.lease));
+}
+export function validateIsolatedContainer(info, expected) {
+  need(object(info));
+  validateIdentity(info.Id, info.Name, info.Image, info.Config?.Labels, expected);
   need(object(info.State)); return info;
 }
-export function admitIsolatedTunnel(stderr, pid, runId) {
-  const rows = isolatedRecords('', stderr).filter(x => x.schema === 'aviation/e2e-host-exit@1' && x.pid === pid);
+/** Docker-native JSON is not the compact SDK protocol; ignore evolving extra daemon fields. */
+export function admitIsolatedDaemonExit(events, expected) {
+  need(typeof events === 'string' && Buffer.byteLength(events) <= 1024 * 1024);
+  const lines = events.trim().split('\n'); need(lines.length >= 4 && lines.length <= 8192);
+  const actions = [];
+  for (const line of lines) {
+    let row; try { row = JSON.parse(line); } catch { need(false); }
+    need(object(row) && row.Type === 'container' && object(row.Actor)
+      && typeof row.Action === 'string' && row.Action.length <= 4096);
+    const a = row.Actor.Attributes;
+    validateIdentity(row.Actor.ID, '/' + a?.name, a?.image, a, expected);
+    need(row.Action !== 'oom');
+    if (row.Action === 'kill') need(typeof a.signal === 'string'
+      && /^(?:0|[1-9][0-9]?|(?:SIG)?[A-Z][A-Z0-9]{0,15})$/.test(a.signal)
+      && !['9', 'SIGKILL', 'KILL'].includes(a.signal));
+    if (row.Action === 'die') need(a.exitCode === '0');
+    actions.push(row.Action);
+  }
+  const required = ['create', 'start', 'die', 'destroy'];
+  for (const action of required) need(actions.filter(x => x === action).length === 1);
+  need(required.every((action, n) => n === 0 || actions.indexOf(required[n - 1]) < actions.indexOf(action)));
+  return { exitCode: 0, oom: false, removed: true, eventCount: actions.length };
+}
+export function observeIsolatedHostExit(stdout, stderr, pid, runId) {
+  const rows = isolatedRecords(stdout, stderr).filter(x => x.schema === 'aviation/e2e-host-exit@1' && x.pid === pid);
   need(rows.length === 1); const x = rows[0];
   fields(x, ['schema', 'pid', 'child', 'childExitObserved', 'stopRequestedBeforeExit', 'expired', 'graceExpired', 'escalationRequested', 'spawnFailed', 'acceptedSoftStop', 'exitCode', 'is_test_data', 'test_run_id']);
-  fields(x.child, ['pid', 'code', 'signal']);
-  need(x.test_run_id === runId && x.is_test_data === true && integer(pid, 2));
+  need(x.test_run_id === runId && x.is_test_data === true && integer(pid, 2)
+    && integer(x.exitCode, 0) && x.exitCode <= 255);
+  for (const k of ['childExitObserved', 'stopRequestedBeforeExit', 'expired', 'graceExpired',
+    'escalationRequested', 'spawnFailed', 'acceptedSoftStop']) need(typeof x[k] === 'boolean');
+  need(x.childExitObserved === (x.child !== null));
+  if (x.child !== null) {
+    fields(x.child, ['pid', 'code', 'signal']);
+    need(x.child.pid === null || integer(x.child.pid, 2));
+    need(x.child.code === null || integer(x.child.code, 0) && x.child.code <= 255);
+    need(x.child.signal === null || typeof x.child.signal === 'string' && /^SIG[A-Z0-9]{1,16}$/.test(x.child.signal));
+    need(x.child.code === null || x.child.signal === null);
+  }
+  return x;
+}
+export function admitIsolatedCompletion(stdout, stderr, pid, runId) {
+  const x = observeIsolatedHostExit(stdout, stderr, pid, runId);
+  for (const k of ['expired', 'graceExpired', 'escalationRequested', 'spawnFailed', 'stopRequestedBeforeExit', 'acceptedSoftStop']) need(x[k] === false);
+  need(x.childExitObserved && x.exitCode === 0 && object(x.child)
+    && integer(x.child.pid, 2) && x.child.code === 0 && x.child.signal === null);
+  return x;
+}
+export function admitIsolatedTunnel(stderr, pid, runId) {
+  const x = observeIsolatedHostExit('', stderr, pid, runId);
   for (const k of ['childExitObserved', 'stopRequestedBeforeExit']) need(x[k] === true);
   for (const k of ['expired', 'graceExpired', 'escalationRequested', 'spawnFailed']) need(x[k] === false);
   need(x.exitCode === 0 && object(x.child) && integer(x.child.pid, 2));

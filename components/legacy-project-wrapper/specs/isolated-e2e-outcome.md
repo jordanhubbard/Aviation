@@ -184,3 +184,78 @@ removing data, rejects new repository acquisition and preserves close failures.
 These process-local boundaries do not change ingestion exposure, schedules,
 fixture authentication, public routes or normal storage policy. Test normal and
 rejected closure; packaged isolated acceptance keeps ingestion disabled.
+
+Flight Tracker's service stop must retire its periodic producers and observe polls
+already admitted before clearing their owned state and returning. A cancelled timer
+alone does not settle an in-flight promise. Use synthetic delayed success/rejection
+controls through the actual scheduled callback; no real provider calls are needed.
+An unresolved operation must keep the closer incomplete and fail the existing
+common deadline rather than emit normal closure early. Preserve polling admission,
+provider policy, interval values, error handling and public API behavior.
+
+## Preserve independent removal when the controller is lost
+
+Retain Docker automatic removal for every ordinary isolated container, including
+held fixtures. SIGKILL of the controller must leave active fixture data intact
+until the independent namespace lease expires, then remove the container and its
+private data without a surviving controller or an explicit sweep. Retaining a
+stopped container for later inspection violates that existing guarantee. Preserve
+the real controller-loss/lease and foreign-resource sweep/collision controls.
+
+Observe bounded stdout/stderr through an attached start before readiness. Reuse the
+SDK host-deadline owner for the attachment and browser processes, preserving the
+browser's180000ms bound, lease ceiling and independent grace/forced-outcome checks.
+Use asynchronous child observation so the main loop continues to collect bounded
+application output and leased tunnel records during browser qualification. Bound
+each child capture to the existing combined1MiB limit; overflow or missing producer
+frames is failure, never accepted truncation. Retire all owned observers normally.
+
+Before normal stop, revalidate full actual immutable container/image/lease ownership.
+After automatic removal, inspect the authenticated Docker daemon's bounded event
+history from that container's daemon-authored Created time through a subsequent
+daemon SystemTime. Require a complete ordered create/start/die/destroy sequence for
+the exact ID, image, full name and ownership/lease labels, one zero die result, no
+OOM and no SIGKILL event. Missing/duplicate/out-of-order/foreign or over-bound events
+fail. Requiring the start/create events also refuses a history truncated before the
+fixture interval. These are Docker's native JSON events, with evolving extra fields;
+validate their required identity/state fields and never use their clocks as owner
+elapsed-time evidence. Do not invent a post-removal inspect result or infer success
+from absence alone. Actual namespace/application records and normal attachment
+completion remain independently required, with the unchanged1000ms owner limit.
+
+The private outcome adapter additionally exports admitIsolatedCompletion for a
+known owned host-supervisor PID/run with natural child0/no signal and no expiry,
+forced stop or spawn failure, and admitIsolatedDaemonExit for the bounded event
+window plus the already established immutable expected resource. They are private
+qualification interfaces; no HTTP/MCP API or Docker authority is exported. The
+terminal record may expose selected actual producer records and validated daemon
+exit/OOM/removal state; unknown state stays unknown. Raw daemon attributes, child
+commands, environment and credentials are not diagnostic output.
+
+Check exact-name collisions before attempting creation. A caller-supplied run ID
+cannot authorize another controller's fixture. Preserve the fixed diagnostic
+`another controller owner`, collect no foreign logs, and leave the protected resource
+untouched. Recovery may remove only a still-present, fully revalidated resource and
+remains failed qualification. An already automatically removed resource does not
+turn a failed or unknown attempt into normal success.
+
+Retain the initial draft CI failure:47211176501/job144628669464 found both the lost
+independent removal and missing collision diagnostic. Do not weaken those acceptance
+assertions to accommodate stopped containers or missing evidence. The separate
+finite native daemon-event witness proves actual create/attach/start/die0/destroy
+records and matching identity labels after automatic removal; it starts no app and
+is not namespace, broker or application acceptance.
+
+The same private adapter exposes observeIsolatedHostExit(stdout,stderr,pid,runId)
+to retain a validated known supervisor's raw E2EHostExitRecord, including failure
+or unknown child state. Observation alone never admits success. Completion and
+tunnel admission apply their separate natural-exit/requested-stop predicates to
+that record. Browser diagnostics preserve the actual Node child's code/signal when
+observed; missing host evidence stays unknown and unsuccessful.
+
+The controller-loss control also writes a fixed synthetic marker to the owned
+container's stdout after killing the controller, then reads its four signed real
+fixture records again while the lease is active. A disconnected log consumer must
+not shorten the namespace lease through signal forwarding. This is an isolated
+Linux fixture probe, not normal service output or provider work. Preserve actual
+resource removal at independent expiry and the protected-resource assertions.

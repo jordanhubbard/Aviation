@@ -2686,9 +2686,9 @@
             },
             {
               "path": "src/service.ts",
-              "sha256": "9cbaf1e5ee467f9d7c34332c9928bfae7d71f81b27bb36cc455ad049d6a6bb5b",
+              "sha256": "a567c003c80222bd1b9faaf977e895eb4f584c4249233d2ab35fdf181382d185",
               "kind": "script",
-              "sourceBodies": 34,
+              "sourceBodies": 36,
               "inlineBodies": 0
             },
             {

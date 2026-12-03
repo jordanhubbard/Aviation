@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 /** Run an exact persistent-app image with a throwaway tagged store, then destroy it. */
 import { ensureBrowserRuntime } from './browser-runtime.mjs';
-import { admitIsolatedShutdown, validateIsolatedContainer, admitIsolatedTunnel, isolatedRecords } from './isolated-outcome.mjs';
+import { admitIsolatedShutdown, validateIsolatedContainer, admitIsolatedTunnel, isolatedRecords, admitIsolatedCompletion, observeIsolatedHostExit, admitIsolatedDaemonExit } from './isolated-outcome.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createE2ERunId, parseE2ERunId, createE2ELease, classifyE2ELease, e2eNamespaceDeadlineCommand, e2eHostDeadlineCommand, E2E_MAX_AGE_MS } from '@aviation/shared-sdk/e2e';
 
-await ensureBrowserRuntime();
 
 const appId = process.argv[2];
 const runtimes = {
@@ -59,8 +58,9 @@ const hold = process.env.AVIATION_E2E_HOLD_AFTER_READY === '1';
 if (hold && !suppliedRun) throw new Error('Holding a test instance requires caller-owned run credentials');
 const ownerToken = randomBytes(16).toString('hex');
 const name = `aviation-e2e-${appId}-${runId.slice(-12)}`;
+const dockerTarget = sshHost ? ['-H', `ssh://${sshHost}`] : [];
 const dockerResult = (...args) => {
-  const result = spawnSync('docker', [...(sshHost ? ['-H', `ssh://${sshHost}`] : []), ...args], {
+  const result = spawnSync('docker', [...dockerTarget, ...args], {
     encoding: 'utf8', timeout: 120000, maxBuffer: 1024 * 1024,
   });
   if (result.status !== 0 || result.error || result.signal) {
@@ -111,6 +111,8 @@ const freePort = async () => {
 const waitForHttp = async port => {
   for (let attempt = 0; attempt < 120; attempt++) {
     if (classifyE2ELease(lease, appId) !== 'active') throw Error('Isolated readiness lease expired');
+    if (attachment?.overflow) throw Error('Attached fixture output exceeded its bound');
+    if (attachment && (attachment.child.exitCode !== null || attachment.child.signalCode !== null)) throw Error('Attached fixture exited before readiness');
     if (tunnel && (tunnel.exitCode !== null || tunnel.signalCode !== null)) throw Error('Isolated readiness tunnel exited');
     try {
       const response = await fetch(`http://127.0.0.1:${port}${launch.readyPath || '/health'}`, {
@@ -125,31 +127,98 @@ const waitForHttp = async port => {
   throw new Error('Isolated E2E application did not become ready');
 };
 
-let tunnel, tunnelClosed;
+/** Independent SDK owner plus bounded asynchronous IO; never block an app's terminal writes. */
+const observeCommand = (command, lifetime, expiresAt, options = {}) => {
+  const managed = e2eHostDeadlineCommand(command, lifetime, 2000, expiresAt);
+  const child = spawn(managed[0], managed.slice(1), { stdio: ['ignore', 'pipe', 'pipe'], cwd: options.cwd,
+    env: { ...process.env, ...options.environment, AVIATION_E2E_RUN_ID: runId } });
+  let bytes = 0, overflow = false, error = null;
+  const stdout = [], stderr = [];
+  const collect = target => chunk => {
+    bytes += chunk.length;
+    if (bytes > 1024 * 1024) overflow = true;
+    if (!overflow) target.push(chunk);
+  };
+  child.stdout.on('data', collect(stdout)); child.stderr.on('data', collect(stderr));
+  child.once('error', value => { error = value.code || 'SPAWN_ERROR'; });
+  const snapshot = () => ({ stdout: Buffer.concat(stdout).toString('utf8'),
+    stderr: Buffer.concat(stderr).toString('utf8'), overflow, error, pid: child.pid });
+  const closed = new Promise(resolve => child.once('close', (code, signal) => resolve({ ...snapshot(), code, signal })));
+  return { child, closed, snapshot, get overflow() { return overflow; } };
+};
+const dockerObserved = async (...args) => {
+  const lifetime = 120000;
+  const owner = observeCommand(['docker', ...dockerTarget, ...args], lifetime, Date.now() + lifetime);
+  const result = await owner.closed;
+  if (result.code !== 0 || result.signal || result.error || result.overflow) throw Error(`Docker ${args[0]} observed completion refused`);
+  admitIsolatedCompletion(result.stdout, result.stderr, owner.child.pid, runId);
+  return result.stdout.trim();
+};
+
+let tunnel, tunnelClosed, attachment, attachedResult, createdAt;
 let tunnelStderr = '', tunnelOverflow = false;
 let attempted = false, containerId, imageId;
 let failed = false, recoveryUsed = false, normalShutdown = false, containerAbsent = false;
-let tunnelSettled = !sshHost, browserExit = null;
+let tunnelSettled = !sshHost, browserExit = null, browserPerformed = false, terminalCaptured = false;
 const sweepOnly = process.env.AVIATION_E2E_SWEEP_ONLY === '1';
 const expected = () => ({ id: containerId, imageId, name, appId, runId, owner: ownerToken, lease });
 const ownContainer = () => validateIsolatedContainer(readJSON(docker('inspect', containerId))[0], expected());
 const present = () => docker('ps', '-a', '--no-trunc', '--filter', `id=${containerId}`, '--format', '{{.ID}}');
-const captureTerminal = terminal => {
-  const logs = dockerResult('logs', containerId);
-  const records = isolatedRecords(logs.stdout, logs.stderr).filter(x =>
-    x.schema === 'aviation/e2e-namespace-exit@1' || typeof x.schema === 'string'
-      && (x.schema.startsWith('aviation/explanation-') || x.schema.startsWith('aviation/application-')));
+const collision = () => docker('ps', '-a', '--no-trunc', '--filter', `name=^/${name}$`, '--format', '{{.ID}}');
+// Diagnostics never echo unknown producer fields or arbitrary application strings.
+const safeRecords = records => {
+  const fields = {
+    'aviation/explanation-broker-ready@1': ['schema', 'app_id', 'url'],
+    'aviation/explanation-child-started@1': ['schema', 'app_id', 'pid'],
+    'aviation/explanation-child-exit@1': ['schema', 'app_id', 'pid', 'code', 'signal'],
+    'aviation/explanation-broker-exit@1': ['schema', 'app_id', 'stopping', 'stopRequestedBeforeChildExit',
+      'acceptedSoftStop', 'stopSignalRequested', 'forwardedSignal', 'child', 'childExitObserved', 'spawnFailed',
+      'escalationRequested', 'deadlineExpired', 'groupRemaining', 'groupCheckFailed', 'groupTermRequested',
+      'adapterClosed', 'adapterCloseFailed', 'elapsedMs', 'normal', 'exitCode'],
+    'aviation/application-ready@1': ['schema', 'app_id', 'pid'],
+    'aviation/application-exit@1': ['schema', 'app_id', 'pid', 'stopping', 'stopSignalRequested',
+      'adapterClosed', 'adapterCloseFailed', 'deadlineExpired', 'elapsedMs', 'normal', 'exitCode'],
+    'aviation/e2e-namespace-exit@1': ['schema', 'pid', 'childPid', 'rawChildStatus', 'childExitObserved',
+      'stopRequested', 'stopRequestedBeforeChildExit', 'rawTimerStatus', 'timerRetired', 'expired', 'clockValid', 'exitCode'],
+  };
+  const scalar = (key, value) => {
+    if (key === 'app_id') return value === appId;
+    if (key === 'url') return typeof value === 'string' && /^http:\/\/127\.0\.0\.1:[0-9]{1,5}\/?$/.test(value);
+    if (['signal', 'stopSignalRequested', 'forwardedSignal'].includes(key)) return value === null
+      || typeof value === 'string' && /^SIG[A-Z0-9]{1,16}$/.test(value);
+    return value === null || typeof value === 'boolean' || typeof value === 'number' && Number.isFinite(value);
+  };
+  return records.filter(record => {
+    const allowed = typeof record.schema === 'string' && Object.hasOwn(fields, record.schema) ? fields[record.schema] : undefined;
+    if (!allowed || Object.keys(record).length !== allowed.length || !allowed.every(key => Object.hasOwn(record, key))) return false;
+    return allowed.every(key => key === 'schema' || (key === 'child' && record.child !== null
+      ? typeof record.child === 'object' && !Array.isArray(record.child)
+        && Object.keys(record.child).length === 3 && ['pid', 'code', 'signal'].every(k => Object.hasOwn(record.child, k) && scalar(k, record.child[k]))
+      : scalar(key, record[key])));
+  });
+};
+const captureTerminal = (daemon = null) => {
+  if (terminalCaptured || !attachment) return;
+  const logs = attachedResult || attachment.snapshot();
+  let records = [], host = null;
+  if (!logs.overflow) {
+    records = safeRecords(isolatedRecords(logs.stdout, logs.stderr));
+    try { host = observeIsolatedHostExit(logs.stdout, logs.stderr, attachment.child.pid, runId); } catch { /* Unknown remains unknown. */ }
+  }
   console.log(JSON.stringify({ schema: 'aviation/isolated-e2e-terminal@1', app_id: appId,
     test_run_id: runId, container_id: containerId, image_id: imageId,
-    dockerExitCode: terminal.State.Running ? null : terminal.State.ExitCode,
-    oom: terminal.State.OOMKilled, running: terminal.State.Running, records }));
-  return logs;
+    dockerExitCode: daemon?.exitCode ?? null, oom: daemon?.oom ?? null,
+    running: daemon ? false : null, removed: daemon?.removed ?? null,
+    captureOverflow: logs.overflow, attachment: host, records }));
+  terminalCaptured = true;
 };
 const boundedClose = async promise => {
   let timer;
   try { return await Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(Error('Owned tunnel close deadline')), 5000); })]); }
   finally { clearTimeout(timer); }
 };
+// A delegated LTS worker must take over before any fixture or observer is created.
+if (!hold && !sweepOnly) await ensureBrowserRuntime();
 try {
   const imageInfo = readJSON(docker('image', 'inspect', image))[0];
   imageId = imageInfo.Id;
@@ -161,17 +230,32 @@ try {
       ...(launch.command ? ['sh', '-c', launch.command] : (imageInfo.Config.Cmd || []))];
     lease = createE2ELease(appId, runId, Date.now(), lifetimeMs);
     const deadline = e2eNamespaceDeadlineCommand(command, lifetimeMs, 2000, lease.expires_at_ms);
+    if (collision()) throw Error('Isolated instance belongs to another controller owner');
     attempted = true;
-    // Retain the stopped fixture for terminal inspection; normal removal follows proof.
-    containerId = docker('create', '--name', name, '--label', `aviation.e2e.run=${runId}`,
+    // Independent lease expiry must remove fixtures even if this controller is killed.
+    containerId = docker('create', '--rm', '--name', name, '--label', `aviation.e2e.run=${runId}`,
       '--label', `aviation.e2e.owner=${ownerToken}`, '--label', `aviation.e2e.app=${appId}`, '--label', `aviation.e2e.lease=${JSON.stringify(lease)}`,
       '--entrypoint', deadline[0], '--tmpfs', '/tmp/aviation-e2e:rw,size=64m',
       '-p', `127.0.0.1::${launch.port}`, '-e', `AVIATION_E2E_RUN_ID=${runId}`,
       '-e', appId === 'flightschool' ? `AVIATION_E2E_DB=/tmp/aviation-e2e/${runId}.db` : `AVIATION_E2E_DATA_DIR=/tmp/aviation-e2e/${runId}`,
       '-e', `AVIATION_E2E_SECRET=${secret}`,
       ...(launch.environment?.(runId) ?? []).flatMap(value => ['-e', value]), imageId, ...deadline.slice(1));
-    ownContainer(); docker('start', containerId); ownContainer();
-    const published = docker('port', containerId, `${launch.port}/tcp`);
+    const created = ownContainer(); createdAt = created.Created;
+    if (typeof createdAt !== 'string' || createdAt.length > 64 || !Number.isFinite(Date.parse(createdAt))) throw Error('Daemon creation clock unavailable');
+    attachment = observeCommand(['docker', ...dockerTarget, 'start', '-a', containerId],
+      Math.max(1, lease.expires_at_ms - Date.now()), lease.expires_at_ms);
+
+    let published = '';
+    const startBy = performance.now() + 120000;
+    while (performance.now() < startBy) {
+      if (attachment.child.exitCode !== null || attachment.child.signalCode !== null) throw Error('Attachment exited before readiness');
+      const state = ownContainer();
+      if (state.State.Running) {
+        published = docker('port', containerId, `${launch.port}/tcp`);
+        if (published) break;
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
     const remotePort = Number(published.match(/^127\.0\.0\.1:(\d+)$/)?.[1]);
     if (!Number.isInteger(remotePort) || remotePort < 1 || remotePort > 65535) throw Error('Invalid isolated loopback port');
     let localPort = remotePort;
@@ -200,15 +284,27 @@ try {
       await new Promise(resolve => setTimeout(resolve, Math.max(1, lease.expires_at_ms - Date.now()) + 3000));
       throw Error('Held E2E instance reached its lease deadline');
     }
-    const result = spawnSync(process.execPath, ['deploy/remote-e2e.mjs', appId], {
-      cwd: fileURLToPath(new URL('..', import.meta.url)), encoding: 'utf8', timeout: 180000,
-      env: { ...process.env, AVIATION_E2E_SECRET: secret, AVIATION_E2E_RUN_ID: runId,
-        AVIATION_E2E_BASE_URL: `http://127.0.0.1:${localPort}` },
-    });
-    browserExit = { code: result.status, signal: result.signal, error: result.error?.code || null };
+    const browserLifetime = Math.min(180000, Math.max(1, lease.expires_at_ms - Date.now()));
+    const browser = observeCommand([process.execPath, 'deploy/remote-e2e.mjs', appId], browserLifetime,
+      Math.min(lease.expires_at_ms, Date.now() + browserLifetime), {
+        cwd: fileURLToPath(new URL('..', import.meta.url)),
+        environment: { AVIATION_E2E_BASE_URL: `http://127.0.0.1:${localPort}`, AVIATION_E2E_SECRET: secret },
+      });
+    const result = await browser.closed;
     if (result.stdout) process.stdout.write(result.stdout);
     if (result.stderr) process.stderr.write(result.stderr);
-    if (result.status !== 0 || result.signal || result.error) throw Error('Isolated browser child failed');
+    let raw = null;
+    if (!result.overflow) {
+      try { raw = observeIsolatedHostExit(result.stdout, result.stderr, browser.child.pid, runId); } catch { /* Refuse unknown browser outcome. */ }
+    }
+    browserPerformed = Boolean(raw?.child && raw.child.pid !== null && !raw.spawnFailed);
+    browserExit = { code: raw?.child?.code ?? null, signal: raw?.child?.signal ?? null,
+      error: result.error || (result.overflow ? 'ENOBUFS' : raw ? null : 'E2E_HOST_OUTCOME_UNKNOWN') };
+    if (raw?.expired || raw?.graceExpired || raw?.escalationRequested) recoveryUsed = true;
+    if (result.code !== 0 || result.signal || result.error || result.overflow) throw Error('Isolated browser child failed');
+    try { admitIsolatedCompletion(result.stdout, result.stderr, browser.child.pid, runId); }
+    catch { browserExit.error = 'E2E_HOST_REFUSED'; throw Error('Isolated browser owner refused'); }
+
   }
 } catch (error) {
   failed = true; console.error(error);
@@ -230,46 +326,57 @@ try {
   }
   if (attempted) {
     try {
-      if (!containerId) throw Error('Fixture creation outcome unknown');
+      if (!containerId || !attachment) throw Error('Fixture creation outcome unknown');
       const initial = ownContainer();
       if (!initial.State.Running || classifyE2ELease(lease, appId) !== 'active') throw Error('Fixture not live under its active lease');
-      const started = performance.now(); docker('stop', '-t', '10', containerId);
-      const dockerObservationMs = performance.now() - started;
-      const terminal = ownContainer();
-      const logs = captureTerminal(terminal);
-      if (terminal.State.Running || terminal.State.OOMKilled || terminal.State.ExitCode !== 0
-          || classifyE2ELease(lease, appId) !== 'active') throw Error('Fixture terminal state refused');
-      const outcome = admitIsolatedShutdown(logs.stdout, logs.stderr, appId, launch.processModel);
+      const began = performance.now(); await dockerObserved('stop', '-t', '10', containerId);
+      attachedResult = await boundedClose(attachment.closed);
+      if (attachedResult.code !== 0 || attachedResult.signal || attachedResult.error || attachedResult.overflow) throw Error('Attached fixture process refused');
+      const attachmentExit = admitIsolatedCompletion(attachedResult.stdout, attachedResult.stderr, attachment.child.pid, runId);
+      const absentBy = performance.now() + 10000;
+      while (present() && performance.now() < absentBy) await new Promise(resolve => setTimeout(resolve, 100));
+      if (present()) throw Error('Automatic fixture removal unobserved');
+      containerAbsent = true;
+      const until = readJSON(docker('info', '--format', '{{json .SystemTime}}'));
+      if (typeof until !== 'string' || until.length > 64 || !Number.isFinite(Date.parse(until))) throw Error('Daemon observation clock unavailable');
+      const events = docker('events', '--since', createdAt, '--until', until,
+        '--filter', `container=${containerId}`, '--format', '{{json .}}');
+      const daemon = admitIsolatedDaemonExit(events, expected());
+      const dockerObservationMs = performance.now() - began;
+      captureTerminal(daemon);
+      if (classifyE2ELease(lease, appId) !== 'active') throw Error('Fixture lease expired before admission');
+      const outcome = admitIsolatedShutdown(attachedResult.stdout, attachedResult.stderr, appId, launch.processModel);
       normalShutdown = true;
       console.log(JSON.stringify({ schema: 'aviation/isolated-e2e-shutdown@1', app_id: appId,
         test_run_id: runId, container_id: containerId, image_id: imageId,
-        processModel: launch.processModel, ...outcome, dockerObservationMs, externalObservationUsedAsOwnerClock: false }));
-      ownContainer(); docker('rm', containerId);
-      if (present()) throw Error('Stopped fixture still exists');
-      containerAbsent = true;
-      console.log(`Removed isolated ${appId} test instance and storage with container ${name}`);
+        processModel: launch.processModel, ...outcome, attachment: attachmentExit, daemon,
+        dockerObservationMs, externalObservationUsedAsOwnerClock: false }));
+      console.log(`Observed automatic removal of isolated ${appId} fixture ${name}`);
     } catch (error) {
-      failed = true; console.error(error);
-      // Recovery is exact, revalidated and always makes qualification fail.
+      failed = true; recoveryUsed = true; console.error(error);
       try {
-        if (!containerId) {
-          const matches = docker('ps', '-a', '--no-trunc', '--filter', `name=^/${name}$`, '--format', '{{.ID}}').split('\n').filter(Boolean);
-          if (matches.length > 1) throw Error('Ambiguous fixture creation recovery');
-          if (matches.length) containerId = matches[0];
-        }
         if (containerId && present()) {
-          const current = ownContainer(); recoveryUsed = true;
-          try { captureTerminal(current); } catch (captureError) { console.error(captureError); }
-          docker('rm', ...(current.State.Running ? ['-f'] : []), containerId);
+          ownContainer(); await dockerObserved('rm', '-f', containerId);
         }
-        containerAbsent = !containerId || !present();
-        if (!containerAbsent) throw Error('Owned fixture recovery left a container');
+        if (containerId) containerAbsent = !present();
       } catch (recoveryError) { console.error(recoveryError); }
+      if (attachment) {
+        try {
+          if (attachment.child.exitCode === null && attachment.child.signalCode === null) attachment.child.kill('SIGTERM');
+          attachedResult = await boundedClose(attachment.closed);
+        } catch (observerError) {
+          console.error(observerError);
+          if (attachment.child.exitCode === null && attachment.child.signalCode === null) attachment.child.kill('SIGKILL');
+          try { attachedResult = await boundedClose(attachment.closed); } catch { /* The namespace lease remains independently active. */ }
+        }
+        try { captureTerminal(); } catch (captureError) { console.error(captureError); }
+      }
     }
   }
+
 }
 const ok = !failed && (sweepOnly || attempted && normalShutdown && containerAbsent && tunnelSettled && !recoveryUsed);
 console.log(JSON.stringify({ schema: 'aviation/isolated-e2e-result@1', app_id: appId, test_run_id: runId,
-  image_id: imageId || null, container_id: containerId || null, qualificationPerformed: browserExit !== null, fixtureAttempted: attempted,
+  image_id: imageId || null, container_id: containerId || null, qualificationPerformed: browserPerformed, fixtureAttempted: attempted,
   browserExit, normalShutdown, containerAbsent, tunnelSettled, recoveryUsed, ok }));
 if (!ok) process.exitCode = 1;
