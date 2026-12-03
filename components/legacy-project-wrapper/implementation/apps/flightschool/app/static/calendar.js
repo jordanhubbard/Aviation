@@ -9,6 +9,9 @@ class WeekCalendar {
         this.selectedEnd = null;
         this.currentStart = this.getStartOfWeek(new Date());
         this.isDragging = false;
+        this.touchSelecting = false;
+        this.touchGesture = null;
+        this.ignoreMouseUntil = 0;
         // Booking block rendering support
         this.bookingBlocks = options.bookingBlocks || [];
         this.aircraftBlockColor = options.aircraftBlockColor || '#ffcccc';
@@ -41,16 +44,40 @@ class WeekCalendar {
         return (start1 < end2 && start2 < end1);
     }
 
+    notifySelection() {
+        if (this.onSelect && this.selectedStart && this.selectedEnd) {
+            this.onSelect(new Date(Math.min(this.selectedStart, this.selectedEnd)),
+                new Date(Math.max(this.selectedStart, this.selectedEnd)));
+        }
+    }
+
     render() {
+        const oldScroll = this.container.querySelector('.calendar-scroll');
+        const scrollLeft = oldScroll ? oldScroll.scrollLeft : 0;
+        const active = document.activeElement;
+        const focusedId = active && this.container.contains(active) ? active.id : null;
         this.container.innerHTML = '';
         const nav = document.createElement('div');
         nav.className = 'calendar-nav mb-2';
-        nav.innerHTML = `
-            <button class="btn btn-sm btn-outline-secondary me-2" id="cal-prev">&lt; Prev</button>
-            <span class="fw-bold">${this.formatDayHeader(this.currentStart)} - ${this.formatDayHeader(this.addDays(this.currentStart, 6))}</span>
-            <button class="btn btn-sm btn-outline-secondary ms-2" id="cal-next">Next &gt;</button>
-        `;
+        const prev = document.createElement('button');
+        prev.type = 'button'; prev.id = 'cal-prev';
+        prev.className = 'btn btn-sm btn-outline-secondary';
+        prev.textContent = '< Prev';
+        const range = document.createElement('span');
+        range.className = 'calendar-range fw-bold';
+        range.textContent = this.formatDayHeader(this.currentStart) + ' - ' +
+            this.formatDayHeader(this.addDays(this.currentStart, 6));
+        const next = document.createElement('button');
+        next.type = 'button'; next.id = 'cal-next';
+        next.className = 'btn btn-sm btn-outline-secondary';
+        next.textContent = 'Next >';
+        nav.appendChild(prev); nav.appendChild(range); nav.appendChild(next);
         this.container.appendChild(nav);
+        const help = document.createElement('p');
+        help.id = this.container.id + '-help';
+        help.className = 'calendar-help';
+        help.textContent = 'Scroll to see all seven days. Drag to select, or tap a start then an end. Outlined cells are selected.';
+        this.container.appendChild(help);
 
         const table = document.createElement('table');
         table.className = 'table table-bordered calendar-table';
@@ -59,6 +86,7 @@ class WeekCalendar {
         for (let i = 0; i < 7; i++) {
             const d = this.addDays(this.currentStart, i);
             const th = document.createElement('th');
+            th.scope = 'col';
             th.textContent = d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' });
             tr.appendChild(th);
         }
@@ -100,34 +128,64 @@ class WeekCalendar {
                         // Aircraft block
                         if (block.type === 'aircraft' && block.id && block.id == document.getElementById('aircraft_id').value && this.overlaps(slotTime, new Date(slotTime.getTime()+30*60000), blockStart, blockEnd)) {
                             td.style.backgroundColor = this.aircraftBlockColor;
+                            td.classList.add('calendar-booked');
+                            td.style.setProperty('--calendar-booking-color', this.aircraftBlockColor);
                         }
                         // Instructor block
                         if (block.type === 'instructor' && block.id && block.id == document.getElementById('instructor_id').value && this.overlaps(slotTime, new Date(slotTime.getTime()+30*60000), blockStart, blockEnd)) {
                             td.style.backgroundColor = this.instructorBlockColor;
+                            td.classList.add('calendar-booked');
+                            td.style.setProperty('--calendar-booking-color', this.instructorBlockColor);
                         }
                     });
                 }
-                // Mouse events for drag selection
-                td.onmousedown = (ev) => {
+                // Touch taps select endpoints; native panning remains available.
+                td.onpointerdown = ev => {
+                    if (ev.pointerType !== 'touch') return;
+                    this.ignoreMouseUntil = performance.now() + 750;
+                    this.touchGesture = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false };
+                };
+                td.onpointermove = ev => {
+                    const g = this.touchGesture;
+                    if (g && g.id === ev.pointerId &&
+                        Math.hypot(ev.clientX - g.x, ev.clientY - g.y) > 10) g.moved = true;
+                };
+                td.onpointercancel = () => {
+                    this.ignoreMouseUntil = performance.now() + 750;
+                    this.touchGesture = null;
+                };
+                td.onpointerup = ev => {
+                    if (ev.pointerType !== 'touch') return;
+                    this.ignoreMouseUntil = performance.now() + 750;
+                    const g = this.touchGesture;
+                    this.touchGesture = null;
+                    if (!g || g.id !== ev.pointerId || g.moved) return;
+                    ev.preventDefault();
+                    if (!this.touchSelecting) this.selectedStart = slotTime;
+                    this.selectedEnd = slotTime;
+                    this.touchSelecting = !this.touchSelecting;
+                    this.render();
+                    this.notifySelection();
+                };
+                // Ignore compatibility mouse events following a touch gesture.
+                td.onmousedown = ev => {
+                    if (ev.button !== 0 || performance.now() < this.ignoreMouseUntil) return;
+                    this.touchSelecting = false;
                     this.isDragging = true;
                     this.selectedStart = slotTime;
                     this.selectedEnd = slotTime;
                     this.render();
                 };
-                td.onmouseenter = (ev) => {
+                td.onmouseenter = () => {
                     if (this.isDragging && this.selectedStart) {
                         this.selectedEnd = slotTime;
                         this.render();
                     }
                 };
-                td.onmouseup = (ev) => {
+                td.onmouseup = () => {
                     if (this.isDragging) {
                         this.isDragging = false;
-                        if (this.onSelect && this.selectedStart && this.selectedEnd) {
-                            let start = new Date(Math.min(this.selectedStart, this.selectedEnd));
-                            let end = new Date(Math.max(this.selectedStart, this.selectedEnd));
-                            this.onSelect(start, end);
-                        }
+                        this.notifySelection();
                     }
                 };
                 row.appendChild(td);
@@ -135,12 +193,23 @@ class WeekCalendar {
             tbody.appendChild(row);
         }
         table.appendChild(tbody);
-        this.container.appendChild(table);
+        const scroll = document.createElement('div');
+        scroll.id = this.container.id + '-scroll';
+        scroll.className = 'calendar-scroll';
+        scroll.tabIndex = 0;
+        scroll.setAttribute('role', 'region');
+        scroll.setAttribute('aria-label', 'Weekly booking calendar');
+        scroll.setAttribute('aria-describedby', help.id);
+        scroll.appendChild(table);
+        this.container.appendChild(scroll);
+        scroll.scrollLeft = scrollLeft;
         document.getElementById('cal-prev').onclick = () => {
+            this.touchSelecting = false;
             this.currentStart = this.addDays(this.currentStart, -7);
             this.render();
         };
         document.getElementById('cal-next').onclick = () => {
+            this.touchSelecting = false;
             this.currentStart = this.addDays(this.currentStart, 7);
             this.render();
         };
@@ -151,6 +220,10 @@ class WeekCalendar {
                 this.render();
             }
         };
+        if (focusedId) {
+            const replacement = document.getElementById(focusedId);
+            if (replacement && this.container.contains(replacement)) replacement.focus({ preventScroll: true });
+        }
     }
 }
 

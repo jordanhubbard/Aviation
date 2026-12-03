@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep FlightSchool calendar labels readable in a contained seven-day scroller, preserve scroll/focus and drafts, and support touch endpoint selection alongside mouse dragging (#716).
+
 - Preserve FlightSchool booking resource identity, repaint selected resources and serialize inline booking data as HTML-safe JSON (#653).
 - Bind native and container explanation packaging to the shared dependency lockfile (#721).
 

@@ -20,3 +20,5 @@ The private broker process protocol is declared in [explanation-process-lifecycl
 Missions public dependency resolution and bounded CI phases are declared in [missions-dependency-setup](missions-dependency-setup.md). This private build contract adds no HTTP/MCP operation.
 
 Private runtime artifact custody is declared in [explanation-packaging](explanation-packaging.md).
+
+FlightSchool readable mobile calendar and interaction are declared in [flightschool-calendar-layout](flightschool-calendar-layout.md). This private UI contract adds no HTTP/MCP endpoint.

@@ -2842,15 +2842,15 @@
             },
             {
               "path": "app/static/calendar.css",
-              "sha256": "5e7363b546876424c5e0711dbb82349dc518e777e9b5777fc668e94c0037234a",
+              "sha256": "b8fde56c258930d5b006d06d131df1a5b2d35fd8da882db7d650dc39c4a2c7b1",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },
             {
               "path": "app/static/calendar.js",
-              "sha256": "3c8601e382d8d49c7d679e4ee1dfa4c17dac8d28681ff1cf1027a0caf03d5743",
+              "sha256": "4e0cdaeefadc9782dfc607e31177fda50dddc3746389aa4529a9c3657550aa38",
               "kind": "script",
-              "sourceBodies": 14,
+              "sourceBodies": 19,
               "inlineBodies": 0
             },
             {

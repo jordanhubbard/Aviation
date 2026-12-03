@@ -21,22 +21,38 @@ function render(input, aircraft = '41', instructor = '72', runTemplate = false) 
   const control = value => ({value, addEventListener(event, callback) {
     assert.equal(event, 'change'); assert(!listeners.has(this)); listeners.set(this, callback);
   }});
+  const elements = {};
+  let document, calendar, now = 0;
   const element = tag => {
-    const e = {tagName: tag, children: [], style: {}, dataset: {}, classList: {add() {}},
-      appendChild(child) { this.children.push(child); }};
+    const classes = new Set(), attributes = {};
+    const e = {tagName: tag, children: [], style: {setProperty(k, v) { this[k] = v; }}, dataset: {},
+      scrollLeft: 0, classList: {add(...names) { names.forEach(x => classes.add(x)); }, contains(x) { return classes.has(x); }},
+      appendChild(child) { this.children.push(child); child.parentElement = this; },
+      setAttribute(k, v) { attributes[k] = String(v); }, getAttribute(k) { return attributes[k] ?? null; },
+      contains(child) { return child === this || this.children.some(x => x.contains?.(child)); },
+      querySelector(selector) { assert.equal(selector, '.calendar-scroll'); return this.children.find(x => x.className === 'calendar-scroll') ?? null; },
+      focus() { document.activeElement = this; }};
+    let id;
+    Object.defineProperty(e, 'id', {get() { return id; }, set(value) { id = value; elements[value] = this; }});
     if (tag === 'td') cells.push(e);
     return e;
   };
-  const elements = {'calendar-widget': element('div'), aircraft_id: control(aircraft),
-    instructor_id: control(instructor), 'cal-prev': {}, 'cal-next': {},
-    start_time: element('input'), 'start-time-local': element('small')};
-  Object.defineProperty(elements['calendar-widget'], 'innerHTML', {set(value) { assert.equal(value, ''); cells.length = 0; }});
+  for (const id of ['calendar-widget', 'start_time', 'start-time-local', 'calendar-datetime-start',
+    'calendar-datetime-end', 'duration', 'duration-local', 'notes']) {
+    elements[id] = element(id === 'calendar-widget' ? 'div' : 'input');
+    elements[id].id = id; elements[id].value = '';
+  }
+  Object.assign(elements, {aircraft_id: control(aircraft), instructor_id: control(instructor),
+    'cal-prev': {}, 'cal-next': {}});
+  Object.defineProperty(elements['calendar-widget'], 'innerHTML', {set(value) {
+    assert.equal(value, ''); cells.length = 0; this.children.length = 0;
+  }});
   let ready;
-  const document = {createElement: element, getElementById(id) { assert(Object.hasOwn(elements, id)); return elements[id]; },
+  document = {activeElement: null, createElement: element, getElementById(id) { assert(Object.hasOwn(elements, id)); return elements[id]; },
     querySelector(selector) { assert.equal(selector, 'form'); return null; },
     addEventListener(event, callback) { assert.equal(event, 'DOMContentLoaded'); assert.equal(ready, undefined); ready = callback; }};
   const window = {};
-  const context = vm.createContext({document, window, Date: Clock});
+  const context = vm.createContext({document, window, Date: Clock, performance: {now: () => now}});
   vm.runInContext(code, context, {timeout: 1000});
   if (runTemplate) {
     // The complete inline fragment is concrete after one independently tested
@@ -47,17 +63,24 @@ function render(input, aircraft = '41', instructor = '72', runTemplate = false) 
     assert.equal(fragments[0][1].split(slot).length, 2);
     const inline = fragments[0][1].replace(slot, () => JSON.stringify(input).replace(/</g, '\\u003c'));
     assert(!/\{[{%]/.test(inline));
-    context.WeekCalendar = window.WeekCalendar;
+    context.__ObservedCalendar = class extends window.WeekCalendar {
+      constructor(...args) { super(...args); calendar = this; }
+    };
+    vm.runInContext('WeekCalendar = globalThis.__ObservedCalendar;', context, {timeout: 1000});
     vm.runInContext(inline, context, {timeout: 1000});
     assert.equal(typeof ready, 'function'); ready();
     assert.equal(context.injected, undefined);
-  } else new window.WeekCalendar('calendar-widget', () => assert.fail('selection was not requested'), {bookingBlocks: input});
+  } else calendar = new window.WeekCalendar('calendar-widget', () => assert.fail('selection was not requested'), {bookingBlocks: input});
   assert.equal(cells.length, 147);
   Object.defineProperty(cells, 'change', {value(id, value) {
     const input = elements[id]; assert(input); input.value = value;
     assert.equal(typeof listeners.get(input), 'function', 'actual template must own the selection listener');
     listeners.get(input)();
   }});
+  Object.defineProperties(cells, {
+    calendar: {value: calendar}, elements: {value: elements}, document: {value: document},
+    advanceClock: {value(ms) { now += ms; }},
+  });
   return cells;
 }
 const painted = cells => cells.filter(c => c.style.backgroundColor).map(c => [c.dataset.datetime, c.style.backgroundColor]);
@@ -87,4 +110,83 @@ test('instructor selection changes repaint without borrowing aircraft ids', () =
   assert.deepEqual(painted(cells), []);
   cells.change('instructor_id', '72'); assert.deepEqual(painted(cells), expected('#cce5ff'));
   cells.change('instructor_id', '41'); assert.deepEqual(painted(cells), []);
+});
+
+test('week navigation is non-submitting and owns a labelled focusable scroll region', () => {
+  const h = render(blocks, '41', '72', true), e = h.elements;
+  assert.equal(e['cal-prev'].type, 'button'); assert.equal(e['cal-next'].type, 'button');
+  const scroll = e['calendar-widget-scroll'];
+  assert(scroll); assert.equal(scroll.tabIndex, 0); assert.equal(scroll.getAttribute('role'), 'region');
+  assert.equal(scroll.getAttribute('aria-label'), 'Weekly booking calendar');
+  assert.equal(scroll.getAttribute('aria-describedby'), e['calendar-widget-help'].id);
+  assert.equal(scroll.children[0].tagName, 'table');
+});
+
+test('redraw and week navigation preserve scroll focus and the existing draft', () => {
+  const h = render(blocks, '41', '72', true), e = h.elements;
+  const draft = ['calendar-datetime-start', 'calendar-datetime-end', 'duration', 'start_time', 'notes'];
+  for (const id of draft) e[id].value = 'unchanged-' + id;
+  const before = draft.map(id => e[id].value);
+  assert(e['calendar-widget-scroll'], 'calendar owns a horizontal scroll region');
+  e['calendar-widget-scroll'].scrollLeft = 390; e['calendar-widget-scroll'].focus();
+  h.change('aircraft_id', '999');
+  assert.equal(e['calendar-widget-scroll'].scrollLeft, 390);
+  assert.equal(h.document.activeElement, e['calendar-widget-scroll']);
+  e['cal-next'].focus(); const start = +h.calendar.currentStart; e['cal-next'].onclick();
+  assert.equal(+h.calendar.currentStart - start, 7 * 86400000);
+  assert.equal(h.document.activeElement, e['cal-next']);
+  assert.equal(e['calendar-widget-scroll'].scrollLeft, 390);
+  assert.deepEqual(draft.map(id => e[id].value), before);
+  assert.equal(e.aircraft_id.value, '999'); assert.equal(e.instructor_id.value, '72');
+});
+
+const slot = (h, time) => h.find(c => c.dataset.datetime === '2026-11-28T' + time + ':00.000Z');
+const touch = (h, time, action, x = 10, y = 10) => {
+  const cell = slot(h, time); assert(cell);
+  assert.equal(typeof cell['onpointer' + action], 'function');
+  cell['onpointer' + action]({pointerType: 'touch', pointerId: 7, clientX: x, clientY: y, preventDefault() {}});
+};
+test('Saturday touch endpoints preserve inclusive duration and horizontal scroll', () => {
+  const h = render(blocks, '41', '0', true), e = h.elements;
+  assert(e['calendar-widget-scroll'], 'calendar owns a horizontal scroll region');
+  e['calendar-widget-scroll'].scrollLeft = 390;
+  touch(h, '10:00', 'down'); touch(h, '10:00', 'up');
+  assert.equal(e.duration.value, 30);
+  touch(h, '11:00', 'down'); touch(h, '11:00', 'up');
+  assert.equal(e.duration.value, 90);
+  assert.equal(e['calendar-datetime-start'].value, '2026-11-28T10:00:00.000Z');
+  assert.equal(e['calendar-datetime-end'].value, '2026-11-28T11:00:00.000Z');
+  assert.equal(e['calendar-widget-scroll'].scrollLeft, 390);
+  const draft = e.start_time.value;
+  // Compatibility mouse events after touch must not replace the selected range.
+  slot(h, '12:00').onmousedown({button: 0}); slot(h, '12:00').onmouseup();
+  assert.equal(e.start_time.value, draft); assert.equal(e.duration.value, 90);
+});
+test('touch pan and cancellation leave draft and selection unchanged', () => {
+  const h = render(blocks, '41', '0', true), e = h.elements;
+  touch(h, '10:00', 'down'); touch(h, '10:00', 'move', 45); touch(h, '10:00', 'up', 45);
+  assert.equal(e.start_time.value, ''); assert.equal(h.calendar.selectedStart, null);
+  touch(h, '10:00', 'down'); touch(h, '10:00', 'cancel'); touch(h, '10:00', 'up');
+  assert.equal(e.start_time.value, ''); assert.equal(h.calendar.selectedStart, null);
+});
+test('desktop mouse drag remains available after the touch compatibility window', () => {
+  const h = render(blocks, '41', '0', true), e = h.elements;
+  touch(h, '10:00', 'down'); touch(h, '10:00', 'up');
+  h.advanceClock(1000);
+  slot(h, '12:00').onmousedown({button: 0});
+  slot(h, '13:00').onmouseenter();
+  slot(h, '13:00').onmouseup();
+  assert.equal(e.start_time.value, '2026-11-28T12:00');
+  assert.equal(e.duration.value, 90);
+  assert.equal(h.calendar.isDragging, false);
+});
+test('selected occupied slots retain their resource color and occupied cue', () => {
+  const h = render(blocks, '41', '72', true);
+  const first = () => h.find(c => c.dataset.datetime === '2026-11-23T10:00:00.000Z');
+  assert.equal(first().classList.contains('calendar-booked'), true);
+  first().onmousedown({button: 0}); first().onmouseup();
+  assert.equal(first().classList.contains('bg-primary'), true);
+  assert.equal(first().classList.contains('calendar-booked'), true);
+  assert.equal(first().style.backgroundColor, '#cce5ff');
+  assert.equal(first().style['--calendar-booking-color'], '#cce5ff');
 });

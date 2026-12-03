@@ -47,6 +47,7 @@ specification_roots:
   - specs/explanation-process-lifecycle.md
   - specs/missions-dependency-setup.md
   - specs/explanation-packaging.md
+  - specs/flightschool-calendar-layout.md
 ---
 # Legacy Project Pipeline Wrapper
 
