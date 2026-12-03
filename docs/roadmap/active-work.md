@@ -20,6 +20,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#726 — Normal isolated qualification shutdown](https://github.com/jordanhubbard/Aviation/issues/726): `components/legacy-project-wrapper/specs/isolated-e2e-outcome.md`. Require actual namespace/broker outcomes before normal success; preserve forced-removal and zero-on-expiry refusals.
+
 - [#721 — Locked production packaging](https://github.com/jordanhubbard/Aviation/issues/721): current-main Analyzer packaging re-resolves dependencies through hoisted legacy deploy. Qualify shared-lockfile production deployment and external dependency identity preservation across native/image consumers; lifecycle, review, CI and delivery remain pending.
 
 - [#719 — Missions dependency setup](https://github.com/jordanhubbard/Aviation/issues/719): `components/legacy-project-wrapper/specs/missions-dependency-setup.md`. Qualify explicit strict Central, public-only cache reuse and bounded setup/offline/test phases; retain upstream refusals and real backend results.

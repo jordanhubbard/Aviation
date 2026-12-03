@@ -10,3 +10,5 @@ export { providerConfigurationReader } from './configuration.js';
 export type { ExplanationEnvironment } from './configuration.js';
 export { createExplanationRuntime } from './runtime.js';
 export type { ExplanationRuntime, ExplanationRuntimeOptions } from './runtime.js';
+export { manageApplicationLifecycle } from './application.js';
+export type { ApplicationLifecycleOutcome } from './application.js';

@@ -121,3 +121,16 @@ pnpm --filter @aviation/ai-explainer run test
 Tests run authored conformance vectors and real local HTTP queued/callback fixtures,
 including early callbacks, follow-up history, credential isolation, bounded memory,
 timeouts, malformed JSON, replay and owned-state cleanup.
+
+### Private Node application lifecycle
+
+The existing Node root export provides `manageApplicationLifecycle(appId, close)`
+and its typed `ApplicationLifecycleOutcome`. It installs current-process TERM/INT
+ownership and awaits the supplied asynchronous resource closer using the same
+childless supervisor and 1000 ms budget as the broker. It emits bounded local
+`aviation/application-ready@1` / `aviation/application-exit@1` JSON records with
+actual PID, observed resource closure and raw deadline/failure status, then sets
+`process.exitCode`. It adds no HTTP/MCP/browser operation or provider traffic.
+The closer must retain and await every owned listener, service and runtime handle.
+These diagnostics are separate from HTTP readiness and never authorize deletion.
+The outer namespace must independently observe actual process termination.

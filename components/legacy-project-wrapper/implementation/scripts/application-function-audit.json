@@ -92,9 +92,9 @@
             },
             {
               "path": "backend/src/e2e/manager.ts",
-              "sha256": "e007869fa2e7d8b6561103ddc7ecca2cd7d37cb7d1ceb57e23c28cf273485827",
+              "sha256": "a26d5de1a24eef9fd29d10f06f9d52902a4d83832fb6f1bd56c192c97c55f6b1",
               "kind": "script",
-              "sourceBodies": 10,
+              "sourceBodies": 12,
               "inlineBodies": 0
             },
             {
@@ -133,9 +133,9 @@
             },
             {
               "path": "backend/src/index.ts",
-              "sha256": "fe88c48df29231c6e243ce6f14285b9ae678de47993b07bdbc4641eaa7751690",
+              "sha256": "07e8aa37cf75b52cb7e81c3370b4fc5161c548fbbc989b8c9f2c4a50c3d31f91",
               "kind": "script",
-              "sourceBodies": 7,
+              "sourceBodies": 10,
               "inlineBodies": 0
             },
             {
@@ -264,9 +264,9 @@
             },
             {
               "path": "backend/src/scheduler.ts",
-              "sha256": "ab1112259d1beea25f21e521fbd495015ebbcff3f895e25d600ee93a8e0b8993",
+              "sha256": "ad45a635ed400c0e7c97e366c5b63e5f53746712fbc6edecc7e33c30eca925b2",
               "kind": "script",
-              "sourceBodies": 3,
+              "sourceBodies": 5,
               "inlineBodies": 0
             },
             {
@@ -465,9 +465,9 @@
             },
             {
               "path": "src/index.ts",
-              "sha256": "3cbc182018917f2941e9d606c0a00d4c4fe1a8edfa750c1aff014ca2c95addcf",
+              "sha256": "4b8b3f6a91be7f5c406d39cefa7f878c59ed2a3b09c4dac9116e04eeea6c7bf6",
               "kind": "script",
-              "sourceBodies": 11,
+              "sourceBodies": 14,
               "inlineBodies": 1
             },
             {
@@ -2658,9 +2658,9 @@
             },
             {
               "path": "src/index.ts",
-              "sha256": "b1be29afc7ea46b4844a0845d242ee3dc31fd2108dac95f270868cb98c829c0a",
+              "sha256": "e14f3abf10b311a7e7acf531dc0cfe8e1af0157cce7ea5e8d7e33908cf5bbda9",
               "kind": "script",
-              "sourceBodies": 22,
+              "sourceBodies": 20,
               "inlineBodies": 22
             },
             {
@@ -2700,9 +2700,9 @@
             },
             {
               "path": "src/websocket-server.ts",
-              "sha256": "b6fd925e87eaeeb56909127c7bf186fde8c610b79a6ff255f7a82db5053ab08c",
+              "sha256": "5f3831d5531e2d9f4242f9ecd945c00a039832bd379c9651eb05cc2ad0056ba1",
               "kind": "script",
-              "sourceBodies": 7,
+              "sourceBodies": 10,
               "inlineBodies": 0
             }
           ]
@@ -5717,9 +5717,9 @@
             },
             {
               "path": "server.mjs",
-              "sha256": "801f4eaa6eeb005829206925a58648f387cc02d5b0498db773fde43fd9ea1e0e",
+              "sha256": "c29fdbfb37f83b9f639bd3c27ea4c44983143fb76338b61807cd986ea25f645e",
               "kind": "script",
-              "sourceBodies": 14,
+              "sourceBodies": 16,
               "inlineBodies": 0
             },
             {
@@ -5829,9 +5829,9 @@
             },
             {
               "path": "src/index.ts",
-              "sha256": "52e3d42e9bf947143ca9864e7c0b5e82f62902a7905b3005ee5be38d1a9f95d2",
+              "sha256": "d1a4973968c1d485dc5f5565f149dbd801686346435b2ad6c80726cc14cf7d8f",
               "kind": "script",
-              "sourceBodies": 10,
+              "sourceBodies": 8,
               "inlineBodies": 38
             },
             {

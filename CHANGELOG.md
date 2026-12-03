@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve namespace expiry as failure and require observed normal broker/application shutdown before isolated E2E success (#726).
+
 - Bind native and container explanation packaging to the shared dependency lockfile (#721); qualification pending.
 
 - Resolve Missions dependencies from strict official Central, reuse public Maven artifacts and separate bounded resolution, offline reuse and backend test phases (#719).

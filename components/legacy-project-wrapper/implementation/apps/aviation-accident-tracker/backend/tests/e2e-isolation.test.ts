@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -110,5 +110,31 @@ describe('GitHub issue reporting routes', () => {
       expect(response.status).toBe(307);
       expect(response.headers.location).toBe(`/api/issues/${route}`);
     }
+  });
+});
+
+describe('private fixture repository lifecycle', () => {
+  it('closes actual owned SQLite handles without deleting fixture data and refuses new acquisition', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'aviation-close-'));
+    resources.push(() => rm(directory, { recursive: true, force: true }));
+    const manager = new AccidentE2EManager(secret, directory);
+    const run = createE2ERunId();
+    const repository = await manager.repository(run);
+    const observed = vi.spyOn(repository, 'close');
+    await manager.close();
+    expect(observed).toHaveBeenCalledTimes(1);
+    await expect(manager.repository(run)).rejects.toThrow('owner closed');
+    // A fresh independent owner can still read the retained file.
+    const reopened = new EventRepository(join(directory, `${run}.db`));
+    await reopened.initialize(); await reopened.close();
+  });
+  it('preserves an owned SQLite close rejection', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'aviation-close-refusal-'));
+    resources.push(() => rm(directory, { recursive: true, force: true }));
+    const manager = new AccidentE2EManager(secret, directory);
+    const repository = await manager.repository(createE2ERunId());
+    vi.spyOn(repository, 'close').mockRejectedValueOnce(Error('controlled close failure'));
+    await expect(manager.close()).rejects.toThrow('controlled close failure');
+    await manager.close();
   });
 });

@@ -1,6 +1,6 @@
 {
   "$schema": "aviation/repository-harness-inventory@1",
-  "revision": 2,
+  "revision": 3,
   "authority": "retained-repository-inventory",
   "boundary": "Deployment, monitoring, CI, release, performance, accessibility, integration-test, and operator tooling are repository harness or deployment policy. They are not common Aviation SDK behavior and do not claim Component authority.",
   "roots": [
@@ -81,6 +81,14 @@
     },
     {
       "path": "deploy/isolated-native-e2e.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/isolated-outcome.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/isolated-outcome.test.mjs",
       "classification": "deployment-test-harness"
     },
     {

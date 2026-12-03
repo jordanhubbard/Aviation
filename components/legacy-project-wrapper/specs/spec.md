@@ -19,3 +19,5 @@ The private broker process protocol is declared in [explanation-process-lifecycl
 Missions public dependency resolution and bounded CI phases are declared in [missions-dependency-setup](missions-dependency-setup.md). This private build contract adds no HTTP/MCP operation.
 
 Private runtime artifact custody is declared in [explanation-packaging](explanation-packaging.md).
+
+Observed namespace/broker/application shutdown before isolated qualification success is declared in [isolated-e2e-outcome](isolated-e2e-outcome.md). This private process/qualification boundary adds no HTTP/MCP operation.

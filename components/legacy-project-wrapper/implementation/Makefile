@@ -200,6 +200,7 @@ test-node:
 	$(MAKE) test-function-audit
 	$(MAKE) test-node-syntax
 	$(PNPM) --filter @aviation/shared-sdk run build
+	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build
 	$(PNPM) --filter @aviation/keystore run build
 	$(PNPM) --filter @aviation/ai-explainer run build
