@@ -518,3 +518,12 @@ private disposable mission and administrator files, with cleanup on success or
 failure; no deployment storage variables or `/app` write access are required.
 Separate test processes may run concurrently. Test namespaces use global
 redefinitions and must run serially within each JVM.
+
+### Bounded isolated CI backend tests
+
+CI resolves the public dependency closure from strict official Central and retained Clojars, then enables LEIN_OFFLINE before project loading. Its private runner is shared with worker qualification:
+
+    cd backend
+    python3 ../../../deploy/run_missions_backend_tests.py --repository "$HOME/.m2/repository" --deadline-seconds 590 -- lein -o test
+
+Use a repository already prepared by dependency resolution. The runner supplies a test-only unavailable DATABASE_URL keystore lookup, synthetic startup storage and owned Java temporary paths; existing per-test fixtures remain in charge of their state. It does not activate E2E mode or change production guards. The ten-minute CI test phase includes cleanup headroom. Cache status, offline reuse and actual test results remain separate evidence.

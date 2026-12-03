@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /** Managed application entrypoint: one shared broker beside any backend worker pool. */
-import { spawn, type ChildProcess } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { createExplanationRuntime } from './runtime.js';
 import { startExplanationServer } from './server.js';
+import { superviseApplication } from './supervise.js';
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
@@ -15,57 +15,16 @@ async function main(): Promise<void> {
   const runtime = createExplanationRuntime(appId);
   const broker = await startExplanationServer(runtime.client, { host: values.host,
     port: Number(values.port), staticRoot: values['static-root'], middleware: runtime.middleware });
-  let child: ChildProcess | undefined;
-  let stopping = false;
-  let finished = false;
-  let escalation: ReturnType<typeof setTimeout> | undefined;
-  const grouped = process.platform !== 'win32';
-  const signalChild = (signal: NodeJS.Signals) => {
-    if (!child?.pid) return;
-    try { if (grouped) process.kill(-child.pid, signal); else child.kill(signal); }
-    catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error; }
-  };
-  const groupAlive = () => {
-    if (!grouped || !child?.pid) return false;
-    try { process.kill(-child.pid, 0); return true; }
-    catch (error) { if ((error as NodeJS.ErrnoException).code === 'ESRCH') return false; throw error; }
-  };
-  const removeSignals = () => {
-    process.removeListener('SIGTERM', stop);
-    process.removeListener('SIGINT', stop);
-  };
-  const finish = async (code: number) => {
-    if (finished) return;
-    finished = true;
-    runtime.close(); await broker.close();
-    if (groupAlive()) {
-      signalChild('SIGTERM');
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      if (groupAlive()) signalChild('SIGKILL');
-    }
-    if (escalation) clearTimeout(escalation);
-    removeSignals(); process.exitCode = stopping ? 0 : code;
-  };
-  function stop() {
-    if (stopping) return;
-    stopping = true;
-    runtime.close();
-    void broker.close();
-    if (child?.pid) {
-      signalChild('SIGTERM');
-      escalation = setTimeout(() => signalChild('SIGKILL'), 1000);
-    } else void finish(0);
-  }
-  process.on('SIGTERM', stop); process.on('SIGINT', stop);
-  if (positionals.length) {
-    child = spawn(positionals[0], positionals.slice(1), {
-      stdio: 'inherit', detached: grouped, windowsHide: true,
-      env: { ...process.env, AVIATION_APP_ID: appId, AVIATION_EXPLAIN_BROKER_URL: broker.url },
-    });
-    child.once('error', () => { console.error('The application process could not start.'); void finish(1); });
-    child.once('exit', (code, signal) => { void finish(code ?? (signal ? 1 : 0)); });
-  }
+  const supervision = superviseApplication(positionals, {
+    environment: { ...process.env, AVIATION_APP_ID: appId, AVIATION_EXPLAIN_BROKER_URL: broker.url },
+    close: async () => { runtime.close(); await broker.close(); },
+    childStarted: pid => console.log(JSON.stringify({ schema: 'aviation/explanation-child-started@1', app_id: appId, pid })),
+    childExit: child => console.log(JSON.stringify({ schema: 'aviation/explanation-child-exit@1', app_id: appId, ...child })),
+  });
   console.log(JSON.stringify({ schema: 'aviation/explanation-broker-ready@1', app_id: appId, url: broker.url }));
+  const outcome = await supervision;
+  console.log(JSON.stringify({ schema: 'aviation/explanation-broker-exit@1', app_id: appId, ...outcome }));
+  process.exitCode = outcome.exitCode;
 }
 
 if (require.main === module) {

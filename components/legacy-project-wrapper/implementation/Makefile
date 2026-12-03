@@ -164,9 +164,13 @@ clean-clojure:
 # TEST TARGETS
 #
 
-test: test-node test-go test-sdk-python test-sdk-clojure test-configuration-python test-flight-dynamics test-avionics test-g1000-python test-flight-track-analyzer
+test: test-missions-bootstrap test-node test-go test-sdk-python test-sdk-clojure test-configuration-python test-flight-dynamics test-avionics test-g1000-python test-flight-track-analyzer
 	@echo ""
 	@echo "✅ Core application tests complete!"
+
+.PHONY: test-missions-bootstrap
+test-missions-bootstrap:
+	python3 -I -B -m unittest discover -s deploy -p test_missions_backend_runner.py
 
 test-flight-track-analyzer:
 	$(MAKE) -C apps/flight-track-analyzer test

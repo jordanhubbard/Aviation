@@ -63,14 +63,33 @@ jobs:
   test-missions-app:
     name: Test Aviation Missions App
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Java for Clojure
-        uses: actions/setup-java@v6
+      - uses: actions/setup-java@v6
+        id: public_maven
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
+          cache: maven
+          cache-jdk: false
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-dependency-path: |
+            components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend/project.clj
+            .github/workflows/ci.yml
+          cache-path: |
+            ~/.m2/repository
+            !~/.m2/repository/**/*.lastUpdated
+      - name: Report public Maven dependency cache
+        env:
+          MISSIONS_MAVEN_CACHE_HIT: ${{ steps.public_maven.outputs.cache-hit }}
+          MISSIONS_MAVEN_CACHE_KEY: ${{ steps.public_maven.outputs.cache-primary-key }}
+        run: |
+          python3 - <<'PYCODE'
+          import json,os
+          print(json.dumps({'scope':'public-maven-dependencies','cacheHit':os.environ['MISSIONS_MAVEN_CACHE_HIT'],'cacheKey':os.environ['MISSIONS_MAVEN_CACHE_KEY']}))
+          PYCODE
 
       - name: Install verified Leiningen 2.13.1
         env:
@@ -87,11 +106,26 @@ jobs:
           with open(os.environ['GITHUB_PATH'],'a') as f:f.write(str(root/'bin')+'\n')
           PYCODE
 
-      - name: Run backend tests
-        working-directory: apps/aviation-missions-app/backend
-        run: |
-          lein deps
-          lein test
+      - name: Verify isolated Missions test bootstrap
+        timeout-minutes: 1
+        run: python3 -I -B -m unittest discover -s deploy -p test_missions_backend_runner.py
+
+      - name: Resolve public Missions dependencies
+        working-directory: components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend
+        timeout-minutes: 10
+        run: lein deps </dev/null
+      - name: Verify Missions dependency reuse offline
+        working-directory: components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend
+        timeout-minutes: 1
+        env:
+          LEIN_OFFLINE: 'true'
+        run: lein -o deps </dev/null
+      - name: Run backend tests offline
+        working-directory: components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend
+        timeout-minutes: 10
+        env:
+          LEIN_OFFLINE: 'true'
+        run: python3 ../../../deploy/run_missions_backend_tests.py --repository "$HOME/.m2/repository" --deadline-seconds 590 -- lein -o test
 
   # Test flight-planner
   test-flight-planner:

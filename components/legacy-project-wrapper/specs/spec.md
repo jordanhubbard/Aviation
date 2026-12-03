@@ -15,3 +15,8 @@ Static source admission is declared in [application-function-audit](application-
 Accident Tracker browser read ownership and presentation handover are declared in [accident-request-lifecycle](accident-request-lifecycle.md). This private UI contract adds no HTTP/MCP endpoint.
 
 FlightSchool booking-block identity and inline JSON are declared in [flightschool-booking-data](flightschool-booking-data.md). This private route/template/calendar contract adds no HTTP/MCP endpoint.
+The private broker process protocol is declared in [explanation-process-lifecycle](explanation-process-lifecycle.md); it adds no HTTP/MCP operation.
+
+Missions public dependency resolution and bounded CI phases are declared in [missions-dependency-setup](missions-dependency-setup.md). This private build contract adds no HTTP/MCP operation.
+
+Private runtime artifact custody is declared in [explanation-packaging](explanation-packaging.md).

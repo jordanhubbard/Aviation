@@ -3,6 +3,12 @@
 ## Unreleased
 
 - Preserve FlightSchool booking resource identity, repaint selected resources and serialize inline booking data as HTML-safe JSON (#653).
+- Bind native and container explanation packaging to the shared dependency lockfile (#721).
+
+- Resolve Missions dependencies from strict official Central, reuse public Maven artifacts and separate bounded resolution, offline reuse and backend test phases (#719).
+
+- Preserve shared explanation-broker child exit and escalation outcomes without treating requested stop as success (#717).
+
 - Start Analyzer delayed-read browser qualification from a distinct settled view, preserving duplicate-route drafts and the existing race assertions (#651).
 
 - Reconcile Analyzer fragment history and per-flight target-altitude ownership while preserving duplicate-route edits and fencing late bootstrap/fleet responses (#651).

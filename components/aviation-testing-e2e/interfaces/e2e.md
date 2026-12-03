@@ -77,3 +77,10 @@ residual-row verification, deployment, and scheduling are outside this interface
 
 Lease classification is pure ownership policy. Resource discovery, Docker labels,
 process deadlines, cleanup timing and scheduling remain adapter behavior.
+
+## SDK adapter cross-reference
+
+The private local-process foreground helper and its typed stderr diagnostic are
+registered in the [retained process contract](../../legacy-project-wrapper/specs/explanation-process-lifecycle.md#private-sdk-host-foreground-command-adapter).
+Its clocks, process lifecycle and cleanup remain SDK adapter policy outside this
+portable identity/lease oracle; no portable operation or HTTP/MCP endpoint is added.

@@ -44,6 +44,9 @@ specification_roots:
   - specs/template-source-audit.md
   - specs/accident-request-lifecycle.md
   - specs/flightschool-booking-data.md
+  - specs/explanation-process-lifecycle.md
+  - specs/missions-dependency-setup.md
+  - specs/explanation-packaging.md
 ---
 # Legacy Project Pipeline Wrapper
 
