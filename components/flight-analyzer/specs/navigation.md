@@ -76,6 +76,12 @@ platform/hosted CI and authorized exact-revision delivery evidence before closur
 - **AND** actual-browser and full native/platform acceptance remain separately required
 - **AND** original #625/#636 browser-custody holds and #442 acceptance remain intact
 
+Delayed-read browser cases SHALL begin from a different settled view before
+installing the response gate and selecting the target view. A duplicate route
+notification deliberately preserves its editable view and SHALL NOT be used as
+a refresh precondition. Keep the missing-read deadline and both late-success
+and late-error publication assertions intact.
+
 ### Requirement: Own the actual private browser fixture through cleanup
 
 Use the managed Node/Python entrypoint with an allowlisted environment, explicit

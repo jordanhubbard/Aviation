@@ -682,6 +682,9 @@ if (appId === 'flightschool') {
             // Reproduce navigation while the previous view's final read is pending.
             // Success uses the real backend response; the tagged 503 exercises its error path.
             for (const outcome of ['success', 'error']) {
+              // Duplicate route selections preserve drafts; start from another settled view.
+              await page.locator('#nav button[data-view="flights"]').click();
+              await page.getByRole('heading', { name: 'Flights (2)', exact: true }).waitFor();
               let heldRoute;
               let releaseObserved;
               let timer;
