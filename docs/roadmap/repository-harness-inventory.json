@@ -1,6 +1,6 @@
 {
   "$schema": "aviation/repository-harness-inventory@1",
-  "revision": 2,
+  "revision": 3,
   "authority": "retained-repository-inventory",
   "boundary": "Deployment, monitoring, CI, release, performance, accessibility, integration-test, and operator tooling are repository harness or deployment policy. They are not common Aviation SDK behavior and do not claim Component authority.",
   "roots": [
@@ -64,6 +64,10 @@
       "classification": "immutable-test-fixture"
     },
     {
+      "path": "deploy/export_missions_maven.py",
+      "classification": "deployment-operator-tool"
+    },
+    {
       "path": "deploy/gateway-qualification.mjs",
       "classification": "deployment-test-harness"
     },
@@ -102,6 +106,10 @@
     {
       "path": "deploy/test_missions_build_tools.py",
       "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/test_missions_maven_export.py",
+      "classification": "repository-test-harness"
     },
     {
       "path": "deploy/verify_ga_mcp.py",

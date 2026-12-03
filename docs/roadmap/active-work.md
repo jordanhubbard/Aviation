@@ -20,6 +20,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#719 — Missions image Maven reuse](https://github.com/jordanhubbard/Aviation/issues/719): hosted backend cache reuse does not reach Docker. Qualify a bounded public-only context export, actual image offline reuse/AOT and the existing runtime/lifecycle/CI/delivery gates. Source remains separate from locked Node packaging #721/#722.
+
 - [#721 — Locked production packaging](https://github.com/jordanhubbard/Aviation/issues/721): current-main Analyzer packaging re-resolves dependencies through hoisted legacy deploy. Qualify shared-lockfile production deployment and external dependency identity preservation across native/image consumers; lifecycle, review, CI and delivery remain pending.
 
 - [#719 — Missions dependency setup](https://github.com/jordanhubbard/Aviation/issues/719): `components/legacy-project-wrapper/specs/missions-dependency-setup.md`. Qualify explicit strict Central, public-only cache reuse and bounded setup/offline/test phases; retain upstream refusals and real backend results.

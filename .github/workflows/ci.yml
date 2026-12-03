@@ -78,6 +78,8 @@ jobs:
           cache-dependency-path: |
             components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend/project.clj
             .github/workflows/ci.yml
+            .github/workflows/deploy.yml
+            components/legacy-project-wrapper/implementation/deploy/export_missions_maven.py
           cache-path: |
             ~/.m2/repository
             !~/.m2/repository/**/*.lastUpdated
