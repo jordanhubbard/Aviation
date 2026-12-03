@@ -129,3 +129,15 @@ without resetting its deadline or exposing process arguments or secrets.
 - **WHEN** its owned process group survives the existing 1000ms stop deadline
 - **THEN** the adapter requests bounded escalation and reports a failed outcome
 - **AND** exit0 is not reported merely because stop was requested
+
+### Requirement: Package the admitted dependency closure
+
+Native and container runtime adapters SHALL retain production dependency version
+and integrity custody from the shared source lockfile through the relocated
+artifact, as declared in the private packaging interface and acceptance.
+
+#### Scenario: A locked runtime is relocated
+
+- **WHEN** an application artifact is staged and relocated from an admitted source tree
+- **THEN** its external production versions and integrity records match the source lock
+- **AND** its built workspace exports load without the source workspace or credentials

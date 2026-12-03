@@ -119,3 +119,13 @@ separately. A service manager may signal broker and backend together, so observe
 request/exit ordering, rather than successful broker forwarding alone, determines
 eligibility. This is an observed convention, not proof of signal causality.
 The broker-only mode can finish normally after explicit stop and completed closure.
+
+### Private packaged runtime dependency custody
+
+Native and container application adapters SHALL package the common explanation
+runtime from the admitted shared workspace lockfile. Production dependency versions
+and integrity identities SHALL remain bound to that closure, including transitive
+dependencies and workspace packages. Packaging SHALL derive a frozen deployment
+lockfile; successful frozen source installation followed by unlocked resolution is
+insufficient. Built workspace exports SHALL be present in the relocated artifact.
+No runtime credential or provider access is needed to qualify this private boundary.

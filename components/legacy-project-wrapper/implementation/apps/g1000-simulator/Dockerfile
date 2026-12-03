@@ -19,7 +19,7 @@ RUN pnpm --filter g1000-simulator-frontend... run build
 RUN pnpm --filter @aviation/shared-sdk run build \
     && pnpm --filter @aviation/keystore run build \
     && pnpm --filter @aviation/ai-explainer run build \
-    && pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --legacy --prod /runtime/explanation
+    && pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --prod /runtime/explanation
 
 
 FROM python:3.11-slim AS runtime

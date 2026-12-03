@@ -34,3 +34,9 @@ native Component acceptance evidence.
    Assert fixed lifecycle records, exact observed code/signal or explicit unknown
    state, one non-resetting 1000ms deadline, truthful escalation/cleanup failure
    and closure of the owned listener. Use no normal credentials or live provider.
+
+8. Execute the actual native packager against isolated public tracked inputs and
+   verify the relocated runtime loads, its external production package identities
+   match the source lockfile, workspace exports exist and no symlink escapes.
+   Preserve failure/termination cleanup controls. Qualify affected image packaging
+   separately; a native artifact alone does not prove image or deployed acceptance.

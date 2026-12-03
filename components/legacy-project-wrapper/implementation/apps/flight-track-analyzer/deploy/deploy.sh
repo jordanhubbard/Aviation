@@ -13,7 +13,7 @@ SDK=components/legacy-project-wrapper/implementation/packages/shared-sdk/python
 DYNAMICS=components/legacy-project-wrapper/implementation/packages/flight-dynamics
 IMPLEMENTATION=components/legacy-project-wrapper/implementation
 cd "$REPO"
-[ -z "$(git status --porcelain --untracked-files=all -- "$APP/app" "$APP/deploy" "$IMPLEMENTATION/packages" "$IMPLEMENTATION/pnpm-lock.yaml" "$IMPLEMENTATION/package.json" "$IMPLEMENTATION/deploy/apps.json")" ] || {
+[ -z "$(git status --porcelain --untracked-files=all -- "$APP/app" "$APP/deploy" "$IMPLEMENTATION/packages" "$IMPLEMENTATION/pnpm-lock.yaml" "$IMPLEMENTATION/package.json" "$IMPLEMENTATION/pnpm-workspace.yaml" "$IMPLEMENTATION/.npmrc" "$IMPLEMENTATION/**/package.json" "$IMPLEMENTATION/patches" "$IMPLEMENTATION/deploy/apps.json")" ] || {
   echo "uncommitted changes in flight-track-analyzer or airport data: commit first" >&2; exit 1;
 }
 # Build the same closed, pure-JavaScript SDK closure used by container applications.
@@ -34,7 +34,7 @@ fi
   cd -P "$SDK_ROOT"
   run_pnpm install --frozen-lockfile --filter @aviation/ai-explainer...
   run_pnpm --filter @aviation/ai-explainer... run build
-  run_pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --legacy --prod "$SDK_TARGET"
+  run_pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --prod "$SDK_TARGET"
 )
 python3 - "$SDK_STAGE/runtime" "$REVISION" "$IMPLEMENTATION/deploy/apps.json" <<'PY'
 from pathlib import Path
