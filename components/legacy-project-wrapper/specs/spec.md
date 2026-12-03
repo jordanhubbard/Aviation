@@ -9,3 +9,5 @@ This collection keeps named retained-runtime and qualification contracts beneath
 the wrapper while preserving the wrapper's existing baseline requirements.
 
 Registration missing-position semantics are declared in [tracking-no-data](tracking-no-data.md).
+
+Static source admission is declared in [application-function-audit](application-function-audit.md), [multi-root-audit](multi-root-audit.md), [clojure-function-audit](clojure-function-audit.md), [paged-function-audit](paged-function-audit.md), [template-source-audit](template-source-audit.md). These private inspection protocols add no HTTP or MCP operation; generated, semantic and runtime acceptance stay separate.

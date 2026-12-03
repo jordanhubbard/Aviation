@@ -326,6 +326,40 @@ jobs:
           python3 -I -S apps/aviation-chat/tests/context-reader.check.py &&
           node apps/aviation-chat/tests/context-image.mjs'
 
+  # Static readers never import or execute application source.
+  test-application-source-audit:
+    name: Static application source audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v6
+      - name: Install frozen static reader dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter aviation-monorepo
+      - name: Select exact Python grammar parser
+        id: audit-python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15.2'
+          update-environment: false
+      - name: Select Java for isolated Clojure reader
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Prepare bounded checksum-bound parser artifacts
+        run: |
+          python3 scripts/prepare_application_clojure_reader.py --directory "$RUNNER_TEMP/aviation-clojure-reader"
+          python3 scripts/prepare_application_template_reader.py --directory "$RUNNER_TEMP/aviation-template-reader"
+      - name: Qualify reader fixtures and current application packet
+        env:
+          AVIATION_AUDIT_PYTHON: ${{ steps.audit-python.outputs.python-path }}
+          AVIATION_AUDIT_CLOJURE_HOME: ${{ runner.temp }}/aviation-clojure-reader
+          AVIATION_AUDIT_TEMPLATE_HOME: ${{ runner.temp }}/aviation-template-reader
+        run: AVIATION_AUDIT_JAVA="$JAVA_HOME/bin/java" make test-function-audit
+
   # Lint and format check
   lint:
     name: Lint & Format

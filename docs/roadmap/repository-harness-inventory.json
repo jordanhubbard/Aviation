@@ -116,12 +116,48 @@
       "classification": "observability-policy"
     },
     {
+      "path": "scripts/application-function-audit.json",
+      "classification": "architecture-contract-validator"
+    },
+    {
+      "path": "scripts/application_clojure_reader.clj",
+      "classification": "architecture-contract-validator"
+    },
+    {
+      "path": "scripts/application_clojure_reader.lock.json",
+      "classification": "architecture-contract-validator"
+    },
+    {
+      "path": "scripts/application_python_ast.py",
+      "classification": "architecture-contract-validator"
+    },
+    {
+      "path": "scripts/application_reader_transport.py",
+      "classification": "repository-operator-tool"
+    },
+    {
+      "path": "scripts/application_template_ast.py",
+      "classification": "architecture-contract-validator"
+    },
+    {
+      "path": "scripts/application_template_audit.cjs",
+      "classification": "architecture-contract-validator"
+    },
+    {
+      "path": "scripts/application_template_reader.lock.json",
+      "classification": "architecture-contract-validator"
+    },
+    {
       "path": "scripts/check-all-contrast.sh",
       "classification": "repository-test-harness"
     },
     {
       "path": "scripts/check-contrast.js",
       "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/check_application_function_audit.cjs",
+      "classification": "architecture-contract-validator"
     },
     {
       "path": "scripts/check_application_state_contracts.py",
@@ -156,12 +192,64 @@
       "classification": "performance-test-harness"
     },
     {
+      "path": "scripts/prepare_application_clojure_reader.py",
+      "classification": "repository-operator-tool"
+    },
+    {
+      "path": "scripts/prepare_application_template_reader.py",
+      "classification": "repository-operator-tool"
+    },
+    {
       "path": "scripts/release.sh",
       "classification": "release-orchestrator"
     },
     {
       "path": "scripts/store_historical_metrics.py",
       "classification": "performance-test-harness"
+    },
+    {
+      "path": "scripts/test_application_clojure_audit.cjs",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_application_function_audit.cjs",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_application_mixed_audit.cjs",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_application_paged_audit.cjs",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_application_python_audit.cjs",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_application_reader_transport.py",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_application_roots_audit.cjs",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_application_template_ast.py",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_application_template_audit.cjs",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_prepare_application_clojure_reader.py",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_prepare_application_template_reader.py",
+      "classification": "repository-test-harness"
     },
     {
       "path": "tests/integration/__init__.py",

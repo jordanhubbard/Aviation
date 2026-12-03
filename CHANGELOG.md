@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bootstrap bounded static application source readers with explicit pending coverage, controlled parser fixtures and a fresh Weather Briefing source packet (#639, #646, #648, #649, #650, #652).
+
 - Bind Analyzer data selection to each Request so reused HTTP connections cannot inherit a signed fixture Store (#703).
 
 - Qualify native Analyzer packaging from isolated cold public metadata rather than assuming an offline pnpm cache (#700).
