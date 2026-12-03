@@ -55,3 +55,8 @@ overrides:
   fflate: "0.8.3"
 patchedDependencies:
   '@vscode/sqlite3@5.1.12-vscode': patches/@vscode__sqlite3@5.1.12-vscode.patch
+
+# Deployment derives a frozen production lockfile from this shared closure.
+injectWorkspacePackages: true
+syncInjectedDepsAfterScripts:
+  - build

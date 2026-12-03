@@ -17,3 +17,5 @@ Accident Tracker browser read ownership and presentation handover are declared i
 The private broker process protocol is declared in [explanation-process-lifecycle](explanation-process-lifecycle.md); it adds no HTTP/MCP operation.
 
 Missions public dependency resolution and bounded CI phases are declared in [missions-dependency-setup](missions-dependency-setup.md). This private build contract adds no HTTP/MCP operation.
+
+Private runtime artifact custody is declared in [explanation-packaging](explanation-packaging.md).

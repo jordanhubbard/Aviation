@@ -15,7 +15,7 @@ COPY packages ./packages
 COPY apps ./apps
 RUN pnpm install --frozen-lockfile --filter foreflight-dashboard-frontend... --filter @aviation/ai-explainer...
 RUN pnpm --filter @aviation/ai-explainer... run build
-RUN pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --legacy --prod /runtime/explanation
+RUN pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --prod /runtime/explanation
 RUN pnpm --filter foreflight-dashboard-frontend run build
 
 ARG FLASK_DEBUG=1

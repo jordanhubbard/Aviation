@@ -20,6 +20,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#721 — Locked production packaging](https://github.com/jordanhubbard/Aviation/issues/721): current-main Analyzer packaging re-resolves dependencies through hoisted legacy deploy. Qualify shared-lockfile production deployment and external dependency identity preservation across native/image consumers; lifecycle, review, CI and delivery remain pending.
+
 - [#719 — Missions dependency setup](https://github.com/jordanhubbard/Aviation/issues/719): `components/legacy-project-wrapper/specs/missions-dependency-setup.md`. Qualify explicit strict Central, public-only cache reuse and bounded setup/offline/test phases; retain upstream refusals and real backend results.
 
 - [#647 — Accident Tracker UI read ownership](https://github.com/jordanhubbard/Aviation/issues/647): the private UI contract registered in the owning Component and collection. Current-main adoption, controlled ownership/keyboard regressions and independent review precede lifecycle, CI and browser/runtime acceptance.

@@ -45,6 +45,7 @@ specification_roots:
   - specs/accident-request-lifecycle.md
   - specs/explanation-process-lifecycle.md
   - specs/missions-dependency-setup.md
+  - specs/explanation-packaging.md
 ---
 # Legacy Project Pipeline Wrapper
 

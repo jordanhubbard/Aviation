@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Bind native and container explanation packaging to the shared dependency lockfile (#721); qualification pending.
+
 - Resolve Missions dependencies from strict official Central, reuse public Maven artifacts and separate bounded resolution, offline reuse and backend test phases (#719).
 
 - Preserve shared explanation-broker child exit and escalation outcomes without treating requested stop as success (#717).

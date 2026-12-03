@@ -8,6 +8,8 @@ import subprocess
 import tarfile
 import time
 import sys
+import re
+import json
 
 import pytest
 
@@ -111,8 +113,8 @@ def test_native_packaging_closure_and_owned_cleanup(tmp_path):
     # ordinary clean-tree gate and git archive both execute without bypasses.
     env = {key: os.environ[key] for key in ('PATH', 'PNPM_HOME', 'SYSTEMROOT')
            if key in os.environ}
-    # Frozen installation does not populate the metadata required by legacy
-    # deploy. Exercise its real bounded public resolution from a fresh cache,
+    # Exercise the actual frozen installation and lock-derived deployment from
+    # a fresh public cache,
     # without reading the operator's npm/pnpm configuration or credentials.
     home, config, cache = (tmp_path / name for name in ('home', 'config', 'cache'))
     for directory in (home, config, cache):
@@ -226,6 +228,57 @@ else:
             if path.is_symlink():
                 assert path.resolve(strict=True).is_relative_to(relocated)
             assert path.suffix != '.node'
+    # Compare the actual deployment lock, including every external integrity and
+    # dependency snapshot. Workspace file identities are private staging paths;
+    # their compiled exports are tested by the relocated require below.
+    def lock_entries(text, section):
+        body = text.split('\n' + section + ':\n', 1)[1]
+        body = re.split(r'\n[^ \n][^\n]*:\n', body, maxsplit=1)[0]
+        entries = list(re.finditer(r'^  (\S.*?):(?:[ \t]+(.*))?$', body, re.MULTILINE))
+        return {entry.group(1).strip("'\""): ((entry.group(2) or '') + body[entry.end():
+                entries[i + 1].start() if i + 1 < len(entries) else len(body)]).strip()
+                for i, entry in enumerate(entries)}
+
+    source_lock = (fixture_impl / 'pnpm-lock.yaml').read_text()
+    deployment_lock = (relocated / 'pnpm-lock.yaml').read_text()
+    workspace_manifests = [fixture_impl / 'package.json'] + [manifest for pattern in (
+        'packages/*/package.json', 'apps/*/package.json',
+        'apps/*/frontend/package.json', 'apps/*/backend/package.json')
+        for manifest in fixture_impl.glob(pattern)]
+    workspace_names = {json.loads(manifest.read_text())['name']
+                       for manifest in workspace_manifests}
+    workspace_keys = {json.loads(manifest.read_text())['name'] + '@file://' +
+                      str(manifest.parent.resolve()) for manifest in workspace_manifests}
+    for section in ('packages', 'snapshots'):
+        original = lock_entries(source_lock, section)
+        deployed = lock_entries(deployment_lock, section)
+        external = {key: value for key, value in deployed.items()
+                    if key not in workspace_keys}
+        assert external, 'No external deployment lock entries'
+        for key, value in external.items():
+            assert key in original and value == original[key], key
+    locked_packages = lock_entries(source_lock, 'packages')
+    installed = []
+    for manifest in (relocated / 'node_modules').rglob('package.json'):
+        if manifest.parent.is_symlink():
+            continue
+        try:
+            data = json.loads(manifest.read_text())
+        except (ValueError, UnicodeError):
+            continue
+        name, version = data.get('name'), data.get('version')
+        if not name or not version or name in workspace_names:
+            continue
+        # Nested data/example manifests are not installed dependency roots.
+        parent = manifest.parent
+        if parent.parent.name != 'node_modules' and not (
+                parent.parent.name.startswith('@') and parent.parent.parent.name == 'node_modules'):
+            continue
+        identity = name + '@' + version
+        assert identity in locked_packages, identity
+        installed.append(identity)
+    assert any(identity.startswith('redis@') for identity in installed)
+    assert len(installed) >= 10
     command(['node', '-e', "require(require('path').resolve(process.argv[1], 'dist/index.js'))",
              str(relocated)], relocated, env)
 
