@@ -31,9 +31,10 @@ namespace/broker/application outcomes, zero residual rows and owned cleanup.
 
 A nonblank existing JVM logback.configurationFile property SHALL retain its native
 Logback behavior rather than being replaced by this default policy. The helper
-SHALL NOT read, load or log that property's value, add a new fallback or interpret
-configuration contents. Native Logback remains responsible for configuration and
-its diagnostics. Tests SHALL restore the prior global logger/property state and
+may inspect the property only to distinguish missing/blank from nonblank. It SHALL
+NOT open or read the referenced configuration, log the property value or contents,
+add a new fallback, or interpret configuration contents. Native Logback remains
+responsible for loading configuration and its diagnostics. Tests SHALL restore the prior global logger/property state and
 avoid external files, network, credentials or normal application data.
 
 ### Scenario: An explicit native Logback configuration is selected
