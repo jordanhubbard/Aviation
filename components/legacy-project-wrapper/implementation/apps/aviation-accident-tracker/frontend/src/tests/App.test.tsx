@@ -65,7 +65,7 @@ describe('App Component', () => {
       const link = await screen.findByRole('link', { name: 'N12345 accident report' });
       expect(link).toHaveAttribute('href', 'https://avweb.com/report/n12345');
       expect(button).toHaveAttribute('aria-expanded', 'true');
-      expect(fetchMock).toHaveBeenCalledWith('/api/events/1');
+      expect(fetchMock).toHaveBeenCalledWith('/api/events/1', expect.objectContaining({ signal: expect.any(AbortSignal) }));
     });
 
     it('renders the app title', () => {
@@ -476,7 +476,8 @@ describe('App Component', () => {
       // Should trigger debounced fetch
       await waitFor(() => {
         expect(global.fetch).toHaveBeenCalledWith(
-          expect.stringContaining('/api/airports?search=SFO')
+          expect.stringContaining('/api/airports?search=SFO'),
+          expect.objectContaining({ signal: expect.any(AbortSignal) })
         );
       }, { timeout: 1000 });
     });

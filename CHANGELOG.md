@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fence superseded Accident Tracker reads, citation/modal handover and nested-control keyboard dispatch (#647).
+
 - Document reproducible Node caller-search membership, inspected launcher contexts and historical review limits (#640).
 
 - Qualify the Analyzer JavaScript parser with explicit grammar, valid/invalid controls, bounded child output and visible unavailable results (#640).

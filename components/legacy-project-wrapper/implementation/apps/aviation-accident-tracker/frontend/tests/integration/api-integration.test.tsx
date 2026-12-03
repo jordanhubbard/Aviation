@@ -82,6 +82,7 @@ describe('API Integration Tests', () => {
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
         expect.stringContaining('/api/events'),
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
     });
   });

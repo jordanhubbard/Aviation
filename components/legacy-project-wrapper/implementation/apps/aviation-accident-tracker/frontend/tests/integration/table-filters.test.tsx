@@ -33,6 +33,7 @@ describe('Table Filters Integration Tests', () => {
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
         expect.stringContaining('search=Cessna'),
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
     });
   });
@@ -47,6 +48,7 @@ describe('Table Filters Integration Tests', () => {
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
         expect.stringContaining('category=general'),
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
     });
   });
@@ -62,6 +64,7 @@ describe('Table Filters Integration Tests', () => {
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
         expect.stringContaining('country=USA'),
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
     });
   });

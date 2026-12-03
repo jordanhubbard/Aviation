@@ -42,6 +42,7 @@ specification_roots:
   - specs/clojure-function-audit.md
   - specs/paged-function-audit.md
   - specs/template-source-audit.md
+  - specs/accident-request-lifecycle.md
 ---
 # Legacy Project Pipeline Wrapper
 
