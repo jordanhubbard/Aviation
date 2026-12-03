@@ -2,15 +2,15 @@
 
 Status: partial. The owning issues are [#650](https://github.com/jordanhubbard/Aviation/issues/650) and [#442](https://github.com/jordanhubbard/Aviation/issues/442); the reader contracts also retain #639, #646, #648, #649 and #652. Artifact transport is tracked in #708.
 
-The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) admits the complete declared source unions of all twelve applications: 681 authored files and 4,929,793 bytes. This is current membership, byte identity and bounded syntax/reader evidence. A declared union is not a discovered whole-product dependency graph, and static counts are not semantic, domain, generated-code or runtime proof. Historical unpublished packets remain historical.
+The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) admits the complete declared source unions of all twelve applications: 682 authored files and 4,948,761 bytes. This is current membership, byte identity and bounded syntax/reader evidence. A declared union is not a discovered whole-product dependency graph, and static counts are not semantic, domain, generated-code or runtime proof. Historical unpublished packets remain historical. The #647 refresh includes the current Accident Tracker ownership and keyboard regressions; all other eleven application packet entries remain unchanged.
 
 FlightSchool remains in `pendingTemplateApplications`: its 82 templates and 27 opaque image identities are included, but generated function/execution coverage remains unproved. Current template observations include 491 unparsed candidates and 3,114 unclassified fragments; these do not become zero executable coverage. All repository-wide, semantic, behavioral and generated-completeness flags remain false.
 
-The packet records 5,587 ordinary source bodies, 63 literal inline bodies and 155 Clojure reader function forms as separate categories. Counts are syntax observations, not numbers of behaviors. Zero opaque cache observations describes the qualified checkout only; it does not establish that other checkouts contain no caches.
+The packet records 5,659 ordinary source bodies, 63 literal inline bodies and 155 Clojure reader function forms as separate categories. Counts are syntax observations, not numbers of behaviors. Zero opaque cache observations describes the qualified checkout only; it does not establish that other checkouts contain no caches.
 
 | Application | Authored files |
 | --- | ---: |
-| aviation-accident-tracker | 56 |
+| aviation-accident-tracker | 57 |
 | aviation-chat | 6 |
 | aviation-missions-app | 15 |
 | flight-planner | 263 |

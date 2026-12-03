@@ -310,9 +310,9 @@
             },
             {
               "path": "frontend/src/App.tsx",
-              "sha256": "b61777dc37b81221f3f776e28790c36a2774dcd0ba63ded4597b854b5d537dc6",
+              "sha256": "20d14fe5cf90d7b8f480ce6fecdb080d48b96143c46be7fa93db449f83f27b9f",
               "kind": "script",
-              "sourceBodies": 82,
+              "sourceBodies": 94,
               "inlineBodies": 0
             },
             {
@@ -378,8 +378,15 @@
               "inlineBodies": 0
             },
             {
+              "path": "frontend/src/tests/App.requests.test.tsx",
+              "sha256": "3fa34f8472a4a08f90caf354950ec7d1a53432b88aa03bbcaddc43e4a673515f",
+              "kind": "script",
+              "sourceBodies": 60,
+              "inlineBodies": 0
+            },
+            {
               "path": "frontend/src/tests/App.test.tsx",
-              "sha256": "d8129212513ff965d9c52bc93a009877698489ed4cac7738eec404d71e088461",
+              "sha256": "c18c336db7731fa3df977455f5bed6a834b6a30c63682e6d7a83767f01a14387",
               "kind": "script",
               "sourceBodies": 87,
               "inlineBodies": 0
