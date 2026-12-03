@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Start Analyzer delayed-read browser qualification from a distinct settled view, preserving duplicate-route drafts and the existing race assertions (#651).
+
 - Reconcile Analyzer fragment history and per-flight target-altitude ownership while preserving duplicate-route edits and fencing late bootstrap/fleet responses (#651).
 - Fence superseded Accident Tracker reads, citation/modal handover and nested-control keyboard dispatch (#647).
 
