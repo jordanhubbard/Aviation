@@ -1,4 +1,5 @@
 # GitHub work index
+- [#717 — Truthful common-broker shutdown](https://github.com/jordanhubbard/Aviation/issues/717): decision-explanation broker and SDK foreground private process contracts; composed consumer and synthetic process controls, unchanged deadline, review and delivery pending.
 - [#642 — Bounded Chat context selection](https://github.com/jordanhubbard/Aviation/issues/642): Component-owned `specs/aviation-chat-context.md`; packaged async helper, descriptor/publication checks and synthetic/image acceptance; original audit/native/runtime gates remain separate.
 - [#641 — Chat request validation and error containment](https://github.com/jordanhubbard/Aviation/issues/641): Component-owned `specs/aviation-chat-request.md`, bounded explicit strings, fixed errors and common HTTP/MCP discovery; runtime/provider acceptance remains separate.
 - [#688 — Credential interop setup and timeout evidence](https://github.com/jordanhubbard/Aviation/issues/688): explicit dependency setup, fixed work deadline, owned probe descendants and safe timeout diagnostics.

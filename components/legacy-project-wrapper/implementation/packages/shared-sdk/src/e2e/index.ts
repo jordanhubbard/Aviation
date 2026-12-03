@@ -252,6 +252,15 @@ exit "$result"
     String(Math.ceil(graceMs / 1000)), expiresAtMs === undefined ? '-1' : String(Math.ceil(expiresAtMs / 1000)), ...command];
 }
 
+/** Private local-process diagnostic; never a lease or cleanup authorization. */
+export type E2EHostExitRecord = {
+  schema: 'aviation/e2e-host-exit@1'; pid: number;
+  child: { pid: number | null; code: number | null; signal: NodeJS.Signals | null } | null;
+  childExitObserved: boolean; stopRequestedBeforeExit: boolean; expired: boolean;
+  graceExpired: boolean; escalationRequested: boolean; spawnFailed: boolean;
+  acceptedSoftStop: boolean; exitCode: number;
+} & ({ is_test_data: true; test_run_id: E2ERunId } | { is_test_data?: never; test_run_id?: never });
+
 /** Host supervisor owns its process handle and cancels timers on exit, avoiding stale-PID signals. */
 export function e2eHostDeadlineCommand(command: readonly string[], lifetimeMs: number,
   graceMs = 2000, expiresAtMs?: number): string[] {
@@ -263,23 +272,61 @@ const options = JSON.parse(process.argv[1]);
 const remaining = Math.min(options.lifetimeMs, options.expiresAtMs === undefined
   ? options.lifetimeMs : options.expiresAtMs - Date.now());
 if (remaining <= 0) process.exit(124);
+const lifetimeDeadline = performance.now() + remaining;
 const child = spawn(options.command[0], options.command.slice(1), { stdio: 'inherit' });
-let expired = false;
-let escalation;
+let expired = false, graceExpired = false, escalationRequested = false;
+let childExitObserved = false, spawnFailed = false, reported = false;
+let stopRequested = false, stopRequestedBeforeExit = false, rawExit = null;
+let escalation, escalationDeadline;
+const leaseExpired = at => at >= lifetimeDeadline
+  || options.expiresAtMs !== undefined && Date.now() >= options.expiresAtMs;
 const terminate = () => {
-  if (child.exitCode !== null || child.signalCode !== null) return;
+  if (reported || spawnFailed || childExitObserved || child.exitCode !== null || child.signalCode !== null) return;
+  if (escalationDeadline === undefined) escalationDeadline = performance.now() + options.graceMs;
   child.kill('SIGTERM');
   if (!escalation) escalation = setTimeout(() => {
-    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
-  }, options.graceMs);
+    if (reported || spawnFailed || childExitObserved || child.exitCode !== null || child.signalCode !== null) return;
+    graceExpired = true; escalationRequested = true; child.kill('SIGKILL');
+  }, Math.ceil(Math.max(0, escalationDeadline - performance.now())));
 };
-const timer = setTimeout(() => { expired = true; terminate(); }, remaining);
-process.on('SIGTERM', terminate);
-process.on('SIGINT', terminate);
-child.once('error', () => { clearTimeout(timer); clearTimeout(escalation); process.exitCode = 125; });
-child.once('close', code => {
+const stop = () => {
+  if (!stopRequested) { stopRequested = true; stopRequestedBeforeExit = !childExitObserved; }
+  terminate();
+};
+const timer = setTimeout(() => {
+  if (reported || spawnFailed || childExitObserved) return;
+  expired = true; terminate();
+}, Math.ceil(Math.max(0, lifetimeDeadline - performance.now())));
+process.on('SIGTERM', stop);
+process.on('SIGINT', stop);
+child.once('error', () => {
+  spawnFailed = true; clearTimeout(timer); clearTimeout(escalation); process.exitCode = 125;
+});
+child.once('exit', (code, signal) => {
+  const at = performance.now();
+  childExitObserved = true; rawExit = { pid: child.pid ?? null, code, signal };
+  expired = expired || leaseExpired(at);
+  graceExpired = graceExpired || escalationDeadline !== undefined && at >= escalationDeadline;
   clearTimeout(timer); clearTimeout(escalation);
-  process.exitCode = expired ? 124 : (code === null || code < 0 ? 125 : code);
+});
+child.once('close', () => {
+  clearTimeout(timer); clearTimeout(escalation);
+  process.removeListener('SIGTERM', stop); process.removeListener('SIGINT', stop);
+  if (!childExitObserved && !spawnFailed) expired = expired || leaseExpired(performance.now());
+  const safe = !expired && !graceExpired && !escalationRequested && !spawnFailed && childExitObserved;
+  const soft = process.platform !== 'win32' && stopRequestedBeforeExit && rawExit !== null
+    && (rawExit.code === null && rawExit.signal === 'SIGTERM' || rawExit.code === 143 && rawExit.signal === null);
+  const acceptedSoftStop = safe && soft;
+  const exitCode = expired ? 124 : !safe ? 125 : acceptedSoftStop ? 0
+    : rawExit.code === null || rawExit.code < 0 ? 125 : rawExit.code;
+  const run = process.env.AVIATION_E2E_RUN_ID;
+  const tags = typeof run === 'string' && /^e2e_[0-9a-f]{32}$/.test(run)
+    ? { is_test_data: true, test_run_id: run } : {};
+  reported = true;
+  process.stderr.write(JSON.stringify({ schema: 'aviation/e2e-host-exit@1', pid: process.pid,
+    child: rawExit, childExitObserved, stopRequestedBeforeExit, expired, graceExpired,
+    escalationRequested, spawnFailed, acceptedSoftStop, exitCode, ...tags }) + '\\n');
+  process.exitCode = exitCode;
 });
 `;
   return [process.execPath, '-e', script, JSON.stringify({ command, lifetimeMs, graceMs, expiresAtMs })];

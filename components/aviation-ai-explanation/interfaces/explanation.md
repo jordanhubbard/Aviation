@@ -69,3 +69,53 @@ the active scope closes its transcript and releases owned tickets before another
 decision can be explained. Removing an inactive scope does not disturb the active
 decision. Getter output is captured when the pilot opens the explanation; follow-ups
 stay bound to that captured decision until close or a scope change.
+
+## Private application-process lifecycle
+
+The common SDK broker owns one backend process, with its process group on POSIX.
+This private runtime protocol adds no HTTP/MCP operation or browser API. Its fixed
+stdout records contain only application identity, process identifiers, exit
+code/signal and lifecycle status; never command text, environment, credentials,
+request input or provider diagnostics.
+
+Publish broker readiness only after stop handlers and direct-child observers are
+installed. Readiness is not backend application-health acceptance.
+An actual backend spawn emits
+`aviation/explanation-child-started@1` with `app_id` and `pid`.
+Each observed backend exit emits
+`aviation/explanation-child-exit@1` with `app_id`, `pid`, `code` and
+`signal`. The broker's outcome is `aviation/explanation-broker-exit@1`:
+`stopping`, `stopRequestedBeforeChildExit`, `stopSignalRequested`,
+`forwardedSignal`, `acceptedSoftStop`, `child` (the observed exit or null), `childExitObserved`,
+`spawnFailed`, `escalationRequested`, `deadlineExpired`,
+`groupRemaining`, `groupCheckFailed`, `groupTermRequested`,
+`adapterClosed`, `adapterCloseFailed`, `elapsedMs`, `normal` and
+`exitCode`, plus `app_id`. A child reaping event may follow an expired
+outcome; that outcome must explicitly retain its then-unknown child result.
+
+Stop or observed backend termination starts one non-resetting monotonic 1000ms
+deadline, including signal-delivery and diagnostic-callback time. Every terminal
+path checks that deadline even when a blocked event loop delays timer dispatch. Termination
+requests target only the owned backend/group. Repeat stop requests do not extend
+the deadline. Once the direct child exits, no stale child-escalation timer may
+remain; a surviving owned group still requires bounded cleanup. At the deadline,
+a remaining group receives SIGKILL and the outcome fails. Incomplete adapter
+closure, an unobserved exit, group-check failure, remaining descendants, unrelated
+child failure, or any requested escalation cannot be ordinary success.
+
+Successful requested shutdown is distinct from the raw child outcome. A zero
+unsignaled child exit can succeed. After the broker observes a stop request and
+before it observes child exit on POSIX, the expected SIGTERM result (or exit143
+convention) can also succeed, but only with all the same cleanup/deadline guards.
+That category is explicitly `acceptedSoftStop: true`; it does not rewrite the
+child's code/signal or imply the child exited0. A stop arriving after observed
+failure cannot reclassify it. Spontaneous143, unrelated nonzero codes/signals,
+SIGKILL and forced/incomplete shutdown remain unsuccessful. Preserve the child's
+nonzero code on failures; use a nonzero broker code for other failure outcomes.
+
+Both broker SIGTERM and SIGINT requests forward only SIGTERM. Record the first
+received `stopSignalRequested` and the successfully requested `forwardedSignal`
+separately. A service manager may signal broker and backend together, so observed
+request/exit ordering, rather than successful broker forwarding alone, determines
+eligibility. This is an observed convention, not proof of signal causality.
+The broker-only mode can finish normally after explicit stop and completed closure.
