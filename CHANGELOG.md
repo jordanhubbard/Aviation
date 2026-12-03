@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give Missions ordinary startup an INFO logging default while preserving explicit native Logback configuration and WARN/ERROR diagnostics (#727).
+
 - Carry verified public Maven inputs into Missions image builds with separate offline reuse and AOT gates (#719); qualification pending.
 
 - Bind native and container explanation packaging to the shared dependency lockfile (#721); qualification pending.

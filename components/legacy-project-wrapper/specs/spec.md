@@ -19,3 +19,5 @@ The private broker process protocol is declared in [explanation-process-lifecycl
 Missions public dependency resolution and bounded CI phases are declared in [missions-dependency-setup](missions-dependency-setup.md). This private build contract adds no HTTP/MCP operation.
 
 Private runtime artifact custody is declared in [explanation-packaging](explanation-packaging.md).
+
+Missions default production logging is declared in [missions-runtime-logging](missions-runtime-logging.md). This private startup policy adds no HTTP/MCP operation.

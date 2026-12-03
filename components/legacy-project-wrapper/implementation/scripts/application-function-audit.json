@@ -536,9 +536,9 @@
             },
             {
               "path": "backend/src/aviation_missions/core.clj",
-              "sha256": "175696c193645f89b85900ca98eb8679a8c2a2ae728acc0793988140640f5a2a",
+              "sha256": "7f197577d91d3b8e7c2b63429abbe59b988818de6d02b63de49b67d0e485bcfc",
               "kind": "clojure",
-              "functionForms": 7,
+              "functionForms": 8,
               "quotedFunctionForms": 0,
               "literalHTML": 1,
               "inlineBodies": 1,
