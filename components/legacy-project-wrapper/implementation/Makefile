@@ -186,10 +186,15 @@ test-function-audit-packet:
 	$(PNPM) exec node scripts/check_application_function_audit.cjs
 
 
+.PHONY: test-node-syntax
+test-node-syntax:
+	python3 -I -S -B scripts/test_qualify_node_syntax.py
+
 test-node:
 	@echo "🧪 Running Node.js/TypeScript tests..."
 	$(PNPM) install --frozen-lockfile
 	$(MAKE) test-function-audit
+	$(MAKE) test-node-syntax
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) --filter @aviation/nav-data run build
 	$(PNPM) --filter @aviation/keystore run build

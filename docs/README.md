@@ -16,6 +16,8 @@ development status. The [work index](roadmap/active-work.md) retains design link
 
 ## Development
 
+The [Node syntax caller inventory](development/node-syntax-qualification.md) records explicit grammar qualification and unresolved historical/upstream boundaries.
+
 The [static source audit](development/application-function-audit.md) separates current declared membership from pending generated, semantic and runtime acceptance.
 
 This project is built with [Literate AI](https://github.com/jordanhubbard/literate-ai).

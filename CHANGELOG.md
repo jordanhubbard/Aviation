@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Qualify the Analyzer JavaScript parser with explicit grammar, valid/invalid controls, bounded child output and visible unavailable results (#640).
+
 - Refresh all twelve declared application source unions against current accepted code, with complete bounded membership and explicit pending template/generated coverage (#650, #652, #442).
 
 - Bootstrap bounded static application source readers with explicit pending coverage, controlled parser fixtures and a fresh Weather Briefing source packet (#639, #646, #648, #649, #650, #652).

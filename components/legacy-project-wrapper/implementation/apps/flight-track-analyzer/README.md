@@ -24,3 +24,5 @@ The native host deployment includes the bundled airport cache and sets
 The [Component specification](../../../../../components/flight-analyzer/component.md)
 defines intended behavior. The implementation is retained source while the
 Literate AI migration qualifies it as a native Component.
+
+JavaScript syntax acceptance requires an available Node carrier. `make test-static` qualifies module stdin parsing with nonexecuting valid/invalid controls before accepting the actual static inputs; missing tools are unavailable and fail that qualification. Select a carrier with `NODE=/absolute/path/to/node`. This is syntax proof only; see the [caller inventory](../../../../../docs/development/node-syntax-qualification.md).

@@ -200,6 +200,10 @@
       "classification": "repository-operator-tool"
     },
     {
+      "path": "scripts/qualify_node_syntax.py",
+      "classification": "architecture-contract-validator"
+    },
+    {
       "path": "scripts/release.sh",
       "classification": "release-orchestrator"
     },
@@ -249,6 +253,10 @@
     },
     {
       "path": "scripts/test_prepare_application_template_reader.py",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "scripts/test_qualify_node_syntax.py",
       "classification": "repository-test-harness"
     },
     {
