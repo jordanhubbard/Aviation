@@ -2800,7 +2800,7 @@
             },
             {
               "path": "app/routes/booking.py",
-              "sha256": "419eb99fc09a956fbe6723a77a660439862ee289672dd9203a6a7400935a1d5c",
+              "sha256": "dcbab5969531235a5f0aa73e4c72d30501c67ba27aeebedb1a07cdf3f50a9f72",
               "kind": "python",
               "sourceBodies": 14
             },
@@ -2848,7 +2848,7 @@
             },
             {
               "path": "app/static/calendar.js",
-              "sha256": "76aec6de0d58ae3c5a9cfdf0ed9cf3fa449b75d2b4673ae9f3827ae39fc9f918",
+              "sha256": "3c8601e382d8d49c7d679e4ee1dfa4c17dac8d28681ff1cf1027a0caf03d5743",
               "kind": "script",
               "sourceBodies": 14,
               "inlineBodies": 0
@@ -3690,7 +3690,7 @@
             },
             {
               "path": "app/templates/booking/book.html",
-              "sha256": "8c1e474af9a4a9c8d200f48fbcabebc130022a0e7dafb48b52a0d96ecf3c851e",
+              "sha256": "24f3e326a6183fc0077c6e3d4233565f65e99dc362e85d2c020d9e7885ee1919",
               "kind": "jinja-template",
               "templateForms": 20,
               "literalFragments": 18,

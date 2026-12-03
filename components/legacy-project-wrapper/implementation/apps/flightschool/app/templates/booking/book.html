@@ -87,7 +87,7 @@ function formatLocalDatetime(dtString) {
 }
 
 // Booking blocks from backend
-const bookingBlocks = {{ booking_blocks|safe }};
+const bookingBlocks = {{ booking_blocks|tojson }};
 
 // Color config
 const aircraftBlockColor = '#ffcccc';
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Calendar integration
     let selectedStart = null, selectedEnd = null;
     if (window.WeekCalendar) {
-        new WeekCalendar('calendar-widget', function(start, end) {
+        const calendar = new WeekCalendar('calendar-widget', function(start, end) {
             selectedStart = start;
             selectedEnd = end;
             document.getElementById('calendar-datetime-start').value = start.toISOString();
@@ -132,6 +132,9 @@ document.addEventListener('DOMContentLoaded', function() {
             aircraftBlockColor: aircraftBlockColor,
             instructorBlockColor: instructorBlockColor
         });
+        for (const id of ['aircraft_id', 'instructor_id']) {
+            document.getElementById(id).addEventListener('change', () => calendar.render());
+        }
     }
     // Hide manual time input
     document.getElementById('start_time').classList.add('d-none');

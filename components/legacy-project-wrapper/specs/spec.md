@@ -13,3 +13,5 @@ Registration missing-position semantics are declared in [tracking-no-data](track
 Static source admission is declared in [application-function-audit](application-function-audit.md), [multi-root-audit](multi-root-audit.md), [clojure-function-audit](clojure-function-audit.md), [paged-function-audit](paged-function-audit.md), [template-source-audit](template-source-audit.md). These private inspection protocols add no HTTP or MCP operation; generated, semantic and runtime acceptance stay separate.
 
 Accident Tracker browser read ownership and presentation handover are declared in [accident-request-lifecycle](accident-request-lifecycle.md). This private UI contract adds no HTTP/MCP endpoint.
+
+FlightSchool booking-block identity and inline JSON are declared in [flightschool-booking-data](flightschool-booking-data.md). This private route/template/calendar contract adds no HTTP/MCP endpoint.

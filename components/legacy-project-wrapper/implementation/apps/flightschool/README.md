@@ -218,3 +218,5 @@ You can add or adjust endpoints in `tests/frontend_smoke_test.py` as your app ev
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details. 
+
+The booking calendar uses typed resource IDs and repaints when either resource selection changes. Inline booking data uses Jinja HTML-safe JSON. `make test-flightschool-calendar` at the implementation root qualifies the route statements, selected serializer expression and calendar/DOM fixture with the explicit audit Python and locked template-reader artifacts. These checks do not load Flask, access a database, create a booking or replace actual-browser/runtime acceptance.

@@ -98,11 +98,11 @@ class WeekCalendar {
                         const blockStart = new Date(block.start);
                         const blockEnd = new Date(block.end);
                         // Aircraft block
-                        if (block.aircraft_id && block.aircraft_id == document.getElementById('aircraft_id').value && this.overlaps(slotTime, new Date(slotTime.getTime()+30*60000), blockStart, blockEnd)) {
+                        if (block.type === 'aircraft' && block.id && block.id == document.getElementById('aircraft_id').value && this.overlaps(slotTime, new Date(slotTime.getTime()+30*60000), blockStart, blockEnd)) {
                             td.style.backgroundColor = this.aircraftBlockColor;
                         }
                         // Instructor block
-                        if (block.instructor_id && block.instructor_id == document.getElementById('instructor_id').value && this.overlaps(slotTime, new Date(slotTime.getTime()+30*60000), blockStart, blockEnd)) {
+                        if (block.type === 'instructor' && block.id && block.id == document.getElementById('instructor_id').value && this.overlaps(slotTime, new Date(slotTime.getTime()+30*60000), blockStart, blockEnd)) {
                             td.style.backgroundColor = this.instructorBlockColor;
                         }
                     });
