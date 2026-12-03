@@ -27,6 +27,7 @@
     "@aviation/shared-sdk": "workspace:*",
     "@playwright/test": "^1.0.0",
     "@types/node": "^25.5.0",
+    "parse5": "7.3.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   },

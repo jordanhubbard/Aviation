@@ -19,6 +19,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#650 — Current application source admission](https://github.com/jordanhubbard/Aviation/issues/650): [reader and packet guide](../development/application-function-audit.md). Bootstrap the preserved versioned readers against fresh source before whole-current recensus; generated, semantic and runtime gates remain distinct. Artifact transport is tracked in #708.
+
 - [#503 — Activate provided NMS access](https://github.com/jordanhubbard/Aviation/issues/503): use the owner-authorized staging source, preserve source environment and all existing data, seed from the retained all-class AIXM response, then admit live coordinated deltas, shared consumers and hosted desktop/mobile acceptance. Production-host authentication is not a prerequisite for this selected feed.
 
 - [#607 — Owned browser shutdown recurrence](https://github.com/jordanhubbard/Aviation/issues/607): [native macOS close contract](../development/browser-ci.md#macos-regular-chromium-termination-607-recurrence). PR#615deployment exposed two graceful-close timeouts and ownedSIGKILL recoveries despite successful startup targets. Preserve prior passing evidence and all new native controls. Qualify regular Chromium selection, owned native termination and observed-exit validation through all local, fresh-process, CI and deployment gates before closure.

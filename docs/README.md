@@ -16,6 +16,8 @@ development status. The [work index](roadmap/active-work.md) retains design link
 
 ## Development
 
+The [static source audit](development/application-function-audit.md) separates current declared membership from pending generated, semantic and runtime acceptance.
+
 This project is built with [Literate AI](https://github.com/jordanhubbard/literate-ai).
 The [framework flow](user/framework-flow.md) explains the specification-led lifecycle,
 and the [project map](user/project-layout.md) identifies the authority for a change.

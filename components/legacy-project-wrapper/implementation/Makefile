@@ -172,9 +172,24 @@ test-flight-track-analyzer:
 	$(MAKE) -C apps/flight-track-analyzer test
 
 
+.PHONY: test-function-audit test-function-audit-fixtures test-function-audit-packet
+test-function-audit: test-function-audit-fixtures test-function-audit-packet
+
+test-function-audit-fixtures:
+	"$${AVIATION_AUDIT_PYTHON:?Select the exact audit Python}" -I -S -B scripts/test_application_reader_transport.py
+	$(PNPM) exec node --test --test-concurrency=1 scripts/test_application_function_audit.cjs scripts/test_application_mixed_audit.cjs scripts/test_application_python_audit.cjs scripts/test_application_roots_audit.cjs scripts/test_application_clojure_audit.cjs scripts/test_application_paged_audit.cjs scripts/test_application_template_audit.cjs
+	"$${AVIATION_AUDIT_PYTHON:?Select the exact audit Python}" -I -S -B scripts/test_prepare_application_clojure_reader.py
+	"$${AVIATION_AUDIT_PYTHON:?Select the exact audit Python}" -I -S -B scripts/test_application_template_ast.py
+	"$${AVIATION_AUDIT_PYTHON:?Select the exact audit Python}" -I -S -B scripts/test_prepare_application_template_reader.py
+
+test-function-audit-packet:
+	$(PNPM) exec node scripts/check_application_function_audit.cjs
+
+
 test-node:
 	@echo "🧪 Running Node.js/TypeScript tests..."
 	$(PNPM) install --frozen-lockfile
+	$(MAKE) test-function-audit
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) --filter @aviation/nav-data run build
 	$(PNPM) --filter @aviation/keystore run build

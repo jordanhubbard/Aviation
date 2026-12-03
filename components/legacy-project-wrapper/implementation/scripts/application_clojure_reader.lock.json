@@ -1,0 +1,27 @@
+{
+  "schema": "aviation/clojure-reader-artifacts@1",
+  "clojureVersion": "1.11.1",
+  "artifacts": [
+    {
+      "file": "clojure-1.11.1.jar",
+      "version": "1.11.1",
+      "url": "https://repo.maven.apache.org/maven2/org/clojure/clojure/1.11.1/clojure-1.11.1.jar",
+      "bytes": 4105111,
+      "sha256": "2381b6e9423ab465151455944903d13a56243d6006b9194afc1bf4f8710cb4de"
+    },
+    {
+      "file": "spec.alpha-0.3.218.jar",
+      "version": "0.3.218",
+      "url": "https://repo.maven.apache.org/maven2/org/clojure/spec.alpha/0.3.218/spec.alpha-0.3.218.jar",
+      "bytes": 635617,
+      "sha256": "67ec898eb55c66a957a55279dd85d1376bb994bd87668b2b0de1eb3b97e8aae0"
+    },
+    {
+      "file": "core.specs.alpha-0.2.62.jar",
+      "version": "0.2.62",
+      "url": "https://repo.maven.apache.org/maven2/org/clojure/core.specs.alpha/0.2.62/core.specs.alpha-0.2.62.jar",
+      "bytes": 4325,
+      "sha256": "06eea8c070bbe45c158567e443439681bc8c46e9123414f81bfa32ba42d6cbc8"
+    }
+  ]
+}

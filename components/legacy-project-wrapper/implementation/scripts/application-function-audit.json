@@ -1,0 +1,111 @@
+{
+  "schema": "aviation/application-function-audit@7",
+  "compilerVersion": "5.9.3",
+  "htmlParserVersion": "7.3.0",
+  "pythonParserVersion": "3.15.2",
+  "clojureParserVersion": "1.11.1",
+  "jinjaParserVersion": "3.1.6",
+  "markupSafeVersion": "3.0.4",
+  "applications": [
+    {
+      "path": "apps/aviation-accident-tracker",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/aviation-chat",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/aviation-missions-app",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/flight-planner",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/flight-track-analyzer",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/flight-tracker",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/flightschool",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/foreflight-dashboard",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/g1000-simulator",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/meta-app",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/preflight-check",
+      "status": "pending",
+      "reason": "Current source admission remains pending under #650/#442; historical unpublished coverage is not credited."
+    },
+    {
+      "path": "apps/weather-briefing",
+      "status": "self-reviewed-static-slice",
+      "roots": [
+        {
+          "path": "src",
+          "kind": "directory"
+        }
+      ],
+      "parts": [
+        {
+          "id": "source",
+          "files": [
+            {
+              "path": "src/api.ts",
+              "sha256": "257a70ab90907064be49f8745710bd3753d49c7db7efef4dc37100ee39c6a7f9",
+              "sourceBodies": 3,
+              "inlineBodies": 0,
+              "kind": "script"
+            },
+            {
+              "path": "src/index.ts",
+              "sha256": "52e3d42e9bf947143ca9864e7c0b5e82f62902a7905b3005ee5be38d1a9f95d2",
+              "sourceBodies": 10,
+              "inlineBodies": 38,
+              "kind": "script"
+            },
+            {
+              "path": "src/regions.ts",
+              "sha256": "474fb870bbb40cbccb7a8826dd1fb963883ad383a0b9c9bcd015bf32f8aff83b",
+              "sourceBodies": 3,
+              "inlineBodies": 0,
+              "kind": "script"
+            },
+            {
+              "path": "src/service.ts",
+              "sha256": "0b64b29e22730e4098a80e5141911fd0b2bba1e4732df224355da8b99e31db83",
+              "sourceBodies": 36,
+              "inlineBodies": 0,
+              "kind": "script"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
