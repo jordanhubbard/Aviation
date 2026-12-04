@@ -82,8 +82,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install pip-audit
           pip install -e packages/shared-sdk/python
-          grep -v '^-e ' apps/flight-planner/requirements.txt >/tmp/flight-planner-requirements.txt
-          pip install -r /tmp/flight-planner-requirements.txt
+          audit_requirements=$(mktemp apps/flight-planner/.audit-requirements.XXXXXX)
+          trap 'rm -f -- "$audit_requirements"' EXIT
+          grep -v '^-e ' apps/flight-planner/requirements.txt >"$audit_requirements"
+          pip install -r "$audit_requirements"
           python -m pip install 'setuptools>=84.1.0'
       - name: Run pip-audit
         # Skip local packages (aviation-shared-sdk) — they have no PyPI CVE data
