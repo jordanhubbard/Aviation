@@ -3,6 +3,7 @@ import test from 'node:test';
 import WebSocket from 'ws';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -17,13 +18,15 @@ async function listen(t, handler) {
   t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
   return `http://127.0.0.1:${server.address().port}`;
 }
+const schoolOpenapi = JSON.parse(readFileSync(new URL('../flightschool/audit-openapi.json', import.meta.url), 'utf8'));
 const domainPaths = {
   '/api/chat/openapi.json': '/chat',
   '/api/openapi.json': '/api/aircraft/{identifier}',
   '/openapi.json': '/api/navigation/{airport}',
   '/api/registration/openapi.json': '/api/registration/{registration}/position',
+  '/admin/audit-openapi.json': '/admin/audit-logs/{log_id}/changes',
 };
-const domainNamespaces = ['planning', 'avionics', 'tracking', 'chat', 'analysis'];
+const domainNamespaces = ['planning', 'avionics', 'tracking', 'chat', 'analysis', 'school'];
 async function fixture(t, options = {}) {
   const calls = [];
   const origin = await listen(t, async (req, res) => {
@@ -34,7 +37,7 @@ async function fixture(t, options = {}) {
       if (options.schemaMode === 'html') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<html>not a schema</html>'); return; }
       const path = domainPaths[req.url];
       const name = path.match(/\{([^}]+)\}/)?.[1];
-      const schema = { openapi: '3.1.0', info: { title: path, version: '1' },
+      const schema = req.url === '/admin/audit-openapi.json' ? schoolOpenapi : { openapi: '3.1.0', info: { title: path, version: '1' },
         paths: { [path]: { get: { parameters: name ? [{ name, in: 'path', required: true, schema: { type: 'string' } }] : [] } } } };
       if (options.schemaMode === 'gzip') { res.writeHead(200, { 'content-type': 'application/json', 'content-encoding': 'gzip' }); res.end(gzipSync(JSON.stringify(schema))); return; }
       sendJson(res, 200, schema); return;
@@ -55,7 +58,7 @@ async function fixture(t, options = {}) {
     if (req.url.startsWith('/api/aircraft-library/')) res.setHeader('cache-control', 'private, no-store');
     sendJson(res, 200, { path: req.url, method: req.method, body: body.toString(), auth: req.headers.authorization || null, cookie: req.headers.cookie || null });
   });
-  const gateway = createGateway({ bindings: { planning: { origin }, weather: { origin }, avionics: { origin }, tracking: { origin }, chat: { origin }, analysis: { origin } }, ...options });
+  const gateway = createGateway({ bindings: { planning: { origin }, weather: { origin }, avionics: { origin }, tracking: { origin }, chat: { origin }, analysis: { origin }, school: { origin } }, ...options });
   t.after(() => gateway.close());
   const edge = await listen(t, async (req, res) => {
     if (!(await gateway.handle(req, res))) sendJson(res, 404, { error: { code: 'unknown_api_route' } });
@@ -393,6 +396,7 @@ test('deployment discovery admits current additive tools and rejects stale catal
   assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.avionics.describe')));
   assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.tracking.describe')));
   assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.chat.describe')));
+  assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.school.describe')));
   const drifted = structuredClone(tools);
   drifted.find(tool => tool.name === 'v1.planning.request').inputSchema = { type: 'object' };
   assert.throws(() => assertGatewayTools(drifted));
@@ -562,4 +566,78 @@ test('tracking missing-position result agrees across direct HTTP, v1 HTTP and ac
   await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp')));
   const tool = await client.callTool({ name: 'v1.tracking.request', arguments: { path } });
   assert.equal(tool.structuredContent.status, 200); assert.deepEqual(JSON.parse(tool.structuredContent.body), body);
+});
+
+// School-specific transport fixtures: business admission is exercised by the
+// actual Python route/model tests; these upstreams verify unchanged forwarding.
+test('school audit discovery and operation responses preserve both credential boundaries', async t => {
+  const values = [
+    { id: 'list', path: '/admin/audit-logs?before=51', status: 200, type: 'text/html', body: '<h2>Audit Logs</h2>', role: 'admin' },
+    { id: 'invalid-cursor', path: '/admin/audit-logs?before=0', status: 400, type: 'text/html', body: 'Invalid audit cursor.', role: 'admin' },
+    { id: 'duplicate-cursor', path: '/admin/audit-logs?before=1&before=2', status: 400, type: 'text/html', body: 'Invalid audit cursor.', role: 'admin' },
+    { id: 'changes', path: '/admin/audit-logs/1/changes', status: 200, body: JSON.stringify({ changes: { label: '<img> " café' } }), role: 'admin' },
+    { id: 'invalid-id', path: '/admin/audit-logs/01/changes', status: 404, body: JSON.stringify({ error: 'Audit record not found.' }), role: 'admin' },
+    { id: 'missing', path: '/admin/audit-logs/99/changes', status: 404, body: JSON.stringify({ error: 'Audit record not found.' }), role: 'admin' },
+    { id: 'too-large', path: '/admin/audit-logs/2/changes', status: 413, body: JSON.stringify({ error: "Changes exceed this viewer's limit." }), role: 'admin' },
+    { id: 'malformed', path: '/admin/audit-logs/3/changes', status: 422, body: JSON.stringify({ error: 'Audit changes cannot be displayed.' }), role: 'admin' },
+    { id: 'unavailable', path: '/admin/audit-logs/4/changes', status: 503, body: JSON.stringify({ error: 'Audit changes are unavailable.' }), role: 'admin' },
+    { id: 'anonymous', path: '/admin/audit-logs', status: 401, type: 'text/html', body: 'Authentication required', role: null },
+    { id: 'member', path: '/admin/audit-logs/1/changes', status: 302, type: 'text/html', body: 'Admin role required', role: 'member', extra: { location: '/' } },
+    { id: 'rate', path: '/admin/audit-logs/1/changes', status: 429, body: JSON.stringify({ error: 'synthetic upstream rate limit' }), role: 'admin', extra: { 'retry-after': '9' } },
+    { id: 'method', path: '/admin/audit-logs/1/changes', method: 'POST', status: 405, type: 'text/html', body: 'Method not allowed', role: 'admin', extra: { allow: 'GET, HEAD, OPTIONS' } },
+    { id: 'head', path: '/admin/audit-logs/1/changes', method: 'HEAD', status: 200, body: '', role: 'admin' },
+    { id: 'options', path: '/admin/audit-logs/1/changes', method: 'OPTIONS', status: 200, body: '', role: null, extra: { allow: 'GET, HEAD, OPTIONS' } },
+  ];
+  const cases = new Map(values.map(value => [value.id, value]));
+  const observed = [];
+  const origin = await listen(t, (req, res) => {
+    if (req.url === '/admin/audit-openapi.json') { sendJson(res, 200, schoolOpenapi); return; }
+    const value = cases.get(req.headers['x-school-qualification-case']);
+    if (!value) { sendJson(res, 200, { path: req.url, method: req.method }); return; }
+    const expectedCookie = value.role ? `session=school-${value.role}` : undefined;
+    if (req.url !== value.path || req.method !== (value.method || 'GET') || req.headers.cookie !== expectedCookie || req.headers.authorization !== undefined) {
+      sendJson(res, 418, { error: 'qualification upstream request differs' }); return;
+    }
+    observed.push(value.id);
+    res.writeHead(value.status, { 'content-type': value.type || 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...value.extra });
+    res.end(value.body);
+  });
+  const gateway = createGateway({ bindings: { school: { origin } } });
+  t.after(() => gateway.close());
+  const edge = await listen(t, (req, res) => gateway.handle(req, res));
+  const service = (await (await fetch(edge + '/api/v1/services')).json()).services.find(value => value.namespace === 'school');
+  assert.deepEqual(service.openapi, { path: '/admin/audit-openapi.json', http: '/api/v1/school/admin/audit-openapi.json', resource: 'aviation://v1/school/openapi', describeTool: 'v1.school.describe' });
+  assert.deepEqual(await (await fetch(edge + service.openapi.http)).json(), schoolOpenapi);
+  const client = new Client({ name: 'school-qualification', version: '1' });
+  await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp'), { requestInit: { headers: { authorization: 'Bearer transport-only', cookie: 'meta=transport-only' } } }));
+  t.after(() => client.close());
+  assert.deepEqual(JSON.parse((await client.readResource({ uri: service.openapi.resource })).contents[0].text), schoolOpenapi);
+  assert.deepEqual(JSON.parse((await client.callTool({ name: service.openapi.describeTool, arguments: {} })).content[0].text), schoolOpenapi);
+  for (const value of values) {
+    const headers = { 'x-school-qualification-case': value.id };
+    const cookie = value.role ? `session=school-${value.role}` : undefined;
+    const direct = await fetch(origin + value.path, { method: value.method || 'GET', redirect: 'manual', headers: { ...headers, ...(cookie ? { cookie } : {}) } });
+    const body = await direct.text();
+    assert.equal(direct.status, value.status);
+    const http = await fetch(edge + '/api/v1/school' + value.path, { method: value.method || 'GET', redirect: 'manual', headers: { ...headers, cookie: 'aviation_tracking_session=other; ' + (cookie ? 'aviation_school_' + cookie : 'session=unscoped-must-not-pass') } });
+    assert.equal(http.status, direct.status, value.id); assert.equal(await http.text(), body, value.id);
+    const mcp = await client.callTool({ name: 'v1.school.request', arguments: { method: value.method || 'GET', path: value.path, headers: { ...headers, ...(cookie ? { cookie } : {}) } } });
+    assert.equal(mcp.structuredContent.status, direct.status, value.id);
+    assert.equal(mcp.structuredContent.bodyEncoding, 'utf8'); assert.equal(mcp.structuredContent.body, body, value.id);
+    for (const name of ['content-type', 'cache-control', 'x-content-type-options', 'retry-after', 'allow']) {
+      const expected = direct.headers.get(name);
+      assert.equal(http.headers.get(name), expected, value.id + ':' + name);
+      assert.equal(mcp.structuredContent.headers[name] || null, expected, value.id + ':' + name);
+    }
+    if (value.extra?.location) {
+      assert.equal(http.headers.get('location'), '/api/v1/school/');
+      assert.equal(mcp.structuredContent.headers.location, '/api/v1/school/');
+    }
+  }
+  assert.equal(observed.length, values.length * 3);
+  const legacy = await fetch(edge + '/api/v1/school/legacy-unlisted-ui');
+  assert.deepEqual(await legacy.json(), { path: '/legacy-unlisted-ui', method: 'GET' });
+  const legacyMcp = await client.callTool({ name: 'v1.school.request', arguments: { path: '/legacy-unlisted-ui' } });
+  assert.equal(legacyMcp.structuredContent.status, 200);
+  assert.deepEqual(JSON.parse(legacyMcp.structuredContent.body), { path: '/legacy-unlisted-ui', method: 'GET' });
 });

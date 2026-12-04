@@ -88,7 +88,13 @@
       "mcpTool": "v1.school.request",
       "direct": "https://flightschool.jordanhubbard.net",
       "description": "Flight school management and training APIs.",
-      "healthPath": "/health"
+      "healthPath": "/health",
+      "openapi": {
+        "path": "/admin/audit-openapi.json",
+        "http": "/api/v1/school/admin/audit-openapi.json",
+        "resource": "aviation://v1/school/openapi",
+        "describeTool": "v1.school.describe"
+      }
     },
     {
       "namespace": "logbook",

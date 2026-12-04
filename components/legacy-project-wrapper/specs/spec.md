@@ -28,3 +28,5 @@ Missions narrow-screen headers and administrative panels are declared in [missio
 FlightSchool readable mobile calendar and interaction are declared in [flightschool-calendar-layout](flightschool-calendar-layout.md). This private UI contract adds no HTTP/MCP endpoint.
 
 Observed namespace/broker/application shutdown before isolated qualification success is declared in [isolated-e2e-outcome](isolated-e2e-outcome.md). This private process/qualification boundary adds no HTTP/MCP operation.
+
+Authenticated FlightSchool audit reads, private fixture limits and their existing school HTTP/MCP registration are declared in [flightschool-audit-log](flightschool-audit-log.md).

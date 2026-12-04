@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore bounded admin audit pages and literal change viewing, with authenticated school API schema/discovery and preserved v1 sessions (#654).
+
 - Show the complete selected FlightSchool interval through its exclusive ending time while preserving inclusive booking fields (#734).
 
 - Qualification: preserve native Analyzer worker/broker/SSH results, refuse expired or forced cleanup, and require bounded linked shutdown evidence (#730).

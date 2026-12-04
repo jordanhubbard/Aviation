@@ -195,6 +195,12 @@ test-flightschool-calendar:
 	"$${AVIATION_AUDIT_PYTHON:?Select the exact audit Python}" -I -S -B apps/flightschool/tests/booking_calendar_source.py
 	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/booking_calendar_source.test.cjs
 
+
+.PHONY: test-flightschool-audit
+test-flightschool-audit:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/audit_log_source.py --with-client-fixture "$${AVIATION_AUDIT_LOG_FIXTURE:?Select a fresh absolute fixture output path}"
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/audit_log_source.test.cjs
+
 .PHONY: test-node-syntax
 test-node-syntax:
 	python3 -I -S -B scripts/test_qualify_node_syntax.py
@@ -205,6 +211,7 @@ test-node:
 	$(MAKE) test-function-audit
 	$(MAKE) test-node-syntax
 	$(MAKE) test-flightschool-calendar
+	$(MAKE) test-flightschool-audit
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build

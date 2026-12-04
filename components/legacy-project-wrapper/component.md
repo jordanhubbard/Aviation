@@ -50,6 +50,7 @@ specification_roots:
   - specs/missions-mobile-layout.md
   - specs/missions-runtime-logging.md
   - specs/flightschool-calendar-layout.md
+  - specs/flightschool-audit-log.md
   - specs/isolated-e2e-outcome.md
 ---
 # Legacy Project Pipeline Wrapper

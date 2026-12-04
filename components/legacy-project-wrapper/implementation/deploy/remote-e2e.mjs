@@ -218,7 +218,8 @@ if (appId === 'flightschool') {
       const pathFor = path => path.replaceAll('<int:booking_id>',
         path.startsWith('/flight/summary/') ? '3'
           : /^\/flight\/(status|check-out)\//.test(path) ? '2' : '1')
-        .replaceAll('<int:aircraft_id>', '1').replaceAll('<int:id>', '1');
+        .replaceAll('<int:aircraft_id>', '1').replaceAll('<int:id>', '1').replaceAll('<log_id>', '1');
+      const auditResponses = new Map();
       await runDeclaredScreens([...screens, 'explanation'], [...screens.map(path => ({
         id: path, dataMode: 'tagged-database',
         page: pages[roleFor(path)],
@@ -226,6 +227,7 @@ if (appId === 'flightschool') {
           const role = roleFor(path);
           const page = pages[role];
           const response = await page.goto(new URL(pathFor(path), baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+          if (path === '/admin/audit-openapi.json' || path === '/admin/audit-logs/<log_id>/changes') auditResponses.set(path, response);
           if (!response || response.status() >= 400) throw new Error(`${path} returned HTTP ${response?.status()}`);
           // This alias intentionally opens the same user form with an instructor type.
           const expected = path === '/admin/instructor/create' ? '/admin/user/create' : pathFor(path);
@@ -237,7 +239,16 @@ if (appId === 'flightschool') {
           const role = roleFor(path);
           const page = pages[role];
           const body = await page.locator('body').innerText();
-          if (/Internal Server Error|Something went wrong|Application Error/i.test(body)) {
+          const auditResponse = auditResponses.get(path);
+          if (auditResponse) {
+            if (!(auditResponse.headers()['content-type'] || '').includes('application/json')) throw new Error('Audit API did not return JSON');
+            const value = await auditResponse.json();
+            if (path === '/admin/audit-openapi.json') {
+              const expectedSchema = JSON.parse(readFileSync(new URL('../apps/flightschool/audit-openapi.json', import.meta.url), 'utf8'));
+              if (JSON.stringify(value) !== JSON.stringify(expectedSchema)) throw new Error('Packaged school schema differs from the source document');
+            } else if (Object.keys(value).length !== 1 || value.changes?.note !== `Synthetic audit ${run.id}`) throw new Error('Audit changes fixture identity differs');
+          }
+          if (!auditResponse && /Internal Server Error|Something went wrong|Application Error/i.test(body)) {
             throw new Error(`${path} rendered an error page`);
           }
           if (path.startsWith('/flight/check-in/')) {

@@ -2782,9 +2782,9 @@
             },
             {
               "path": "app/routes/admin.py",
-              "sha256": "56fd06eb8732499ef117b861d8950e387cb58815f87fceb815258d52f15efd1f",
+              "sha256": "03622a59ed1b60bac3e65bc7da24cc822800b824608c81b72a585265a1961776",
               "kind": "python",
-              "sourceBodies": 35
+              "sourceBodies": 38
             },
             {
               "path": "app/routes/api_settings.py",
@@ -3096,20 +3096,20 @@
             },
             {
               "path": "app/templates/admin/audit_logs.html",
-              "sha256": "e510942827f1764f2f375b30d5622d93fe550372a4a7fa7926a44b6e653b478a",
+              "sha256": "7dab8bf7b7abc8469c613538c1a8efacd9e2c500c90eed396ee83531dc4e6847",
               "kind": "jinja-template",
-              "templateForms": 9,
-              "literalFragments": 10,
-              "outputExpressions": 6,
-              "stringConstants": 2,
+              "templateForms": 24,
+              "literalFragments": 20,
+              "outputExpressions": 9,
+              "stringConstants": 10,
               "unresolvedReferences": 1,
               "literalScripts": 1,
-              "literalScriptBodies": 1,
+              "literalScriptBodies": 6,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 1,
-              "unclassifiedFragments": 12,
+              "unparsedCandidates": 3,
+              "unclassifiedFragments": 30,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {

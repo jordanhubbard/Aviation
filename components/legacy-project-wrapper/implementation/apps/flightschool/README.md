@@ -222,3 +222,31 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 The seven-day booking calendar scrolls horizontally on narrow screens to keep day and time labels readable. Drag with a mouse, or tap a start and then an end on touch screens; panning does not select a range. Week navigation and resource changes preserve the draft and calendar scroll position. Booked resource colors remain visible inside selected-cell outlines.
 
 The booking calendar uses typed resource IDs and repaints when either resource selection changes. Inline booking data uses Jinja HTML-safe JSON. `make test-flightschool-calendar` at the implementation root qualifies the route statements, selected serializer expression and calendar/DOM fixture with the explicit audit Python and locked template-reader artifacts. These checks do not load Flask, access a database, create a booking or replace actual-browser/runtime acceptance.
+
+
+## Authorized audit reads
+
+Admin audit summaries use bounded record-ID pagination at `/admin/audit-logs`;
+each deliberate View Changes action reads one bounded JSON value. Existing login
+and admin-role checks remain required. Empty, unavailable, missing and too-large
+states are distinct; the viewer displays literal text and never truncates stored
+changes or writes audit records.
+
+The single authored `audit-openapi.json` is served at
+`/admin/audit-openapi.json` and through the existing gateway at
+`/api/v1/school/admin/audit-openapi.json`. Discover it with
+`aviation://v1/school/openapi` or `v1.school.describe`; call operations with
+`v1.school.request` and their native `/admin/...` paths. HTTP gateway sessions use
+the existing `aviation_school_` cookie namespace. MCP requires an explicit
+downstream service Cookie header; transport credentials do not grant a user role.
+Do not expose session values in examples, logs or URLs. Legacy school routes keep
+their existing v1 transport. No per-operation rate limiter or polling is added.
+
+`make test-flightschool-audit` uses selected route/model/template source and a new
+in-memory database; it never imports the application or its normal configuration.
+Prepare a disposable Python environment from `tests/audit_requirements.txt` using
+`pip --require-hashes --only-binary=:all:`. Select its absolute Python executable
+with `AVIATION_FLIGHTSCHOOL_TEST_PYTHON` and a fresh absolute output path with
+`AVIATION_AUDIT_LOG_FIXTURE`; producer and consumer bind all four current inputs.
+These controlled source tests do not establish full browser, deployment or
+generated/template/domain acceptance. Those remain separate qualification gates.
