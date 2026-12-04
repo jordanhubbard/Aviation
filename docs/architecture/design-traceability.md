@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:8c871a1da4a632c353121ee611d54d4f2ed43f4cde74f50e082ddbb7bee22d4e -->
+<!-- literate-ai:authority-reviewed sha256:945386c79d657a527ba1ea122d64669a90e36ce29725a6cec6b6559260b98188 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -198,3 +198,10 @@ registered chat base. No new service API, credentials or provider selection
 is introduced. Actual built launcher/tabs and desktop/mobile fixtures use the
 real gateway with a disposable synthetic chat upstream, preserving separate
 provider/native/review/delivery and broader #442 gates.
+
+
+The local Meta App draft qualifier has one private owned interception shared by
+maintained-browser and native packaged procedures. It aborts prohibited chat
+attempts before routing, refuses any attempt and proves that boundary with an
+actual injected browser request and zero upstream traffic. It is an internal
+qualification interface, not a new application endpoint or provider permission.

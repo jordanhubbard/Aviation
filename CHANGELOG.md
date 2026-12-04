@@ -52,6 +52,7 @@
 
 - Align retained agent credential instructions with the common local store, private identity builds, current authority and required same-PR API registration (#672).
 
+- Meta App: offer shared chat in launcher and tabs views with a temporary browser page scope, protected local draft recovery and explicit sends through the registered gateway (#645). Maintained and packaged local-only checks share a request-blocking qualifier.
 - ChatPanel: protect scoped drafts and uncertain sends across page remounts, bound local state and transport, and require explicit recovery without replay or stale-response mixing (#645).
 
 - OpenClaw SDK: bound streamed replies and active sends, validate consumed fields, refuse credentialed redirects, and preserve uncertain capacity through cancellation settlement without exposing provider diagnostics (#644).

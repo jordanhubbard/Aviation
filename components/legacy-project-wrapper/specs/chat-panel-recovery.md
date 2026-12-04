@@ -212,3 +212,31 @@ completion; those gates remain separately required.
 Candidate Aviation Chat images SHALL retain the exact inert Meta App context
 selected above. Verify packaged bytes without provider/credential access; this
 does not turn a static image readback into actual provider/runtime acceptance.
+
+
+### Requirement: Keep the local-draft qualifier isolated before routing
+
+The private `deploy/meta-chat-local.mjs` qualifier SHALL operate only on its
+caller-owned browser page and synthetic draft. Before interacting, it SHALL
+install one owned interception for the same-origin registered chat operation,
+including query/trailing-slash variants. Abort every attempted operation before
+upstream routing and refuse qualification if any attempt or abort failure occurs.
+Remove only that owned interception in awaited cleanup. Do not mock a successful
+send, invoke provider configuration, or alter any other browser/OS policy.
+
+The maintained consumer and packaged launcher SHALL reuse this qualifier. A
+controlled real browser SHALL deliberately inject a chat fetch during opening
+and prove that the qualifier refuses it with zero upstream requests, preserving
+the exact abort/error observations. This internal Node/browser fixture interface
+has no HTTP/MCP exposure or new application API. Ordinary explicit-send consumer
+checks retain their separate synthetic loopback upstream.
+
+#### Scenario: A local-draft check attempts a chat send
+
+- **GIVEN** the caller owns the browser page and supplies a synthetic draft
+- **WHEN** a controlled browser attempts the registered chat operation while
+  the local-draft qualifier opens or edits the panel
+- **THEN** the owned interception aborts the operation before upstream routing
+  and qualification refuses with the exact attempt/abort observation
+- **AND** normal local-only recovery succeeds without requests, and both paths
+  await cleanup of only their owned interception

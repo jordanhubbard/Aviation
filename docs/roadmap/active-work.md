@@ -24,7 +24,7 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 - [#739 — Shared widget coexistence](https://github.com/jordanhubbard/Aviation/issues/739): actual Meta App/Tracker observations show floating Explain/Feedback controls over content; shared placement, reading/focus and full consumer acceptance remain open.
 
-- [#645 — Protected ChatPanel maintained consumer](https://github.com/jordanhubbard/Aviation/issues/645): Meta App integration through the registered chat gateway; existing `specs/chat-panel-recovery.md` owns page scope/recovery and controlled actual-artifact qualification. Provider/runtime, independent review and authorized delivery remain separate.
+- [#645 — Protected ChatPanel maintained consumer](https://github.com/jordanhubbard/Aviation/issues/645): Meta App integration through the registered chat gateway; existing `specs/chat-panel-recovery.md` owns page scope/recovery and controlled actual-artifact qualification, including a shared private guard that blocks sends before routing. Provider/runtime, independent review and authorized delivery remain separate.
 
 - [#632 — Owned Tracker plugins](https://github.com/jordanhubbard/Aviation/issues/632), [#633 — Strict provider records](https://github.com/jordanhubbard/Aviation/issues/633): owning `specs/flight-tracker-backend.md`, current pending-poll composition and typed cached-read discovery; review, native/consumer and wider #442 acceptance remain separate.
 

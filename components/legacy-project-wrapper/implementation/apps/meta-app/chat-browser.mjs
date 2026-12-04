@@ -10,6 +10,7 @@ import { once } from 'node:events';
 import { execFileSync } from 'node:child_process';
 import { launchOwnedBrowser } from '../../deploy/browser-runner.mjs';
 import { createGateway } from './gateway.mjs';
+import { exerciseMetaChatLocal } from '../../deploy/meta-chat-local.mjs';
 
 assert.equal(process.platform, 'linux', 'Separate native Mac owner/custody gates remain required');
 const app = path.dirname(fileURLToPath(import.meta.url)), impl = path.resolve(app, '../..'), root = path.resolve(impl, '../../..');
@@ -53,7 +54,7 @@ function members(directory) {
 }
 const sourceFiles = [...members(app + '/src'), app + '/index.html', app + '/AI_CONTEXT.md', app + '/vite.config.ts', app + '/tsconfig.json', app + '/package.json', app + '/gateway.mjs', app + '/gateway-contract.json', app + '/public/feedback-widget.js',
   impl + '/packages/ui-framework/src/chat/ChatPanel.tsx', impl + '/packages/ui-framework/src/chat/state.ts', impl + '/packages/ui-framework/dist/chat/ChatPanel.js', impl + '/packages/ui-framework/dist/chat/state.js',
-  impl + '/packages/ui-framework/dist/chat/index.js', impl + '/packages/ui-framework/package.json', impl + '/apps/aviation-chat/src/openapi.ts', impl + '/apps/aviation-chat/src/context-reader.py', impl + '/deploy/browser-runner.mjs', impl + '/pnpm-lock.yaml',
+  impl + '/packages/ui-framework/dist/chat/index.js', impl + '/packages/ui-framework/package.json', impl + '/apps/aviation-chat/src/openapi.ts', impl + '/apps/aviation-chat/src/context-reader.py', impl + '/deploy/browser-runner.mjs', impl + '/deploy/meta-chat-local.mjs', impl + '/pnpm-lock.yaml',
   appRequire.resolve('typescript'), appRequire.resolve('vite'), fileURLToPath(import.meta.url)];
 const sourceBefore = Object.fromEntries(sourceFiles.map(file => [file, snapshot(file)])); output('source-before.json', sourceBefore);
 const profiles = process.env.AVIATION_META_CHAT_PREDECESSOR_DIST ? ['tabs'] : ['launcher', 'tabs'];
@@ -89,7 +90,7 @@ const fake = q + '/drift-control'; fs.writeFileSync(fake, 'fixture'); const oldF
 assert.equal(snapshot(fake).sha256, oldFake.sha256); assert.notDeepEqual(snapshot(fake), oldFake);
 
 let profile = profiles[0], replyMode = 'success', held;
-const traffic = [], committed = new Set(), violations = [], lifecycle = [], results = [], unavailableResults = [], qualificationFailures = [], servers = [];
+const traffic = [], committed = new Set(), violations = [], lifecycle = [], results = [], unavailableResults = [], blockedControls = [], qualificationFailures = [], servers = [];
 const reply = 'SYNTHETIC_LITERAL <img src=x onerror="window.injected=true"> ' + 'wrapping'.repeat(80);
 const send = (res, status, body, headers = {}) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', ...headers }); res.end(JSON.stringify(body)); };
 async function listen(server) { servers.push(server); server.listen(0, '127.0.0.1'); await once(server, 'listening'); return `http://127.0.0.1:${server.address().port}`; }
@@ -149,10 +150,10 @@ try {
   } };
   browser = await launchOwnedBrowser(ownedType, { headless: true, executablePath: launcher }, { report: event => lifecycle.push(event) });
   assert.equal(fs.realpathSync('/proc/' + processHandle.pid + '/exe'), carrierBefore.real);
-  async function contextFor(viewport, unavailable = false) {
+  async function contextFor(viewport, unavailable = false, negativePath = null) {
     const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
     if (unavailable) await context.addInitScript(() => Object.defineProperty(Crypto.prototype, 'randomUUID', { value: undefined, configurable: true }));
-    const page = await context.newPage(); const errors = [], failures = [], intentional = { http503: 0, console503: 0, refusedAbort: 0, lateAbort: 0 }, refused = new WeakSet();
+    const page = await context.newPage(); const errors = [], failures = [], blockedConsole = [], intentional = { http503: 0, console503: 0, refusedAbort: 0, lateAbort: 0, guardConsole: 0, guardBlocked: 0 }, refused = new WeakSet();
     await page.route('**/*', async route => {
       const url = new URL(route.request().url());
       if (url.href === 'https://meta-app.jordanhubbard.net/feedback-widget.js') {
@@ -164,6 +165,9 @@ try {
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => {
       if (message.type() !== 'error') return;
+      if (negativePath && message.location().url === base + negativePath && ['Failed to load resource: net::ERR_BLOCKED_BY_CLIENT', 'Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector'].includes(message.text()) && intentional.guardConsole++ === 0) {
+        blockedConsole.push({ url: message.location().url, text: message.text() }); return;
+      }
       if (message.location().url === base + '/api/v1/chat/chat' && message.text().includes('status of 503') && intentional.console503++ === 0) return;
       errors.push(message.text());
     });
@@ -176,13 +180,14 @@ try {
       let message; try { message = request.postDataJSON()?.message; } catch { /* Still unexpected below. */ }
       const detail = { url: request.url(), method: request.method(), error: request.failure()?.errorText, message };
       failures.push(detail);
+      if (negativePath && detail.url === base + negativePath && detail.method === 'POST' && detail.message === 'QUALIFIER_MUST_BLOCK' && ['net::ERR_BLOCKED_BY_CLIENT', 'net::ERR_BLOCKED_BY_CLIENT.Inspector'].includes(detail.error) && intentional.guardBlocked++ === 0) return;
       if (detail.url === base + '/api/v1/chat/chat' && detail.method === 'POST' && detail.error === 'net::ERR_ABORTED') {
         if (typeof message === 'string' && message.startsWith('LATE_') && intentional.lateAbort++ === 0) return;
         if (refused.has(request) && intentional.refusedAbort++ === 0) return;
       }
       errors.push('Unexpected failed request');
     });
-    return { context, page, errors, failures, intentional };
+    return { context, page, errors, failures, intentional, blockedConsole };
   }
   async function capture(page, name) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Document overflow');
@@ -212,6 +217,7 @@ try {
       const open = () => page.getByRole('button', { name: 'Open chat', exact: true }).click();
       const close = () => page.getByRole('button', { name: 'Close chat', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Open chat', exact: true })).toHaveAttribute('aria-expanded', 'false');
+      caseResult.localDraft = await exerciseMetaChatLocal(page, 'LOCAL_ONLY_' + name);
       assert.equal(traffic.length, start); await open(); assert.equal(traffic.length, start);
       const input = page.getByRole('textbox', { name: 'Message', exact: true });
       const draft = 'PROTECTED_' + name; await input.fill(draft); await close(); await open(); await expect(input).toHaveValue(draft);
@@ -265,6 +271,33 @@ try {
       } finally { await unavailable.context.close(); }
     }
   }
+  // Actual browser sends deliberately injected at the opening boundary. Each
+  // must be blocked by the shared qualifier, with no synthetic upstream request.
+  profile = profiles[0];
+  for (const operation of ['/api/v1/chat/chat', '/api/v1/chat/chat?qualification=blocked', '/api/v1/chat/chat/']) {
+    const state = await contextFor({ width: 320, height: 740 }, false, operation);
+    const record = { operation, completed: false, failedRequests: state.failures, console: state.blockedConsole, errors: state.errors, intentional: state.intentional }; blockedControls.push(record);
+    try {
+      await state.page.goto(base); const before = traffic.length;
+      await state.page.evaluate(operation => {
+        document.addEventListener('click', event => {
+          if (event.target.closest('button')?.textContent !== 'Open chat') return;
+          globalThis.qualifierInjectedSend = fetch(operation, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: 'QUALIFIER_MUST_BLOCK' }) }).then(() => 'unexpected response', () => 'blocked');
+        }, { once: true, capture: true });
+      }, operation);
+      let refusal;
+      try { await exerciseMetaChatLocal(state.page, 'LOCAL_NEGATIVE_CONTROL'); }
+      catch (error) { refusal = error; }
+      assert.equal(await state.page.evaluate(() => globalThis.qualifierInjectedSend), 'blocked');
+      assert.equal(refusal?.message, 'Local Meta App chat qualification attempted a blocked chat request');
+      assert.deepEqual(refusal.chatAttempts, [{ method: 'POST', path: operation, aborted: true }]);
+      await expect.poll(() => state.intentional.guardBlocked).toBe(1);
+      await expect.poll(() => state.intentional.guardConsole).toBe(1);
+      assert.equal(traffic.length, before); assert.deepEqual(state.errors, []);
+      assert.equal(state.failures.length, 1);
+      Object.assign(record, { completed: true, upstreamRequests: 0, attempts: refusal.chatAttempts, refusal: refusal.message });
+    } finally { await state.context.close(); }
+  }
 } catch (error) { rememberFailure('interactions', error); }
 finally {
   if (held) { held.res.end(); held = undefined; }
@@ -284,6 +317,6 @@ try {
   if (process.env.AVIATION_META_CHAT_PREDECESSOR_DIST) assert.fail('A preceding artifact must never become current consumer acceptance');
 } catch (error) { rememberFailure('closing-custody', error); }
 output('carrier-after.json', carrierAfter); output('source-after.json', sourceAfter); output('artifact-after.json', artifactAfter);
-output('result.json', { ok: !failure, failure, predecessorDiagnostic: Boolean(process.env.AVIATION_META_CHAT_PREDECESSOR_DIST), profiles, results, unavailableResults, qualificationFailures, traffic, lifecycle, violations, externalFeedbackAssetServedFromPinnedLocalBytes: true, realProviderRequests: 0, normalDeploymentChanged: false, nativeMacAcceptance: false, continuousOrTransitiveCustody: false });
+output('result.json', { ok: !failure, failure, predecessorDiagnostic: Boolean(process.env.AVIATION_META_CHAT_PREDECESSOR_DIST), profiles, results, unavailableResults, blockedControls, qualificationFailures, traffic, lifecycle, violations, externalFeedbackAssetServedFromPinnedLocalBytes: true, realProviderRequests: 0, normalDeploymentChanged: false, nativeMacAcceptance: false, continuousOrTransitiveCustody: false });
 console.log(JSON.stringify({ ok: !failure, output: q, passedCases: results.filter(value => value.completed).length, attemptedCases: results.length, requests: traffic.length, failure: failure?.message }));
 if (failure) process.exitCode = 1;
