@@ -1,0 +1,158 @@
+---
+name: flight-tracker-backend
+summary: Strict provider identity admission and owned in-process plugin lifecycle
+kind: api
+---
+# Flight Tracker application boundary
+
+### Requirement: Admit provider aircraft identity and ground-state types
+
+OpenSky rows SHALL have a string ICAO24 of at most64 UTF-16 code units before
+trimming, exactly six hexadecimal characters after trimming, and an actual boolean
+on-ground field. Identity SHALL be stored lowercase so the normalized tracking API
+can select it. Missing/malformed identities and non-boolean ground states SHALL
+drop the row; truthy strings/numbers SHALL NOT become aircraft observations.
+Coordinates SHALL delegate validity to the public shared navigation
+isValidCoordinate API; optional numeric observations SHALL be finite numbers or
+null, preserving false, zero and null. These prerequisite guards are not yet in
+the current base and SHALL be qualified explicitly with record admission.
+
+Optional callsign/country labels SHALL be strings bounded to64/128 UTF-16 code
+units before trimming, with no C0/C1 controls or Unicode line separators. Missing,
+malformed or over-limit labels SHALL become the existing empty-callsign/Unknown-
+country sentinels, without truncation, string coercion or input-bearing diagnostics.
+Admitted text remains text, not trusted HTML. Mixed snapshots SHALL retain valid
+rows and drop invalid rows without creating tracks/history for the rejected IDs.
+This adapter requirement does not validate all provider columns, authenticate the
+source, establish observation age, bound total response/process memory, settle
+duplicate-identity policy or qualify browser rendering.
+
+#### Scenario: A provider row claims a string ground state
+
+- **WHEN** a row has valid coordinates but an invalid ICAO24 or on-ground="false"
+- **THEN** it is absent from the admitted live snapshot and cannot be newly tracked
+- **AND** a valid padded uppercase identity is selectable through the lowercase tracking API
+
+### Requirement: Own plugin startup and cleanup
+
+Plugin registration SHALL be synchronous and SHALL NOT invoke initialize/destroy
+callbacks, accepted only while cleanly stopped. IDs SHALL be nonblank
+strings up to128 characters, unique per instance; duplicate object registrations
+and missing initialize/destroy callbacks SHALL be refused with fixed errors.
+Startup SHALL await plugins in registration order before creating polling timers
+or dispatching provider requests. Each attempted initializer SHALL acquire cleanup
+ownership even if it partially initializes then rejects or throws.
+
+Failed startup SHALL fence/stop polling and clear transient state, then attempt
+cleanup in reverse initialization order. Stop SHALL fence polling/clear state
+before awaited reverse cleanup. One cleanup failure SHALL NOT skip other owners;
+only successful cleanup releases its ownership. Failures SHALL expose fixed
+messages rather than callback/identifier contents. A fresh status snapshot SHALL
+report registered count, owned count and cleanup-failure state.
+
+Current pending-poll ownership SHALL remain composed into stop/rollback. Fenced
+timer callbacks SHALL NOT start new work after stop. Every already admitted poll
+SHALL settle before transient state is cleared and reverse plugin cleanup starts.
+A poll rejection SHALL NOT skip plugin cleanup or become a falsely successful
+stop; failures remain fixed, without callback exception/identifier contents.
+
+Clean stop permits one fresh initialization per registered plugin on restart.
+Failed cleanup SHALL retain ownership and refuse reset/reinitialization, including
+new registration, rather than treating that instance as clean. No automatic
+cleanup retry or recovery override is supplied. Plugins are trusted in-process
+code; this contract does not isolate effects, force hanging promises to settle,
+enable plugins in main, dispatch optional render/menu/state callbacks or establish
+external compatibility. Owner recovery from failed cleanup remains separate.
+
+#### Scenario: The second initializer fails after partially allocating state
+
+- **WHEN** registered plugins start in order and the second initializer fails
+- **THEN** the second and first owners receive awaited reverse cleanup, with no polling started
+- **AND** clean rollback allows reset, while failed cleanup remains visible and blocks reset/reinitialization
+
+### Requirement: Distinguish an admitted empty snapshot from a refusal
+
+The private provider adapter SHALL admit only an object containing states as an
+array or null before mapping its rows. A successful empty/null list, or a list
+whose rows are all refused, SHALL replace the live snapshot with an empty one.
+Previously tracked aircraft then become inactive without an invented position or
+history point for a rejected row. Rate-limited, failed or malformed responses
+SHALL NOT masquerade as successful empty snapshots or erase the cached rows.
+Existing wait parsing/backoff/configuration behavior remains separately tracked;
+this prerequisite does not add receipt metadata, freshness/age or full vendor
+schema validation, or qualify all polling/history lifetime behavior.
+
+#### Scenario: The next successful response has only invalid aircraft rows
+
+- **WHEN** the cached snapshot contains a tracked aircraft and a successful
+  provider response contains no admissible row
+- **THEN** the live cache becomes empty and that aircraft is inactive without a
+  new rejected-row history point
+- **AND** a later refusal cannot be mistaken for a successful empty snapshot
+
+### Requirement: Preserve private plugin and public cache exposure
+
+The Flight Tracker application owns its provider-row adapter and trusted
+in-process plugin APIs. registerPlugin retains its synchronous void signature;
+getPluginStatus adds a fresh bounded count/count/boolean status snapshot and
+reset preserves unresolved-owner quarantine. These are private application
+boundaries, with no new HTTP/MCP/plugin-management endpoint, provider lookup,
+cross-process service or external plugin activation. Tests SHALL keep initializer
+effects separate from registration and demonstrate fixed failures and instance
+isolation. Trusted plugin code is not an isolation/security boundary.
+
+Provider admission SHALL preserve the existing public cached GET /api/flights
+and GET /api/tracked exposure, additive display projection, raw admitted SI
+fields, bounds, history behavior and signed fixture isolation. Their existing
+tracking service OpenAPI SHALL describe provider admission accurately without
+narrowing programmatic snapshot input types or inventing full schema/freshness
+validation. Reuse the current namespace, direct/gateway HTTP, MCP resource,
+describe/request tools and generic SDK adapters; no new service, credential or
+deployment binding is introduced. Preserve current authorization, per-operation
+limiter behavior, payload bounds and the legacy unsupported-method HTML fallback.
+
+#### Scenario: Plugin status remains private while a cached read is projected
+
+- **WHEN** a trusted in-process caller reads plugin lifecycle status
+- **THEN** it receives only fresh bounded ownership counts and a cleanup-failure flag
+- **AND** no HTTP/MCP plugin-status operation is added, while existing cached reads
+  retain their documented schema/discovery and synthetic HTTP/MCP equivalence
+
+
+
+### Requirement: Register affected cached tracking mutations with bounded admission
+
+The Flight Tracker application also owns the existing public POST /api/tracked
+and DELETE /api/tracked/{icao24} operations. Their normal downstream exposure
+requires no credential and adds no per-operation limiter; private signed E2E
+instances retain their prior authorization before body/mutation effects.
+Registration lookup authorization/provider limits remain separate and unchanged.
+The same tracking service OpenAPI, HTTP gateway, MCP resource/describe/request
+tools and existing generic/browser clients SHALL cover these operations in the
+same change as provider/selector admission. No new service/binding is introduced.
+
+POST SHALL retain at most65536 UTF-8 request bytes, accept an object containing a
+string selector that trims to six hexadecimal characters, and ignore additional
+properties as before. Bounded malformed JSON/non-object/selector input SHALL
+return fixed400 before the tracking method runs. Overflow SHALL return fixed413
+before mutation and close that direct HTTP connection. Partial aborted/error
+reads SHALL settle without mutation, returning fixed400 only when still writable.
+Successful selection retains HTTP200/status=tracked, case/whitespace normalization
+and idempotency; an absent cached aircraft retains fixed404/flight-not-found.
+
+DELETE SHALL preserve the literal path-suffix trim and existing internal
+case-normalized removal, HTTP200/status=removed for nonempty known/unknown IDs,
+and fixed400 for an empty suffix. It SHALL NOT introduce new identity decoding,
+validation or a provider request. Unsupported methods retain existing fallback.
+Document direct connection handling separately from gateway/MCP hop-by-hop
+headers. MCP still buffers at most4MiB and relays neither request streaming nor
+WebSocket sessions. Operation/schema/security/error and byte-bound discovery
+SHALL agree through synthetic direct HTTP, gateway HTTP and actual MCP.
+
+#### Scenario: A request exceeds the tracking selector body bound
+
+- **WHEN** an owned client sends65537 UTF-8 bytes, including a chunked body whose
+  sender has not ended
+- **THEN** the handler returns413 without invoking tracking or changing cached data
+- **AND** bounded valid/invalid/missing selectors retain their declared responses
+  across direct HTTP/gateway HTTP/MCP, with no provider or credential effect

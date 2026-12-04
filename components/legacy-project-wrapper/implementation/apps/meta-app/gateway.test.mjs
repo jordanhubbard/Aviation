@@ -645,7 +645,7 @@ test('school audit discovery and operation responses preserve both credential bo
 
 test('tracking cached projection discovery and transport parity preserve v1 and registration', async t => {
   const schema = JSON.parse(readFileSync(new URL('../flight-tracker/tracking-openapi.json', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(schema.paths).sort(), ['/api/flights', '/api/registration/{registration}/position', '/api/tracked']);
+  assert.deepEqual(Object.keys(schema.paths).sort(), ['/api/flights', '/api/registration/{registration}/position', '/api/tracked', '/api/tracked/{icao24}']);
   assert.deepEqual(schema.paths['/api/registration/{registration}/position'].get.security, [{ registrationTrackingBearer: [] }]);
   const row = { icao24: 'fixture', geoAltitude: 0, baroAltitude: -10, velocity: 0, display: { altitudeFt: 0, speedKnots: 0 } };
   const missing = { icao24: 'unknown', position: null, display: { altitudeFt: null, speedKnots: null } };

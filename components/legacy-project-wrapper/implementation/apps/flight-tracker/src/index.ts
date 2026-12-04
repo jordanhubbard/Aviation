@@ -31,6 +31,8 @@ function configuredTestRun(environment: NodeJS.ProcessEnv) {
   return { id: parseE2ERunId(id), secret };
 }
 
+type TrackingBody = { status: 200; body: string } | { status: 400 | 413 };
+
 function displayUnits(altitude: number | null | undefined, velocity: number | null | undefined) {
   const altitudeFt = typeof altitude === 'number' && Number.isFinite(altitude)
     ? convert.metersToFeet(altitude) : null;
@@ -40,6 +42,47 @@ function displayUnits(altitude: number | null | undefined, velocity: number | nu
     altitudeFt: altitudeFt !== null && Number.isFinite(altitudeFt) ? altitudeFt : null,
     speedKnots: speedKnots !== null && Number.isFinite(speedKnots) ? speedKnots : null,
   };
+}
+
+/** Bound retained request bytes and settle aborted reads without a mutation. */
+function readTrackingBody(request: http.IncomingMessage): Promise<TrackingBody> {
+  return new Promise((resolve) => {
+    let input: Buffer | undefined = Buffer.alloc(65536);
+    let bytes = 0;
+    let settled = false;
+    const finish = (result: TrackingBody) => {
+      if (settled) return;
+      settled = true;
+      input = undefined;
+      request.off('data', onData);
+      request.off('end', onEnd);
+      request.off('aborted', onAborted);
+      resolve(result);
+    };
+    const onData = (chunk: Buffer | string) => {
+      if (settled) return;
+      const data = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      if (bytes + data.length > 65536) {
+        finish({ status: 413 });
+        request.resume();
+        return;
+      }
+      input!.set(data, bytes);
+      bytes += data.length;
+    };
+    const onEnd = () => finish({ status: 200, body: input!.subarray(0, bytes).toString('utf8') });
+    const onAborted = () => finish({ status: 400 });
+    const onError = () => finish({ status: 400 });
+    request.on('data', onData);
+    request.once('end', onEnd);
+    request.once('aborted', onAborted);
+    // Abort may emit error before close; retain this fixed handler until then.
+    request.once('error', onError);
+    request.once('close', () => {
+      finish({ status: 400 });
+      request.off('error', onError);
+    });
+  });
 }
 
 /** Separate test instances reuse the real HTTP handlers and service state. */
@@ -191,25 +234,24 @@ export function createFlightTrackerServer(
     }
 
     if (requestUrl.pathname === "/api/tracked" && req.method === "POST") {
-      const body = await new Promise<string>((resolve) => {
-        let data = "";
-        req.on("data", (chunk) => {
-          data += chunk;
-        });
-        req.on("end", () => resolve(data));
-      });
-
-      let payload: { icao24?: string } = {};
-      if (body) {
-        try {
-          payload = JSON.parse(body) as { icao24?: string };
-        } catch (error) {
-          sendJson(400, { error: "invalid JSON payload" });
-          return;
-        }
+      const body = await readTrackingBody(req);
+      if (req.aborted || res.destroyed) return;
+      if (body.status !== 200) {
+        if (body.status === 413) res.setHeader('Connection', 'close');
+        sendJson(body.status, { error: body.status === 413 ? 'request body exceeds limit' : 'invalid request body' });
+        return;
       }
-      if (!payload.icao24) {
-        sendJson(400, { error: "icao24 is required" });
+      let payload: unknown;
+      try {
+        payload = JSON.parse(body.body);
+      } catch {
+        sendJson(400, { error: 'invalid JSON payload' });
+        return;
+      }
+      if (payload === null || typeof payload !== 'object' || Array.isArray(payload)
+        || !('icao24' in payload) || typeof payload.icao24 !== 'string'
+        || !/^[a-f0-9]{6}$/i.test(payload.icao24.trim())) {
+        sendJson(400, { error: 'icao24 must be a six-character hexadecimal string' });
         return;
       }
       const added = service.trackAircraft(payload.icao24);

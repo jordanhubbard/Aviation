@@ -158,13 +158,26 @@ it('renders an empty-callsign fallback identity as literal tooltip text', async 
 
 it('publishes both cached operations without weakening registration authorization', async () => {
   const schema = JSON.parse(await get('/api/registration/openapi.json'));
-  expect(Object.keys(schema.paths).sort()).toEqual(['/api/flights', '/api/registration/{registration}/position', '/api/tracked']);
+  expect(Object.keys(schema.paths).sort()).toEqual(['/api/flights', '/api/registration/{registration}/position', '/api/tracked', '/api/tracked/{icao24}']);
   for (const path of ['/api/flights', '/api/tracked']) {
     expect(schema.paths[path].get.security).toEqual([]);
     expect(schema.paths[path].get.responses['200'].content['application/json'].schema.required).toContain('total');
   }
   expect(schema.paths['/api/registration/{registration}/position'].get.security).toEqual([{ registrationTrackingBearer: [] }]);
   expect(schema.components.schemas.DisplayUnits.required).toEqual(['altitudeFt', 'speedKnots']);
+  const post = schema.paths['/api/tracked'].post;
+  expect(post.operationId).toBe('trackCachedAircraft'); expect(post.security).toEqual([]);
+  expect(post['x-max-request-body-bytes']).toBe(65536);
+  expect(post.requestBody.content['application/json'].schema.$ref).toBe('#/components/schemas/TrackingSelector');
+  const selector = schema.components.schemas.TrackingSelector;
+  expect(selector.additionalProperties).toBe(true); expect(selector.required).toEqual(['icao24']);
+  expect(new RegExp(selector.properties.icao24.pattern).test(' ABC123 ')).toBe(true);
+  expect(new RegExp(selector.properties.icao24.pattern).test('zzzzzz')).toBe(false);
+  expect(post.responses['413'].content['application/json'].schema.$ref).toBe('#/components/schemas/TrackingMutationError');
+  const remove = schema.paths['/api/tracked/{icao24}'].delete;
+  expect(remove.operationId).toBe('removeTrackedAircraft'); expect(remove.security).toEqual([]);
+  expect(remove.responses['200'].content['application/json'].schema.$ref).toBe('#/components/schemas/TrackingRemoved');
+
 });
 
 it('retains cached paths when explicitly public registration mode is selected', async () => {
@@ -172,8 +185,10 @@ it('retains cached paths when explicitly public registration mode is selected', 
   other.listen(0, '127.0.0.1'); await once(other, 'listening');
   try {
     const schema = JSON.parse(await get('/api/registration/openapi.json', (other.address() as { port: number }).port));
-    expect(Object.keys(schema.paths).sort()).toEqual(['/api/flights', '/api/registration/{registration}/position', '/api/tracked']);
-    for (const path of Object.keys(schema.paths)) expect(schema.paths[path].get.security).toEqual([]);
+    expect(Object.keys(schema.paths).sort()).toEqual(['/api/flights', '/api/registration/{registration}/position', '/api/tracked', '/api/tracked/{icao24}']);
+    for (const path of ['/api/flights', '/api/tracked', '/api/registration/{registration}/position']) expect(schema.paths[path].get.security).toEqual([]);
+    expect(schema.paths['/api/tracked'].post.security).toEqual([]);
+    expect(schema.paths['/api/tracked/{icao24}'].delete.security).toEqual([]);
   } finally { other.closeAllConnections(); await new Promise<void>(resolve => other.close(() => resolve())); }
 });
 

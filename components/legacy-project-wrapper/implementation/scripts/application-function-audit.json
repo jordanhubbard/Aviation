@@ -2658,9 +2658,9 @@
             },
             {
               "path": "src/index.ts",
-              "sha256": "3feaa4af55d376acba7c9a548a8733de170bff8f25cf4e150aff751ad2fae16f",
+              "sha256": "f410d479ccffd607cc62b5da8d4ff3138eee90dcc3b08f32d3e0c20a06057810",
               "kind": "script",
-              "sourceBodies": 23,
+              "sourceBodies": 28,
               "inlineBodies": 22
             },
             {
@@ -2686,9 +2686,9 @@
             },
             {
               "path": "src/service.ts",
-              "sha256": "a567c003c80222bd1b9faaf977e895eb4f584c4249233d2ab35fdf181382d185",
+              "sha256": "f3fd9a0cfea212823704cf7fd4ee3298838807d471fb3117a81ecd68067f81a8",
               "kind": "script",
-              "sourceBodies": 36,
+              "sourceBodies": 42,
               "inlineBodies": 0
             },
             {

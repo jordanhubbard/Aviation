@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Aviation Flight Tracker",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Cached process-local reads cause no provider request. Raw SI fields remain unchanged. Registration lookup is separately authorized and rate limited. MCP buffers at most 4 MiB and does not relay streaming or WebSockets."
   },
   "paths": {
@@ -74,7 +74,7 @@
       "get": {
         "operationId": "getCachedFlights",
         "summary": "Read cached flights",
-        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Existing POST/DELETE tracking mutations remain separate and unchanged. Gateway authorization and payload bounds apply independently.",
+        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Separate cached mutations are documented alongside these reads; valid selection/removal statuses are preserved. Gateway authorization and payload bounds apply independently. Provider-sourced rows admit six-hex lowercase ICAO24, actual boolean ground state, bounded literal labels, shared-valid coordinates and finite-or-null optional numbers. Successful empty/admission-empty snapshots replace old rows; provider refusal/malformed envelopes do not masquerade as empty snapshots. This is not full vendor schema, freshness/age or whole polling/history-lifetime validation. Programmatic/signed fixture snapshot input types remain unchanged. Plugin lifecycle/status is an application-private in-process API with no HTTP/MCP operation.",
         "security": [],
         "responses": {
           "200": {
@@ -155,7 +155,7 @@
       "get": {
         "operationId": "getCachedTrackedAircraft",
         "summary": "Read cached tracked",
-        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Existing POST/DELETE tracking mutations remain separate and unchanged. Gateway authorization and payload bounds apply independently.",
+        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Separate cached mutations are documented alongside these reads; valid selection/removal statuses are preserved. Gateway authorization and payload bounds apply independently. Provider-sourced rows admit six-hex lowercase ICAO24, actual boolean ground state, bounded literal labels, shared-valid coordinates and finite-or-null optional numbers. Successful empty/admission-empty snapshots replace old rows; provider refusal/malformed envelopes do not masquerade as empty snapshots. This is not full vendor schema, freshness/age or whole polling/history-lifetime validation. Programmatic/signed fixture snapshot input types remain unchanged. Plugin lifecycle/status is an application-private in-process API with no HTTP/MCP operation.",
         "security": [],
         "responses": {
           "200": {
@@ -181,6 +181,116 @@
                       "minimum": 0
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "trackCachedAircraft",
+        "summary": "Track an aircraft already in the process-local cache",
+        "description": "Public cached mutation; no provider request, credential or per-operation limiter. Accept at most 65536 UTF-8 bytes, including ignored additional properties. A complete valid selector is case/whitespace normalized; existing tracking is idempotent. Malformed/aborted partial bodies never invoke tracking. Overflow closes the direct HTTP connection; connection headers are hop-by-hop and not relayed by gateway/MCP. Private signed E2E instances retain their separate signature guard. MCP buffers at most 4 MiB and does not relay streaming request bodies.",
+        "security": [],
+        "x-max-request-body-bytes": 65536,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrackingSelector"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Aircraft is tracked, including repeated selection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackingSelected"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fixed malformed JSON/body/object/selector refusal; partial abort responds only if still writable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackingMutationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Valid selector is absent from the cache",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackingMutationError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Raw body exceeds 65536 UTF-8 bytes before mutation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackingMutationError"
+                }
+              }
+            },
+            "headers": {
+              "Connection": {
+                "description": "Direct HTTP closes the oversized request connection; gateway/MCP manage their own connections and omit hop-by-hop forwarding.",
+                "schema": {
+                  "type": "string",
+                  "const": "close"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tracked/{icao24}": {
+      "delete": {
+        "operationId": "removeTrackedAircraft",
+        "summary": "Remove cached tracking idempotently",
+        "description": "Public cached mutation with no provider request or per-operation limiter. Preserve the legacy literal path-suffix trim and internal case-normalized removal; no new decoding or six-hex validation is imposed on DELETE. Unknown nonempty IDs return removed. Missing/empty suffix returns fixed 400. Query/body data retain their prior ignored behavior. MCP remains buffered and does not relay WebSockets/streams.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "icao24",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Normally a six-hex aircraft ID. Legacy nonempty literal suffixes retain idempotent removal behavior; an encoded suffix is not newly decoded."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tracking is removed or was already absent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackingRemoved"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty suffix",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackingMutationError"
                 }
               }
             }
@@ -529,6 +639,66 @@
           },
           "test_run_id": {
             "type": "string"
+          }
+        }
+      },
+      "TrackingSelector": {
+        "type": "object",
+        "required": [
+          "icao24"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "icao24": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 65536,
+            "pattern": "^\\s*[A-Fa-f0-9]{6}\\s*$",
+            "description": "Six hexadecimal characters after JavaScript trim; case/whitespace normalized by the cached selector. Entire raw body is bounded to65536 UTF-8 bytes."
+          }
+        }
+      },
+      "TrackingSelected": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "tracked"
+          }
+        }
+      },
+      "TrackingRemoved": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "removed"
+          }
+        }
+      },
+      "TrackingMutationError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "invalid request body",
+              "request body exceeds limit",
+              "invalid JSON payload",
+              "icao24 must be a six-character hexadecimal string",
+              "flight not found",
+              "icao24 is required"
+            ]
           }
         }
       }

@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:c3f5c7790e7b5be9b01a37786d4b5f051d07313c40ae8d533a7d472aada0ae77 -->
+<!-- literate-ai:authority-reviewed sha256:4d759df1ab68bce516329a511bc02a6791b9690fb291cb66916fb8f4e4953b66 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -172,3 +172,19 @@ history. Synthetic direct HTTP/gateway/MCP, shared-SDK sentinel and real Leaflet
 controls establish this retained boundary. Compatible Linux browser acceptance
 does not diagnose native Mac custody/manager failures, complete native Component
 generation, or establish full provider/application rewrite acceptance (#442).
+
+
+Flight Tracker owns provider record admission and trusted in-process plugin
+lifecycle in `components/legacy-project-wrapper/specs/flight-tracker-backend.md`
+(#632/#633). Provider rows use shared coordinate admission, finite-or-null numeric
+observations, normalized ICAO24/boolean ground state and bounded literal labels.
+Successful empty snapshots remain distinct from malformed/refused responses.
+The existing tracking service schema describes these cached-read semantics and
+keeps private plugin status outside HTTP/MCP discovery. Actual service/HTTP/
+gateway/MCP fixtures preserve public cache/auth/schema behavior without provider
+effects or service polling startup. Ordered plugin ownership composes with the
+current timer fences and pending-poll settlement before state clearing/reverse
+cleanup; fixed failures preserve unresolved-owner quarantine. These boundaries
+do not force hanging promises, establish external plugin compatibility, qualify
+full feed lifetime/vendor schema, activate plugins/providers, or complete wider
+#442 native Component generation/acceptance.

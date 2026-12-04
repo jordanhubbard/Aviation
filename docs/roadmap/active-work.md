@@ -22,6 +22,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#632 — Owned Tracker plugins](https://github.com/jordanhubbard/Aviation/issues/632), [#633 — Strict provider records](https://github.com/jordanhubbard/Aviation/issues/633): owning `specs/flight-tracker-backend.md`, current pending-poll composition and typed cached-read discovery; review, native/consumer and wider #442 acceptance remain separate.
+
 - [#631 — Shared Tracker display units](https://github.com/jordanhubbard/Aviation/issues/631), [#634 — Literal map tooltips](https://github.com/jordanhubbard/Aviation/issues/634), [#635 — Bounded long labels](https://github.com/jordanhubbard/Aviation/issues/635): owning `specs/flight-tracker-view.md`, existing tracking discovery, synthetic transport parity and compatible Linux browser qualification. Native Mac #625/#636 diagnosis and wider #442 acceptance remain separate.
 
 - [#462 — Runtime and responsive UI integration](https://github.com/jordanhubbard/Aviation/issues/462#issuecomment-7397214073): consolidate the qualified booking, Missions and process-outcome leaves; regenerate combined evidence, then qualify one exact revision through review, CI and deployment. Wider #442 native rewrite acceptance remains separate.

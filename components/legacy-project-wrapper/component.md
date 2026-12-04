@@ -53,6 +53,7 @@ specification_roots:
   - specs/flightschool-audit-log.md
   - specs/isolated-e2e-outcome.md
   - specs/flight-tracker-view.md
+  - specs/flight-tracker-backend.md
 ---
 # Legacy Project Pipeline Wrapper
 
