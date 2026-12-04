@@ -274,3 +274,8 @@ upstream and the real gateway. Retained screenshots/accessibility/traffic and
 normal owned browser cleanup support this controlled consumer scope; real
 provider/account/runtime, native Mac, independent review and deployed acceptance
 remain separately gated under #645. No ordinary provider is called by the test.
+
+Shared Explain and Feedback controls occupy the normal-flow Aviation tools
+landmark above the launcher/tabs content. The document body keeps a column layout
+so the toolbar and application each retain their full width; dialogs keep their
+existing explicit actions and selected context.

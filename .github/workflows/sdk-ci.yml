@@ -109,6 +109,16 @@ jobs:
           name: chat-panel-browser-qualification
           path: _build/chat-panel-browser/
           if-no-files-found: ignore
+      - name: Verify shared utility placement and modal ownership
+        timeout-minutes: 3
+        run: pnpm --filter @aviation/ai-explainer run test:utility-browser
+      - name: Retain shared utility browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shared-utility-browser-qualification
+          path: _build/utility-browser/
+          if-no-files-found: ignore
       - name: Verify maintained Meta App ChatPanel consumer
         timeout-minutes: 3
         run: pnpm --filter @aviation/meta-app run test:chat-browser

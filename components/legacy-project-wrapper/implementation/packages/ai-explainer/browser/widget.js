@@ -19,16 +19,17 @@
     const style = element('style', `
       :host{font:15px system-ui,sans-serif;color-scheme:light;color:#111827}
       *{box-sizing:border-box}button,textarea{font:inherit}button{cursor:pointer}
-      .trigger{position:fixed;bottom:calc(1rem + env(safe-area-inset-bottom));left:1rem;width:44px;height:44px;border:1px solid #fff;border-radius:50%;background:#075985;color:#fff;font-weight:700;font-size:24px;box-shadow:0 2px 8px #0005;z-index:20000}
+      .trigger{position:static;margin:0;width:44px;height:44px;border:1px solid #fff;border-radius:50%;background:#075985;color:#fff;font-weight:700;font-size:24px;box-shadow:0 2px 8px #0005}
+      .trigger:focus-visible,.close:focus-visible,.send:focus-visible{outline:3px solid #d97706;outline-offset:3px}
       [hidden]{display:none!important}dialog{width:min(44rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);padding:1.25rem;border:1px solid #94a3b8;border-radius:.6rem;background:#fff;color:#111827;overflow:auto}
       dialog::backdrop{background:#0008}header{display:flex;align-items:center;justify-content:space-between;gap:1rem}h2{font-size:1.25rem;margin:0}
-      .close{border:1px solid #94a3b8;border-radius:.3rem;background:#f8fafc;color:#111827;min-width:36px;min-height:36px}
+      .close{border:1px solid #94a3b8;border-radius:.3rem;background:#f8fafc;color:#111827;min-width:44px;min-height:44px}
       details{margin:1rem 0}summary{cursor:pointer}pre{max-height:10rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,monospace;background:#f1f5f9;padding:.6rem}
       dialog[open]{display:flex;flex-direction:column}header,details,form{flex-shrink:0}
       .messages{min-height:0;max-height:40dvh;overflow:auto;flex:1}.message{white-space:pre-wrap;overflow-wrap:anywhere;padding:.75rem;border-radius:.3rem;margin:.5rem 0;background:#f1f5f9}.assistant{background:#e0f2fe}
       .status{white-space:pre-wrap;overflow-wrap:anywhere;margin:.7rem 0}.error{color:#991b1b}
       label{display:block;margin-top:.8rem}textarea{display:block;width:100%;min-height:4rem;margin:.4rem 0;padding:.5rem;border:1px solid #64748b;border-radius:.3rem;background:#fff;color:#111827;resize:vertical}
-      .send{padding:.5rem .9rem;border:1px solid #075985;border-radius:.3rem;background:#075985;color:#fff}button:disabled,textarea:disabled{cursor:default;opacity:.65}
+      .send{min-height:44px;padding:.5rem .9rem;border:1px solid #075985;border-radius:.3rem;background:#075985;color:#fff}button:disabled,textarea:disabled{cursor:default;opacity:.65}
     `);
     const trigger = element('button', '?', { type: 'button', class: 'trigger', 'aria-label': 'Explain this decision', title: 'Explain this decision' });
     trigger.hidden = true;
@@ -41,7 +42,13 @@
     const form = element('form'); const label = element('label', 'Ask a question or follow-up', { for: 'aviation-explain-question' });
     const question = element('textarea', '', { id: 'aviation-explain-question', maxlength: '2048', autocomplete: 'off' });
     const send = element('button', 'Ask', { class: 'send', type: 'submit' }); form.append(label, question, send);
-    dialog.append(header, facts, messages, status, form); root.append(style, trigger, dialog); document.body.append(host);
+    const tools = element('div', '', { id: 'aviation-utilities', role: 'navigation', 'aria-label': 'Aviation tools' });
+    const placement = element('style', `
+      #aviation-utilities{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;inline-size:100%;margin:0;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));font:15px/1.4 system-ui,sans-serif;color-scheme:light;color:#111827;background:#f8fafc;border-bottom:1px solid #cbd5e1}
+      #aviation-utilities #aviation-feedback-button{position:static;inset:auto;z-index:auto;min-width:44px;min-height:44px;margin:0;font:inherit}
+    `);
+    dialog.append(header, facts, messages, status, form); root.append(style, trigger, dialog);
+    tools.append(host); document.head.append(placement); document.body.prepend(tools);
     elements = { trigger, dialog, context, messages, status, question, send };
     close.addEventListener('click', () => { void api.close(); });
     dialog.addEventListener('close', () => { if (!dialog.open) void reset(); });
@@ -55,6 +62,18 @@
       try { value = state.provider?.getContext(); } catch { value = null; }
       void api.open(value, state.provider?.question);
     });
+    // The SDK owns placement. Adopt only the original direct-body button;
+    // both original modal dialogs and the explanation host stay in place.
+    const adoptFeedback = () => {
+      const button = document.getElementById('aviation-feedback-button');
+      if (!button || button.parentNode !== document.body || !tools.isConnected) return false;
+      const focused = document.activeElement === button;
+      tools.append(button); if (focused) button.focus(); return true;
+    };
+    if (!adoptFeedback()) {
+      const observer = new MutationObserver(() => { if (adoptFeedback()) observer.disconnect(); });
+      observer.observe(document.body, { childList: true });
+    }
     return elements;
   }
   function busy(value) {

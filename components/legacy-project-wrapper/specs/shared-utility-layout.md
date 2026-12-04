@@ -1,0 +1,132 @@
+---
+name: Shared browser utility placement
+summary: One normal-flow placement owner for explanation and feedback adapters.
+kind: specification
+---
+# Shared browser utilities
+
+The common explanation SDK browser adapter owns one `aviation-utilities` navigation
+landmark labelled Aviation tools near the start of the page, in normal document
+flow. Reuse the existing explanation host and feedback button; do not duplicate
+their clients, state machines or provider operations. Applications retain their
+content, roots and scrolling model. Shared tool triggers SHALL not use fixed or
+absolute positioning over application content. This applies to all twelve
+maintained application consumers, not only the first qualified pages.
+
+### Requirement: Tools occupy their own readable page space
+
+The shared toolbar SHALL reserve its own normal-flow space, contain both tools
+when both assets are available, wrap at narrow widths and expose labelled,
+keyboard-reachable controls. Shared trigger and dialog-action targets SHALL be
+at least44px high. Both modal dialogs SHALL fit within the current viewport,
+retain bounded internal scrolling rather than clip edges/actions, and avoid
+horizontal content overflow. Application flex layouts SHALL retain their full
+content width.
+
+#### Scenario: A pilot reads and edits a long mobile conversation
+
+- **WHEN** the page, chat and saved recovery copies scroll normally
+- **THEN** Explain and Feedback occupy separate page space rather than covering
+  any conversation text, input or clear/recovery control
+- **AND** keyboard focus can reveal either tool and return from its modal dialog
+
+### Requirement: Asset loading preserves original modal state and focus
+
+The explanation browser adapter SHALL mount its original open ShadowRoot host
+directly into its owned toolbar, retaining its original DOM references throughout
+the page lifetime. The existing feedback asset keeps its original button and
+body-owned modal dialog. The SDK may adopt only that original direct-body button
+into its toolbar, preserving its focus if it was focused. It SHALL never move or
+replace either original modal dialog or an open explanation host. Preserve each
+dialog's context, transcript, edited question/feedback, pending request and focus
+when the other asset arrives. Do not steal unrelated application focus.
+
+Use one bounded direct-body child-list observer only while awaiting feedback;
+disconnect it after original-button adoption. Do not observe application subtrees,
+retain mutation payloads, poll or acquire a new network dependency. Existing
+feedback assets require no new event/API to join the shared toolbar. If feedback
+is absent, the SDK toolbar still exposes Explain. If the SDK is absent, Feedback
+remains reachable in normal document flow. Singleton guards prevent duplicates.
+
+#### Scenario: Feedback loads while an explanation is open
+
+- **GIVEN** the explanation dialog contains a selected decision, transcript and
+  edited follow-up in its original toolbar-owned host
+- **WHEN** the delayed feedback script initializes
+- **THEN** only its original button joins that toolbar; the explanation host,
+  original modal state, follow-up and focus remain unchanged
+- **AND** adoption causes no new provider request
+
+#### Scenario: The SDK loads while Feedback is open
+
+- **GIVEN** the original feedback dialog contains an edited unsubmitted comment
+- **WHEN** the SDK mounts its toolbar and adopts the original feedback button
+- **THEN** the original feedback dialog, comment and focus remain unchanged
+- **AND** explicit close returns focus to the same now-toolbar-owned button
+
+#### Scenario: Either script is first or one is unavailable
+
+- **WHEN** the assets load in either order or either asset is absent
+- **THEN** available controls remain usable in normal flow, without duplicate
+  toolbar, host, button or client
+- **AND** unrelated application focus, content and state remain unchanged
+
+### Requirement: Preserve existing explicit transport and admission
+
+This private DOM integration adds no HTTP/MCP endpoint, service, credential or
+public browser method. Existing explanation browser methods, registered service
+discovery, direct/gateway/MCP authorization, rate/payload bounds, cancellation and
+feedback receipt/confirmation behavior SHALL remain. Initial placement, adoption,
+focus and scrolling SHALL not invoke provider or feedback submission operations.
+
+#### Scenario: A pilot closes a submitted feedback form
+
+- **WHEN** an isolated acknowledged submission shows its issue receipt
+- **THEN** Close retains that receipt and prevents accidental resubmission
+- **AND** a new explicit opening starts the existing fresh form behavior
+
+### Requirement: Qualify shared consumers at the scope claimed
+
+Use actual shared assets and maintained Meta App launcher/tabs and Tracker,
+desktop and320px mobile reading/focus/primary flows, then the other affected
+maintained consumers. Preserve original failing geometry and load-order/modal
+controls, screenshots/accessibility structure, requests/errors and normal owned
+cleanup. Synthetic owned local services are the only provider/feedback targets.
+The candidate native mobile browser adapter SHALL use320x740 for all twelve
+consumers, with desktop1280x720, and record those actual dimensions in its
+geometry evidence. Preserve older390px evidence at its original revision; it
+does not substitute for the new narrow cell. Two passing apps cannot close the
+twelve-consumer obligation. Retain native Mac,
+actual provider/account, independent review, protected delivery/deployed readback
+and broader native Component acceptance as separate gates.
+
+#### Scenario: A shared asset passes two consumer checks
+
+- **WHEN** Meta App and Tracker qualify but other maintained consumers have no
+  current compatible artifact evidence
+- **THEN** record that scoped progress and keep shared delivery/acceptance open
+
+## Private qualification boundary
+
+`deploy/utility-layout.mjs` exposes one DOM-read-only
+`assertUtilityPlacement(page, contentSelector)` to the maintained and isolated
+browser callers. Its caller owns the page and supplies a fixed first-party
+content selector. Return bounded toolbar/trigger/visible-content geometry with
+no application text, credentials or provider data; refuse missing/duplicate
+toolbar or tools, non-flow positioning, undersized targets, horizontal overflow,
+visible trigger occlusion and tool/content intersection. It does not focus,
+scroll, click, fetch or change the page. Modal transport/focus checks remain the
+separate explicit synthetic flows above. This private Node interface has no
+HTTP/MCP exposure. Predecessor selection in the browser fixtures is diagnostic
+only and cannot qualify the current artifact.
+
+The isolated image controller SHALL additionally read the existing
+`/api/explain/widget.js` route and compare the exact bounded candidate SDK asset
+bytes. The Meta App image SHALL also serve the exact existing `/feedback-widget.js`
+bytes; fulfilling the hosted script from controller source does not establish
+image custody. These are safe static reads on caller-owned loopback fixtures,
+not provider/credential operations or new application APIs. The private stdout
+record `aviation/utility-assets@1` contains app identity, SDK SHA256 and optional
+Meta feedback SHA256 only. `aviation/utility-layout@1` contains app identity,
+declared viewport and the bounded read-only geometry above. Neither private
+record authorizes execution, changes reachability or carries application text.

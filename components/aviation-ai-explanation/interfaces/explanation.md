@@ -70,6 +70,26 @@ decision can be explained. Removing an inactive scope does not disturb the activ
 decision. Getter output is captured when the pilot opens the explanation; follow-ups
 stay bound to that captured decision until close or a scope change.
 
+## Private shared browser placement
+
+The common SDK browser rendering adapter owns one normal-flow Aviation tools
+landmark. It mounts its original `aviation-explanation` open ShadowRoot host
+directly there and retains the existing public methods. It may adopt the original
+direct-body `aviation-feedback-button` into that toolbar, preserving its focus
+when necessary. Neither original modal dialog nor an open explanation host moves
+or resets. Both late-loading directions preserve the original modal's decision,
+transcript, follow-up/feedback draft, pending request and focus. Unrelated focus
+must not be stolen. One direct-body child-list observer waits for feedback and
+disconnects after original-button adoption; no subtree observation, retained
+mutation payload, polling, new event/API or network acquisition is permitted.
+Without feedback, the SDK toolbar still exposes Explain; without the SDK,
+Feedback remains reachable in normal flow. Triggers and dialog actions retain
+labelled keyboard access and44px minimum target height. Placement, adoption,
+scrolling and focus cause no provider or feedback submission. This private DOM
+boundary adds no HTTP/MCP operation or public browser method. The retained
+adapter qualification and twelve-consumer layout obligation are specified in
+`components/legacy-project-wrapper/specs/shared-utility-layout.md`.
+
 ## Private application-process lifecycle
 
 The common SDK broker owns one backend process, with its process group on POSIX.

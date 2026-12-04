@@ -9,6 +9,7 @@ import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { launchOwnedBrowser } from '../../../deploy/browser-runner.mjs';
+import { assertUtilityPlacement } from '../../../deploy/utility-layout.mjs';
 
 // This uses the real built HTTP adapter and Leaflet, with a synthetic service.
 // It never invokes application main, service startup, credentials or providers.
@@ -57,7 +58,7 @@ after(async () => {
   }
 });
 
-for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mobile', { width: 390, height: 844 }]]) {
+for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mobile', { width: 320, height: 740 }]]) {
   test(name + ': real Leaflet tooltip preserves provider text through tracking and updates', async () => {
     flight = { icao24: 'abc123', callsign: hostile, originCountry: 'Synthetic fixture', latitude: 0,
       longitude: 0, baroAltitude: 1000, geoAltitude: 1000, velocity: 100, heading: 0,
@@ -66,7 +67,7 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mob
     const context = await browser.newContext({ viewport, locale: 'en-US', isMobile: name === 'mobile', hasTouch: name === 'mobile' });
     const page = await context.newPage();
     const errors = [], unexpected = [];
-    const sharedAssets = { feedbackStub: 0, localExplanation: 0 };
+    const sharedAssets = { localFeedback: 0, localExplanation: 0 };
     page.on('pageerror', e => errors.push(e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('requestfailed', r => errors.push('failed request: ' + new URL(r.url()).pathname));
@@ -82,9 +83,8 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mob
       } else if (url === base + '/favicon.ico') {
         await route.fulfill({ status: 204 });
       } else if (url === 'https://meta-app.jordanhubbard.net/feedback-widget.js') {
-        sharedAssets.feedbackStub++;
-        // Feedback submission is outside this provider-tooltip fixture.
-        await route.fulfill({ body: '/* feedback adapter boundary */', contentType: 'application/javascript' });
+        sharedAssets.localFeedback++;
+        await route.fulfill({ body: readFileSync(new URL('../../meta-app/public/feedback-widget.js', import.meta.url)), contentType: 'application/javascript' });
       } else if (url === base + '/api/explain/widget.js') {
         sharedAssets.localExplanation++;
         await route.continue();
@@ -155,9 +155,10 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mob
       assert.equal(await page.evaluate(() => globalThis.providerExecuted), undefined);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       assert.equal(await page.locator('body').innerText().then(text => /NaN|Infinity/.test(text)), false);
+      writeFileSync(join(artifacts, name + '-utilities.json'), JSON.stringify(await assertUtilityPlacement(page, '.app :is(h1,h2,h3,p,input,button,th,td)'), null, 2));
       await page.screenshot({ path: join(artifacts, name + '.png'), fullPage: true });
       writeFileSync(join(artifacts, name + '-aria.txt'), await page.locator('body').ariaSnapshot());
-      assert.deepEqual(sharedAssets, { feedbackStub: 1, localExplanation: 1 });
+      assert.deepEqual(sharedAssets, { localFeedback: 1, localExplanation: 1 });
       assert.deepEqual(unexpected, []); assert.deepEqual(errors, []);
     } catch (error) {
       await page.screenshot({ path: join(artifacts, name + '-failure.png'), fullPage: true });

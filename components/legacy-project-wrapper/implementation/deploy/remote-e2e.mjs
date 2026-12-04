@@ -6,8 +6,10 @@ import { existsSync } from 'node:fs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { chromium } from '@playwright/test';
 import { exerciseMetaChatLocal } from './meta-chat-local.mjs';
+import { assertUtilityPlacement } from './utility-layout.mjs';
 import { launchOwnedBrowser } from './browser-runner.mjs';
 import { assertGatewayCatalog, assertGatewayTools } from './gateway-qualification.mjs';
 import { installAviationDataFixtures, exerciseAviationDataPanel } from './aviation-data-qualification.mjs';
@@ -35,10 +37,14 @@ let latestPage;
 const viewport = process.env.AVIATION_E2E_VIEWPORT || 'desktop';
 if (!['desktop', 'mobile'].includes(viewport)) throw new Error('Invalid E2E viewport');
 const browserContextOptions = { viewport: viewport === 'mobile'
-  ? { width: 390, height: 844 } : { width: 1280, height: 720 } };
+  ? { width: 320, height: 740 } : { width: 1280, height: 720 } };
 const explanationScreen = (page, run, api, expectedFact, visit = async () => {}) => ({
   id: 'explanation', dataMode: 'sdk-mock', visit,
-  verify: async () => exerciseE2EExplanation(page, run, api,
+  verify: async () => {
+    await page.locator('#aviation-utilities > #aviation-explanation').waitFor({ state: 'attached' });
+    const geometry = await assertUtilityPlacement(page, 'body > :not(#aviation-utilities):not(#aviation-feedback-dialog):not(#aviation-explanation):not(script):not(style):not(link)');
+    console.log(JSON.stringify({ schema: 'aviation/utility-layout@1', app: appId, viewport, geometry }));
+    return exerciseE2EExplanation(page, run, api,
     typeof expectedFact === 'function' ? expectedFact() : expectedFact, async () => {
     const dialog = page.getByRole('dialog', { name: 'Decision explanation', exact: true });
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
@@ -55,7 +61,8 @@ const explanationScreen = (page, run, api, expectedFact, visit = async () => {})
       await page.screenshot({ path: join(directory, `${appId}-explanation-open-${viewport}.png`), fullPage: true });
       writeFileSync(join(directory, `${appId}-explanation-open-${viewport}.txt`), await dialog.innerText());
     }
-  }),
+  });
+  },
 });
 const feedbackRunId = process.env.AVIATION_E2E_RUN_ID || createE2ERunId();
 const runDeclaredScreens = async (expectedIds, screens) => {
@@ -115,6 +122,20 @@ const installIsolatedFeedbackScript = async page => {
   }
   if (activeRun) await installE2EApiHeaders(page, baseUrl, appId, activeRun);
   latestPage = page;
+  if (isolatedHost) {
+    const expected = readFileSync(new URL('../packages/ai-explainer/browser/widget.js', import.meta.url));
+    const response = await page.request.get(new URL('/api/explain/widget.js', baseUrl).href);
+    if (!response.ok() || !(await response.body()).equals(expected)) throw new Error('Packaged shared utility SDK asset differs from the exact candidate');
+    let feedbackSha256 = null;
+    if (appId === 'meta-app') {
+      const asset = await page.request.get(new URL('/feedback-widget.js', baseUrl).href);
+      const source = readFileSync(new URL('../apps/meta-app/public/feedback-widget.js', import.meta.url));
+      if (!asset.ok() || !(await asset.body()).equals(source)) throw new Error('Packaged hosted feedback asset differs from the exact candidate');
+      feedbackSha256 = createHash('sha256').update(source).digest('hex');
+    }
+    console.log(JSON.stringify({ schema: 'aviation/utility-assets@1', app: appId,
+      sdkSha256: createHash('sha256').update(expected).digest('hex'), feedbackSha256 }));
+  }
   if (isolatedHost && ['flight-planner', 'weather-briefing', 'preflight-check', 'aviation-missions-app', 'flightschool'].includes(appId)) {
     await installAviationDataFixtures(page, process.env.AVIATION_E2E_RUN_ID);
   }

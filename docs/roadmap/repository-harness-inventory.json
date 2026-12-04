@@ -124,6 +124,10 @@
       "classification": "repository-test-harness"
     },
     {
+      "path": "deploy/utility-layout.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
       "path": "deploy/verify_ga_mcp.py",
       "classification": "deployment-test-harness"
     },

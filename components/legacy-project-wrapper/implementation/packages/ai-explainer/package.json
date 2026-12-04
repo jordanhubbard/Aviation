@@ -29,7 +29,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:utility-browser": "node tests/utility-browser.mjs"
   },
   "files": [
     "dist",

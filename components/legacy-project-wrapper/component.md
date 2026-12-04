@@ -36,6 +36,7 @@ specification_roots:
   - specs/aviation-chat-history.md
   - specs/openclaw-transport.md
   - specs/chat-panel-recovery.md
+  - specs/shared-utility-layout.md
   - specs/tracking-no-data.md
   - specs/application-function-audit.md
   - specs/multi-root-audit.md

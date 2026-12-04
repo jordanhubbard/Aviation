@@ -5703,7 +5703,7 @@
             },
             {
               "path": "public/feedback-widget.js",
-              "sha256": "6bb5f62342ddb4ef0407fc20b40dd05e6e1bd5c1a68e92f33fbd6dc2dc89bf1c",
+              "sha256": "e466eba219f550c7a7ec92d3a3a99913dd8e61f9259d8bf8460124773db6cc85",
               "kind": "script",
               "sourceBodies": 4,
               "inlineBodies": 0
@@ -5744,7 +5744,7 @@
             },
             {
               "path": "src/index.css",
-              "sha256": "d8b9fcbaa9465510477bccf4bc576c2fd6fdba9a273859386076836b570c4073",
+              "sha256": "682bd29e349cd4d0d1e9b2e1e83998594d96ac027ca9be7a5d8067b0a66d801b",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },

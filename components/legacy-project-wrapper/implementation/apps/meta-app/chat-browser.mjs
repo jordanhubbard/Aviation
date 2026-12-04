@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { launchOwnedBrowser } from '../../deploy/browser-runner.mjs';
 import { createGateway } from './gateway.mjs';
 import { exerciseMetaChatLocal } from '../../deploy/meta-chat-local.mjs';
+import { assertUtilityPlacement } from '../../deploy/utility-layout.mjs';
 
 assert.equal(process.platform, 'linux', 'Separate native Mac owner/custody gates remain required');
 const app = path.dirname(fileURLToPath(import.meta.url)), impl = path.resolve(app, '../..'), root = path.resolve(impl, '../../..');
@@ -54,7 +55,7 @@ function members(directory) {
 }
 const sourceFiles = [...members(app + '/src'), app + '/index.html', app + '/AI_CONTEXT.md', app + '/vite.config.ts', app + '/tsconfig.json', app + '/package.json', app + '/gateway.mjs', app + '/gateway-contract.json', app + '/public/feedback-widget.js',
   impl + '/packages/ui-framework/src/chat/ChatPanel.tsx', impl + '/packages/ui-framework/src/chat/state.ts', impl + '/packages/ui-framework/dist/chat/ChatPanel.js', impl + '/packages/ui-framework/dist/chat/state.js',
-  impl + '/packages/ui-framework/dist/chat/index.js', impl + '/packages/ui-framework/package.json', impl + '/apps/aviation-chat/src/openapi.ts', impl + '/apps/aviation-chat/src/context-reader.py', impl + '/deploy/browser-runner.mjs', impl + '/deploy/meta-chat-local.mjs', impl + '/pnpm-lock.yaml',
+  impl + '/packages/ui-framework/dist/chat/index.js', impl + '/packages/ui-framework/package.json', impl + '/apps/aviation-chat/src/openapi.ts', impl + '/apps/aviation-chat/src/context-reader.py', impl + '/deploy/browser-runner.mjs', impl + '/deploy/meta-chat-local.mjs', impl + '/deploy/utility-layout.mjs', impl + '/packages/ai-explainer/browser/widget.js', impl + '/packages/ai-explainer/browser/index.mjs', impl + '/pnpm-lock.yaml',
   appRequire.resolve('typescript'), appRequire.resolve('vite'), fileURLToPath(import.meta.url)];
 const sourceBefore = Object.fromEntries(sourceFiles.map(file => [file, snapshot(file)])); output('source-before.json', sourceBefore);
 const profiles = process.env.AVIATION_META_CHAT_PREDECESSOR_DIST ? ['tabs'] : ['launcher', 'tabs'];
@@ -190,6 +191,7 @@ try {
     return { context, page, errors, failures, intentional, blockedConsole };
   }
   async function capture(page, name) {
+    output(name + '-utilities.json', await assertUtilityPlacement(page, '.meta-chat :is(p,textarea,button,summary,h1,h2,h3,[role="log"])'));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Document overflow');
     assert(!/\b(?:NaN|Infinity)\b/.test(await page.locator('body').innerText()));
     const panel = page.getByRole('complementary', { name: 'Aviation Suite chat', exact: true });

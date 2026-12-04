@@ -134,3 +134,15 @@ actual PID, observed resource closure and raw deadline/failure status, then sets
 The closer must retain and await every owned listener, service and runtime handle.
 These diagnostics are separate from HTTP readiness and never authorize deletion.
 The outer namespace must independently observe actual process termination.
+
+## Shared browser tool placement
+
+The common SDK owns the normal-flow Aviation tools landmark near the start of
+the page. It mounts its explanation host there once and adopts the existing
+feedback button when available. Both original modal dialogs stay in place;
+either late-loading direction preserves the open dialog's state and focus.
+Keyboard focus reveals tools without floating controls over content. Existing
+public browser methods and explicit request/cleanup behavior remain. Without
+feedback, Explain stays in the SDK toolbar; without the SDK, Feedback remains
+reachable in normal flow. Placement causes no request. The owning interface and
+retained `shared-utility-layout.md` contract specify complete consumer acceptance.

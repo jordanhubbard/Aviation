@@ -50,3 +50,13 @@ truthful compact records, no backend-child fiction and nonzero failure. Retain t
 existing supervision race/group controls. Then qualify the actual in-process
 application adapters and their native packaged images; missing-frame or forced
 cleanup attempts are not accepted by changing a role declaration alone.
+
+## Browser adapter placement acceptance
+
+Use actual browser assets with owned synthetic services. Qualify both script
+orders, no-feedback normal-flow access, no duplicate controls, late feedback
+arrival during an open explanation, SDK arrival during open Feedback and original-trigger focus preservation. Original
+decision/transcript/follow-up/request state must remain unchanged while the dialog
+is open. Verify readable narrow/desktop content,44px triggers/actions and existing
+modal/explicit transport/cleanup behavior. These adapter checks do not alter the
+portable protocol vectors or establish native generated-Component acceptance.

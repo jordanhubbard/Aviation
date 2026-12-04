@@ -1581,6 +1581,37 @@
               ]
             }
           ]
+        },
+        {
+          "id": "shared-utility-adoption",
+          "medium": "browser-memory",
+          "location": "one common explanation SDK browser runtime per document; hosted feedback remains its existing independent client",
+          "schema": "Original SDK toolbar and explanation host, original feedback button and at most one direct-body observer until adoption; DOM references/focus only, no copied decision, transcript, credentials or provider payload",
+          "migration": "no persistent state or migration; preserve existing widget clients and modal semantics",
+          "backup": "existing chat recovery and explicit feedback receipt are unchanged; toolbar has no user-data copy",
+          "rollback": "document unload releases DOM/listener state; placement never rolls back a submitted remote effect",
+          "classification": "application-private-ephemeral-state",
+          "testOracle": "packages/ai-explainer/tests/utility-browser.mjs actual assets in both load orders, both late-open modal directions, absent peers, focus and duplicate prevention; maintained apps and native consumers remain separate",
+          "evidence": [
+            {
+              "path": "packages/ai-explainer/browser/widget.js",
+              "contains": [
+                "const tools",
+                "const adoptFeedback",
+                "new MutationObserver",
+                "childList: true",
+                "observer.disconnect()"
+              ]
+            },
+            {
+              "path": "apps/meta-app/public/feedback-widget.js",
+              "contains": [
+                "document.body.append(button, dialog)",
+                "position:static",
+                "min-height:44px"
+              ]
+            }
+          ]
         }
       ],
       "credentials": [

@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:945386c79d657a527ba1ea122d64669a90e36ce29725a6cec6b6559260b98188 -->
+<!-- literate-ai:authority-reviewed sha256:d46664fd30d0cfc3836b2bb4469bc87c37bceb0f601ec57980b7c1dfd7415634 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -205,3 +205,10 @@ maintained-browser and native packaged procedures. It aborts prohibited chat
 attempts before routing, refuses any attempt and proves that boundary with an
 actual injected browser request and zero upstream traffic. It is an internal
 qualification interface, not a new application endpoint or provider permission.
+
+
+Shared browser utilities (#739) reuse the explanation Component's private browser
+host contract and the retained hosted feedback asset as a participant. The existing SDK browser renderer owns the shared toolbar. The owning wrapper contract
+in `specs/shared-utility-layout.md` requires normal-flow tool placement, original
+modal state/focus, explicit transport and twelve-consumer qualification. Layout
+remains rendering-adapter policy; aviation.ui.panes does not acquire it.

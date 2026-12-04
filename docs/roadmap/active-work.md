@@ -22,7 +22,7 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
-- [#739 — Shared widget coexistence](https://github.com/jordanhubbard/Aviation/issues/739): actual Meta App/Tracker observations show floating Explain/Feedback controls over content; shared placement, reading/focus and full consumer acceptance remain open.
+- [#739 — Shared widget coexistence](https://github.com/jordanhubbard/Aviation/issues/739): actual Meta App/Tracker observations show floating Explain/Feedback controls over content; owning `specs/shared-utility-layout.md` declares one SDK-owned normal-flow toolbar, original modal/focus preservation in both late-loading directions and all twelve consumers; implementation and full acceptance remain open.
 
 - [#645 — Protected ChatPanel maintained consumer](https://github.com/jordanhubbard/Aviation/issues/645): Meta App integration through the registered chat gateway; existing `specs/chat-panel-recovery.md` owns page scope/recovery and controlled actual-artifact qualification, including a shared private guard that blocks sends before routing. Provider/runtime, independent review and authorized delivery remain separate.
 
