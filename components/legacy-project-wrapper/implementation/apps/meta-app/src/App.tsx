@@ -3,6 +3,7 @@ import { registerDecisionContext } from '@aviation/ai-explainer/browser';
 import { getDefaultActiveId, TabNavigation, PaneContainer } from '@aviation/ui-framework';
 import type { PaneConfig } from '@aviation/ui-framework';
 import { SERVICE_REGISTRY } from '@aviation/aviation-config';
+import { SuiteChat } from './SuiteChat';
 import './App.css';
 
 type AppLink = {
@@ -238,6 +239,8 @@ function App() {
         <h1 className="meta-app-title">🛩️ Aviation Suite</h1>
         <p className="meta-app-subtitle">{subtitle}</p>
       </header>
+
+      <SuiteChat />
 
       {isLauncher ? (
         <main className="meta-app-main">

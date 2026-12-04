@@ -8,7 +8,8 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "test": "node --test *.test.mjs"
+    "test": "node --test *.test.mjs",
+    "test:chat-browser": "node chat-browser.mjs"
   },
   "dependencies": {
     "@aviation/ai-explainer": "workspace:*",

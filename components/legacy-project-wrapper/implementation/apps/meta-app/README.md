@@ -250,3 +250,27 @@ existing URLs and sessions while sharing private provider bindings. Live WebSock
 use the same routes. See the [central ingress rollout](../../deploy/README.md#central-ingress-rollout)
 for deployment and rollback.
 The gateway does not add data providers or make pending NOTAM access available.
+
+
+## In-page chat
+
+Open chat in the launcher or tabs view to use the shared protected ChatPanel.
+Only Send submits a message. Closing/reopening retains the current page's draft;
+reload or page close loses the local conversation and starts a distinct anonymous
+page scope. Secure browser session support (HTTPS or localhost) is required.
+The page identifier separates conversations and does not authenticate a user.
+
+The public `@aviation/ui-framework/chat` entry owns request admission, bounded
+local state, uncertain-send recovery and cancellation settlement. The app uses
+same-origin `POST /api/v1/chat/chat` through the registered `chat` gateway; it
+does not select a provider or hold a provider credential. Existing server-side
+Aviation Chat configuration, downstream authorization and temporary history
+policy apply. Availability failures keep the protected draft and require an
+explicit recovery decision before another send.
+
+`pnpm --filter @aviation/meta-app run test:chat-browser` qualifies actual built
+launcher/tabs at desktop and 320px mobile widths with a disposable loopback
+upstream and the real gateway. Retained screenshots/accessibility/traffic and
+normal owned browser cleanup support this controlled consumer scope; real
+provider/account/runtime, native Mac, independent review and deployed acceptance
+remain separately gated under #645. No ordinary provider is called by the test.

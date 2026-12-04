@@ -1550,6 +1550,37 @@
               ]
             }
           ]
+        },
+        {
+          "id": "suite-chat-page-scope",
+          "medium": "browser-memory",
+          "location": "Meta App loaded SuiteChat module; shared protected ChatPanel store remains the chat-panel-page-state owner",
+          "schema": "One immutable anonymous page identifier and same-origin chat base, plus disclosure state; no account identity or persistent browser storage",
+          "migration": "none; close/reopen or adapter remount reuses the loaded-page scope; reload creates a distinct scope",
+          "backup": "Shared panel offers protected draft/uncertain copies before explicit local clear or reload",
+          "rollback": "Page close/reload loses local state; stop/close requests abort without claiming remote rollback or quiescence",
+          "classification": "application-private-ephemeral-state",
+          "testOracle": "apps/meta-app/chat-browser.mjs actual built launcher/tabs, desktop/mobile recovery, explicit sends, abort, reload and unavailable secure session; actual provider and full widget/native/review delivery gates remain open",
+          "evidence": [
+            {
+              "path": "apps/meta-app/src/SuiteChat.tsx",
+              "contains": [
+                "let pageChat: PageChat | undefined",
+                "globalThis.crypto.randomUUID()",
+                "new URL('/api/v1/chat', globalThis.location.origin)",
+                "<ChatPanel appId=\"meta-app\"",
+                "aria-expanded={open}"
+              ]
+            },
+            {
+              "path": "apps/meta-app/chat-browser.mjs",
+              "contains": [
+                "temporaryScopeChangedOnReload",
+                "secure-session-unavailable",
+                "realProviderRequests: 0"
+              ]
+            }
+          ]
         }
       ],
       "credentials": [
@@ -1583,7 +1614,8 @@
         }
       ],
       "gaps": [
-        "Rate limits are per-process and reset on restart or horizontal scaling"
+        "Rate limits are per-process and reset on restart or horizontal scaling",
+        "Page chat scope is anonymous caller-supplied separation, not authenticated ownership; full shared-widget coexistence and real provider/runtime delivery remain open under #645/#739"
       ]
     },
     {

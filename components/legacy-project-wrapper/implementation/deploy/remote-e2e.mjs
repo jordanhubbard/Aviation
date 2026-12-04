@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 import { launchOwnedBrowser } from './browser-runner.mjs';
 import { assertGatewayCatalog, assertGatewayTools } from './gateway-qualification.mjs';
 import { installAviationDataFixtures, exerciseAviationDataPanel } from './aviation-data-qualification.mjs';
@@ -1551,6 +1551,27 @@ if (appId === 'flightschool') {
           if (missing.length || links.length !== expected.length) {
             throw new Error(`Launcher inventory mismatch: missing=${missing} count=${links.length}/${expected.length}`);
           }
+          const chatRequests = [];
+          const observeChat = request => {
+            if (new URL(request.url()).pathname === '/api/v1/chat/chat') chatRequests.push(request.method());
+          };
+          page.on('request', observeChat);
+          try {
+            const openChat = page.getByRole('button', { name: 'Open chat', exact: true });
+            await openChat.click();
+            const message = page.getByRole('textbox', { name: 'Message', exact: true });
+            const draft = `Isolated local draft ${run.id}`;
+            await message.fill(draft);
+            await page.getByRole('button', { name: 'Close chat', exact: true }).click();
+            await openChat.click();
+            await expect(message).toHaveValue(draft);
+            await page.getByRole('button', { name: 'Clear local conversation', exact: true }).click();
+            await page.getByRole('button', { name: 'Confirm clear local conversation', exact: true }).click();
+            await expect(message).toHaveValue('');
+            await page.getByRole('button', { name: 'Close chat', exact: true }).click();
+            if (chatRequests.length) throw new Error('Local Meta App chat qualification must not send a chat request');
+            console.log(JSON.stringify({ schema: 'aviation/meta-chat-local@1', draftRecovered: true, confirmedLocalClear: true, chatRequests: 0 }));
+          } finally { page.off('request', observeChat); }
         },
       },
       explanationScreen(page, run, explanationApi(), '"selectedPane": "launcher"'),

@@ -336,3 +336,60 @@
     font-size: 1rem;
   }
 }
+
+
+.meta-chat {
+  padding: 1rem 2rem;
+  background: #f8fafc;
+  color: #18212b;
+  color-scheme: light;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.meta-chat button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #18345e;
+  border-radius: 6px;
+  background: #234e83;
+  color: #fff;
+  font: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.meta-chat button:disabled {
+  background: #e2e8f0;
+  color: #31415b;
+  border-color: #64748b;
+  cursor: default;
+}
+
+.meta-chat :is(button, textarea, summary):focus-visible {
+  outline: 3px solid #855800;
+  outline-offset: 3px;
+}
+
+.meta-chat-content {
+  width: 100%;
+  max-width: 54rem;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.meta-chat-content p, .meta-chat-content h3 { margin-block: 0.5rem; }
+.meta-chat-content button { margin: 0.25rem 0.25rem 0.25rem 0; }
+.meta-chat-content textarea { color: #18212b; background: #fff; }
+.meta-chat-content [role="log"] { max-height: 22rem; }
+
+@media (max-width: 768px) {
+  .meta-chat { padding: 0.75rem 1rem; }
+  .meta-chat-content { padding: 0.75rem; }
+}

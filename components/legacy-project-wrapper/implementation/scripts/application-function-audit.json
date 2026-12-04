@@ -5685,7 +5685,7 @@
             },
             {
               "path": "index.html",
-              "sha256": "adb34dfa5b992e6eeb184dee2570cbb8bb482c32b11373a98d64e21b8fd5217d",
+              "sha256": "5a4e9209338bd230f2b85c38eb1983c282e7608f0204329e9ee03821cb2b4690",
               "kind": "html",
               "inlineBodies": 0,
               "inlineScripts": 0,
@@ -5724,15 +5724,22 @@
             },
             {
               "path": "src/App.css",
-              "sha256": "e9c5e41a358f86365c67bc440eb20a6352df2d838c7f56ba3045096f9a96e138",
+              "sha256": "2b7070b1e7eafa618529db48dcde6d4b49a7f8f04b8acc830fdeb908b95ff2a0",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },
             {
               "path": "src/App.tsx",
-              "sha256": "b127ba3a3234a41f74545c8ea08e2b07ca889b2cbca4d77d46c4d2f68fc3d0e6",
+              "sha256": "c73a976107298ec54bcc9b9ee8e65e9eac2207d189eb64377e0122c1712a58ea",
               "kind": "script",
               "sourceBodies": 18,
+              "inlineBodies": 0
+            },
+            {
+              "path": "src/SuiteChat.tsx",
+              "sha256": "244f15a07562b46add43d4c5e518b8964e43b6b3b8e67a65f8ee60698879f33e",
+              "kind": "script",
+              "sourceBodies": 4,
               "inlineBodies": 0
             },
             {

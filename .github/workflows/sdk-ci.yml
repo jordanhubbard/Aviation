@@ -109,6 +109,16 @@ jobs:
           name: chat-panel-browser-qualification
           path: _build/chat-panel-browser/
           if-no-files-found: ignore
+      - name: Verify maintained Meta App ChatPanel consumer
+        timeout-minutes: 3
+        run: pnpm --filter @aviation/meta-app run test:chat-browser
+      - name: Retain Meta App chat consumer evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: meta-app-chat-browser-qualification
+          path: _build/meta-chat-browser/
+          if-no-files-found: ignore
       - name: Test common SDK and Component conformance
         run: |
           pnpm --filter @aviation/keystore run test

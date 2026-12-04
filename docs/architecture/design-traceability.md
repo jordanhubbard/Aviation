@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:4d759df1ab68bce516329a511bc02a6791b9690fb291cb66916fb8f4e4953b66 -->
+<!-- literate-ai:authority-reviewed sha256:8c871a1da4a632c353121ee611d54d4f2ed43f4cde74f50e082ddbb7bee22d4e -->
 
 [Project guide](../README.md) → design traceability
 
@@ -188,3 +188,13 @@ cleanup; fixed failures preserve unresolved-owner quarantine. These boundaries
 do not force hanging promises, establish external plugin compatibility, qualify
 full feed lifetime/vendor schema, activate plugins/providers, or complete wider
 #442 native Component generation/acceptance.
+
+
+Meta App's maintained shared ChatPanel adapter is specified by
+`components/legacy-project-wrapper/specs/chat-panel-recovery.md` (#645). The
+public panel owns protected state and request admission; Meta App owns an
+initially closed disclosure, anonymous loaded-page scope and same-origin
+registered chat base. No new service API, credentials or provider selection
+is introduced. Actual built launcher/tabs and desktop/mobile fixtures use the
+real gateway with a disposable synthetic chat upstream, preserving separate
+provider/native/review/delivery and broader #442 gates.
