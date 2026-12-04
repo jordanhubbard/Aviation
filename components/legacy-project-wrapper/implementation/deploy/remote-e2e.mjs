@@ -38,13 +38,29 @@ const viewport = process.env.AVIATION_E2E_VIEWPORT || 'desktop';
 if (!['desktop', 'mobile'].includes(viewport)) throw new Error('Invalid E2E viewport');
 const browserContextOptions = { viewport: viewport === 'mobile'
   ? { width: 320, height: 740 } : { width: 1280, height: 720 } };
-const explanationScreen = (page, run, api, expectedFact, visit = async () => {}) => ({
-  id: 'explanation', dataMode: 'sdk-mock', visit,
+const utilityLayout = async (page, explanationAvailable = true) => {
+  await page.locator('#aviation-utilities > #aviation-explanation').waitFor({ state: 'attached' });
+  if (!explanationAvailable) await page.locator('#aviation-explanation .trigger').waitFor({ state: 'hidden' });
+  const geometry = await assertUtilityPlacement(page, 'body > :not(#aviation-utilities):not(#aviation-feedback-dialog):not(#aviation-explanation):not(script):not(style):not(link)', { explanationAvailable });
+  console.log(JSON.stringify({ schema: 'aviation/utility-layout@1', app: appId, viewport, geometry }));
+};
+const explanationScreen = (page, run, api, expectedFact, visit = async () => {}, modalAction = null) => ({
+  id: 'explanation', dataMode: 'sdk-mock',
+  visit: async () => { if (modalAction) await utilityLayout(page, modalAction.explanationAvailable); await visit(); },
   verify: async () => {
-    await page.locator('#aviation-utilities > #aviation-explanation').waitFor({ state: 'attached' });
-    const geometry = await assertUtilityPlacement(page, 'body > :not(#aviation-utilities):not(#aviation-feedback-dialog):not(#aviation-explanation):not(script):not(style):not(link)');
-    console.log(JSON.stringify({ schema: 'aviation/utility-layout@1', app: appId, viewport, geometry }));
-    return exerciseE2EExplanation(page, run, api,
+    if (!modalAction) await utilityLayout(page);
+    let action, actionBox;
+    if (modalAction) {
+      action = page.getByRole('button', { name: modalAction.name, exact: true });
+      actionBox = await action.boundingBox();
+      if (!actionBox || actionBox.height < 44 || actionBox.width < 44 || actionBox.x < 0 || actionBox.y < 0
+        || actionBox.x + actionBox.width > browserContextOptions.viewport.width
+        || actionBox.y + actionBox.height > browserContextOptions.viewport.height) throw new Error('In-modal explanation action is clipped or undersized');
+    }
+    // Adapt only the SDK helper's existing activation locator to the real app action.
+    const invocationPage = modalAction ? { getByRole: (role, options) => page.getByRole(role,
+      role === 'button' && options.name === 'Explain this decision' ? { ...options, name: modalAction.name } : options) } : page;
+    await exerciseE2EExplanation(invocationPage, run, api,
     typeof expectedFact === 'function' ? expectedFact() : expectedFact, async () => {
     const dialog = page.getByRole('dialog', { name: 'Decision explanation', exact: true });
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
@@ -62,6 +78,11 @@ const explanationScreen = (page, run, api, expectedFact, visit = async () => {})
       writeFileSync(join(directory, `${appId}-explanation-open-${viewport}.txt`), await dialog.innerText());
     }
   });
+    if (action) {
+      if (!await action.evaluate(element => document.activeElement === element)) throw new Error('Explanation did not restore its in-modal invoker focus');
+      console.log(JSON.stringify({ schema: 'aviation/utility-invocation@1', app: appId, viewport,
+        action: modalAction.name, button: actionBox, activation: 'pointer', focusReturned: true }));
+    }
   },
 });
 const feedbackRunId = process.env.AVIATION_E2E_RUN_ID || createE2ERunId();
@@ -126,15 +147,19 @@ const installIsolatedFeedbackScript = async page => {
     const expected = readFileSync(new URL('../packages/ai-explainer/browser/widget.js', import.meta.url));
     const response = await page.request.get(new URL('/api/explain/widget.js', baseUrl).href);
     if (!response.ok() || !(await response.body()).equals(expected)) throw new Error('Packaged shared utility SDK asset differs from the exact candidate');
-    let feedbackSha256 = null;
+    let feedbackSha256 = null, aviationDataSha256 = null;
     if (appId === 'meta-app') {
       const asset = await page.request.get(new URL('/feedback-widget.js', baseUrl).href);
       const source = readFileSync(new URL('../apps/meta-app/public/feedback-widget.js', import.meta.url));
       if (!asset.ok() || !(await asset.body()).equals(source)) throw new Error('Packaged hosted feedback asset differs from the exact candidate');
       feedbackSha256 = createHash('sha256').update(source).digest('hex');
+      const dataAsset = await page.request.get(new URL('/aviation-data.js', baseUrl).href);
+      const dataSource = readFileSync(new URL('../apps/meta-app/public/aviation-data.js', import.meta.url));
+      if (!dataAsset.ok() || !(await dataAsset.body()).equals(dataSource)) throw new Error('Packaged hosted aviation-data asset differs from the exact candidate');
+      aviationDataSha256 = createHash('sha256').update(dataSource).digest('hex');
     }
     console.log(JSON.stringify({ schema: 'aviation/utility-assets@1', app: appId,
-      sdkSha256: createHash('sha256').update(expected).digest('hex'), feedbackSha256 }));
+      sdkSha256: createHash('sha256').update(expected).digest('hex'), feedbackSha256, aviationDataSha256 }));
   }
   if (isolatedHost && ['flight-planner', 'weather-briefing', 'preflight-check', 'aviation-missions-app', 'flightschool'].includes(appId)) {
     await installAviationDataFixtures(page, process.env.AVIATION_E2E_RUN_ID);
@@ -479,7 +504,7 @@ if (appId === 'flightschool') {
         { ...explanationScreen(page, run, explanationApi(), mission.title, async () => {
             await card.getByRole('button', { name: 'BRIEF' }).click();
             await page.locator('.modal-overlay').getByRole('heading', { name: mission.title }).waitFor();
-          }), afterVerify: () => page.locator('.modal-close').click() },
+          }, { name: 'Explain selected mission', explanationAvailable: true }), afterVerify: () => page.locator('.modal-close').click() },
         { id: 'comments', dataMode: 'tagged-database',
           visit: () => card.getByRole('button', { name: /Comments/ }).click(),
           verify: async () => {
@@ -1806,7 +1831,7 @@ if (appId === 'flightschool') {
       { ...explanationScreen(page, run, explanationApi(), 'N123ET', async () => {
           await page.getByRole('row', { name: /View details for N123ET/ }).click();
           await page.getByRole('dialog').getByText('Synthetic E2E event').waitFor();
-        }), afterVerify: () => page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click() },
+        }, { name: 'Explain selected event', explanationAvailable: false }), afterVerify: () => page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click() },
     ]);
     await page.close();
   } finally {

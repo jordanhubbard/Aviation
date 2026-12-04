@@ -1353,3 +1353,16 @@ body {
   font-size: 14px;
   margin-bottom: 20px;
 }
+
+.mission-explanation-action {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    font: inherit;
+}
+
+.mission-explanation-action:focus-visible {
+    outline: 3px solid #d97706;
+    outline-offset: 3px;
+}

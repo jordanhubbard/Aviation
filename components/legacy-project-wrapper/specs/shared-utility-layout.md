@@ -130,3 +130,74 @@ record `aviation/utility-assets@1` contains app identity, SDK SHA256 and optiona
 Meta feedback SHA256 only. `aviation/utility-layout@1` contains app identity,
 declared viewport and the bounded read-only geometry above. Neither private
 record authorizes execution, changes reachability or carries application text.
+
+### Requirement: Application modality retains an explicit decision action
+
+An application-owned modal may cover background utilities according to its modal
+semantics. Do not raise the background toolbar over that modal or move the SDK
+host. If the selected decision exists only within the modal, provide a labelled,
+at-least44px in-modal action through the existing public `explainDecision` API.
+Reuse the same bounded current facts/question and existing provider lifecycle;
+do not copy a client, retain an independent conversation or send on mount/rerender.
+Closing the shared explanation SHALL restore focus to that original in-modal
+invoker while leaving the selected event and application modal unchanged. Closing
+the application modal restores access to the shared Feedback control. Missions
+briefs use the equivalent existing `AviationExplain.open` browser entry and one
+shared attribution question; their page-scoped provider remains registered.
+
+The shared trigger remains unavailable when no context provider is registered.
+Qualification SHALL distinguish that existing unavailable state from occlusion.
+The private read-only geometry helper accepts an optional
+`{ explanationAvailable: false }` expectation only for a genuinely hidden SDK
+trigger. It still checks the original toolbar/host/Feedback identities, flow,
+target size, hit testing, viewport bounds and content separation. Default checks
+still require both tools. Never use this option to ignore a visible covered tool.
+
+#### Scenario: Explain the selected Accident Tracker event inside its modal
+
+- **GIVEN** closing a prior event leaves the original shared host and Feedback
+  bar, with the explanation trigger hidden after provider disposal
+- **WHEN** a pilot selects an event and activates Explain selected event inside
+  its detail modal
+- **THEN** the original SDK dialog uses that event's unchanged bounded facts and
+  attribution question through the existing explicit request/follow-up contract
+- **AND** closing it restores focus to the same in-modal action and preserves
+  event detail; closing event detail restores background Feedback access
+
+The private native adapter measures background toolbar layout before opening an
+application modal: context-free/hidden for Accident Tracker, available for Missions.
+It then measures and activates the real first-party in-modal action.
+`aviation/utility-invocation@1` records app, viewport, fixed action label, bounded
+button geometry, activation kind and confirmed focus return only. It contains no
+event facts, provider/credential data or authorization and has no HTTP/MCP surface.
+
+
+### Requirement: Long source provenance fits narrow readable content
+
+The existing Meta-hosted aviation-data-panel owns its source/provenance text
+wrapping (#742). Long literal provider identifiers and attributions SHALL wrap
+within their existing panels at320px, including paragraphs outside record
+articles. Preserve every character, source relationship, inner table scrolling
+and existing API/auth/rate/payload semantics. Do not hide document overflow,
+truncate metadata or change application container widths to mask the defect.
+
+#### Scenario: A narrow route review includes long source provenance
+
+- **WHEN** the actual shared widget renders route/reference/source results with
+  a long unbroken literal provider identifier at320px
+- **THEN** the complete identifier remains available and the document fits the
+  viewport, with data tables retaining their own internal scrolling
+- **AND** original source values, explicit requests and synthetic fixture-only
+  isolation remain unchanged
+
+Extend the existing aviation-data.test.mjs browser acceptance rather than create
+a parallel renderer. Its private optional AVIATION_DATA_BROWSER_OUTPUT selects an
+exclusive operator artifact directory; AVIATION_DATA_ASSET_PREDECESSOR_PATH selects
+one retained local script only for diagnostic reproduction and cannot qualify the
+current asset. Capture the actual mobile geometry, PNG and AX before asserting
+containment. All provider operations in this test remain intercepted synthetic
+routes. The current Meta image SHALL additionally serve byte-exact existing
+/aviation-data.js; aviation/utility-assets@1 adds aviationDataSha256, non-null for
+that hosted Meta asset and null for other applications. No route is introduced.
+
+The Missions adapter owns the private same-page configuration interface AviationMissionApp.explanationQuestion(): string. The original HTML registration and explicit brief action share its fixed attribution question. It has no parameters, mutation, network/credential effect, HTTP/MCP exposure or new public SDK export; existing synthetic startup/native invocation checks qualify this private boundary.

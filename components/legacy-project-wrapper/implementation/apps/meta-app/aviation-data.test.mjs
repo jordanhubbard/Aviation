@@ -1,19 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import {launchOwnedBrowser} from '../../deploy/browser-runner.mjs';
 import { asset, installAviationDataFixtures, exerciseAviationDataPanel } from '../../deploy/aviation-data-qualification.mjs';
 
+const predecessorAsset = process.env.AVIATION_DATA_ASSET_PREDECESSOR_PATH;
+const browserAsset = predecessorAsset ? readFileSync(predecessorAsset, 'utf8') : asset;
+const explicitOutput = process.env.AVIATION_DATA_BROWSER_OUTPUT;
+const output = explicitOutput || '/tmp';
+if (explicitOutput) mkdirSync(output, { recursive: false });
+
 test('application aviation data browser acceptance', async t => {
-  const browser = await launchOwnedBrowser(chromium,{ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}) }); t.after(() => browser.close());
-  async function setup(t, options = {}, viewport = { width: 1280, height: 900 }) {
+  const lifecycle = [];
+  const browser = await launchOwnedBrowser(chromium,{ headless: true, ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}) }, { report:event => lifecycle.push(event) });
+  t.after(async () => {
+    try { await browser.close(); }
+    finally { writeFileSync(join(output, 'aviation-data-browser-lifecycle.json'), JSON.stringify(lifecycle,null,2)+'\n', {flag:explicitOutput?'wx':'w'}); }
+    assert(!lifecycle.some(event => ['failed','recovered'].includes(event.status) || ['server.kill','process.terminate'].includes(event.phase)));
+    assert.equal(lifecycle.filter(event => event.phase==='process.exit' && event.code===0 && event.signal===null).length,1);
+  });
+  async function setup(t, options = {}, viewport = { width: 1280, height: 900 }, runId = 'widget-test') {
     const page = await browser.newPage({ viewport }); t.after(() => page.close());
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     t.after(() => assert.deepEqual(errors, []));
-    const fixture = await installAviationDataFixtures(page, 'widget-test', options);
+    const fixture = await installAviationDataFixtures(page, runId, options);
     await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><aviation-data-panel airports="KOAK KSFO"></aviation-data-panel>');
-    await page.addScriptTag({ content: asset });
+    await page.addScriptTag({ content: browserAsset });
     return { page, panel: page.locator('aviation-data-panel'), ...fixture };
   }
   await t.test('context, multiline TAF, UTC, units/nulls, safe text and all six paginated reference collections', async t => {
@@ -57,13 +71,20 @@ test('application aviation data browser acceptance', async t => {
     assert.equal(calls.length, 0);
   });
   await t.test('single airport, UTC validity selection and mobile layout', async t => {
-    const { page, panel, calls } = await setup(t, {}, { width: 390, height: 844 });
+    const runId = 'provenance_' + '0123456789abcdef'.repeat(6);
+    const { page, panel, calls } = await setup(t, {}, { width: 320, height: 740 }, runId);
     await panel.evaluate(node => { node.setAttribute('airports', 'SFO'); node.setAttribute('valid-at', '2026-11-14T13:00:00+01:00'); });
-    await exerciseAviationDataPanel(page, 'widget-test', 'SFO');
+    await exerciseAviationDataPanel(page, runId, 'SFO');
     assert.deepEqual(calls[0].body.airports, ['SFO', 'SFO']);
     assert.equal(calls[0].body.valid_at, '2026-11-14T12:00:00.000Z');
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    await page.screenshot({ path: '/tmp/aviation-data-mobile.png', fullPage: true });
+    assert((await panel.locator('.references').innerText()).includes(runId), 'Literal reference provenance must remain complete');
+    const geometry = await page.evaluate(() => ({ viewportWidth:innerWidth, documentWidth:document.documentElement.scrollWidth,
+      panelWidth:document.querySelector('aviation-data-panel').getBoundingClientRect().width }));
+    await page.screenshot({ path: join(output, 'aviation-data-mobile.png'), fullPage: true });
+    await page.screenshot({ path: join(output, 'aviation-data-mobile-viewport.png') });
+    writeFileSync(join(output, 'aviation-data-mobile-geometry.json'), JSON.stringify(geometry, null, 2)+'\n', { flag:explicitOutput?'wx':'w' });
+    writeFileSync(join(output, 'aviation-data-mobile.aria.yml'), await page.locator('body').ariaSnapshot(), { flag:explicitOutput?'wx':'w' });
+    assert(geometry.documentWidth <= geometry.viewportWidth, 'Source provenance overflows narrow viewport: '+JSON.stringify(geometry));
   });
   await t.test('partial, missing reports and catalog omissions stay explicit', async t => {
     const { page, panel } = await setup(t, { route: data => ({ ...data, partial: true, truncated: true, discovery_limited: true,
@@ -74,7 +95,7 @@ test('application aviation data browser acceptance', async t => {
     await panel.getByText(/Unlocated TAF stations: XXXX/).waitFor();
     await panel.getByText('Provider unavailable. Reports could not be retrieved.').waitFor();
     await panel.getByText('No reports available.', { exact: true }).waitFor();
-    await page.screenshot({ path: '/tmp/aviation-data-desktop.png', fullPage: true });
+    await page.screenshot({ path: join(output, 'aviation-data-desktop.png'), fullPage: true });
   });
   await t.test('one source failure leaves successful route reports usable', async t => {
     const { panel } = await setup(t, { failPath: '/aviation-data/nws/alerts' });
@@ -162,5 +183,5 @@ test('application aviation data browser acceptance', async t => {
       await page.close();
     }
   });
-
+  if (predecessorAsset) assert.fail('Predecessor diagnostic cannot qualify current aviation-data asset');
 });

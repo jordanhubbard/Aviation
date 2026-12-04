@@ -173,3 +173,19 @@ and all application/data assertions remain separate from lifecycle readiness.
 Successful resource closure must preserve a nonzero process exit status already
 recorded by the application. The local owner outcome describes closure; the outer
 namespace still observes and refuses the actual nonzero process result.
+
+## Private modal invocation and context availability
+
+Application adapters may invoke the existing public `explainDecision(context,
+question)` or equivalent `AviationExplain.open(context, question)` from an explicitly activated in-modal button. Reuse the same current
+bounded context as `registerDecisionContext`; no new public export or transport
+operation is introduced. Original SDK host/dialog and application modal remain
+owned by their existing lifecycles. Background controls respect application
+modality; close returns focus to the original application invoker.
+
+The private DOM geometry qualifier's optional `explanationAvailable` boolean
+defaults true. False requires the actual SDK trigger to be hidden after context
+disposal, and checks Feedback normally; it cannot exempt a visible covered tool.
+Private `aviation/utility-invocation@1` stdout reports app/viewport, static action
+label, button rectangle, activation kind and focus-return result only. No public
+HTTP/MCP discovery, auth, rate/payload bound or browser API signature changes.

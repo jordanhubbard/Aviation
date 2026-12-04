@@ -21,7 +21,7 @@
       if (this.shadowRoot) return;
       const root = this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>
-        :host{display:block;margin:16px 0;color:#172033;font:15px/1.5 system-ui,sans-serif;color-scheme:light;min-width:0}
+        :host{display:block;margin:16px 0;color:#172033;font:15px/1.5 system-ui,sans-serif;color-scheme:light;min-width:0;overflow-wrap:anywhere}
         *{box-sizing:border-box}section{border:1px solid #b8c5d6;border-radius:10px;background:#fff;padding:16px}
         h2{font-size:1.25rem;margin:0 0 8px}h3{font-size:1.05rem;margin:16px 0 8px}h4{margin:10px 0 4px}
         p{margin:6px 0}form,.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}

@@ -317,9 +317,9 @@
             },
             {
               "path": "frontend/src/components/AccidentExplanation.tsx",
-              "sha256": "c5bb41fe74458aa6cc1659826973182f5b1aae58063ad1b3b4ef5a91d11c9e58",
+              "sha256": "2d639de535b018a23b2a1ade3cefbae2cff6883ab09d8739f89e523f91996952",
               "kind": "script",
-              "sourceBodies": 3,
+              "sourceBodies": 5,
               "inlineBodies": 0
             },
             {
@@ -331,7 +331,7 @@
             },
             {
               "path": "frontend/src/components/__tests__/AccidentExplanation.test.tsx",
-              "sha256": "19d7fba9959949e2647106b0160195e895ee26729f7c9acea9066e37d6ea5d9c",
+              "sha256": "e436168b675f6f3edd1216b5090a3d6587fb7aa8591b851851dd56011d6aea50",
               "kind": "script",
               "sourceBodies": 6,
               "inlineBodies": 0
@@ -660,13 +660,13 @@
             },
             {
               "path": "frontend/resources/public/css/styles.css",
-              "sha256": "b5a3b0b048f79f487524282167c894289d61cac5d99bb23a94b1e38d96954813",
+              "sha256": "d67d3faa8534909974927419860d3da63c9b2d4d31e3606cd1e4dfab6abdf114",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },
             {
               "path": "frontend/resources/public/index.html",
-              "sha256": "4f2ef92e3233259f24709026b15c63e374336d5fe328954fe0c3cd5a344fa7d8",
+              "sha256": "d6d3bf93170ef9e4a5229b5e278335bbe008f2eae87d737c9fc480ae132861f9",
               "kind": "html",
               "inlineBodies": 1,
               "inlineScripts": 1,
@@ -677,9 +677,9 @@
             },
             {
               "path": "frontend/resources/public/js/app.js",
-              "sha256": "d1068cb3078236b3712e77e0ff7ad67ade384b6f3ec95600e1a6dbe1e3d57a2c",
+              "sha256": "a63e90ebd4e2d66add962dd76d4a1ba3f0fc2d733f5c19ba678eea81d4b08c8d",
               "kind": "script",
-              "sourceBodies": 107,
+              "sourceBodies": 109,
               "inlineBodies": 0
             }
           ]
@@ -5696,7 +5696,7 @@
             },
             {
               "path": "public/aviation-data.js",
-              "sha256": "d0937de4dc3db8ecbc5f3216284622fd3e6fa8892bb054917ad01cba828e37c4",
+              "sha256": "a699c3d16007d953e93342c0d1c57ddc817a0f748c486d1f5ddcec61e4f37dff",
               "kind": "script",
               "sourceBodies": 70,
               "inlineBodies": 0

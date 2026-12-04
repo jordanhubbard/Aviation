@@ -103,7 +103,7 @@ try {
       const loadExplanation=async()=>{
         await page.addScriptTag({url:base+'/client/widget.js'});
         await page.evaluate(()=>{
-          window.AviationExplain.registerContext(()=>({decision:'preserved selection'}));window.originalExplanationHost=document.getElementById('aviation-explanation');window.explanationHostRemoved=false;
+          window.disposeDecision=window.AviationExplain.registerContext(()=>({decision:'preserved selection'}));window.originalExplanationHost=document.getElementById('aviation-explanation');window.explanationHostRemoved=false;
           const host=window.originalExplanationHost;new MutationObserver(records=>{for(const record of records)for(const node of record.removedNodes)if(node===host)window.explanationHostRemoved=true;}).observe(host.parentNode,{childList:true});
         });
       };
@@ -213,6 +213,14 @@ try {
           else{await feedbackButton.focus();await feedbackButton.press('Enter');const fresh=page.getByRole('dialog').filter({has:page.getByRole('heading',{name:'Submit feedback',exact:true})});await expect(fresh.getByLabel('Feedback',{exact:true})).toHaveValue('');await fresh.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(row.feedbackPosts,1);}        }else assert.equal(await page.locator('#aviation-utilities').count(),1);
         await page.addScriptTag({url:base+'/client/widget.js'});assert.equal(await page.locator('#aviation-explanation').count(),1);assert.equal(effects(),stable+(mode==='feedback-absent'||row.pendingFeedbackPreserved?0:1));
         assert(await page.evaluate(()=>!window.explanationHostRemoved&&!window.feedbackOriginal.dialogRemoved&&(!window.feedbackOriginal.button||window.feedbackOriginal.button===document.getElementById('aviation-feedback-button'))));
+        if(mode==='feedback-first'){
+          const posts=effects();
+          await assert.rejects(()=>assertUtilityPlacement(page,'main',{explanationAvailable:false}),/Explanation context availability differs/);
+          row.unavailableExpectationRejected=true;await page.evaluate(()=>window.disposeDecision());
+          await expect(page.locator('#aviation-explanation .trigger')).toBeHidden();
+          row.unavailableExplanationVerified=await assertUtilityPlacement(page,'main',{explanationAvailable:false});await capture('context-unavailable');
+          assert.equal(effects(),posts);assert(await page.evaluate(()=>document.getElementById('aviation-explanation')===window.originalExplanationHost));
+        }
         await expect(unrelated).toHaveValue('PROTECTED_APP_STATE');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(row.errors,[]);assert.equal(active.size,0);row.completed=true;
       }finally{holdExplanation=false;if(heldFeedbackRoute)await heldFeedbackRoute.abort('aborted');await context.close();}
     }

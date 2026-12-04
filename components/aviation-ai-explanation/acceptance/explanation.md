@@ -60,3 +60,27 @@ decision/transcript/follow-up/request state must remain unchanged while the dial
 is open. Verify readable narrow/desktop content,44px triggers/actions and existing
 modal/explicit transport/cleanup behavior. These adapter checks do not alter the
 portable protocol vectors or establish native generated-Component acceptance.
+
+### Scenario: Modal decision invocation preserves explicit requests and focus
+
+Actual Accident Tracker event detail exposes a labelled44px explicit action
+through the existing browser API, using current bounded selected-event facts and
+the existing attribution question. Mount/rerender produces no explanation call.
+The registered provider remains single and disposes when event detail closes.
+Real isolated desktop/320px mobile flows retain the original SDK dialog, two
+expected synthetic request/follow-up operations, zero residual records, selected
+event detail and focus return to the in-modal invoker. Background Feedback is
+usable after event detail closes. Context-free toolbar checks require the SDK
+trigger to be hidden; default visible-tool occlusion checks remain strict.
+
+
+### Scenario: Mission brief invokes the original shared decision dialog
+
+The maintained Missions brief contains an explicit44px Explain selected mission
+action using the existing AviationExplain.open entry. Registration and this
+action share one attribution question and the existing explanationContext getter.
+Opening the brief sends no provider request. Native desktop/320px mobile verifies
+the selected title in the unchanged bounded context, two synthetic explanation
+requests/follow-up, zero residual records and focus return to the original brief
+button. The page-scoped provider remains registered after closing the brief;
+normal background Feedback access returns when application modality closes.

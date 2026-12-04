@@ -1,6 +1,6 @@
 // Private read-only browser geometry shared by consumer and packaged checks.
 import assert from 'node:assert/strict';
-export async function assertUtilityPlacement(page, contentSelector) {
+export async function assertUtilityPlacement(page, contentSelector, { explanationAvailable = true } = {}) {
   const result = await page.evaluate(selector => {
     const toolbar = document.querySelectorAll('#aviation-utilities');
     if (toolbar.length !== 1) return { error: 'Expected one shared utility toolbar' };
@@ -23,7 +23,7 @@ export async function assertUtilityPlacement(page, contentSelector) {
         }
         covered = !hit || (hit!==element && !element.contains(hit));
       }
-      return { label:element.getAttribute('aria-label')||element.textContent,position:getComputedStyle(element).position,box:rect,covered };
+      return { label:element.getAttribute('aria-label')||element.textContent,available:!element.hidden,position:getComputedStyle(element).position,box:rect,covered };
     });
     const content = [...document.querySelectorAll(selector)];
     if (content.length > 512) return { error: 'Qualification content selection exceeds bound' };
@@ -39,6 +39,8 @@ export async function assertUtilityPlacement(page, contentSelector) {
   },contentSelector);
   assert(!result.error,result.error);assert.equal(result.role,'navigation');assert.equal(result.label,'Aviation tools');
   assert(!['fixed','absolute','sticky'].includes(result.toolbarPosition),'Toolbar must remain in normal flow');
-  for(const tool of result.tools){assert(!['fixed','absolute','sticky'].includes(tool.position));assert(tool.box.height>=44&&tool.box.width>=44);assert(tool.box.x>=0&&tool.box.right<=result.viewport.width);assert.equal(tool.covered,false,'Shared tool is covered');}
-  assert.equal(result.overflow,false);assert.deepEqual(result.collisions,[],'Shared tool overlaps readable application content');return result;
+  assert.equal(result.tools[0].available,explanationAvailable,'Explanation context availability differs');
+  assert.equal(result.tools[1].available,true,'Feedback must remain available');
+  for(const tool of result.tools){assert(!['fixed','absolute','sticky'].includes(tool.position));if(tool.available){assert(tool.box.height>=44&&tool.box.width>=44);assert(tool.box.x>=0&&tool.box.right<=result.viewport.width);assert.equal(tool.covered,false,'Shared tool is covered');}else{assert.equal(tool.box.width,0);assert.equal(tool.box.height,0);}}
+  assert.equal(result.overflow,false,'Page content overflows the viewport');assert.deepEqual(result.collisions,[],'Shared tool overlaps readable application content');return result;
 }

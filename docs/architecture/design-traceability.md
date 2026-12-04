@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:d46664fd30d0cfc3836b2bb4469bc87c37bceb0f601ec57980b7c1dfd7415634 -->
+<!-- literate-ai:authority-reviewed sha256:0a8af1b0f44470c8afee75174730790a2e6422e72ee1e3214373e2e685fc73e8 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -212,3 +212,9 @@ host contract and the retained hosted feedback asset as a participant. The exist
 in `specs/shared-utility-layout.md` requires normal-flow tool placement, original
 modal state/focus, explicit transport and twelve-consumer qualification. Layout
 remains rendering-adapter policy; aviation.ui.panes does not acquire it.
+
+The shared utility modal follow-up in #739 reuses the existing public browser
+explainDecision API in Accident Tracker event detail. The common SDK retains its
+host/dialog, provider scope and request limits. Private availability qualification
+distinguishes a genuinely hidden context-free trigger from covered controls;
+visible-tool hit testing remains mandatory. No public operation is added.

@@ -279,3 +279,13 @@ Shared Explain and Feedback controls occupy the normal-flow Aviation tools
 landmark above the launcher/tabs content. The document body keeps a column layout
 so the toolbar and application each retain their full width; dialogs keep their
 existing explicit actions and selected context.
+
+### Narrow aviation-data source provenance
+
+The hosted aviation-data-panel wraps long provider/source identifiers throughout
+its existing shadow tree, including provenance outside record articles. Literal
+values remain complete; wide tables keep their own scrolling. The maintained
+browser test uses320px and a long synthetic provenance label. Its private output
+directory and predecessor-script options are qualification controls only; a
+predecessor cannot qualify the current asset. Registered service operations,
+credentials, request limits, polling and transport behavior remain unchanged.

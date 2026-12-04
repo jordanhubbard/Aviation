@@ -350,3 +350,5 @@ Current tracking: [GitHub issue](https://github.com/jordanhubbard/Aviation/issue
 <a id="release-001-reconcile-all-outstanding-contributions-into-release-10"></a>
 
 <a id="release-002-publish-and-verify-aviation-10"></a>
+
+Shared browser qualification dependencies: #739 / PR #741 includes modal invocation adapters; #742 tracks the observed320px common aviation-data provenance overflow. GitHub issue evidence and protected delivery gates remain authoritative.

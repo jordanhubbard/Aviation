@@ -78,6 +78,28 @@
               ]
             }
           ]
+        },
+        {
+          "id": "selected-event-explanation",
+          "medium": "browser-memory",
+          "location": "Event-detail React ref and existing common SDK provider scope",
+          "schema": "Current selected event facts; summary1000/narrative2000 character slices; common SDK context byte bound remains authoritative",
+          "migration": "not applicable",
+          "backup": "not applicable",
+          "rollback": "Close event detail to unregister the existing provider and hide the shared trigger",
+          "classification": "application-private-ephemeral-state",
+          "testOracle": "frontend/src/components/__tests__/AccidentExplanation.test.tsx and isolated native event-detail explanation flow",
+          "evidence": [
+            {
+              "path": "apps/aviation-accident-tracker/frontend/src/components/AccidentExplanation.tsx",
+              "contains": [
+                "useRef(event)",
+                "registerDecisionContext",
+                "explainDecision",
+                "Explain selected event"
+              ]
+            }
+          ]
         }
       ],
       "credentials": [
@@ -345,6 +367,35 @@
                 "MISSIONS_JSON_PATH",
                 ":version \"1.0\"",
                 "persist-missions-json!"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "selected-mission-explanation",
+          "medium": "browser-memory",
+          "location": "Existing explanationMission selection and page-scoped common SDK provider",
+          "schema": "Existing explanationContext getter, bounded2500-character description/brief slices, common SDK context byte bound",
+          "migration": "not applicable",
+          "backup": "not applicable",
+          "rollback": "Close brief to omit the selected mission from returned context; original page provider remains registered",
+          "classification": "application-private-ephemeral-state",
+          "testOracle": "Isolated native desktop/mobile brief explanation flow; two explicit synthetic requests, zero residual explanation records and original invoker focus return",
+          "evidence": [
+            {
+              "path": "apps/aviation-missions-app/frontend/resources/public/js/app.js",
+              "contains": [
+                "explanationContext()",
+                "explanationMission",
+                "explanationQuestion()",
+                "Explain selected mission"
+              ]
+            },
+            {
+              "path": "apps/aviation-missions-app/frontend/resources/public/index.html",
+              "contains": [
+                "AviationMissionApp.explanationQuestion()",
+                "AviationExplain.registerContext"
               ]
             }
           ]

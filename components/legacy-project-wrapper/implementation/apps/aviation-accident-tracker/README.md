@@ -508,3 +508,12 @@ Missing, empty, revoked or unavailable credential configuration returns 503.
 Isolated E2E requests cannot trigger normal ingestion or consult normal credentials.
 The retained GraphQL server factory uses the same administrator decision if invoked;
 it is not mounted by the hosted REST service.
+
+### Selected-event explanation action
+
+Event detail offers Explain selected event through the existing common browser
+SDK. It reuses the current registered facts, attribution question and disposal;
+opening detail or rerendering does not send. The shared SDK dialog opens above
+application modality and returns focus to the local action when closed. Closing
+event detail restores the normal background Feedback control. No private provider
+client, retained conversation or new API/credential surface is introduced.

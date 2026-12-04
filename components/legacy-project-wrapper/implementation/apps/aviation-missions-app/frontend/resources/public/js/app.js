@@ -2,6 +2,10 @@
 // Modern ES6+ implementation with clean architecture
 
 class AviationMissionApp {
+    static explanationQuestion() {
+        return 'Explain this mission and its suitability using the supplied objectives and requirements.';
+    }
+
     constructor() {
         this.apiBaseUrl = '';
         this.missions = [];
@@ -1202,6 +1206,14 @@ class AviationMissionApp {
                 </div>
             </div>
         `;
+        const explanation = document.createElement('button');
+        explanation.type = 'button';
+        explanation.className = 'btn btn-secondary mission-explanation-action';
+        explanation.textContent = 'Explain selected mission';
+        explanation.addEventListener('click', () => {
+            void window.AviationExplain.open(this.explanationContext(), AviationMissionApp.explanationQuestion());
+        });
+        modal.querySelector('.modal-body').prepend(explanation);
         const aviationData = document.createElement('aviation-data-panel');
         aviationData.textContent = 'Loading aviation data review…';
         aviationData.setAttribute('airports', (mission.route || '').match(/\b[A-Z0-9]{4}\b/g)?.join(' ') || '');

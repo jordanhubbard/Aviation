@@ -146,3 +146,13 @@ public browser methods and explicit request/cleanup behavior remain. Without
 feedback, Explain stays in the SDK toolbar; without the SDK, Feedback remains
 reachable in normal flow. Placement causes no request. The owning interface and
 retained `shared-utility-layout.md` contract specify complete consumer acceptance.
+
+### Application-owned modal decisions
+
+Keep background utilities behind application modality. A decision available only
+inside an application modal should offer an explicit local button using the
+existing `explainDecision(context, question)` export, with the same bounded facts
+and prompt as its registered provider. Preserve that provider's disposal and the
+original shared SDK host/dialog. The SDK's native dialog returns focus to its
+invoker on close; no request should be sent merely by mounting or rendering the
+application action. Accident Tracker is the maintained modal consumer.
