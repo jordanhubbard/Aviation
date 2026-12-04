@@ -55,3 +55,23 @@ Maintained synthetic-DOM tests cover state and event rules, not layout or real
 touch/browser acceptance. Actual browser geometry, traffic and unchanged tagged
 SQLite rows remain separate evidence. Qualify cleanup through the current common
 broker; preserve prior refused runs and do not relax shutdown guards.
+
+## Requirement: Complete selected interval summary
+
+Follow-up owner: [#734](https://github.com/jordanhubbard/Aviation/issues/734).
+The visible selection summary SHALL display the exclusive end of the complete
+selected duration, in the same browser-local date/time format as its start.
+One inclusive half-hour slot therefore displays a thirty-minute interval.
+Multiple and reverse selections SHALL include the final slot, including date
+rollover and offset-normalized instants. Preserve the existing inclusive calendar
+callback/hidden endpoints, duration calculation, form submission and draft fields.
+This presentation correction adds no HTTP/MCP operation or new callback API.
+
+### Scenario: Inclusive slots and exclusive displayed end
+
+Select one slot, multiple slots and the same range in reverse using actual browser
+input. Assert the rendered summary and duration, inclusive hidden endpoints,
+unchanged notes/resources and absent booking POSTs/database changes. Exercise the
+actual rendered callback separately with explicit offset-bearing instants at a
+date boundary; that synthetic callback case does not imply pointer access outside
+the calendar's rendered operating hours.

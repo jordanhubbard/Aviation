@@ -190,3 +190,41 @@ test('selected occupied slots retain their resource color and occupied cue', () 
   assert.equal(first().style.backgroundColor, '#cce5ff');
   assert.equal(first().style['--calendar-booking-color'], '#cce5ff');
 });
+
+test('single selected slot displays its exclusive end without changing inclusive fields', () => {
+  const h = render(blocks, '41', '0', true), e = h.elements;
+  slot(h, '10:00').onmousedown({button: 0}); slot(h, '10:00').onmouseup();
+  assert.equal(e.duration.value, 30);
+  assert.equal(e['calendar-datetime-end'].value, '2026-11-28T10:00:00.000Z');
+  assert.equal(e['duration-local'].textContent, 'Selected: 30 minutes (2026-11-28 10:00 UTC to 2026-11-28 10:30 UTC)');
+});
+
+test('multiple selected slots display the complete elapsed interval', () => {
+  const h = render(blocks, '41', '0', true), e = h.elements;
+  e.notes.value = 'unchanged summary draft';
+  slot(h, '10:00').onmousedown({button: 0}); slot(h, '11:00').onmouseenter(); slot(h, '11:00').onmouseup();
+  assert.equal(e.duration.value, 90);
+  assert.equal(e['calendar-datetime-end'].value, '2026-11-28T11:00:00.000Z');
+  assert.equal(e['duration-local'].textContent, 'Selected: 90 minutes (2026-11-28 10:00 UTC to 2026-11-28 11:30 UTC)');
+  assert.equal(e.notes.value, 'unchanged summary draft');
+});
+
+test('reverse mouse selection displays the same complete interval', () => {
+  const h = render(blocks, '41', '0', true), e = h.elements;
+  slot(h, '11:00').onmousedown({button: 0}); slot(h, '10:00').onmouseenter(); slot(h, '10:00').onmouseup();
+  assert.equal(e.duration.value, 90);
+  assert.equal(e['calendar-datetime-start'].value, '2026-11-28T10:00:00.000Z');
+  assert.equal(e['calendar-datetime-end'].value, '2026-11-28T11:00:00.000Z');
+  assert.equal(e['duration-local'].textContent, 'Selected: 90 minutes (2026-11-28 10:00 UTC to 2026-11-28 11:30 UTC)');
+});
+
+test('summary callback advances the complete date after offset-normalized midnight', () => {
+  const h = render(blocks, '41', '0', true), e = h.elements;
+  // Direct callback-boundary fixture: these instants are outside rendered hours.
+  h.calendar.selectedStart = new Date('2026-11-29T07:30:00+08:00');
+  h.calendar.selectedEnd = new Date('2026-11-29T07:30:00+08:00');
+  h.calendar.notifySelection();
+  assert.equal(e.duration.value, 30);
+  assert.equal(e['calendar-datetime-end'].value, '2026-11-28T23:30:00.000Z');
+  assert.equal(e['duration-local'].textContent, 'Selected: 30 minutes (2026-11-28 23:30 UTC to 2026-11-29 00:00 UTC)');
+});

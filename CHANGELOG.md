@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show the complete selected FlightSchool interval through its exclusive ending time while preserving inclusive booking fields (#734).
+
 - Qualification: preserve native Analyzer worker/broker/SSH results, refuse expired or forced cleanup, and require bounded linked shutdown evidence (#730).
 
 - Preserve namespace expiry as failure and require observed normal broker/application shutdown before isolated E2E success (#726).

@@ -126,7 +126,8 @@ document.addEventListener('DOMContentLoaded', function() {
             // Calculate duration in minutes
             const duration = Math.round((end - start) / (1000 * 60)) + 30; // slot is inclusive
             document.getElementById('duration').value = duration;
-            document.getElementById('duration-local').textContent = `Selected: ${duration} minutes (${formatLocalDatetime(start.toISOString())} to ${formatLocalDatetime(end.toISOString())})`;
+            const exclusiveEnd = new Date(start.getTime() + duration * 60 * 1000);
+            document.getElementById('duration-local').textContent = `Selected: ${duration} minutes (${formatLocalDatetime(start.toISOString())} to ${formatLocalDatetime(exclusiveEnd.toISOString())})`;
         }, {
             bookingBlocks: bookingBlocks,
             aircraftBlockColor: aircraftBlockColor,

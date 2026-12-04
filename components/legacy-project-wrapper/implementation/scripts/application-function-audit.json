@@ -3690,7 +3690,7 @@
             },
             {
               "path": "app/templates/booking/book.html",
-              "sha256": "24f3e326a6183fc0077c6e3d4233565f65e99dc362e85d2c020d9e7885ee1919",
+              "sha256": "d61283afd41297b52e820f6bc3e3d934877f56c7c6e3d30d15c4968c894052d3",
               "kind": "jinja-template",
               "templateForms": 20,
               "literalFragments": 18,
