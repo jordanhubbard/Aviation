@@ -122,6 +122,30 @@ jobs:
         env:
           AVIATION_HOSTED_ASSET_OUTPUT: ${{ github.workspace }}/_build/hosted-asset-browser
         run: node deploy/hosted-assets.test.mjs
+      - name: Verify shared aviation-data rendering
+        timeout-minutes: 3
+        env:
+          AVIATION_DATA_BROWSER_OUTPUT: ${{ github.workspace }}/_build/aviation-data-browser
+        run: node --test apps/meta-app/aviation-data.test.mjs
+      - name: Retain aviation-data browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: aviation-data-browser-qualification
+          path: _build/aviation-data-browser/
+          if-no-files-found: ignore
+      - name: Verify app-owned Missions creation layout
+        timeout-minutes: 3
+        env:
+          AVIATION_CREATION_BROWSER_OUTPUT: ${{ github.workspace }}/_build/missions-creation-browser
+        run: node deploy/missions-creation.test.mjs
+      - name: Retain Missions creation browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: missions-creation-browser-qualification
+          path: _build/missions-creation-browser/
+          if-no-files-found: ignore
       - name: Retain hosted asset browser evidence
         if: always()
         uses: actions/upload-artifact@v7

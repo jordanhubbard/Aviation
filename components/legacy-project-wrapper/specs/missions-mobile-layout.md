@@ -88,3 +88,53 @@ mission detail so administrative forms retain their existing contracts.
 Qualification SHALL exercise this edge state with the actual modal implementation
 and loaded stylesheet order, in addition to natural browser scrolling. Preserve
 strict clipping/actionability checks and rejection of genuinely clipped controls.
+
+
+## Requirement: The app-owned creation shortcut cannot cover content
+
+The existing Missions Create shortcut (#749) is application-owned and separate
+from shared Explain/Feedback utilities. Keep it in its filter panel's normal flow,
+with a visible label, at least a 44 px target and keyboard activation through the
+existing showNewMissionForm handler. Preserve the primary header creation action,
+filters, auth state and every mission value. Do not create another client, hide
+the shortcut, overlay a filter/title/navigation/action, or use forced interaction.
+Hover and focus SHALL retain the control's occupied layout space.
+
+### Scenario: Read and create in all four authentication states
+
+- **GIVEN** actual styles.css then admin-styles.css and literal long fixture labels
+- **WHEN** unsigned, signed-in, pending-review or logged-out content is read and scrolled
+- **THEN** the creation shortcut occupies separate flow space and no content/control is covered
+- **AND** ordinary pointer or keyboard activation opens the existing creation form
+- **AND** no mission submission or provider request occurs merely from layout/opening
+
+Use desktop 1280x720 and narrow 320x740, retaining the existing 390 px layout
+controls. The existing modal browser fixture and the separate deploy/missions-creation.test.mjs
+fixture may exercise the app's actual
+structure/rendering/form methods with explicit synthetic state and blocked egress;
+this does not qualify server authentication. AVIATION_CREATION_BROWSER_OUTPUT selects the new fixture's owned local artifact
+root; the original AVIATION_MODAL_BROWSER_OUTPUT remains unchanged. Both retain
+bounded state screenshots/ARIA and geometry, alongside the unchanged
+modal action/negative controls and normal owned browser exit. No new public API,
+transport, credential or native Component boundary is introduced.
+
+The maintained aviation/missions-layout@1 private record may additionally report
+bounded creation-shortcut geometry, flow position and a fixed accessible action
+label. Do not include user text, credentials or provider data. Actual isolated
+native qualification still exercises real login/review/logout and original
+strict modal/viewport/ancestor/actionability checks at the selected dimensions.
+
+
+Native qualification also emits aviation/missions-creation@1 once per auth state:
+state/viewport, fixed action label, ordinary keyboard activation, bounded button
+rectangle, form-open/close and filter-preservation results. Optional screenshot/
+ARIA byte counts refer to a separate run-bound missions-creation subdirectory of
+the existing private trace root, with the same exclusive owner-only 2 MiB/64 KiB
+bounds. Keep the original four layout artifacts and their schema unchanged. No
+user text, token, private path or provider data enters this new private record.
+
+The creation fixture intercepts one loopback document navigation at / inside its
+browser context and binds no listening HTTP server. All other browser egress is
+refused. Fixture-owned data loaders supply explicit UI state; actual structure,
+rendering and creation-form methods remain unchanged. This private browser route
+does not authorize real API/provider calls or qualify server-side authentication.

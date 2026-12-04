@@ -109,10 +109,10 @@ class AviationMissionApp {
                             <option value="all">All Experience Levels</option>
                         </select>
                     </div>
-                    <div class="fab" onclick="app.showNewMissionForm()">
-                        <span class="fab-icon">✈️</span>
+                    <button type="button" class="fab" aria-label="Create Mission from filters" onclick="app.showNewMissionForm()">
+                        <span class="fab-icon" aria-hidden="true">✈️</span>
                         <span class="fab-label">Create Mission</span>
-                    </div>
+                    </button>
                 </div>
 
                 <div class="content-area" id="contentArea">

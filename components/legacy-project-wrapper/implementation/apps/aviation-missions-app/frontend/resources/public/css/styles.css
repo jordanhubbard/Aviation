@@ -654,54 +654,50 @@ body {
     }
 }
 
-/* Floating Action Button */
+/* App-owned Create shortcut: its filter-panel space is always reserved. */
 .fab {
-  position: fixed;
-  bottom: 80px;
-  right: 30px;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
+  position: static;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  width: 200px;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 8px;
   background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
   color: white;
   border: none;
   box-shadow: 0 4px 12px rgba(25, 118, 210, 0.4);
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  flex-direction: row;
+  gap: 8px;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
-  z-index: 1000;
-  overflow: hidden;
+  font: inherit;
+  transition: box-shadow 0.3s ease;
 }
 
 .fab:hover {
-  transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(25, 118, 210, 0.6);
-  width: 200px;
-  border-radius: 30px;
 }
 
-.fab:hover .fab-label {
-  opacity: 1;
-  transform: translateX(0);
+.fab:focus-visible {
+  outline: 3px solid #0b3d66;
+  outline-offset: 3px;
 }
 
 .fab-icon {
   font-size: 24px;
-  margin-bottom: 2px;
-  transition: all 0.3s ease;
 }
 
 .fab-label {
-  font-size: 12px;
   font-weight: 600;
-  opacity: 0;
-  transform: translateX(-20px);
-  transition: all 0.3s ease;
-  white-space: nowrap;
+  opacity: 1;
+  transform: none;
+  white-space: normal;
 }
+
 
 /* Modal Improvements */
 .modal {
@@ -987,17 +983,11 @@ body {
   border-radius: 4px;
 }
 
-/* Responsive FAB */
+/* Responsive app-owned shortcut and existing modal layout. */
 @media (max-width: 768px) {
   .fab {
-    bottom: 80px;
-    right: 20px;
-    width: 56px;
-    height: 56px;
-  }
-
-  .fab:hover {
-    width: 180px;
+    width: 100%;
+    max-width: 200px;
   }
 
   .modal-content {

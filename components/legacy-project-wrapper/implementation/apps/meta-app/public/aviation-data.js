@@ -31,7 +31,7 @@
         .notam-inactive{flex-direction:row;align-items:center}.notam-inactive input{width:auto}
         pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;background:#edf2f8;padding:10px}
         article{border-top:1px solid #d1dbe7;padding:10px 0;overflow-wrap:anywhere}details{margin:10px 0}summary{cursor:pointer;font-weight:600}
-        .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{padding:7px;text-align:left;border-bottom:1px solid #d1dbe7;white-space:nowrap}
+        .scroll{overflow-x:auto}table{color:inherit;border-collapse:collapse;width:100%;font-size:.85rem}td,th{padding:7px;text-align:left;border-bottom:1px solid #d1dbe7;white-space:nowrap}
         a{color:#174b99}dl{display:grid;grid-template-columns:minmax(90px,1fr) 2fr;gap:4px}dd{margin:0;overflow-wrap:anywhere}
         [hidden]{display:none!important}@media(max-width:550px){section{padding:12px}form,label,input,button{width:100%}h2{font-size:1.1rem}}
       </style><section aria-label="Aviation data review">

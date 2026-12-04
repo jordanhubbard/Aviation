@@ -660,7 +660,7 @@
             },
             {
               "path": "frontend/resources/public/css/styles.css",
-              "sha256": "c6416d6f48f865d6ac7ea5e831d3240313ab91f720ecb6cfd8a284c1100b3192",
+              "sha256": "e645de038b41f20acb770065449f7de9642f2f5d05cfbf29c546fe0843dc1082",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },
@@ -677,7 +677,7 @@
             },
             {
               "path": "frontend/resources/public/js/app.js",
-              "sha256": "a0d4499377876835bafb401ec1d7cc82b85dae9da18bf0b00fd885ea921eb4ac",
+              "sha256": "c2433c879395b823d3058ad4f2bdc98d3b686a7537887c3acdc6106414b918ce",
               "kind": "script",
               "sourceBodies": 109,
               "inlineBodies": 0
@@ -5696,7 +5696,7 @@
             },
             {
               "path": "public/aviation-data.js",
-              "sha256": "a699c3d16007d953e93342c0d1c57ddc817a0f748c486d1f5ddcec61e4f37dff",
+              "sha256": "02a8418828480757829f955b436387972d2fe3e76756b01a6ad91bda1c945222",
               "kind": "script",
               "sourceBodies": 70,
               "inlineBodies": 0

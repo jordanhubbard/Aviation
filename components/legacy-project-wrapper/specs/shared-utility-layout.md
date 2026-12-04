@@ -224,3 +224,28 @@ CSS cascade, plus hidden, disabled, covered and undersized negative controls.
 - **WHEN** standard trial actionability scrolls its Explain action into view
 - **THEN** no explanation request is sent, and size/viewport/ancestor checks pass
 - **AND** hidden, disabled, covered, undersized or ancestor-clipped actions refuse
+
+
+### Requirement: Shared aviation-data tables own a readable palette
+
+The existing Meta-hosted aviation-data-panel owns its light table presentation
+(#748), including readable table headers and values when an embedding document
+uses a dark body palette or legacy quirks mode. Every ordinary table-text color
+SHALL have at least 4.5:1 contrast against its painted background, following
+[the W3C normal-text contrast criterion](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+Retain every column, literal source relationship, unit, zero/missing distinction,
+and the existing bounded keyboard-scrollable table region. Do not change a host's
+document mode, hide records or disable the widget to satisfy the check. This is an
+existing rendering boundary, with no new HTTP/MCP or public browser operation.
+
+#### Scenario: A dark quirks host embeds the shared table
+
+- **GIVEN** the actual widget and the maintained Weather host's dark CSS
+- **WHEN** modeled-wind data renders at desktop and 320 px, in standards or quirks mode
+- **THEN** all headers and values remain present with readable foreground/background contrast
+- **AND** light-host controls, literal data and explicit request ownership remain intact
+
+Use the existing aviation-data browser suite, fixture routing and artifact option.
+Record actual document modes and computed colors, complete table content and
+bounded viewport screenshots/accessibility structure. A controlled preceding source
+must expose the failing dark-host case; unchanged native cases are not retried.

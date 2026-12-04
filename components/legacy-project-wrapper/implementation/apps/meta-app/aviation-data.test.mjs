@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 import {launchOwnedBrowser} from '../../deploy/browser-runner.mjs';
 import { asset, installAviationDataFixtures, exerciseAviationDataPanel } from '../../deploy/aviation-data-qualification.mjs';
 
@@ -21,14 +21,75 @@ test('application aviation data browser acceptance', async t => {
     assert(!lifecycle.some(event => ['failed','recovered'].includes(event.status) || ['server.kill','process.terminate'].includes(event.phase)));
     assert.equal(lifecycle.filter(event => event.phase==='process.exit' && event.code===0 && event.signal===null).length,1);
   });
-  async function setup(t, options = {}, viewport = { width: 1280, height: 900 }, runId = 'widget-test') {
+  async function setup(t, options = {}, viewport = { width: 1280, height: 900 }, runId = 'widget-test', host = null) {
     const page = await browser.newPage({ viewport }); t.after(() => page.close());
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     t.after(() => assert.deepEqual(errors, []));
     const fixture = await installAviationDataFixtures(page, runId, options);
-    await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><aviation-data-panel airports="KOAK KSFO"></aviation-data-panel>');
+    const element = '<meta name="viewport" content="width=device-width, initial-scale=1"><aviation-data-panel airports="KOAK KSFO"></aviation-data-panel>';
+    const weather = host?.theme === 'weather'
+      ? readFileSync(new URL('../weather-briefing/src/index.ts', import.meta.url), 'utf8').match(/<style>([\s\S]*?)<\/style>/)[1]
+      : 'body{background:#fff;color:#172033}';
+    await page.setContent(host ? `${host.mode === 'standards' ? '<!doctype html>' : ''}<html><head><meta charset="utf-8"><style>${weather}</style></head><body>${element}</body></html>` : element);
     await page.addScriptTag({ content: browserAsset });
     return { page, panel: page.locator('aviation-data-panel'), ...fixture };
+  }
+  // The real dark host lacks a doctype. Quirks-mode table defaults must not
+  // defeat the widget's own light palette inside its open ShadowRoot.
+  const contrast = (foreground, background) => {
+    const luminance = color => {
+      const channels = color.match(/[\d.]+/g).map(Number);
+      assert(channels.length >= 3 && (channels.length === 3 || channels[3] === 1));
+      const linear = channels.slice(0, 3).map(value => {
+        const normalized = value / 255;
+        return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+      });
+      return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+    };
+    const a = luminance(foreground), b = luminance(background);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+  for (const width of [1280, 320]) for (const mode of ['standards', 'quirks']) for (const theme of ['light', 'weather']) {
+    await t.test(`readable modeled-wind table: ${width}px ${mode} ${theme}`, async t => {
+      const runId = `palette-${width}-${mode}-${theme}`;
+      const { page, panel } = await setup(t, {}, { width, height: width === 320 ? 740 : 720 }, runId, { mode, theme });
+      await exerciseAviationDataPanel(page, runId, 'KOAK KSFO');
+      assert.equal(await page.evaluate(() => document.compatMode), mode === 'standards' ? 'CSS1Compat' : 'BackCompat');
+      const table = panel.getByRole('table').filter({ has: page.getByRole('columnheader', { name: 'Geopotential height', exact: true }) });
+      assert.equal(await table.count(), 1);
+      assert.deepEqual(await table.getByRole('columnheader').allTextContents(), ['Time', 'Pressure', 'Speed', 'Direction', 'Temperature', 'Geopotential height']);
+      assert.equal(await table.getByRole('row').count(), 2);
+      const text = await table.innerText();
+      for (const value of ['850 hPa', 'Unknown kn', '180 °', '4 °C', '1500 m']) assert(text.includes(value), value);
+      const cells = await table.locator('th,td').evaluateAll(elements => elements.map(element => {
+        let parent = element;
+        while (parent) {
+          const background = getComputedStyle(parent).backgroundColor;
+          if (background !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(background)) {
+            return { foreground: getComputedStyle(element).color, background, text: element.textContent };
+          }
+          parent = parent.parentElement || parent.getRootNode().host;
+        }
+        throw new Error('Table has no observed painted background');
+      }));
+      const measured = cells.map(cell => ({ ...cell, contrast: contrast(cell.foreground, cell.background) }));
+      const geometry = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth }));
+      assert(geometry.documentWidth <= width);
+      if (width === 320) {
+        const scroll = table.locator('..'); await scroll.focus(); await scroll.press('ArrowRight');
+        await expect.poll(() => scroll.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+        await scroll.evaluate(element => { element.scrollLeft = 0; });
+      }
+      const stem = `aviation-data-palette-${width}-${mode}-${theme}`;
+      if (explicitOutput) {
+        const png = await page.screenshot({ fullPage: true }), aria = await page.locator('body').ariaSnapshot();
+        assert(png.length <= 2 * 1024 * 1024 && Buffer.byteLength(aria) <= 65536);
+        writeFileSync(join(output, stem + '.png'), png, { flag: 'wx', mode: 0o600 });
+        writeFileSync(join(output, stem + '.aria.yml'), aria, { flag: 'wx', mode: 0o600 });
+        writeFileSync(join(output, stem + '.json'), JSON.stringify({ mode, theme, geometry, tableText: text, cells: measured }, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+      }
+      assert(measured.every(cell => cell.contrast >= 4.5), 'Table foreground/background contrast below 4.5: ' + JSON.stringify(measured));
+    });
   }
   await t.test('context, multiline TAF, UTC, units/nulls, safe text and all six paginated reference collections', async t => {
     const { page, panel, calls, raw } = await setup(t);

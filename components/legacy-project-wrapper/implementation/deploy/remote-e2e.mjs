@@ -390,8 +390,22 @@ if (appId === 'flightschool') {
                 contained: box.left >= -1 && box.right <= width + 1 && box.width > 0,
                 textFits: !text || label.width > 0 && label.left >= box.left - 1 && label.right <= box.right + 1 };
             });
+          const shortcut = document.querySelector('.fab');
+          const shortcutBox = shortcut?.getBoundingClientRect();
+          const creationShortcut = shortcut && {
+            position: getComputedStyle(shortcut).position, button: shortcut.tagName === 'BUTTON',
+            hasExpectedLabel: shortcut.getAttribute('aria-label') === 'Create Mission from filters',
+            visible: visible(shortcut), labelVisible: getComputedStyle(shortcut.querySelector(".fab-label")).opacity === "1", box: shortcutBox.toJSON(),
+            overlap: [...document.querySelectorAll('#filtersPanel input, #filtersPanel select, .mission-title, .header-actions button, #adminDashboard button')]
+              .filter(visible).some(target => {
+                const range = document.createRange(); range.selectNodeContents(target);
+                const boxes = target.matches('.mission-title') ? [...range.getClientRects()] : [target.getBoundingClientRect()];
+                return boxes.some(box => Math.min(box.right, shortcutBox.right) > Math.max(box.left, shortcutBox.left)
+                  && Math.min(box.bottom, shortcutBox.bottom) > Math.max(box.top, shortcutBox.top));
+              }),
+          };
           return { viewportWidth: innerWidth, contentWidth: width,
-            documentWidth: document.documentElement.scrollWidth,
+            documentWidth: document.documentElement.scrollWidth, creationShortcut,
             regions: measure('.app-header, .header-actions, .admin-dashboard, .admin-section, .submission-card, .admin-user-card'),
             labels: measure('.mission-title, .admin-status, .submission-card h4, .submission-card p, .admin-user-info', true),
             controls: measure('.header-actions button, #adminDashboard button', true),
@@ -413,6 +427,13 @@ if (appId === 'flightschool') {
             test_run_id: run.id, screenshotBytes: screenshot.length,
             accessibilityBytes: Buffer.byteLength(accessibility) }));
         }
+        const creation = geometry.creationShortcut;
+        if (!creation || !creation.visible || !creation.labelVisible || !creation.button || !creation.hasExpectedLabel
+          || !['static', 'relative'].includes(creation.position) || creation.overlap
+          || creation.box.width < 44 || creation.box.height < 44
+          || creation.box.left < -1 || creation.box.right > geometry.viewportWidth + 1) {
+          throw new Error(`Missions ${state} app-owned creation shortcut covers content or lacks readable flow space`);
+        }
         if (geometry.documentWidth > geometry.viewportWidth + 1 || !geometry.regions.length
             || !geometry.controls.length || geometry.regions.length + geometry.labels.length + geometry.controls.length > 128
             || [...geometry.regions, ...geometry.labels, ...geometry.controls].some(x => !x.contained || !x.textFits)
@@ -422,6 +443,33 @@ if (appId === 'flightschool') {
             || !geometry.headerButtons.includes(signedIn ? 'Logout' : 'Admin Login')) {
           throw new Error(`Missions ${state} readable layout refused`);
         }
+        // Preserve original reading-state artifacts above; then exercise the real
+        // app-owned shortcut with ordinary actionability and keyboard activation.
+        const filtersBefore = await page.locator('#filtersPanel input, #filtersPanel select')
+          .evaluateAll(elements => elements.map(element => element.value));
+        const action = page.getByRole('button', { name: 'Create Mission from filters', exact: true });
+        const box = await assertModalAction(action, browserContextOptions.viewport);
+        await action.focus(); await action.press('Enter');
+        await expect(page.locator('#missionFormModal')).toBeVisible();
+        await expect(page.locator('#newMissionForm')).toHaveCount(1);
+        await page.locator('#missionFormModal .modal-close').click();
+        await expect(page.locator('#missionFormModal')).toHaveCount(0);
+        const filtersAfter = await page.locator('#filtersPanel input, #filtersPanel select')
+          .evaluateAll(elements => elements.map(element => element.value));
+        if (JSON.stringify(filtersBefore) !== JSON.stringify(filtersAfter)) throw new Error('Creation shortcut changed filters');
+        let artifact = null;
+        if (process.env.AVIATION_E2E_TRACE_DIR) {
+          const directory = join(process.env.AVIATION_E2E_TRACE_DIR, `missions-creation-${viewport}-${run.id}`);
+          mkdirSync(directory, { recursive: true, mode: 0o700 });
+          const screenshot = await page.screenshot(), accessibility = await page.locator('body').ariaSnapshot();
+          if (screenshot.length > 2 * 1024 * 1024 || Buffer.byteLength(accessibility) > 65536) throw new Error('Creation artifact bound exceeded');
+          writeFileSync(join(directory, `${state}.png`), screenshot, { flag: 'wx', mode: 0o600 });
+          writeFileSync(join(directory, `${state}.aria.yml`), accessibility, { flag: 'wx', mode: 0o600 });
+          artifact = { screenshotBytes: screenshot.length, accessibilityBytes: Buffer.byteLength(accessibility) };
+        }
+        console.log(JSON.stringify({ schema: 'aviation/missions-creation@1', state, viewport,
+          action: 'Create Mission from filters', activation: 'keyboard', button: box,
+          formOpened: true, formClosed: true, filtersPreserved: true, artifact }));
       };
       const mission = await seedRemoteFixture(run, { appId, baseUrl, fetch: fixtureFetch }, 'mission',
         { ...standardE2EFixtures(run.id).mission, title: `E2E Pattern Mission ${longWord} ${run.id}`,

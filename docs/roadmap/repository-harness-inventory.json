@@ -108,6 +108,10 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/missions-creation.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
       "path": "deploy/modal-action.mjs",
       "classification": "deployment-test-harness"
     },
