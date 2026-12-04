@@ -21,10 +21,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     KMLAB_DATA_DIR=/var/lib/kmlab
 WORKDIR /app
 
+COPY deploy/python-web-constraints.txt /deploy/python-web-constraints.txt
 COPY apps/flight-track-analyzer/app/requirements.txt ./requirements.txt
 COPY packages/shared-sdk/python /tmp/shared-sdk-python
 COPY packages/flight-dynamics /tmp/flight-dynamics
-RUN python -m pip install --no-cache-dir -r requirements.txt /tmp/shared-sdk-python /tmp/flight-dynamics
+RUN python -m pip install --no-cache-dir -c /deploy/python-web-constraints.txt -r requirements.txt /tmp/shared-sdk-python /tmp/flight-dynamics
 COPY apps/flight-track-analyzer/app/ ./
 COPY packages/shared-sdk/data/airports_cache.json /opt/aviation/airports_cache.json
 

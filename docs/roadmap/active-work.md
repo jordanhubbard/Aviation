@@ -22,6 +22,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#746 — Python web dependency compatibility](https://github.com/jordanhubbard/Aviation/issues/746): owning `specs/python-web-dependencies.md` declares one private compatibility boundary for fresh SDK/application/container installations; GitHub retains failure, qualification and delivery evidence.
+
 - [#743](https://github.com/jordanhubbard/Aviation/issues/743), [#744](https://github.com/jordanhubbard/Aviation/issues/744), [#745](https://github.com/jordanhubbard/Aviation/issues/745): native responsive findings owned by `specs/native-responsive-layout.md`; coordinate with #739 mission-modal repair, then qualify one complete candidate. GitHub issues retain acceptance and closure authority.
 
 - [#739 — Shared widget coexistence](https://github.com/jordanhubbard/Aviation/issues/739): actual Meta App/Tracker observations show floating Explain/Feedback controls over content; owning `specs/shared-utility-layout.md` declares one SDK-owned normal-flow toolbar, original modal/focus preservation in both late-loading directions and all twelve consumers; implementation and full acceptance remain open.

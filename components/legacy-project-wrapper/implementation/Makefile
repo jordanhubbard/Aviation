@@ -263,7 +263,7 @@ test-sdk-python:
 	@set -e; \
 	python_env="$(abspath _build/python-envs/shared-sdk)"; \
 	python3 -m venv "$$python_env"; \
-	"$$python_env/bin/python" -m pip install -q -e packages/shared-sdk/python pytest httpx fastapi flask; \
+	"$$python_env/bin/python" -m pip install -q -c deploy/python-web-constraints.txt -e packages/shared-sdk/python pytest httpx fastapi flask; \
 	"$$python_env/bin/python" -m pytest packages/keystore/python/tests packages/shared-sdk/python/tests -q
 	@echo "✅ Python shared SDK tests PASSED"
 
@@ -284,7 +284,7 @@ test-configuration-python:
 	@set -e; \
 	python_env="$(abspath _build/python-envs/configuration)"; \
 	python3 -m venv "$$python_env"; \
-	"$$python_env/bin/python" -m pip install -q -e packages/shared-sdk/python pytest httpx fastapi; \
+	"$$python_env/bin/python" -m pip install -q -c deploy/python-web-constraints.txt -e packages/shared-sdk/python pytest httpx fastapi; \
 	PYTHONPATH=packages/aviation-config/python "$$python_env/bin/python" -m pytest packages/aviation-config/python/tests -q
 	@echo "✅ Python configuration Component tests PASSED"
 
@@ -292,7 +292,7 @@ test-flight-dynamics:
 	@echo "🧪 Running flight-dynamics Component tests..."
 	@python_env="$(abspath _build/python-envs/flight-dynamics)"; \
 	python3 -m venv "$$python_env"; \
-	"$$python_env/bin/python" -m pip install -q -e packages/shared-sdk/python -e packages/flight-dynamics pytest httpx; \
+	"$$python_env/bin/python" -m pip install -q -c deploy/python-web-constraints.txt -e packages/shared-sdk/python -e packages/flight-dynamics pytest httpx; \
 	"$$python_env/bin/python" -m pytest packages/flight-dynamics/tests packages/flight-dynamics/test_api.py -q
 	@echo "✅ Flight-dynamics Component tests PASSED"
 

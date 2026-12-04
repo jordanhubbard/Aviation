@@ -108,6 +108,10 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/python-web-constraints.txt",
+      "classification": "deployment-manifest"
+    },
+    {
       "path": "deploy/remote-e2e.mjs",
       "classification": "deployment-test-harness"
     },

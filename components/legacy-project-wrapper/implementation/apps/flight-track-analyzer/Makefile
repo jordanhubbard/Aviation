@@ -21,11 +21,11 @@ help:
 $(PY):
 	$(PYTHON) -m venv $(VENV)
 
-$(INSTALL_STAMP): app/requirements.txt ../../packages/shared-sdk/python/setup.py ../../packages/flight-dynamics/setup.py | $(PY)
+$(INSTALL_STAMP): ../../deploy/python-web-constraints.txt app/requirements.txt ../../packages/shared-sdk/python/setup.py ../../packages/flight-dynamics/setup.py | $(PY)
 	$(PY) -m pip install -q --upgrade pip
-	$(PY) -m pip install -q -r app/requirements.txt
-	$(PY) -m pip install -q -e ../../packages/shared-sdk/python
-	$(PY) -m pip install -q -e ../../packages/flight-dynamics
+	$(PY) -m pip install -q -c ../../deploy/python-web-constraints.txt -r app/requirements.txt
+	$(PY) -m pip install -q -c ../../deploy/python-web-constraints.txt -e ../../packages/shared-sdk/python
+	$(PY) -m pip install -q -c ../../deploy/python-web-constraints.txt -e ../../packages/flight-dynamics
 	@touch $(INSTALL_STAMP)
 
 install: $(INSTALL_STAMP)

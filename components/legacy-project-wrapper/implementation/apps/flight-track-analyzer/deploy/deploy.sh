@@ -12,8 +12,9 @@ AIRPORTS=components/legacy-project-wrapper/implementation/packages/shared-sdk/da
 SDK=components/legacy-project-wrapper/implementation/packages/shared-sdk/python
 DYNAMICS=components/legacy-project-wrapper/implementation/packages/flight-dynamics
 IMPLEMENTATION=components/legacy-project-wrapper/implementation
+WEB_CONSTRAINTS=$IMPLEMENTATION/deploy/python-web-constraints.txt
 cd "$REPO"
-[ -z "$(git status --porcelain --untracked-files=all -- "$APP/app" "$APP/deploy" "$IMPLEMENTATION/packages" "$IMPLEMENTATION/pnpm-lock.yaml" "$IMPLEMENTATION/package.json" "$IMPLEMENTATION/pnpm-workspace.yaml" "$IMPLEMENTATION/.npmrc" "$IMPLEMENTATION/**/package.json" "$IMPLEMENTATION/patches" "$IMPLEMENTATION/deploy/apps.json")" ] || {
+[ -z "$(git status --porcelain --untracked-files=all -- "$APP/app" "$APP/deploy" "$IMPLEMENTATION/packages" "$IMPLEMENTATION/pnpm-lock.yaml" "$IMPLEMENTATION/package.json" "$IMPLEMENTATION/pnpm-workspace.yaml" "$IMPLEMENTATION/.npmrc" "$IMPLEMENTATION/**/package.json" "$IMPLEMENTATION/patches" "$IMPLEMENTATION/deploy/apps.json" "$WEB_CONSTRAINTS")" ] || {
   echo "uncommitted changes in flight-track-analyzer or airport data: commit first" >&2; exit 1;
 }
 # Build the same closed, pure-JavaScript SDK closure used by container applications.
@@ -71,7 +72,7 @@ tar -czf - -C "$SDK_STAGE/runtime" . | ssh "$HOST" 'set -eu
   # mktemp staging is 0700; the unprivileged service must be able to read public code.
   chmod -R u=rwX,go=rX /opt/kmlab/explanation
   ln -sfn "$node_binary" /opt/kmlab/node'
-git archive HEAD "$APP/app" "$APP/deploy" "$AIRPORTS" "$SDK" "$DYNAMICS" | ssh "$HOST" 'set -eu
+git archive HEAD "$APP/app" "$APP/deploy" "$AIRPORTS" "$SDK" "$DYNAMICS" "$WEB_CONSTRAINTS" | ssh "$HOST" 'set -eu
   umask 022
   rm -rf /tmp/kmlab-stage && mkdir /tmp/kmlab-stage && tar -x --strip-components=3 -C /tmp/kmlab-stage
   app_stage=/tmp/kmlab-stage/apps/flight-track-analyzer
@@ -86,8 +87,9 @@ git archive HEAD "$APP/app" "$APP/deploy" "$AIRPORTS" "$SDK" "$DYNAMICS" | ssh "
   install -d /opt/kmlab/data
   install -m 644 "$package_stage/shared-sdk/data/airports_cache.json" /opt/kmlab/data/airports_cache.json
   [ -x /opt/kmlab/venv/bin/python ] || python3 -m venv /opt/kmlab/venv
-  /opt/kmlab/venv/bin/pip install -q -r /opt/kmlab/app/requirements.txt
-  /opt/kmlab/venv/bin/pip install -q -e /opt/kmlab/sdk-python -e /opt/kmlab/flight-dynamics
+  install -m 644 /tmp/kmlab-stage/deploy/python-web-constraints.txt /opt/kmlab/python-web-constraints.txt
+  /opt/kmlab/venv/bin/pip install -q -c /opt/kmlab/python-web-constraints.txt -r /opt/kmlab/app/requirements.txt
+  /opt/kmlab/venv/bin/pip install -q -c /opt/kmlab/python-web-constraints.txt -e /opt/kmlab/sdk-python -e /opt/kmlab/flight-dynamics
   sudo install -m 644 "$app_stage/deploy/kmlab.service" /etc/systemd/system/kmlab.service
   sudo systemctl daemon-reload && sudo systemctl enable kmlab >/dev/null 2>&1 && sudo systemctl restart kmlab
   if ! sudo grep -q "^kmlab.jordanhubbard.net" /etc/caddy/Caddyfile; then

@@ -54,6 +54,7 @@ RUN chmod +x /docker-entrypoint.sh
 RUN mkdir -p uploads logs
 
 # Copy requirements first for better caching
+COPY deploy/python-web-constraints.txt /deploy/python-web-constraints.txt
 COPY apps/foreflight-dashboard/requirements.txt .
 COPY packages/shared-sdk/python /opt/aviation-shared-sdk
 

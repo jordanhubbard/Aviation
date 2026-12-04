@@ -179,7 +179,7 @@ jobs:
           pnpm --filter @aviation/keystore run build
           pnpm --filter @aviation/ai-explainer run build
       - name: Install common SDK packages and test runner
-        run: python -m pip install -e packages/shared-sdk/python -e packages/flight-dynamics -e packages/g1000-avionics-sdk/python pytest httpx fastapi flask
+        run: python -m pip install -c deploy/python-web-constraints.txt -e packages/shared-sdk/python -e packages/flight-dynamics -e packages/g1000-avionics-sdk/python pytest httpx fastapi flask
       - name: Test common Python SDK and Component conformance
         run: |
           PYTHONPATH=packages/aviation-config/python python -m pytest packages/aviation-config/python/tests

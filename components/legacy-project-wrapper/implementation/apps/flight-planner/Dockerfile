@@ -39,6 +39,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
+COPY deploy/python-web-constraints.txt /deploy/python-web-constraints.txt
 COPY apps/flight-planner/requirements.txt ./requirements.txt
 COPY packages/shared-sdk/python /packages/shared-sdk/python
 COPY packages/flight-dynamics /packages/flight-dynamics

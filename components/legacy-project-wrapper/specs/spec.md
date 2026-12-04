@@ -32,3 +32,5 @@ Observed namespace/broker/application shutdown before isolated qualification suc
 Authenticated FlightSchool audit reads, private fixture limits and their existing school HTTP/MCP registration are declared in [flightschool-audit-log](flightschool-audit-log.md).
 
 Planner forecast, FlightSchool noncalendar pages and ForeFlight selected filenames follow [native responsive content](native-responsive-layout.md). These private UI and browser qualification boundaries add no HTTP/MCP operation.
+
+Retained Python installation compatibility is declared in [Python web dependencies](python-web-dependencies.md). This private build/runtime dependency boundary adds no HTTP/MCP operation.
