@@ -218,3 +218,7 @@ You can add or adjust endpoints in `tests/frontend_smoke_test.py` as your app ev
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details. 
+
+The seven-day booking calendar scrolls horizontally on narrow screens to keep day and time labels readable. Drag with a mouse, or tap a start and then an end on touch screens; panning does not select a range. Week navigation and resource changes preserve the draft and calendar scroll position. Booked resource colors remain visible inside selected-cell outlines.
+
+The booking calendar uses typed resource IDs and repaints when either resource selection changes. Inline booking data uses Jinja HTML-safe JSON. `make test-flightschool-calendar` at the implementation root qualifies the route statements, selected serializer expression and calendar/DOM fixture with the explicit audit Python and locked template-reader artifacts. These checks do not load Flask, access a database, create a booking or replace actual-browser/runtime acceptance.

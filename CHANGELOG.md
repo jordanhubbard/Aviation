@@ -8,7 +8,10 @@
 
 - Carry verified public Maven inputs into Missions image builds with separate offline reuse and AOT gates (#719); qualification pending.
 
-- Bind native and container explanation packaging to the shared dependency lockfile (#721); qualification pending.
+- Keep FlightSchool calendar labels readable in a contained seven-day scroller, preserve scroll/focus and drafts, and support touch endpoint selection alongside mouse dragging (#716).
+
+- Preserve FlightSchool booking resource identity, repaint selected resources and serialize inline booking data as HTML-safe JSON (#653).
+- Bind native and container explanation packaging to the shared dependency lockfile (#721).
 
 - Resolve Missions dependencies from strict official Central, reuse public Maven artifacts and separate bounded resolution, offline reuse and backend test phases (#719).
 

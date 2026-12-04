@@ -43,11 +43,13 @@ specification_roots:
   - specs/paged-function-audit.md
   - specs/template-source-audit.md
   - specs/accident-request-lifecycle.md
+  - specs/flightschool-booking-data.md
   - specs/explanation-process-lifecycle.md
   - specs/missions-dependency-setup.md
   - specs/explanation-packaging.md
   - specs/missions-mobile-layout.md
   - specs/missions-runtime-logging.md
+  - specs/flightschool-calendar-layout.md
 ---
 # Legacy Project Pipeline Wrapper
 
