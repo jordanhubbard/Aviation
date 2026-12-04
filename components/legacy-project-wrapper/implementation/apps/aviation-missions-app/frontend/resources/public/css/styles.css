@@ -1378,3 +1378,9 @@ body {
 .mission-detail-modal .modal-body {
   overflow: visible;
 }
+
+/* An action at the detail scrollport edge must not rise out of its clip.
+   Outrank the later admin stylesheet while preserving other button effects. */
+.mission-detail-modal .mission-explanation-action:hover {
+  transform: none;
+}

@@ -13,7 +13,7 @@ const browser = await launchOwnedBrowser(chromium, { headless: true,
   ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {}) }, { report: event => lifecycle.push(event) });
 const results = [];
 try {
-  for (const viewport of [{ width: 320, height: 740 }, { width: 1280, height: 720 }]) {
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 320, height: 740 }]) {
     const context = await browser.newContext({ viewport });
     try {
       const page = await context.newPage();
@@ -46,6 +46,48 @@ try {
         await page.screenshot({ path: join(output, `mission-${viewport.width}.png`), fullPage: true });
         writeFileSync(join(output, `mission-${viewport.width}.aria.yml`), await page.locator('body').ariaSnapshot());
       }
+      // Retained native failure: the normal trial action leaves the button at
+      // the modal's upper scroll edge; pointer entry must not move it outside.
+      await page.mouse.move(0, 0);
+      const beforeEdge = await action.evaluate(async element => {
+        getComputedStyle(element).transform;
+        await Promise.all(element.getAnimations().map(animation => animation.finished));
+        const modal = element.closest('.mission-detail-modal');
+        modal.scrollTop += Math.floor(element.getBoundingClientRect().top
+          - modal.getBoundingClientRect().top - modal.clientTop);
+        element.dataset.edgeEntries = '0';
+        element.addEventListener('mouseenter', () => {
+          element.dataset.edgeEntries = String(Number(element.dataset.edgeEntries) + 1);
+        });
+        const box = element.getBoundingClientRect(), port = modal.getBoundingClientRect();
+        return { actionTop: box.top, portTop: port.top + modal.clientTop,
+          transform: getComputedStyle(element).transform };
+      });
+      assert(beforeEdge.actionTop >= beforeEdge.portTop, JSON.stringify(beforeEdge));
+      await action.hover();
+      const edge = await action.evaluate(async element => {
+        getComputedStyle(element).transform;
+        await Promise.all(element.getAnimations().map(animation => animation.finished));
+        const action = element.getBoundingClientRect();
+        const modal = element.closest('.mission-detail-modal');
+        const port = modal.getBoundingClientRect();
+        const top = port.top + modal.clientTop;
+        return { actionTop: action.top, actionBottom: action.bottom,
+          portTop: top, portBottom: top + modal.clientHeight,
+          scrollTop: modal.scrollTop, hovered: element.matches(':hover'),
+          pointerEntries: Number(element.dataset.edgeEntries),
+          transform: getComputedStyle(element).transform };
+      });
+      if (output) {
+        writeFileSync(join(output, `edge-${viewport.width}.json`), JSON.stringify(edge, null, 2));
+        await page.screenshot({ path: join(output, `edge-${viewport.width}.png`) });
+      }
+      assert(edge.pointerEntries > 0 && edge.scrollTop > 0, JSON.stringify(edge));
+      assert(edge.actionTop >= edge.portTop && edge.actionBottom <= edge.portBottom,
+        `Hovered explanation action escapes its scrollport: ${JSON.stringify(edge)}`);
+      await assertModalAction(action, viewport);
+      await action.focus();
+      await assertModalAction(action, viewport);
       await action.click();
       assert.equal(await page.evaluate(() => window.requests.length), 1);
       assert.equal(await page.evaluate(() => window.requests[0].facts.mission.title), title);
@@ -67,7 +109,7 @@ try {
         controls.push(name);
       }
       assert.deepEqual(errors, []);
-      results.push({ viewport, box, geometry, controls, explicitRequests: 1 });
+      results.push({ viewport, box, geometry, beforeEdge, edge, controls, explicitRequests: 1 });
       if (output) writeFileSync(join(output, `controls-${viewport.width}.json`), JSON.stringify(results.at(-1), null, 2));
     } finally { await context.close(); }
   }

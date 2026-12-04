@@ -660,7 +660,7 @@
             },
             {
               "path": "frontend/resources/public/css/styles.css",
-              "sha256": "fe9563323565dc2a6bc0f17c82257557851c46bb2b1172e27c1332f9a6ea1502",
+              "sha256": "c6416d6f48f865d6ac7ea5e831d3240313ab91f720ecb6cfd8a284c1100b3192",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },

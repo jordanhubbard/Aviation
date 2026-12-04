@@ -76,3 +76,15 @@ mission detail so administrative forms retain their existing contracts.
 - **WHEN** the user scrolls its brief to Explain selected mission
 - **THEN** the complete action fits the viewport and its real scroll ancestor
 - **AND** scrolling back preserves the complete title and original close control
+
+### Scenario: The explanation action is at the scrollport edge
+
+- **GIVEN** the mission brief is scrolled with its explanation action at the top
+  of its bounded scrollport on desktop or narrow mobile
+- **WHEN** the pointer enters the action or keyboard focus reaches it
+- **THEN** the entire action remains inside the scrollport and viewport
+- **AND** ordinary activation sends the original selected context exactly once
+
+Qualification SHALL exercise this edge state with the actual modal implementation
+and loaded stylesheet order, in addition to natural browser scrolling. Preserve
+strict clipping/actionability checks and rejection of genuinely clipped controls.
