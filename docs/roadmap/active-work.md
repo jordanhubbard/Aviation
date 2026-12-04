@@ -362,4 +362,5 @@ Shared browser qualification dependencies: #739 / PR #741 includes modal invocat
 - [#748](https://github.com/jordanhubbard/Aviation/issues/748): readable shared aviation-data tables in dark/quirks hosts.
 - [#749](https://github.com/jordanhubbard/Aviation/issues/749): app-owned Missions creation shortcut without content/control overlap.
 
+- [#751 — Frontend worker recurrence](https://github.com/jordanhubbard/Aviation/issues/751): [runner contract](../development/browser-ci.md#single-worker-recurrence-751). Preserve the failed two-worker hosted run; qualify the complete 157-test suite with one worker and unchanged deadlines, assertions and dependencies.
 - [#750](https://github.com/jordanhubbard/Aviation/issues/750): pinned real School browser assets at the existing isolated fixture boundary.
