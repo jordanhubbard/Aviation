@@ -117,6 +117,18 @@ jobs:
         env:
           AVIATION_MODAL_BROWSER_OUTPUT: ${{ github.workspace }}/_build/modal-action-browser
         run: node deploy/modal-action.test.mjs
+      - name: Verify isolated exact hosted assets
+        timeout-minutes: 3
+        env:
+          AVIATION_HOSTED_ASSET_OUTPUT: ${{ github.workspace }}/_build/hosted-asset-browser
+        run: node deploy/hosted-assets.test.mjs
+      - name: Retain hosted asset browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hosted-asset-browser-qualification
+          path: _build/hosted-asset-browser/
+          if-no-files-found: ignore
       - name: Retain mission modal browser evidence
         if: always()
         uses: actions/upload-artifact@v7

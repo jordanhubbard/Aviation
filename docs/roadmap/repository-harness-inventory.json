@@ -72,6 +72,14 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/hosted-assets.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/hosted-assets.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
       "path": "deploy/ingress.py",
       "classification": "deployment-operator-tool"
     },

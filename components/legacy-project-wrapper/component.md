@@ -55,6 +55,7 @@ specification_roots:
   - specs/flightschool-audit-log.md
   - specs/isolated-e2e-outcome.md
   - specs/python-web-dependencies.md
+  - specs/hosted-asset-fixtures.md
   - specs/flight-tracker-view.md
   - specs/flight-tracker-backend.md
 ---

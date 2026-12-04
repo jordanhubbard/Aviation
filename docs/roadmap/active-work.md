@@ -22,6 +22,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#747 — Exact hosted asset fixtures](https://github.com/jordanhubbard/Aviation/issues/747): owning `specs/hosted-asset-fixtures.md` removes normal-host asset dependencies from private browser qualification; original native failures and acceptance remain in GitHub.
+
 - [#746 — Python web dependency compatibility](https://github.com/jordanhubbard/Aviation/issues/746): owning `specs/python-web-dependencies.md` declares one private compatibility boundary for fresh SDK/application/container installations; GitHub retains failure, qualification and delivery evidence.
 
 - [#743](https://github.com/jordanhubbard/Aviation/issues/743), [#744](https://github.com/jordanhubbard/Aviation/issues/744), [#745](https://github.com/jordanhubbard/Aviation/issues/745): native responsive findings owned by `specs/native-responsive-layout.md`; coordinate with #739 mission-modal repair, then qualify one complete candidate. GitHub issues retain acceptance and closure authority.

@@ -11,6 +11,7 @@ import { chromium, expect } from '@playwright/test';
 import { exerciseMetaChatLocal } from './meta-chat-local.mjs';
 import { assertUtilityPlacement } from './utility-layout.mjs';
 import { assertModalAction } from './modal-action.mjs';
+import { installHostedAssetFixtures } from './hosted-assets.mjs';
 import { launchOwnedBrowser } from './browser-runner.mjs';
 import { assertGatewayCatalog, assertGatewayTools } from './gateway-qualification.mjs';
 import { installAviationDataFixtures, exerciseAviationDataPanel } from './aviation-data-qualification.mjs';
@@ -153,10 +154,8 @@ const runDeclaredScreens = async (expectedIds, screens) => {
 };
 const baseUrl = process.env.AVIATION_E2E_BASE_URL || `https://${appId}.jordanhubbard.net`;
 const isolatedHost = ['127.0.0.1', 'localhost'].includes(new URL(baseUrl).hostname);
-const feedbackScript = isolatedHost
-  ? readFileSync(new URL('../apps/meta-app/public/feedback-widget.js', import.meta.url), 'utf8') : null;
 let activeRun;
-const installIsolatedFeedbackScript = async page => {
+const installIsolatedPageAssets = async page => {
   const size = page.viewportSize();
   if (size?.width !== browserContextOptions.viewport.width
     || size?.height !== browserContextOptions.viewport.height) {
@@ -170,23 +169,23 @@ const installIsolatedFeedbackScript = async page => {
     if (!response.ok() || !(await response.body()).equals(expected)) throw new Error('Packaged shared utility SDK asset differs from the exact candidate');
     let feedbackSha256 = null, aviationDataSha256 = null;
     if (appId === 'meta-app') {
-      const asset = await page.request.get(new URL('/feedback-widget.js', baseUrl).href);
-      const source = readFileSync(new URL('../apps/meta-app/public/feedback-widget.js', import.meta.url));
-      if (!asset.ok() || !(await asset.body()).equals(source)) throw new Error('Packaged hosted feedback asset differs from the exact candidate');
-      feedbackSha256 = createHash('sha256').update(source).digest('hex');
       const dataAsset = await page.request.get(new URL('/aviation-data.js', baseUrl).href);
       const dataSource = readFileSync(new URL('../apps/meta-app/public/aviation-data.js', import.meta.url));
       if (!dataAsset.ok() || !(await dataAsset.body()).equals(dataSource)) throw new Error('Packaged hosted aviation-data asset differs from the exact candidate');
       aviationDataSha256 = createHash('sha256').update(dataSource).digest('hex');
     }
+    const hostedAssets = await installHostedAssetFixtures(page, {
+      candidateBaseUrl: baseUrl, verifyPackaged: appId === 'meta-app',
+    });
+    if (appId === 'meta-app') feedbackSha256 = hostedAssets.find(asset =>
+      asset.url.endsWith('/feedback-widget.js')).sha256;
+    console.log(JSON.stringify({ schema: 'aviation/hosted-asset-fixtures@1', app: appId, assets: hostedAssets }));
     console.log(JSON.stringify({ schema: 'aviation/utility-assets@1', app: appId,
       sdkSha256: createHash('sha256').update(expected).digest('hex'), feedbackSha256, aviationDataSha256 }));
   }
   if (isolatedHost && ['flight-planner', 'weather-briefing', 'preflight-check', 'aviation-missions-app', 'flightschool'].includes(appId)) {
     await installAviationDataFixtures(page, process.env.AVIATION_E2E_RUN_ID);
   }
-  if (feedbackScript) await page.route('https://meta-app.jordanhubbard.net/feedback-widget.js', route =>
-    route.fulfill({ status: 200, contentType: 'text/javascript', body: feedbackScript }));
 };
 const feedbackScreen = (page, runId) => ({
   id: 'feedback', dataMode: 'sdk-mock',
@@ -259,7 +258,7 @@ if (appId === 'flightschool') {
         const context = await browser.newContext(browserContextOptions);
         run.onCleanup(() => context.close());
         const page = await context.newPage();
-        await installIsolatedFeedbackScript(page);
+        await installIsolatedPageAssets(page);
         pages[role] = page;
         await page.route(`${origin}/**`, route => route.continue({ headers: {
           ...route.request().headers(), ...run.headersFor(appId),
@@ -435,7 +434,7 @@ if (appId === 'flightschool') {
         await context.close();
       });
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       const origin = new URL(baseUrl).origin;
       const errors = [];
       const wirePage = async target => {
@@ -719,7 +718,7 @@ if (appId === 'flightschool') {
     if (!seeded?.id || seeded.test_run_id !== run.id) throw new Error('KMLab fixture was not tagged');
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       await installE2EApiHeaders(page, baseUrl, appId, run);
       run.onCleanup(async () => {
         await page.evaluate(() => localStorage.removeItem('kmlab.tail'));
@@ -733,7 +732,7 @@ if (appId === 'flightschool') {
         try {
           const freshPage = await fresh.newPage();
           freshPage.on('pageerror', error => errors.push(error.message));
-          await installIsolatedFeedbackScript(freshPage);
+          await installIsolatedPageAssets(freshPage);
           await installE2EApiHeaders(freshPage, baseUrl, appId, run);
           await freshPage.goto(baseUrl, { waitUntil: 'domcontentloaded' });
           await freshPage.getByRole('heading', { name: `Flights (${tails.length})`, exact: true }).waitFor();
@@ -954,7 +953,7 @@ if (appId === 'flightschool') {
       }
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       run.onCleanup(async () => {
         await page.evaluate(() => localStorage.clear());
         if (await page.evaluate(() => localStorage.length)) throw new Error('Planner browser data remains');
@@ -1145,7 +1144,7 @@ if (appId === 'flightschool') {
     await withApplicationRun(secret, async run => {
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       const fixture = standardForeFlightCsv(run.id);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -1259,7 +1258,7 @@ if (appId === 'flightschool') {
       const origin = new URL(baseUrl).origin;
       const prepare = async target => {
         target.setDefaultTimeout(15000);
-        await installIsolatedFeedbackScript(target);
+        await installIsolatedPageAssets(target);
         await target.route(`${origin}/**`, route => route.continue({
           headers: { ...route.request().headers(), ...run.headersFor(appId) },
         }));
@@ -1376,7 +1375,7 @@ if (appId === 'flightschool') {
       };
       const page = await context.newPage();
       page.setDefaultTimeout(15000);
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       const origin = new URL(baseUrl).origin;
       await page.route(`${origin}/**`, route => route.continue({
         headers: { ...route.request().headers(), ...run.headersFor(appId) },
@@ -1415,7 +1414,7 @@ if (appId === 'flightschool') {
             freshPage.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
             freshPage.on('requestfailed', request => errors.push(`${request.failure()?.errorText} ${request.url()}`));
             freshPage.on('response', response => { if (response.status() >= 400) errors.push(`HTTP ${response.status()} ${response.url()}`); });
-            await installIsolatedFeedbackScript(freshPage);
+            await installIsolatedPageAssets(freshPage);
             await freshPage.route(`${origin}/**`, route => route.continue({
               headers: { ...route.request().headers(), ...run.headersFor(appId) },
             }));
@@ -1449,7 +1448,7 @@ if (appId === 'flightschool') {
     try {
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -1516,7 +1515,7 @@ if (appId === 'flightschool') {
     await withApplicationRun(secret, async run => {
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       run.onCleanup(async () => {
         await page.evaluate(() => localStorage.removeItem('weather-briefing.customStations'));
         if (await page.evaluate(() => localStorage.getItem('weather-briefing.customStations'))) {
@@ -1591,7 +1590,7 @@ if (appId === 'flightschool') {
     await withApplicationRun(secret, async run => {
     const context = await browser.newContext(browserContextOptions);
     const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -1672,7 +1671,7 @@ if (appId === 'flightschool') {
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
       await installE2EApiHeaders(page, baseUrl, appId, run);
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       run.onCleanup(async () => {
         await page.evaluate(() => {
           localStorage.removeItem('aviation-preflight-profile-v1');
@@ -1800,7 +1799,7 @@ if (appId === 'flightschool') {
   const browser = traceE2EBrowser(await launchOwnedBrowser(chromium, { headless: true, ...(executable ? { executablePath: executable } : {}) }), appId, process.env.AVIATION_E2E_TRACE_DIR);
   try {
     const page = await browser.newPage(browserContextOptions);
-    await installIsolatedFeedbackScript(page);
+    await installIsolatedPageAssets(page);
     await installE2EApiHeaders(page, baseUrl, appId, run);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
