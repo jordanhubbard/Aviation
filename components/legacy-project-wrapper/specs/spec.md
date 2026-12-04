@@ -26,3 +26,5 @@ Missions default production logging is declared in [missions-runtime-logging](mi
 Missions narrow-screen headers and administrative panels are declared in [missions-mobile-layout](missions-mobile-layout.md). This private UI contract adds no HTTP/MCP operation.
 
 FlightSchool readable mobile calendar and interaction are declared in [flightschool-calendar-layout](flightschool-calendar-layout.md). This private UI contract adds no HTTP/MCP endpoint.
+
+Observed namespace/broker/application shutdown before isolated qualification success is declared in [isolated-e2e-outcome](isolated-e2e-outcome.md). This private process/qualification boundary adds no HTTP/MCP operation.

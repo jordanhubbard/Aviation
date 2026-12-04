@@ -48,6 +48,14 @@ export class FlightWebSocketServer {
     }
   }
 
+  /** Private runtime shutdown; completion observes the owned listener and peers. */
+  public close(): Promise<void> {
+    for (const client of this.wss.clients) client.close(1001, 'Service stopping');
+    return new Promise((resolve, reject) => {
+      this.wss.close(error => error ? reject(error) : resolve());
+    });
+  }
+
   public broadcast(data: any) {
     this.wss.clients.forEach((client) => {
       if (client.readyState === WebSocket.OPEN) {

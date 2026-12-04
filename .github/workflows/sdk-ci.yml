@@ -87,6 +87,8 @@ jobs:
           pnpm --filter @aviation/meta-app run build
           pnpm --filter @aviation/weather-briefing run build
           pnpm --filter g1000-simulator-frontend run build
+      - name: Verify private isolated process outcome and ownership admission
+        run: node --test deploy/isolated-outcome.test.mjs
       - name: Verify the legacy TypeScript SDK root consumer
         run: pnpm --filter @aviation/g1000-simulator-backend run test
       - name: Install browser for SDK consumer verification

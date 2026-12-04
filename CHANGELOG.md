@@ -2,11 +2,15 @@
 
 ## Unreleased
 
+- Qualification: preserve native Analyzer worker/broker/SSH results, refuse expired or forced cleanup, and require bounded linked shutdown evidence (#730).
+
+- Preserve namespace expiry as failure and require observed normal broker/application shutdown before isolated E2E success (#726).
+
 - Keep Missions signed-in controls, long labels and administrative review panels readable within narrow screens (#723).
 
 - Give Missions ordinary startup an INFO logging default while preserving explicit native Logback configuration and WARN/ERROR diagnostics (#727).
 
-- Carry verified public Maven inputs into Missions image builds with separate offline reuse and AOT gates (#719); qualification pending.
+- Carry verified public Maven inputs into Missions image builds with separate offline reuse and AOT gates (#719).
 
 - Keep FlightSchool calendar labels readable in a contained seven-day scroller, preserve scroll/focus and drafts, and support touch endpoint selection alongside mouse dragging (#716).
 

@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { resolveGitHubIssuesToken } from '@aviation/shared-sdk/github/credentials';
 import { createGateway, sendJson } from './gateway.mjs';
 const gateway = createGateway();
-import { createExplanationRuntime } from '@aviation/ai-explainer';
+import { createExplanationRuntime, manageApplicationLifecycle } from '@aviation/ai-explainer';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, join, extname, sep } from 'node:path';
 
@@ -113,8 +113,12 @@ export async function handler(req, res) {
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const server = createServer(handler);
   server.on('upgrade', (req, socket, head) => { void gateway.upgrade(req, socket, head); });
-  server.once('close', () => { explanation.close(); void gateway.close(); });
-  const stop = () => { explanation.close(); void gateway.close(); server.close(); };
-  process.once('SIGTERM', stop); process.once('SIGINT', stop);
+  server.once('close', () => explanation.close());
+  void manageApplicationLifecycle('meta-app', async () => {
+    explanation.close();
+    await Promise.all([gateway.close(), new Promise((resolve, reject) => {
+      server.close(error => error ? reject(error) : resolve());
+    })]);
+  });
   server.listen(port, process.env.LISTEN_HOST || '0.0.0.0');
 }

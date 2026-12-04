@@ -1,5 +1,5 @@
 import http from "http";
-import { createExplanationRuntime } from '@aviation/ai-explainer';
+import { createExplanationRuntime, manageApplicationLifecycle } from '@aviation/ai-explainer';
 import {
   GitHubIssueCreator,
   createHealthReport,
@@ -538,23 +538,11 @@ async function main() {
     console.log("=".repeat(60) + "\n");
   }
 
-  // Handle graceful shutdown
-  const shutdown = async () => {
+  void manageApplicationLifecycle('weather-briefing', async () => {
     explanation.close();
-    console.log("\n\nShutting down Weather Briefing Service...");
-    await service.stop();
-    await new Promise<void>((resolve) => {
-      server.close(() => resolve());
-    });
-    process.exit(0);
-  };
-
-  process.on("SIGINT", () => {
-    void shutdown();
-  });
-
-  process.on("SIGTERM", () => {
-    void shutdown();
+    await Promise.all([service.stop(), new Promise<void>((resolve, reject) => {
+      server.close(error => error ? reject(error) : resolve());
+    })]);
   });
 
   console.log("Weather Briefing Service is running. Press Ctrl+C to stop.\n");

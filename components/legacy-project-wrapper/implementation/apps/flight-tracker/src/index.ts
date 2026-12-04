@@ -2,7 +2,7 @@ import { CredentialStoreClient } from '@aviation/shared-sdk/credentials';
 import http from "http";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { createExplanationRuntime } from '@aviation/ai-explainer';
+import { createExplanationRuntime, manageApplicationLifecycle } from '@aviation/ai-explainer';
 import {
   GitHubIssueCreator,
   createHealthReport,
@@ -676,9 +676,11 @@ async function main() {
   });
   if (!testRun) await service.start();
 
+  let wsServer: FlightWebSocketServer | undefined;
+  let dataPublisher: DataPublisher | undefined;
   if (!testRun) {
-    const wsServer = new FlightWebSocketServer(8080);
-    const dataPublisher = new DataPublisher(wsServer);
+    wsServer = new FlightWebSocketServer(8080);
+    dataPublisher = new DataPublisher(wsServer);
     dataPublisher.startPublishing();
   }
 
@@ -689,23 +691,13 @@ async function main() {
     console.log(`HTTP server listening on port ${port}`);
   });
 
-  // Handle graceful shutdown
-  const shutdown = async () => {
-    console.log("\nShutting down Flight Tracker...");
+  void manageApplicationLifecycle('flight-tracker', async () => {
+    dataPublisher?.stopPublishing();
     if (testRun) service.clearTracking();
-    else await service.stop();
-    await new Promise<void>((resolve) => {
-      server.close(() => resolve());
-    });
-    process.exit(0);
-  };
-
-  process.on("SIGINT", () => {
-    void shutdown();
-  });
-
-  process.on("SIGTERM", () => {
-    void shutdown();
+    await Promise.all([testRun ? Promise.resolve() : service.stop(), wsServer?.close(),
+      new Promise<void>((resolve, reject) => {
+        server.close(error => error ? reject(error) : resolve());
+      })]);
   });
 
   console.log("Flight Tracker is running. Press Ctrl+C to stop.");

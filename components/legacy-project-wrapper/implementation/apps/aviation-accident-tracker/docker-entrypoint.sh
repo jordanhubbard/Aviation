@@ -48,6 +48,13 @@ NODE
         fi
     }
 
+    # Production owns the actual foreground Node runtime and its exit status.
+    # Keep the npm test and development entrypoints above/below unchanged.
+    if [ "${NODE_ENV}" != "development" ]; then
+        cd /app/backend
+        exec node dist/index.js
+    fi
+
     # Start backend API (Express)
     BACKEND_PORT=${PORT:-${BACKEND_PORT:-3002}}
     echo "Starting Express API on port ${BACKEND_PORT}..."

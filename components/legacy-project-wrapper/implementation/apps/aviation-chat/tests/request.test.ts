@@ -22,7 +22,8 @@ vi.mock('express', async importOriginal => {
 vi.mock('../src/gateway-configuration', () => ({ gatewayConfiguration: f.configuration }));
 vi.mock('@aviation/shared-sdk', () => ({ createOpenClawClient: f.client,
   createHealthReport: () => ({ status: 'ok' }) }));
-vi.mock('@aviation/ai-explainer', () => ({ createExplanationRuntime: () => ({
+// Route fixtures own their own server; actual lifecycle behavior is tested with finite HTTP owners.
+vi.mock('@aviation/ai-explainer', () => ({ manageApplicationLifecycle: vi.fn(), createExplanationRuntime: () => ({
   middleware: f.middleware, close: vi.fn(),
 }) }));
 vi.mock('../src/context', () => ({ loadAppContext: f.context }));

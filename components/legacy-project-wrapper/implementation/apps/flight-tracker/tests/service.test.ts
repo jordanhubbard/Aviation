@@ -160,6 +160,35 @@ describe('FlightTrackerService', () => {
       expect((service.getStatus() as any).status).toBe('stopped');
     });
 
+    it.each(['success', 'rejection'])('awaits an admitted scheduled live poll before reporting stopped (%s)', async mode => {
+      const scheduled = vi.spyOn(global, 'setInterval');
+      let finish!: (value: object) => void;
+      let closing: Promise<void> | undefined;
+      try {
+        await service.start();
+        const live = scheduled.mock.calls.find(([, delay]) => delay === Number(process.env.FLIGHT_LIVE_POLL_MS));
+        if (!live) throw new Error('No admitted live-poll callback');
+        const pending = new Promise<object>((resolve, reject) => {
+          finish = value => mode === 'rejection' ? reject(new Error('Synthetic poll unavailable')) : resolve(value);
+        });
+        (global as any).fetch.mockReturnValueOnce(pending);
+        const calls = (global as any).fetch.mock.calls.length;
+        (live[0] as () => void)();
+        expect((global as any).fetch.mock.calls.length).toBe(calls + 1);
+        let stopped = false;
+        closing = service.stop().then(() => { stopped = true; });
+        await new Promise<void>(resolve => setImmediate(resolve));
+        expect(stopped).toBe(false);
+        finish(makeFetchResponse(makeOpenSkyPayload([])));
+        await closing;
+        expect((service.getStatus() as any).status).toBe('stopped');
+      } finally {
+        finish?.(makeFetchResponse(makeOpenSkyPayload([])));
+        await closing;
+        scheduled.mockRestore();
+      }
+    });
+
     it('should have demo flights after start', async () => {
       await service.start();
       const flights = service.getTrackedFlights();

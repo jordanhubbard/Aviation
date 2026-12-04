@@ -129,3 +129,27 @@ dependencies and workspace packages. Packaging SHALL derive a frozen deployment
 lockfile; successful frozen source installation followed by unlocked resolution is
 insufficient. Built workspace exports SHALL be present in the relocated artifact.
 No runtime credential or provider access is needed to qualify this private boundary.
+
+
+## Private in-process application lifecycle
+
+The retained Node binding exposes manageApplicationLifecycle(appId,close), where
+appId is an application identifier and close returns Promise<void> after all owned
+HTTP/service/runtime resources close. This is a private process-local SDK adapter,
+not an HTTP/MCP or browser API. It adds no listener, provider request or credential
+surface. Realize it through the existing childless superviseApplication owner and
+its1000ms monotonic budget; do not create a second broker or another deadline model.
+
+Emit one compact local aviation/application-ready@1 record with app_id and pid when
+the lifecycle owner is installed. On requested SIGTERM/SIGINT, await the closer and
+emit aviation/application-exit@1 with app_id,pid,stopping,stopSignalRequested,
+adapterClosed,adapterCloseFailed,deadlineExpired,elapsedMs,normal,exitCode. Keep raw
+normal/failure state truthful and set the process exit status accordingly. A thrown,
+unknown or overdue closer cannot become normal. Include no command, arguments,
+environment, request or credential values. These records never authorize cleanup.
+The outer namespace independently observes the actual process exit. HTTP readiness
+and all application/data assertions remain separate from lifecycle readiness.
+
+Successful resource closure must preserve a nonzero process exit status already
+recorded by the application. The local owner outcome describes closure; the outer
+namespace still observes and refuses the actual nonzero process result.

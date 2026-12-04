@@ -40,3 +40,13 @@ native Component acceptance evidence.
    match the source lockfile, workspace exports exist and no symlink escapes.
    Preserve failure/termination cleanup controls. Qualify affected image packaging
    separately; a native artifact alone does not prove image or deployed acceptance.
+
+
+### In-process application lifecycle
+
+Execute real finite Node/HTTP controls for normal requested closure, a rejected
+closer, an overdue closer and normal closure after a preexisting process failure. Confirm exact process identity, unchanged1000ms budget,
+truthful compact records, no backend-child fiction and nonzero failure. Retain the
+existing supervision race/group controls. Then qualify the actual in-process
+application adapters and their native packaged images; missing-frame or forced
+cleanup attempts are not accepted by changing a role declaration alone.

@@ -88,6 +88,14 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/isolated-outcome.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/isolated-outcome.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
       "path": "deploy/remote-e2e.mjs",
       "classification": "deployment-test-harness"
     },
