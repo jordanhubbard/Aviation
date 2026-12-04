@@ -119,3 +119,16 @@ historical and cannot satisfy the current binding. Preserve the original thirtee
 route/model and twelve client behavioral controls while adding schema/identifier/
 framework-method cases. Fixture Python and hash-locked packages are explicitly
 selected; no ambient application import or existing account/database is allowed.
+
+
+### Scenario: An explicit read reveals its result
+
+An explicit View Changes gesture SHALL bring the viewer heading, result region
+and close control into the current desktop/mobile viewport and focus its selected
+record heading. The literal result region SHALL wrap long values and scroll
+internally above60vh, preserving the complete admitted text without truncation.
+Keep ordinary page navigation; this is not a modal or a new transport. Closing
+SHALL retain the existing abort/fence behavior and return focus to the selected
+record's View Changes control. Changing selection during cleanup SHALL focus the
+new selection without starting or replaying another read. Synthetic DOM checks
+cover the focus lifecycle; actual packaged Chromium checks own viewport proof.

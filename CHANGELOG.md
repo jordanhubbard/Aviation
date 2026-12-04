@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Restore bounded admin audit pages and literal change viewing, with authenticated school API schema/discovery and preserved v1 sessions (#654).
+- Restore bounded admin audit pages and literal change viewing with visible results, keyboard focus recovery, authenticated school API discovery and preserved v1 sessions (#654).
 
 - Show the complete selected FlightSchool interval through its exclusive ending time while preserving inclusive booking fields (#734).
 

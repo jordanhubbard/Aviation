@@ -3096,7 +3096,7 @@
             },
             {
               "path": "app/templates/admin/audit_logs.html",
-              "sha256": "7dab8bf7b7abc8469c613538c1a8efacd9e2c500c90eed396ee83531dc4e6847",
+              "sha256": "e6b82e607ceb191a3f46fbf1c3cf9411bd32d311fa71e5f99fec7f55dcc72998",
               "kind": "jinja-template",
               "templateForms": 24,
               "literalFragments": 20,
@@ -3104,7 +3104,7 @@
               "stringConstants": 10,
               "unresolvedReferences": 1,
               "literalScripts": 1,
-              "literalScriptBodies": 6,
+              "literalScriptBodies": 7,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,

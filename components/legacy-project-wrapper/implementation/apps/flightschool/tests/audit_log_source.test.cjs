@@ -43,10 +43,11 @@ function reply(value = fixture.reply, options = {}) {
     body: {getReader() { return reader; }, async cancel() { stats.bodyCancelled++; if (options.cancel) return options.cancel(); }}};
 }
 function mount(fetcher = async () => reply()) {
+  let focused=null;const scrolled=[];
   const elements = {}, calls = [];
   const make = () => {
     const handlers = new Map();
-    const element = {hidden: true, textContent: '', addEventListener(event, fn) { assert(!handlers.has(event)); handlers.set(event, fn); },
+    const element = {hidden: true, textContent: '', focus() { focused=this; }, scrollIntoView() { scrolled.push(this); }, addEventListener(event, fn) { assert(!handlers.has(event)); handlers.set(event, fn); },
       click() { assert.equal(typeof handlers.get('click'), 'function'); handlers.get('click')(); }};
     Object.defineProperty(element, 'innerHTML', {set() { assert.fail('changes must use a text sink'); }});
     return element;
@@ -62,7 +63,7 @@ function mount(fetcher = async () => reply()) {
       querySelectorAll(selector) { assert.equal(selector, 'button[data-audit-changes]'); return controls; }},
     fetch(url, options) { calls.push({url, options}); return fetcher(url, options); }});
   vm.runInContext(script, context, {timeout: 1000});
-  return {controls, calls, elements, get text() { return elements.changesContent.textContent; },
+  return {controls, calls, elements, scrolled, get focused() { return focused; }, get text() { return elements.changesContent.textContent; },
     get heading() { return elements.changesHeading.textContent; }, get hidden() { return elements.auditChanges.hidden; },
     close() { elements.closeChanges.click(); }};
 }
@@ -145,4 +146,13 @@ test('network/read/cleanup errors remain fixed and allow an explicit later read'
 test('cross-origin control URLs refuse before fetch', async () => {
   const ui = mount(); ui.controls[0].dataset.changesUrl = 'https://other.invalid/changes';
   ui.controls[0].click(); await flush(); assert.equal(ui.calls.length, 0); assert.match(ui.text, /unavailable/);
+});
+
+test('explicit reads focus visible output and close restores the selected record without replay', async () => {
+  const old=deferred(),ui=mount(()=>old.promise);
+  ui.controls[0].click();assert.equal(ui.focused,ui.elements.changesHeading);
+  assert.equal(ui.scrolled.at(-1),ui.elements.auditChanges);
+  ui.controls[1].click();assert.equal(ui.focused,ui.elements.changesHeading);assert.equal(ui.calls.length,1);
+  ui.close();assert.equal(ui.focused,ui.controls[1]);assert.equal(ui.hidden,true);
+  old.resolve(reply());await flush();assert.equal(ui.hidden,true);assert.equal(ui.calls.length,1);
 });

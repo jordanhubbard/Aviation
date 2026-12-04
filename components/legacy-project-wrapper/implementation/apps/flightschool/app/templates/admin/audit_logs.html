@@ -51,9 +51,10 @@
 
 <section id="auditChanges" class="card mt-3" hidden aria-labelledby="changesHeading">
     <div class="card-body">
-        <h3 id="changesHeading" class="h5">Audit changes</h3>
+        <h3 id="changesHeading" class="h5" tabindex="-1">Audit changes</h3>
         <button type="button" class="btn btn-secondary" id="closeChanges">Close changes</button>
-        <pre id="changesContent" role="status" aria-live="polite"></pre>
+        <pre id="changesContent" role="status" aria-live="polite" tabindex="0" aria-label="Audit record changes"
+             style="max-height:60vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;"></pre>
     </div>
 </section>
 
@@ -62,8 +63,13 @@
     const panel = document.getElementById('auditChanges');
     const heading = document.getElementById('changesHeading');
     const content = document.getElementById('changesContent');
-    let selection = 0, pending = null;
+    let selection = 0, pending = null, opener = null;
     const limit = Symbol('audit-viewer-limit');
+    function revealChanges() {
+        panel.scrollIntoView({block: 'center'});
+        heading.focus({preventScroll: true});
+    }
+
     async function readChanges(response) {
         if (!response.body) throw new Error();
         const reader = response.body.getReader(), bytes = new Uint8Array(131072);
@@ -102,14 +108,17 @@
     }
     async function openChanges(button) {
         const current = ++selection;
+        opener = button;
         if (pending) pending.abort();
         panel.hidden = false;
         heading.textContent = 'Audit record ' + button.dataset.recordId;
         content.textContent = 'Loading changes…';
         if (pending) {
             content.textContent = 'The previous read is finishing. Click View Changes again.';
+            revealChanges();
             return;
         }
+        revealChanges();
         const controller = new AbortController();
         pending = controller;
         let notice = 'Audit changes are unavailable. Click View Changes to try again.';
@@ -131,6 +140,7 @@
             if (current === selection) content.textContent = notice;
         } finally {
             if (pending === controller) pending = null;
+            if (current === selection && !panel.hidden) panel.scrollIntoView({block: 'center'});
         }
     }
     document.querySelectorAll('button[data-audit-changes]').forEach(button => {
@@ -140,6 +150,7 @@
         ++selection; panel.hidden = true;
         content.textContent = ''; heading.textContent = 'Audit changes';
         if (pending) pending.abort();
+        if (opener) opener.focus();
     });
 })();
 </script>
