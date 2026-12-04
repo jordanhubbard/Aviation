@@ -11,7 +11,7 @@ import { chromium, expect } from '@playwright/test';
 import { exerciseMetaChatLocal } from './meta-chat-local.mjs';
 import { assertUtilityPlacement } from './utility-layout.mjs';
 import { assertModalAction } from './modal-action.mjs';
-import { installHostedAssetFixtures } from './hosted-assets.mjs';
+import { installHostedAssetFixtures, installSchoolAssetFixtures } from './hosted-assets.mjs';
 import { launchOwnedBrowser } from './browser-runner.mjs';
 import { assertGatewayCatalog, assertGatewayTools } from './gateway-qualification.mjs';
 import { installAviationDataFixtures, exerciseAviationDataPanel } from './aviation-data-qualification.mjs';
@@ -180,6 +180,10 @@ const installIsolatedPageAssets = async page => {
     if (appId === 'meta-app') feedbackSha256 = hostedAssets.find(asset =>
       asset.url.endsWith('/feedback-widget.js')).sha256;
     console.log(JSON.stringify({ schema: 'aviation/hosted-asset-fixtures@1', app: appId, assets: hostedAssets }));
+    if (appId === 'flightschool') {
+      const assets = await installSchoolAssetFixtures(page, { candidateBaseUrl: baseUrl });
+      console.log(JSON.stringify({ schema: 'aviation/school-hosted-assets@1', app: appId, assets }));
+    }
     console.log(JSON.stringify({ schema: 'aviation/utility-assets@1', app: appId,
       sdkSha256: createHash('sha256').update(expected).digest('hex'), feedbackSha256, aviationDataSha256 }));
   }

@@ -68,6 +68,114 @@
       "classification": "deployment-operator-tool"
     },
     {
+      "path": "deploy/fixtures/school-assets/README.md",
+      "classification": "repository-documentation"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/all.min.css",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/bootstrap-5.3.0-LICENSE.txt",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/bootstrap.bundle.min.js",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/bootstrap.min.css",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-brands-400.ttf",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-brands-400.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-regular-400.ttf",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-regular-400.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-solid-900.ttf",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-solid-900.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-v4compatibility.ttf",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-v4compatibility.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/flatpickr-4.6.13-LICENSE.txt",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/flatpickr.min.css",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/flatpickr.min.js",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fontawesome-free-6.0.0-LICENSE.txt",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/inter-LICENSE.txt",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/inter.css",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/manifest.json",
+      "classification": "immutable-test-fixture"
+    },
+    {
       "path": "deploy/gateway-qualification.mjs",
       "classification": "deployment-test-harness"
     },
@@ -130,6 +238,10 @@
     {
       "path": "deploy/run_missions_backend_tests.py",
       "classification": "repository-test-harness"
+    },
+    {
+      "path": "deploy/school-hosted-assets.test.mjs",
+      "classification": "deployment-test-harness"
     },
     {
       "path": "deploy/test_deploy.py",

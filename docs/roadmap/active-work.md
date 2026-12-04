@@ -361,3 +361,5 @@ Shared browser qualification dependencies: #739 / PR #741 includes modal invocat
 
 - [#748](https://github.com/jordanhubbard/Aviation/issues/748): readable shared aviation-data tables in dark/quirks hosts.
 - [#749](https://github.com/jordanhubbard/Aviation/issues/749): app-owned Missions creation shortcut without content/control overlap.
+
+- [#750](https://github.com/jordanhubbard/Aviation/issues/750): pinned real School browser assets at the existing isolated fixture boundary.
