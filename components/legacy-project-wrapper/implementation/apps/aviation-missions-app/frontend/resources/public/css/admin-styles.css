@@ -150,6 +150,7 @@
 
 .form-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
     justify-content: flex-end;
     margin-top: 2rem;
@@ -188,11 +189,13 @@
 
 .admin-sections {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem;
 }
 
 .admin-section {
+    min-width: 0;
+    overflow-wrap: anywhere;
     background: white;
     border: 2px solid #e0e0e0;
     border-radius: 8px;
@@ -219,6 +222,7 @@
 }
 
 .submission-card {
+    min-width: 0;
     background: #f8f9fa;
     border: 2px solid #dee2e6;
     border-radius: 6px;
@@ -293,6 +297,7 @@
 
 .submission-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 1rem;
     padding-top: 1rem;
@@ -302,6 +307,8 @@
 /* Admin Users List */
 .admin-user-card {
     display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
     justify-content: space-between;
     align-items: center;
     background: #f8f9fa;
@@ -316,6 +323,9 @@
 }
 
 .admin-user-info {
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 10rem;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -411,11 +421,22 @@
 /* Responsive Design */
 @media (max-width: 1024px) {
     .admin-sections {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 768px) {
+    .header-actions .btn,
+    .admin-dashboard .btn {
+        min-height: 44px;
+    }
+
+    .admin-dashboard,
+    .admin-section,
+    .submission-card {
+        padding: 1rem;
+    }
+
     .header-content {
         flex-direction: column;
         gap: 1rem;

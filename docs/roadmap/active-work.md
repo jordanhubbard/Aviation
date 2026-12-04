@@ -20,6 +20,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#723 — Missions mobile administrative layout](https://github.com/jordanhubbard/Aviation/issues/723): `components/legacy-project-wrapper/specs/missions-mobile-layout.md`. Preserve controls and literal long labels; qualify actual signed review flows, geometry and normal cleanup.
+
 - [#727 — Missions production logging](https://github.com/jordanhubbard/Aviation/issues/727): `components/legacy-project-wrapper/specs/missions-runtime-logging.md`. Qualify the ordinary INFO default, retained diagnostics and native packaged behavior without increasing #726 bounds.
 
 - [#719 — Missions image Maven reuse](https://github.com/jordanhubbard/Aviation/issues/719): hosted backend cache reuse does not reach Docker. Qualify a bounded public-only context export, actual image offline reuse/AOT and the existing runtime/lifecycle/CI/delivery gates. Source remains separate from locked Node packaging #721/#722.

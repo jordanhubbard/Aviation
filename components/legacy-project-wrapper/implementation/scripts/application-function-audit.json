@@ -648,7 +648,7 @@
             },
             {
               "path": "frontend/resources/public/css/admin-styles.css",
-              "sha256": "d352b8b95daeef9e904c339f8e501a81966e9f96c63e96dd55c25b8e1f0fc63d",
+              "sha256": "9103ddfcd1268d1f274cdd580164aa447de9459421a44c625a7855bb5fe67d1c",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },
@@ -660,7 +660,7 @@
             },
             {
               "path": "frontend/resources/public/css/styles.css",
-              "sha256": "16e7b3572151d6c708b8fc67a421c17368f7697b0cb9fbee6f072c8cb07fcd86",
+              "sha256": "b5a3b0b048f79f487524282167c894289d61cac5d99bb23a94b1e38d96954813",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },

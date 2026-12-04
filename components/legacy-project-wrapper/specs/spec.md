@@ -21,3 +21,5 @@ Missions public dependency resolution and bounded CI phases are declared in [mis
 Private runtime artifact custody is declared in [explanation-packaging](explanation-packaging.md).
 
 Missions default production logging is declared in [missions-runtime-logging](missions-runtime-logging.md). This private startup policy adds no HTTP/MCP operation.
+
+Missions narrow-screen headers and administrative panels are declared in [missions-mobile-layout](missions-mobile-layout.md). This private UI contract adds no HTTP/MCP operation.

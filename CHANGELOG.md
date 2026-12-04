@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep Missions signed-in controls, long labels and administrative review panels readable within narrow screens (#723).
+
 - Give Missions ordinary startup an INFO logging default while preserving explicit native Logback configuration and WARN/ERROR diagnostics (#727).
 
 - Carry verified public Maven inputs into Missions image builds with separate offline reuse and AOT gates (#719); qualification pending.

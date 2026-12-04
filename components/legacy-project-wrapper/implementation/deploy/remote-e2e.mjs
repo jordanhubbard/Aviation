@@ -295,8 +295,58 @@ if (appId === 'flightschool') {
         }
         return response;
       };
+      const longWord = 'W'.repeat(64);
+      const longAdminLabel = `E2E Admin ${longWord} <&> "' Ω`;
+      // Labels remain synthetic data; the authenticated server-side identity stays E2E Admin.
+      const assertMissionsLayout = async (state, signedIn) => {
+        const geometry = await page.evaluate(() => {
+          const width = document.documentElement.clientWidth;
+          const visible = element => element.getClientRects().length > 0
+            && getComputedStyle(element).visibility !== 'hidden';
+          const measure = (selector, text = false) => [...document.querySelectorAll(selector)]
+            .filter(visible).map(element => {
+              const box = element.getBoundingClientRect();
+              const range = document.createRange(); range.selectNodeContents(element);
+              const label = range.getBoundingClientRect();
+              return { selector, left: box.left, right: box.right, width: box.width, height: box.height,
+                contained: box.left >= -1 && box.right <= width + 1 && box.width > 0,
+                textFits: !text || label.width > 0 && label.left >= box.left - 1 && label.right <= box.right + 1 };
+            });
+          return { viewportWidth: innerWidth, contentWidth: width,
+            documentWidth: document.documentElement.scrollWidth,
+            regions: measure('.app-header, .header-actions, .admin-dashboard, .admin-section, .submission-card, .admin-user-card'),
+            labels: measure('.mission-title, .admin-status, .submission-card h4, .submission-card p, .admin-user-info', true),
+            controls: measure('.header-actions button, #adminDashboard button', true),
+            adminStatusCount: document.querySelectorAll('.header-actions .admin-status').length,
+            headerButtons: [...document.querySelectorAll('.header-actions button')].map(x => x.textContent.trim()) };
+        });
+        console.log(JSON.stringify({ schema: 'aviation/missions-layout@1', state, ...geometry }));
+        if (process.env.AVIATION_E2E_TRACE_DIR) {
+          const directory = join(process.env.AVIATION_E2E_TRACE_DIR, `missions-layout-${viewport}-${run.id}`);
+          mkdirSync(directory, { recursive: true, mode: 0o700 });
+          const screenshot = await page.screenshot({ fullPage: false });
+          const accessibility = await page.locator('body').ariaSnapshot();
+          if (screenshot.length > 2 * 1024 * 1024 || Buffer.byteLength(accessibility) > 65536) {
+            throw new Error('Missions layout artifact bound exceeded');
+          }
+          writeFileSync(join(directory, `${state}.png`), screenshot, { flag: 'wx', mode: 0o600 });
+          writeFileSync(join(directory, `${state}.aria.yml`), accessibility, { flag: 'wx', mode: 0o600 });
+          console.log(JSON.stringify({ schema: 'aviation/missions-layout-artifacts@1', state, viewport,
+            test_run_id: run.id, screenshotBytes: screenshot.length,
+            accessibilityBytes: Buffer.byteLength(accessibility) }));
+        }
+        if (geometry.documentWidth > geometry.viewportWidth + 1 || !geometry.regions.length
+            || !geometry.controls.length || geometry.regions.length + geometry.labels.length + geometry.controls.length > 128
+            || [...geometry.regions, ...geometry.labels, ...geometry.controls].some(x => !x.contained || !x.textFits)
+            || geometry.viewportWidth <= 768 && geometry.controls.some(x => x.height < 44)
+            || geometry.adminStatusCount !== (signedIn ? 1 : 0)
+            || !geometry.headerButtons.includes('Create Mission')
+            || !geometry.headerButtons.includes(signedIn ? 'Logout' : 'Admin Login')) {
+          throw new Error(`Missions ${state} readable layout refused`);
+        }
+      };
       const mission = await seedRemoteFixture(run, { appId, baseUrl, fetch: fixtureFetch }, 'mission',
-        { ...standardE2EFixtures(run.id).mission, title: `E2E Pattern Mission ${run.id}`,
+        { ...standardE2EFixtures(run.id).mission, title: `E2E Pattern Mission ${longWord} ${run.id}`,
           difficulty: 2, pilot_experience: 'Beginner (< 100 hours)',
           mission_description: 'Synthetic mission for remote E2E', why_description: 'Test mission navigation',
           route: 'KOAK KSFO', notes: `No flight required ${run.id}` });
@@ -330,12 +380,12 @@ if (appId === 'flightschool') {
         await dialog.accept(dialog.type() === 'prompt' ? `E2E Pilot ${run.id}` : undefined);
       });
       const card = page.locator(`.mission-card[data-mission-id="${mission.id}"]`);
-      const submittedTitle = `Submitted ${run.id}`;
-      const suggestedTitle = `Suggested ${run.id}`;
+      const submittedTitle = `Submitted ${longWord} ${run.id}`;
+      const suggestedTitle = `Suggested ${longWord} ${run.id}`;
       const submission = title => ({ title, category: 'Training', difficulty: 2,
         pilot_experience: 'Beginner (< 100 hours)', objective: 'Synthetic pattern',
         mission_description: 'Practice a synthetic approach', why_description: 'Exercise isolated persistence',
-        route: 'KOAK KSFO', suggested_route: 'KOAK KSFO', submitter_name: `E2E Pilot ${run.id}`,
+        route: 'KOAK KSFO', suggested_route: 'KOAK KSFO', submitter_name: `E2E Pilot ${longWord} ${run.id.slice(-12)}`,
         submitter_email: 'e2e@example.com', notes: `Synthetic mission ${run.id}` });
       const fillForm = async (form, title) => {
         for (const [name, value] of Object.entries(submission(title))) {
@@ -376,6 +426,7 @@ if (appId === 'flightschool') {
           verify: async () => {
             await page.getByRole('heading', { name: mission.title, exact: true }).waitFor();
             if (await page.locator('.mission-card').count() !== 1) throw new Error('Missions catalog leaked into isolated fixtures');
+            await assertMissionsLayout('unsigned', false);
           } },
         { id: 'filters', dataMode: 'tagged-database',
           visit: () => page.locator('#searchInput').fill('NO_MATCH_E2E'),
@@ -468,14 +519,29 @@ if (appId === 'flightschool') {
             await page.locator('.admin-status').filter({ hasText: 'Admin: E2E Admin' }).waitFor();
             adminToken = await page.evaluate(() => localStorage.getItem('admin_token'));
             if (!adminToken) throw new Error('Real admin session missing');
+            // Settle the real login's two dashboard loads before navigation.
             await page.locator('#adminDashboard .submission-card').filter({ hasText: submittedTitle }).waitFor();
             await page.locator('#adminDashboard .update-card').filter({ hasText: suggestedTitle }).waitFor();
+            await page.evaluate(name => localStorage.setItem('admin_name', name), longAdminLabel);
+            // The ordinary reload path reads and renders the browser-local name once.
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await page.locator('.admin-status').filter({ hasText: longAdminLabel }).waitFor();
+            if (!(await page.locator('.admin-status').textContent()).includes(longAdminLabel)) {
+              throw new Error('Long admin display label did not remain literal data');
+            }
+            await page.locator('#adminDashboard .submission-card').filter({ hasText: submittedTitle }).waitFor();
+            await page.locator('#adminDashboard .update-card').filter({ hasText: suggestedTitle }).waitFor();
+            await assertMissionsLayout('signed-in', true);
           } },
         { id: 'admin-dashboard', dataMode: 'tagged-database',
           visit: () => page.reload({ waitUntil: 'domcontentloaded' }),
           verify: async () => {
             await page.locator('#adminDashboard .submission-card').filter({ hasText: submittedTitle }).waitFor();
             await page.locator('#adminDashboard .update-card').filter({ hasText: suggestedTitle }).waitFor();
+            if (!(await page.locator('.admin-status').textContent()).includes(longAdminLabel)) {
+              throw new Error('Reload lost the browser-local literal display label');
+            }
+            await assertMissionsLayout('pending-review', true);
           } },
         { id: 'submission-review', dataMode: 'tagged-database',
           visit: () => page.locator('#adminDashboard .submission-card').filter({ hasText: submittedTitle })
@@ -547,6 +613,7 @@ if (appId === 'flightschool') {
           verify: async () => {
             await page.getByRole('button', { name: 'Admin Login' }).waitFor();
             if (await page.evaluate(() => localStorage.getItem('admin_token'))) throw new Error('Browser admin token remained after logout');
+            await assertMissionsLayout('logged-out', false);
           } },
         { id: 'api-docs', dataMode: 'stateless', page: docsPage,
           visit: () => docsPage.goto(new URL('/api', baseUrl).toString(), { waitUntil: 'domcontentloaded' }),
