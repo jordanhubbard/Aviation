@@ -52,6 +52,7 @@ specification_roots:
   - specs/flightschool-calendar-layout.md
   - specs/flightschool-audit-log.md
   - specs/isolated-e2e-outcome.md
+  - specs/flight-tracker-view.md
 ---
 # Legacy Project Pipeline Wrapper
 

@@ -356,3 +356,34 @@ location. Other errors remain failures, and the adapter does not retry or query
 another flight/provider. The same operation/schema remains registered through the
 Meta App tracking HTTP and MCP namespace. See issue #705 and the provider's
 [description of this position response](https://discussions.flightaware.com/t/getting-400-on-all-calls-to-position/99234).
+
+
+### Cached map display and literal labels
+
+GET `/api/flights` and GET `/api/tracked` read the current process-local snapshots
+without making provider requests. Each record adds `display.altitudeFt` and
+`display.speedKnots`, converted through the shared navigation SDK. Raw SI fields
+remain present; unavailable/nonfinite display values are null and observed zero
+remains zero. Both views format those projections. `updatedAt` on the live
+response is HTTP projection time, not observation time. Tooltip text and complete
+long table labels remain literal and wrap at narrow mobile widths.
+
+The owning [OpenAPI](tracking-openapi.json) is served at
+`/api/registration/openapi.json`, including the existing separately authorized
+registration lookup. The two cached reads are public GET operations with no new
+per-operation limiter. Unsupported methods retain the legacy HTTP200 HTML page
+fallback; POST/DELETE tracking mutations are separate operations. The existing
+tracking namespace publishes the document at
+`/api/v1/tracking/api/registration/openapi.json`, `aviation://v1/tracking/openapi`
+and `v1.tracking.describe`; requests use `v1.tracking.request`. Gateway/MCP
+transport authentication remains independent. MCP buffers at most 4 MiB and does
+not relay streaming or WebSocket sessions. These JSON reads use neither.
+
+`pnpm test` includes synthetic HTTP/shared-conversion and literal DOM boundary
+checks. `pnpm run test:browser:tooltip` exercises real Leaflet at desktop/mobile
+widths using the built HTTP adapter and local synthetic data. Set
+`AVIATION_LEAFLET_ASSET_ROOT` to a local Leaflet 1.9.4 asset directory matching
+the served map's exact SRI pins, and use the admitted platform browser profile.
+The separate tail-map vendored assets have different bytes and are not substitutes
+for these pinned main-map assets. The fixture does not start the
+application polling service or request provider data or external map tiles.

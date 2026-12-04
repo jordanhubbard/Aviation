@@ -1,0 +1,543 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Aviation Flight Tracker",
+    "version": "1.1.0",
+    "description": "Cached process-local reads cause no provider request. Raw SI fields remain unchanged. Registration lookup is separately authorized and rate limited. MCP buffers at most 4 MiB and does not relay streaming or WebSockets."
+  },
+  "paths": {
+    "/api/registration/{registration}/position": {
+      "get": {
+        "operationId": "getRegistrationPosition",
+        "summary": "Read the latest reported position by aircraft registration",
+        "description": "One explicit lookup. Recent means at most 120 seconds old at lookup time. Last seen is historical. Independent coverage and an unreported aircraft's location are unknown.",
+        "security": [
+          {
+            "registrationTrackingBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "registration",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})?$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reported observation or successful lookup with no admissible position",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid registration or query"
+          },
+          "401": {
+            "description": "Gateway caller credential required"
+          },
+          "405": {
+            "description": "Method must be GET"
+          },
+          "429": {
+            "description": "Lookup capacity exhausted or provider rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationResult"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Provider access or data unavailable, including privacy restrictions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/flights": {
+      "get": {
+        "operationId": "getCachedFlights",
+        "summary": "Read cached flights",
+        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Existing POST/DELETE tracking mutations remain separate and unchanged. Gateway authorization and payload bounds apply independently.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current cached projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "flights",
+                    "total",
+                    "updatedAt"
+                  ],
+                  "properties": {
+                    "flights": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CachedLiveFlight"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "HTTP projection time, not observation time."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "lamin",
+            "in": "query",
+            "required": false,
+            "description": "Applied only when all four bounds are present, using existing Number conversion; partial bounds are ignored. No new numeric validation.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lomin",
+            "in": "query",
+            "required": false,
+            "description": "Applied only when all four bounds are present, using existing Number conversion; partial bounds are ignored. No new numeric validation.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lamax",
+            "in": "query",
+            "required": false,
+            "description": "Applied only when all four bounds are present, using existing Number conversion; partial bounds are ignored. No new numeric validation.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lomax",
+            "in": "query",
+            "required": false,
+            "description": "Applied only when all four bounds are present, using existing Number conversion; partial bounds are ignored. No new numeric validation.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/tracked": {
+      "get": {
+        "operationId": "getCachedTrackedAircraft",
+        "summary": "Read cached tracked",
+        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Existing POST/DELETE tracking mutations remain separate and unchanged. Gateway authorization and payload bounds apply independently.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current cached projection",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "tracked",
+                    "total"
+                  ],
+                  "properties": {
+                    "tracked": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CachedTrackedAircraft"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "RegistrationResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "registration",
+          "status",
+          "reason",
+          "source",
+          "coverage",
+          "checkedAt",
+          "observation"
+        ],
+        "properties": {
+          "registration": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{1,8}(?:-[A-Z0-9]{1,8})?$"
+          },
+          "status": {
+            "enum": [
+              "reported",
+              "no_report",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              null,
+              "no_flight",
+              "no_observed_position",
+              "access_not_configured",
+              "restricted",
+              "rate_limited",
+              "upstream_unavailable",
+              "invalid_upstream_response"
+            ]
+          },
+          "source": {
+            "const": "FlightAware AeroAPI"
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "observedAt",
+                  "ageSeconds",
+                  "freshness",
+                  "positionSource",
+                  "latitude",
+                  "longitude"
+                ],
+                "properties": {
+                  "observedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "ageSeconds": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "freshness": {
+                    "enum": [
+                      "recent",
+                      "last_seen"
+                    ]
+                  },
+                  "positionSource": {
+                    "enum": [
+                      "ADS-B",
+                      "space-based",
+                      "radar",
+                      "multilateration",
+                      "datalink",
+                      "surface receiver"
+                    ]
+                  },
+                  "latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "DisplayUnits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "altitudeFt",
+          "speedKnots"
+        ],
+        "properties": {
+          "altitudeFt": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Shared navigation conversion from meters to feet; unavailable or nonfinite becomes null."
+          },
+          "speedKnots": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Shared navigation conversion from meters per second to knots; unavailable or nonfinite becomes null."
+          }
+        }
+      },
+      "FlightTrackPoint": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "latitude",
+          "longitude",
+          "altitude",
+          "velocity",
+          "heading",
+          "timestamp"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "altitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original position altitude in meters."
+          },
+          "velocity": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original speed in meters per second."
+          },
+          "heading": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original heading in degrees."
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_test_data": {
+            "const": true
+          },
+          "test_run_id": {
+            "type": "string"
+          }
+        }
+      },
+      "CachedLiveFlight": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "icao24",
+          "callsign",
+          "originCountry",
+          "onGround",
+          "lastContact",
+          "display",
+          "latitude",
+          "longitude",
+          "geoAltitude",
+          "baroAltitude",
+          "velocity",
+          "heading",
+          "verticalRate"
+        ],
+        "properties": {
+          "icao24": {
+            "type": "string"
+          },
+          "callsign": {
+            "type": "string"
+          },
+          "originCountry": {
+            "type": "string"
+          },
+          "onGround": {
+            "type": "boolean"
+          },
+          "lastContact": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original provider contact epoch seconds; unchanged."
+          },
+          "display": {
+            "$ref": "#/components/schemas/DisplayUnits"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "geoAltitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original geometric altitude in meters."
+          },
+          "baroAltitude": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original barometric altitude in meters."
+          },
+          "velocity": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original speed in meters per second."
+          },
+          "heading": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original heading in degrees."
+          },
+          "verticalRate": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original vertical rate in meters per second."
+          },
+          "is_test_data": {
+            "const": true
+          },
+          "test_run_id": {
+            "type": "string"
+          }
+        }
+      },
+      "CachedTrackedAircraft": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "icao24",
+          "callsign",
+          "originCountry",
+          "onGround",
+          "lastContact",
+          "display",
+          "position",
+          "history",
+          "isActive",
+          "lastUpdate"
+        ],
+        "properties": {
+          "icao24": {
+            "type": "string"
+          },
+          "callsign": {
+            "type": "string"
+          },
+          "originCountry": {
+            "type": "string"
+          },
+          "onGround": {
+            "type": "boolean"
+          },
+          "lastContact": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Original provider contact epoch seconds; unchanged."
+          },
+          "display": {
+            "$ref": "#/components/schemas/DisplayUnits"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FlightTrackPoint"
+              }
+            ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlightTrackPoint"
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "lastUpdate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_test_data": {
+            "const": true
+          },
+          "test_run_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "registrationTrackingBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

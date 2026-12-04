@@ -1,4 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { IncomingMessage } from "node:http";
 
 const base = "https://aeroapi.flightaware.com/aeroapi";
@@ -27,59 +29,7 @@ function timestamp(value: unknown): number {
     ? Date.parse(value) : NaN;
 }
 
-const resultSchema = {
-  type: "object", additionalProperties: false,
-  required: ["registration", "status", "reason", "source", "coverage", "checkedAt", "observation"],
-  properties: {
-    registration: { type: "string", pattern: registrationPattern.source },
-    status: { enum: ["reported", "no_report", "unavailable"] },
-    reason: { type: ["string", "null"], enum: [null, "no_flight", "no_observed_position", "access_not_configured",
-      "restricted", "rate_limited", "upstream_unavailable", "invalid_upstream_response"] },
-    source: { const: "FlightAware AeroAPI" },
-    coverage: { type: "string" },
-    checkedAt: { type: "string", format: "date-time" },
-    observation: { anyOf: [{ type: "null" }, {
-      type: "object", additionalProperties: false,
-      required: ["observedAt", "ageSeconds", "freshness", "positionSource", "latitude", "longitude"],
-      properties: {
-        observedAt: { type: "string", format: "date-time" },
-        ageSeconds: { type: "integer", minimum: 0 },
-        freshness: { enum: ["recent", "last_seen"] },
-        positionSource: { enum: [...observationSources.values()] },
-        latitude: { type: "number", minimum: -90, maximum: 90 },
-        longitude: { type: "number", minimum: -180, maximum: 180 },
-      },
-    }] },
-  },
-};
-
-const jsonResponse = (description: string) => ({
-  description, content: { "application/json": { schema: { $ref: "#/components/schemas/RegistrationResult" } } },
-});
-const openapi = {
-  openapi: "3.1.0",
-  info: { title: "Aviation registration tracking", version: "1.0.0" },
-  paths: { [route]: { get: {
-    operationId,
-    summary: "Read the latest reported position by aircraft registration",
-    description: "One explicit lookup. Recent means at most 120 seconds old at lookup time. Last seen is historical. Independent coverage and an unreported aircraft's location are unknown.",
-    security: [{ registrationTrackingBearer: [] }],
-    parameters: [{ name: "registration", in: "path", required: true,
-      schema: { type: "string", pattern: "^[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})?$" } }],
-    responses: {
-      200: jsonResponse("Reported observation or successful lookup with no admissible position"),
-      400: { description: "Invalid registration or query" },
-      401: { description: "Gateway caller credential required" },
-      405: { description: "Method must be GET" },
-      429: jsonResponse("Lookup capacity exhausted or provider rate limited"),
-      503: jsonResponse("Provider access or data unavailable, including privacy restrictions"),
-    },
-  } } },
-  components: {
-    schemas: { RegistrationResult: resultSchema },
-    securitySchemes: { registrationTrackingBearer: { type: "http", scheme: "bearer" } },
-  },
-};
+const openapi = JSON.parse(readFileSync(join(__dirname, '..', 'tracking-openapi.json'), 'utf8'));
 
 class UpstreamError extends Error {
   constructor(readonly reason: "rate_limited" | "upstream_unavailable" | "invalid_upstream_response") {
@@ -175,7 +125,7 @@ export function createRegistrationTracking(
 ) {
   const token = environment.AVIATION_TRACKING_BEARER ?? "";
   const publicReads = environment.AVIATION_TRACKING_PUBLIC_READS === "1";
-  const apiDocument = publicReads ? { ...openapi, paths: { [route]: { get: {
+  const apiDocument = publicReads ? { ...openapi, paths: { ...openapi.paths, [route]: { get: {
     ...openapi.paths[route].get, security: [],
   } } } } : openapi;
   const enabled = environment.AVIATION_TRACKING_ENABLED === "1" && !environment.AVIATION_E2E_RUN_ID;

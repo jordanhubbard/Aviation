@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:42705dc03d76f6de6c9acaeb768fc06656a34c29120539e99c5a95364105d7a0 -->
+<!-- literate-ai:authority-reviewed sha256:c3f5c7790e7b5be9b01a37786d4b5f051d07313c40ae8d533a7d472aada0ae77 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -158,3 +158,17 @@ use isolated synthetic context and loopback consumers with external networking
 disabled. Sequential fences and timeout signals do not establish atomic
 snapshots or arbitrary descendant settlement. Historical unpublished static-audit
 packets and original native/owner/runtime acceptance remain separate.
+
+
+Flight Tracker owns the cached display and literal-label boundary specified in
+`components/legacy-project-wrapper/specs/flight-tracker-view.md` (#631/#634/#635).
+The HTTP adapter delegates SI-to-display projection to public shared navigation;
+browser tooltips and tracked rows format that one projection and preserve literal,
+complete labels within desktop/mobile containers. The owning public
+`apps/flight-tracker/tracking-openapi.json` extends the existing tracking service
+schema/resource/describe/request discovery while preserving the independently
+authorized registration lookup. Cached reads do not start providers or change
+history. Synthetic direct HTTP/gateway/MCP, shared-SDK sentinel and real Leaflet
+controls establish this retained boundary. Compatible Linux browser acceptance
+does not diagnose native Mac custody/manager failures, complete native Component
+generation, or establish full provider/application rewrite acceptance (#442).

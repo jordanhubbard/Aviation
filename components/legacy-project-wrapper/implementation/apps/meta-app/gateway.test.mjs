@@ -641,3 +641,67 @@ test('school audit discovery and operation responses preserve both credential bo
   assert.equal(legacyMcp.structuredContent.status, 200);
   assert.deepEqual(JSON.parse(legacyMcp.structuredContent.body), { path: '/legacy-unlisted-ui', method: 'GET' });
 });
+
+
+test('tracking cached projection discovery and transport parity preserve v1 and registration', async t => {
+  const schema = JSON.parse(readFileSync(new URL('../flight-tracker/tracking-openapi.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(schema.paths).sort(), ['/api/flights', '/api/registration/{registration}/position', '/api/tracked']);
+  assert.deepEqual(schema.paths['/api/registration/{registration}/position'].get.security, [{ registrationTrackingBearer: [] }]);
+  const row = { icao24: 'fixture', geoAltitude: 0, baroAltitude: -10, velocity: 0, display: { altitudeFt: 0, speedKnots: 0 } };
+  const missing = { icao24: 'unknown', position: null, display: { altitudeFt: null, speedKnots: null } };
+  const values = [
+    { path: '/api/flights', status: 200, body: { flights: [row], total: 1, updatedAt: '2026-12-04T00:00:00.000Z' } },
+    { path: '/api/flights?lamin=-1&lomin=-1&lamax=1&lomax=1', status: 200, body: { flights: [row], total: 1, updatedAt: '2026-12-04T00:00:00.000Z' } },
+    { path: '/api/flights?lamin=20', status: 200, body: { flights: [row], total: 1, updatedAt: '2026-12-04T00:00:00.000Z' } },
+    { path: '/api/tracked', status: 200, body: { tracked: [missing], total: 1 } },
+    { path: '/api/flights', method: 'PATCH', status: 200, type: 'text/html; charset=utf-8', body: '<h1>Flight Tracker</h1>' },
+    { path: '/api/tracked', method: 'PATCH', status: 200, type: 'text/html; charset=utf-8', body: '<h1>Flight Tracker</h1>' },
+    { path: '/api/registration/N123ZZ/position', status: 401, body: { error: 'unauthorized' } },
+    { path: '/api/flights', status: 429, body: { error: 'synthetic upstream limit' }, headers: { 'retry-after': '7' } },
+    { path: '/api/tracked', status: 503, body: { error: 'synthetic upstream failure' } },
+  ];
+  let selected; let calls = 0;
+  const origin = await listen(t, (req, res) => {
+    if (req.url === '/api/registration/openapi.json') { sendJson(res, 200, schema); return; }
+    calls++;
+    assert.equal(req.headers.authorization, undefined, 'MCP transport identity never becomes downstream identity');
+    if (selected) {
+      assert.equal(req.url, selected.path); assert.equal(req.method, selected.method || 'GET');
+      for (const [name, value] of Object.entries(selected.headers || {})) res.setHeader(name, value);
+      if (selected.type) { res.writeHead(selected.status, { 'content-type': selected.type }); res.end(selected.body); }
+      else sendJson(res, selected.status, selected.body);
+    } else sendJson(res, 200, { legacy: req.url });
+  });
+  const gateway = createGateway({ bindings: { tracking: { origin } } }); t.after(() => gateway.close());
+  const edge = await listen(t, async (req, res) => { if (!(await gateway.handle(req, res))) sendJson(res, 404, {}); });
+  const service = (await (await fetch(edge + '/api/v1/services')).json()).services.find(value => value.namespace === 'tracking');
+  assert.equal(service.openapi.path, '/api/registration/openapi.json');
+  assert.equal(service.openapi.resource, 'aviation://v1/tracking/openapi');
+  assert.deepEqual(await (await fetch(edge + service.openapi.http)).json(), schema);
+  const transportSchema = await (await fetch(edge + '/api/v1/openapi.json')).json();
+  assert.ok(transportSchema.paths);
+  const client = new Client({ name: 'tracking-cached-projection', version: '1' }); t.after(() => client.close());
+  await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp'), { requestInit: { headers: { authorization: 'Bearer transport-only' } } }));
+  const tools = await client.listTools();
+  for (const name of ['v1.tracking.describe', 'v1.tracking.request']) assert.ok(tools.tools.some(tool => tool.name === name));
+  assert.deepEqual(JSON.parse((await client.readResource({ uri: service.openapi.resource })).contents[0].text), schema);
+  assert.deepEqual(JSON.parse((await client.callTool({ name: service.openapi.describeTool, arguments: {} })).content[0].text), schema);
+  for (const value of values) {
+    selected = value;
+    const direct = await fetch(origin + value.path, { method: value.method || 'GET' });
+    const http = await fetch(edge + '/api/v1/tracking' + value.path, { method: value.method || 'GET' });
+    const mcp = (await client.callTool({ name: 'v1.tracking.request', arguments: { path: value.path, method: value.method || 'GET' } })).structuredContent;
+    assert.equal(direct.status, value.status); assert.equal(http.status, direct.status); assert.equal(mcp.status, direct.status);
+    const expectedBody = value.type ? value.body : JSON.stringify(value.body);
+    assert.equal(await direct.text(), expectedBody); assert.equal(await http.text(), expectedBody); assert.equal(mcp.body, expectedBody);
+    assert.equal(http.headers.get('content-type'), direct.headers.get('content-type'));
+    assert.equal(mcp.headers['content-type'], direct.headers.get('content-type'));
+    assert.equal(http.headers.get('retry-after'), value.headers?.['retry-after'] || null);
+    assert.equal(mcp.headers['retry-after'] || null, value.headers?.['retry-after'] || null);
+  }
+  selected = undefined;
+  assert.deepEqual(await (await fetch(edge + '/api/v1/tracking/legacy-unlisted')).json(), { legacy: '/legacy-unlisted' });
+  const legacy = await client.callTool({ name: 'v1.tracking.request', arguments: { path: '/legacy-unlisted' } });
+  assert.deepEqual(JSON.parse(legacy.structuredContent.body), { legacy: '/legacy-unlisted' });
+  assert.equal(calls, values.length * 3 + 2);
+});

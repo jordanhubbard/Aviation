@@ -2658,9 +2658,9 @@
             },
             {
               "path": "src/index.ts",
-              "sha256": "e14f3abf10b311a7e7acf531dc0cfe8e1af0157cce7ea5e8d7e33908cf5bbda9",
+              "sha256": "3feaa4af55d376acba7c9a548a8733de170bff8f25cf4e150aff751ad2fae16f",
               "kind": "script",
-              "sourceBodies": 20,
+              "sourceBodies": 23,
               "inlineBodies": 22
             },
             {
@@ -2679,9 +2679,9 @@
             },
             {
               "path": "src/registration-tracking.ts",
-              "sha256": "1991fb3a52a5226636511e78e84839bff25c64877b031f821177aa9ca69b8db7",
+              "sha256": "73699e35c7d7dec35129bfc161552e9e86c16571f1ba88aa6cfe592511fc2a03",
               "kind": "script",
-              "sourceBodies": 24,
+              "sourceBodies": 23,
               "inlineBodies": 0
             },
             {

@@ -22,6 +22,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#631 — Shared Tracker display units](https://github.com/jordanhubbard/Aviation/issues/631), [#634 — Literal map tooltips](https://github.com/jordanhubbard/Aviation/issues/634), [#635 — Bounded long labels](https://github.com/jordanhubbard/Aviation/issues/635): owning `specs/flight-tracker-view.md`, existing tracking discovery, synthetic transport parity and compatible Linux browser qualification. Native Mac #625/#636 diagnosis and wider #442 acceptance remain separate.
+
 - [#462 — Runtime and responsive UI integration](https://github.com/jordanhubbard/Aviation/issues/462#issuecomment-7397214073): consolidate the qualified booking, Missions and process-outcome leaves; regenerate combined evidence, then qualify one exact revision through review, CI and deployment. Wider #442 native rewrite acceptance remains separate.
 
 - [#726 — Normal isolated qualification shutdown](https://github.com/jordanhubbard/Aviation/issues/726): `components/legacy-project-wrapper/specs/isolated-e2e-outcome.md`. Require actual namespace/broker outcomes before normal success; preserve forced-removal and zero-on-expiry refusals.

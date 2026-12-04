@@ -11,7 +11,8 @@
     "start": "node dist/index.js",
     "clean": "rm -rf dist",
     "test:watch": "vitest",
-    "test:browser": "node tests/tail-map.browser.cjs"
+    "test:browser": "node tests/tail-map.browser.cjs",
+    "test:browser:tooltip": "node --test tests/tooltip.browser.mjs"
   },
   "keywords": [
     "aviation",
