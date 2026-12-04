@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Qualification: preserve native Analyzer worker/broker/SSH results, refuse expired or forced cleanup, and require bounded linked shutdown evidence (#730); packaged browser acceptance and delivery remain pending.
+
 - Preserve namespace expiry as failure and require observed normal broker/application shutdown before isolated E2E success (#726).
 
 - Bind native and container explanation packaging to the shared dependency lockfile (#721); qualification pending.

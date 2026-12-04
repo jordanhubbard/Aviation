@@ -259,3 +259,65 @@ fixture records again while the lease is active. A disconnected log consumer mus
 not shorten the namespace lease through signal forwarding. This is an isolated
 Linux fixture probe, not normal service output or provider work. Preserve actual
 resource removal at independent expiry and the protected-resource assertions.
+
+
+## Native Analyzer process qualification (#730)
+
+The private native Analyzer helper and controller own a separate systemd-managed
+process fixture. They SHALL preserve revision-pinned runtime selection, private
+manager-owned directories, signed fixture state, server-side credentials isolation,
+manager-owned independent expiry and removal after controller/helper loss. Container
+matrix acceptance does not establish this native process outcome.
+
+The worker SHALL retain its actual PID, launched broker PID, app/run/revision and
+absolute lease. On ordinary caller EOF, request broker TERM only while it is still
+observed live, await actual exit and preserve the raw return status. A broker that
+already exited, unknown exit, expired lease, exceptional cleanup, forced stop or
+nonzero result SHALL fail the worker even if removal succeeds. An outer bounded
+wait may recover a stuck process, but cannot replace the common broker's unchanged
+1000ms monotonic normal-stop budget or turn recovery into success. Preserve raw
+backend child code/signal and the common explicitly ordered soft-stop convention.
+
+Publish compact private `aviation/native-e2e-worker-exit@1` evidence containing
+app/run/revision, expiresAtMs, worker PID, broker PID, stopRequestedBeforeExit, rawBrokerStatus,
+childExitObserved, forced, expired, directoryRemoved, normal and exitCode. No
+credentials, environment or private data are included. Emit evidence after observed
+closure and owned cleanup. Missing or duplicate evidence remains failure. Externally
+killed workers may leave no terminal record; independent systemd expiry/removal must
+still work, and such a run cannot be normal acceptance.
+
+The maintained native controller SHALL retain bounded complete stdout/stderr
+(combined 1MiB, at most8192 lines), never a success-bearing truncated tail. Require
+one complete current broker ready/child-start/child-exit/broker-exit sequence and one
+worker terminal record, actual linked raw broker/worker results, a valid unexpired
+lease, normal broker/group/adapter closure under1000ms and successful signed browser
+assertions. The private outcome adapter exports admitNativeIsolatedShutdown(stdout,stderr,expected)
+for this controller only; expected binds appId/runId/revision/expiresAtMs, and output
+contains admitted worker/broker/child records or isolated_outcome.refused. It SHALL validate
+these explicit records without fabricating a container namespace or Docker event.
+Register this process-local interface here; no public HTTP/MCP operation is added.
+
+Retire and observe the owned browser and SSH processes through SDK host-deadline
+ownership. Preserve the180000ms browser bound, lease ceiling and real raw status;
+spawn failure, forced retirement, expiry and unknown exit remain failure. Manager,
+SSH and worker observation times are distinct from the broker owner clock.
+
+After closing caller stdin, require natural successful SSH/manager completion and
+verify the exact private runtime directory and unit are absent/inactive. Absence
+alone cannot replace terminal evidence. Recovery stays unsuccessful and may act
+only on the exact validated owned fixture; never read foreign logs or delete foreign
+resources. Preserve original browser failure alongside cleanup failures.
+
+Qualify real finite ordinary/nonzero/early-exit/expiry/stubborn-child and malformed/
+duplicate/ownership controls, including independent manager cleanup after controller
+loss. Then qualify the actual packaged revision on the native deployment target
+with signed browser/data cleanup, strict terminal admission, runtime identity
+preservation and unaffected normal applications. Native Component generation and
+acceptance remain separate. Retain the old return0-in-finally observation as a
+refused shutdown proof while preserving its browser/data cleanup scope.
+
+The native controller publishes aviation/native-isolated-e2e-shutdown@1 with admitted
+worker/broker/child/host-owner records only after normal admission. Its separate
+aviation/native-isolated-e2e-result@1 retains app/run/revision, browserExit,
+qualificationPerformed, normalShutdown, fixtureAbsent, remoteSettled, recoveryUsed
+and ok. Browser failure cannot be erased by successful closure or absence.

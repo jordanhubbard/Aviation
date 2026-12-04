@@ -12,17 +12,17 @@ export function isolatedRecords(stdout, stderr) {
   const records = [];
   for (const line of lines) {
     if (!line.startsWith('{')) {
-      need(!(line.includes('aviation/explanation-') || line.includes('aviation/application-')) && !line.includes('aviation/e2e-namespace-exit@1') && !line.includes('aviation/e2e-host-exit@1'));
+      need(!(line.includes('aviation/explanation-') || line.includes('aviation/application-')) && !line.includes('aviation/e2e-namespace-exit@1') && !(line.includes('aviation/e2e-host-exit@1') || line.includes('aviation/native-e2e-worker-exit@1')));
       continue;
     }
     try {
       const value = JSON.parse(line);
-      if ((line.includes('aviation/explanation-') || line.includes('aviation/application-')) || line.includes('aviation/e2e-namespace-exit@1') || line.includes('aviation/e2e-host-exit@1')) {
+      if ((line.includes('aviation/explanation-') || line.includes('aviation/application-')) || line.includes('aviation/e2e-namespace-exit@1') || (line.includes('aviation/e2e-host-exit@1') || line.includes('aviation/native-e2e-worker-exit@1'))) {
         need(line === JSON.stringify(value));
       }
       if (object(value)) records.push(value);
     }
-    catch { need(!(line.includes('aviation/explanation-') || line.includes('aviation/application-')) && !line.includes('aviation/e2e-namespace-exit@1') && !line.includes('aviation/e2e-host-exit@1')); }
+    catch { need(!(line.includes('aviation/explanation-') || line.includes('aviation/application-')) && !line.includes('aviation/e2e-namespace-exit@1') && !(line.includes('aviation/e2e-host-exit@1') || line.includes('aviation/native-e2e-worker-exit@1'))); }
   }
   return records;
 }
@@ -40,6 +40,9 @@ export function admitIsolatedShutdown(stdout, stderr, appId, processModel) {
   for (const key of ['childExitObserved', 'stopRequested', 'stopRequestedBeforeChildExit', 'timerRetired', 'clockValid']) need(namespace[key] === true);
   need(namespace.expired === false && namespace.exitCode === 0 && namespace.rawChildStatus === 0
     && [0, 143].includes(namespace.rawTimerStatus));
+  return { namespace, ...admitProcessRecords(records, appId, processModel, namespace.childPid) };
+}
+function admitProcessRecords(records, appId, processModel, namespaceChildPid) {
   const reserved = records.filter(x => typeof x.schema === 'string' &&
     (x.schema.startsWith('aviation/application-') || x.schema.startsWith('aviation/explanation-')));
   if (processModel === 'in-process') {
@@ -49,14 +52,14 @@ export function admitIsolatedShutdown(stdout, stderr, appId, processModel) {
     fields(ready, ['schema', 'app_id', 'pid']);
     fields(application, ['schema', 'app_id', 'pid', 'stopping', 'stopSignalRequested', 'adapterClosed',
       'adapterCloseFailed', 'deadlineExpired', 'elapsedMs', 'normal', 'exitCode']);
-    need(ready.app_id === appId && application.app_id === appId && ready.pid === namespace.childPid
+    need(ready.app_id === appId && application.app_id === appId && ready.pid === namespaceChildPid
       && application.pid === ready.pid && application.stopping === true && application.adapterClosed === true
       && application.adapterCloseFailed === false && application.deadlineExpired === false
       && application.normal === true && application.exitCode === 0
       && ['SIGTERM', 'SIGINT'].includes(application.stopSignalRequested)
       && typeof application.elapsedMs === 'number' && Number.isFinite(application.elapsedMs)
       && application.elapsedMs >= 0 && application.elapsedMs < 1000);
-    return { namespace, application };
+    return { application };
   }
   const ready = one(records, 'aviation/explanation-broker-ready@1');
   const started = processModel === 'broker-child' ? one(records, 'aviation/explanation-child-started@1') : null;
@@ -85,7 +88,7 @@ export function admitIsolatedShutdown(stdout, stderr, appId, processModel) {
       && broker.adapterClosed === true && broker.adapterCloseFailed === false && broker.normal === true
       && broker.exitCode === 0 && typeof broker.elapsedMs === 'number' && Number.isFinite(broker.elapsedMs)
       && broker.elapsedMs >= 0 && broker.elapsedMs < 1000);
-    return { namespace, broker, child: null };
+    return { broker, child: null };
   }
   fields(child, ['pid', 'code', 'signal']);
   need(integer(started.pid, 2) && started.pid === exited.pid && exited.pid === child.pid);
@@ -103,7 +106,7 @@ export function admitIsolatedShutdown(stdout, stderr, appId, processModel) {
   const zero = child.code === 0 && child.signal === null;
   const soft = child.code === null && child.signal === 'SIGTERM' || child.code === 143 && child.signal === null;
   need((zero || soft) && broker.acceptedSoftStop === Boolean(soft));
-  return { namespace, broker, child };
+  return { broker, child };
 }
 function validateIdentity(id, name, image, labels, expected) {
   need(object(expected) && /^[a-f0-9]{64}$/.test(expected.id)
@@ -178,4 +181,26 @@ export function admitIsolatedTunnel(stderr, pid, runId) {
   const zero = x.child.code === 0 && x.child.signal === null;
   const soft = x.child.code === null && x.child.signal === 'SIGTERM' || x.child.code === 143 && x.child.signal === null;
   need((zero || soft) && x.acceptedSoftStop === Boolean(soft)); return x;
+}
+
+/** Private native process admission; no fabricated container namespace or authority. */
+export function admitNativeIsolatedShutdown(stdout, stderr, expected) {
+  need(object(expected) && expected.appId === 'flight-track-analyzer'
+    && typeof expected.runId === 'string' && /^e2e_[a-f0-9]{32}$/.test(expected.runId)
+    && typeof expected.revision === 'string' && /^[a-f0-9]{40}$/.test(expected.revision)
+    && integer(expected.expiresAtMs, 1) && Date.now() < expected.expiresAtMs);
+  const records = isolatedRecords(stdout, stderr);
+  need(!records.some(x => x.schema === 'aviation/e2e-namespace-exit@1'));
+  const worker = one(records, 'aviation/native-e2e-worker-exit@1');
+  fields(worker, ['schema', 'app_id', 'runId', 'revision', 'expiresAtMs', 'pid', 'brokerPid',
+    'stopRequestedBeforeExit', 'rawBrokerStatus', 'childExitObserved', 'forced',
+    'expired', 'directoryRemoved', 'normal', 'exitCode']);
+  need(worker.app_id === expected.appId && worker.runId === expected.runId
+    && worker.revision === expected.revision && worker.expiresAtMs === expected.expiresAtMs
+    && integer(worker.pid, 2) && integer(worker.brokerPid, 2) && worker.pid !== worker.brokerPid);
+  for (const key of ['stopRequestedBeforeExit', 'childExitObserved', 'directoryRemoved', 'normal']) need(worker[key] === true);
+  need(worker.rawBrokerStatus === 0 && worker.exitCode === 0 && worker.forced === false && worker.expired === false);
+  const process = admitProcessRecords(records, expected.appId, 'broker-child', worker.brokerPid);
+  need(records.indexOf(worker) > records.indexOf(process.broker));
+  return { worker, ...process };
 }

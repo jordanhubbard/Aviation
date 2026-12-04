@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { admitIsolatedShutdown, validateIsolatedContainer, admitIsolatedTunnel, admitIsolatedDaemonExit, admitIsolatedCompletion, observeIsolatedHostExit } from './isolated-outcome.mjs';
+import { admitNativeIsolatedShutdown, admitIsolatedShutdown, validateIsolatedContainer, admitIsolatedTunnel, admitIsolatedDaemonExit, admitIsolatedCompletion, observeIsolatedHostExit } from './isolated-outcome.mjs';
 const appId = 'flightschool';
 const fixture = () => [
   { schema: 'aviation/explanation-broker-ready@1', app_id: appId, url: 'http://127.0.0.1:42123/' },
@@ -185,4 +185,32 @@ test('separates observed host failure from admitted natural completion and reque
   assert.throws(() => observe({ ...row, childExitObserved: false }));
   assert.throws(() => observe({ ...row, test_run_id: 'e2e_' + 'b'.repeat(32) }));
   assert.throws(() => observe({ ...row, extra: true }));
+});
+
+
+test('native admission links the real worker lease/result to the unchanged broker contract', () => {
+  const expected = { appId: 'flight-track-analyzer', runId: 'e2e_' + 'c'.repeat(32),
+    revision: 'a'.repeat(40), expiresAtMs: Date.now() + 60000 };
+  const rows = fixture().slice(0, 4).map(row => ({ ...row, app_id: expected.appId }));
+  rows.push({ schema: 'aviation/native-e2e-worker-exit@1', app_id: expected.appId,
+    runId: expected.runId, revision: expected.revision, expiresAtMs: expected.expiresAtMs,
+    pid: 10, brokerPid: 11, stopRequestedBeforeExit: true, rawBrokerStatus: 0,
+    childExitObserved: true, forced: false, expired: false, directoryRemoved: true,
+    normal: true, exitCode: 0 });
+  const admitNative = value => admitNativeIsolatedShutdown(text(value), '', expected);
+  assert.equal(admitNative(rows).child.code, 0);
+  for (const [key, value] of Object.entries({ runId: 'e2e_' + 'd'.repeat(32), revision: 'b'.repeat(40),
+    expiresAtMs: expected.expiresAtMs - 1, pid: 11, brokerPid: null, stopRequestedBeforeExit: false,
+    rawBrokerStatus: 23, childExitObserved: false, forced: true, expired: true,
+    directoryRemoved: false, normal: false, exitCode: 1, extra: true })) {
+    const bad = structuredClone(rows); bad[4][key] = value; assert.throws(() => admitNative(bad), key);
+  }
+  assert.throws(() => admitNative(rows.slice(0, 4)));
+  assert.throws(() => admitNative([...rows, rows[4]]));
+  assert.throws(() => admitNative([rows[4], ...rows.slice(0, 4)]));
+  for (const [key, value] of Object.entries({ escalationRequested: true, deadlineExpired: true,
+    groupRemaining: true, adapterClosed: false, elapsedMs: 1000 })) {
+    const bad = structuredClone(rows); bad[3][key] = value; assert.throws(() => admitNative(bad));
+  }
+  assert.throws(() => admitNativeIsolatedShutdown(text(rows).replace('"normal":true', '"normal":false,"normal":true'), '', expected));
 });
