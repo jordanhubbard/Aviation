@@ -321,3 +321,22 @@ body {
         border: 1px solid #000;
     }
 }
+
+/* Literal identity text and action rows on noncalendar flight detail pages. */
+#flight-school-content .profile-details dd,
+#flight-school-content .flight-summary {
+    overflow-wrap: anywhere;
+}
+
+#flight-school-content .flight-summary .d-flex > * {
+    min-width: 0;
+}
+
+#flight-school-content .flight-summary-header {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+#flight-school-content .flight-summary-header .text-muted {
+    color: inherit !important;
+}

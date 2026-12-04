@@ -60,3 +60,19 @@ counts in aviation/missions-layout-artifacts@1; no token or private path is outp
 These explicit artifacts survive successful trace retirement. Inspect actual
 screenshots and accessibility structure before admitting the final image. The
 failure-only Playwright trace stays separate, with its original failure status.
+
+### Requirement: A long selected mission retains a usable brief
+
+The mission-detail modal SHALL have one bounded vertical scroll surface containing
+its complete header and body. A long literal title SHALL NOT collapse the body or
+trap a44px Explain selected mission action in a smaller nested scrollport. Keep
+the actual loaded styles.css then admin-styles.css cascade, existing selected
+context, explicit requests, underlying page and focus return. Scope the repair to
+mission detail so administrative forms retain their existing contracts.
+
+#### Scenario: A long mission title precedes its explanation action
+
+- **GIVEN** a selected mission whose complete title and details exceed320x740
+- **WHEN** the user scrolls its brief to Explain selected mission
+- **THEN** the complete action fits the viewport and its real scroll ancestor
+- **AND** scrolling back preserves the complete title and original close control

@@ -3,7 +3,7 @@
 {% block title %}Flight Details - {{ config.SCHOOL_NAME }}{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
+<div class="container mt-4 flight-summary">
     <div class="row">
         <div class="col-12">
             <nav aria-label="breadcrumb">
@@ -15,12 +15,12 @@
 
             <!-- Flight Overview -->
             <div class="card mb-4">
-                <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="card-header flight-summary-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
                     <div>
                         <h5 class="mb-0">{{ booking.aircraft.display_name }} ({{ booking.aircraft.registration }})</h5>
                         <p class="text-muted mb-0">{{ booking.start_time.strftime('%A, %B %d, %Y') }}</p>
                     </div>
-                    <div class="d-flex align-items-center">
+                    <div class="d-flex flex-wrap gap-2 align-items-center">
                         <span class="badge bg-{{ 
                             'success' if booking.status == 'confirmed' 
                             else 'warning' if booking.status == 'pending'
@@ -48,14 +48,14 @@
                         <div class="col-md-4">
                             <div class="p-3 bg-light rounded-3">
                                 <h6 class="text-muted mb-3">Time</h6>
-                                <div class="d-flex align-items-center mb-2">
+                                <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                     <i class="fas fa-clock me-2 text-primary"></i>
                                     <div>
                                         <div class="fw-bold"><span class="utc-datetime" data-utc="{{ booking.start_time.isoformat() }}"></span></div>
                                         <small class="text-muted">Start Time</small>
                                     </div>
                                 </div>
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex flex-wrap gap-2 align-items-center">
                                     <i class="fas fa-hourglass-end me-2 text-primary"></i>
                                     <div>
                                         <div class="fw-bold"><span class="utc-datetime" data-utc="{{ booking.end_time.isoformat() }}"></span></div>
@@ -69,14 +69,14 @@
                         <div class="col-md-4">
                             <div class="p-3 bg-light rounded-3">
                                 <h6 class="text-muted mb-3">People</h6>
-                                <div class="d-flex align-items-center mb-2">
+                                <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                     <i class="fas fa-user-graduate me-2 text-primary"></i>
                                     <div>
                                         <div class="fw-bold">{{ booking.student.full_name }}</div>
                                         <small class="text-muted">Student</small>
                                     </div>
                                 </div>
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex flex-wrap gap-2 align-items-center">
                                     <i class="fas fa-chalkboard-teacher me-2 text-primary"></i>
                                     <div>
                                         <div class="fw-bold">{{ booking.instructor.full_name if booking.instructor else 'Solo Flight' }}</div>
@@ -90,14 +90,14 @@
                         <div class="col-md-4">
                             <div class="p-3 bg-light rounded-3">
                                 <h6 class="text-muted mb-3">Aircraft</h6>
-                                <div class="d-flex align-items-center mb-2">
+                                <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                     <i class="fas fa-plane me-2 text-primary"></i>
                                     <div>
                                         <div class="fw-bold">{{ booking.aircraft.display_name }}</div>
                                         <small class="text-muted">{{ booking.aircraft.category|replace('_', ' ')|title }}</small>
                                     </div>
                                 </div>
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex flex-wrap gap-2 align-items-center">
                                     <i class="fas fa-dollar-sign me-2 text-primary"></i>
                                     <div>
                                         <div class="fw-bold">${{ "%.2f"|format(booking.aircraft.rate_per_hour) }}/hour</div>
@@ -187,21 +187,21 @@
                                 <div class="col-md-6">
                                     <div class="p-3 bg-light rounded-3 mb-3">
                                         <h6 class="text-muted mb-3">Check-In</h6>
-                                        <div class="d-flex align-items-center mb-2">
+                                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                             <i class="fas fa-clock me-2 text-primary"></i>
                                             <div>
                                                 <div class="fw-bold"><span class="utc-datetime" data-utc="{{ booking.check_in.created_at.isoformat() }}"></span></div>
                                                 <small class="text-muted">Check-In</small>
                                             </div>
                                         </div>
-                                        <div class="d-flex align-items-center mb-2">
+                                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                             <i class="fas fa-tachometer-alt me-2 text-primary"></i>
                                             <div>
                                                 <div class="fw-bold">{{ booking.check_in.hobbs_start }}</div>
                                                 <small class="text-muted">Hobbs Start</small>
                                             </div>
                                         </div>
-                                        <div class="d-flex align-items-center">
+                                        <div class="d-flex flex-wrap gap-2 align-items-center">
                                             <i class="fas fa-gauge me-2 text-primary"></i>
                                             <div>
                                                 <div class="fw-bold">{{ booking.check_in.tach_start }}</div>
@@ -222,21 +222,21 @@
                                 <div class="col-md-6">
                                     <div class="p-3 bg-light rounded-3 mb-3">
                                         <h6 class="text-muted mb-3">Check-Out</h6>
-                                        <div class="d-flex align-items-center mb-2">
+                                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                             <i class="fas fa-clock me-2 text-primary"></i>
                                             <div>
                                                 <div class="fw-bold"><span class="utc-datetime" data-utc="{{ booking.check_out.created_at.isoformat() }}"></span></div>
                                                 <small class="text-muted">Check-Out</small>
                                             </div>
                                         </div>
-                                        <div class="d-flex align-items-center mb-2">
+                                        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                             <i class="fas fa-tachometer-alt me-2 text-primary"></i>
                                             <div>
                                                 <div class="fw-bold">{{ booking.check_out.hobbs_end }}</div>
                                                 <small class="text-muted">Hobbs End</small>
                                             </div>
                                         </div>
-                                        <div class="d-flex align-items-center">
+                                        <div class="d-flex flex-wrap gap-2 align-items-center">
                                             <i class="fas fa-gauge me-2 text-primary"></i>
                                             <div>
                                                 <div class="fw-bold">{{ booking.check_out.tach_end }}</div>
@@ -258,7 +258,7 @@
             {% endif %}
 
             <!-- Actions -->
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
                 <a href="{{ url_for('booking.dashboard') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
                 </a>

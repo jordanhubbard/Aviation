@@ -100,6 +100,14 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/modal-action.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/modal-action.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
       "path": "deploy/remote-e2e.mjs",
       "classification": "deployment-test-harness"
     },

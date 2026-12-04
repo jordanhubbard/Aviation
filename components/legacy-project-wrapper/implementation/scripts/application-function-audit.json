@@ -660,7 +660,7 @@
             },
             {
               "path": "frontend/resources/public/css/styles.css",
-              "sha256": "d67d3faa8534909974927419860d3da63c9b2d4d31e3606cd1e4dfab6abdf114",
+              "sha256": "fe9563323565dc2a6bc0f17c82257557851c46bb2b1172e27c1332f9a6ea1502",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },
@@ -677,7 +677,7 @@
             },
             {
               "path": "frontend/resources/public/js/app.js",
-              "sha256": "a63e90ebd4e2d66add962dd76d4a1ba3f0fc2d733f5c19ba678eea81d4b08c8d",
+              "sha256": "a0d4499377876835bafb401ec1d7cc82b85dae9da18bf0b00fd885ea921eb4ac",
               "kind": "script",
               "sourceBodies": 109,
               "inlineBodies": 0
@@ -2101,7 +2101,7 @@
             },
             {
               "path": "frontend/src/pages/AirportsPage.tsx",
-              "sha256": "6d2ce12ba237fd9204367d4adcfc78461f9610afc0d425567d48af4d991ff1aa",
+              "sha256": "ba027bae6924da6c086634fe265597fdaf7aafb322d9e85f683e3427a48af060",
               "kind": "script",
               "sourceBodies": 22,
               "inlineBodies": 0
@@ -2861,7 +2861,7 @@
             },
             {
               "path": "app/static/css/aviation.css",
-              "sha256": "47b24c8d70f8b7bd7ae604b99cc2a5ed6e2b8149d4c717a44fcdf32a99b99901",
+              "sha256": "30ac649bb77d2be62d2e6632e852679dcdae86227b0d3e9302f65636bafdb007",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },
@@ -3330,7 +3330,7 @@
             },
             {
               "path": "app/templates/admin/maintenance_types.html",
-              "sha256": "0f823e49a2dbf640ed48f2c88a51b7ef098761aec96dcb18035ded8dbb6df844",
+              "sha256": "ca2f2bda1d5df12d30dd00a6288fa363fdd199ccf91dc70a3a5f7c703c354021",
               "kind": "jinja-template",
               "templateForms": 13,
               "literalFragments": 11,
@@ -3438,7 +3438,7 @@
             },
             {
               "path": "app/templates/admin/squawks.html",
-              "sha256": "b3cbee487f63598269d5b0ef97c001b5391d5bb82cce36419e914cfb4f0a1494",
+              "sha256": "218c813e987a40f444fa63eb603d7993afed568b6f7605531a4984e37eba1753",
               "kind": "jinja-template",
               "templateForms": 14,
               "literalFragments": 12,
@@ -3870,7 +3870,7 @@
             },
             {
               "path": "app/templates/booking/view.html",
-              "sha256": "9a3ce06e1909f081af9bd4d1da62244cf533b132e650dda2c754748fc0b65874",
+              "sha256": "558fc2ae7d3a2f9cc1cc5b35c736fab633b737b65451109b00d584f81bf406e1",
               "kind": "jinja-template",
               "templateForms": 80,
               "literalFragments": 74,
@@ -3888,7 +3888,7 @@
             },
             {
               "path": "app/templates/booking/waitlist.html",
-              "sha256": "9e44d9448e15f53952296688a3539ce431e04004956cd290ab4d3d596b3c83ec",
+              "sha256": "cd65e48fd636d76157c60ffa312a8b578736e609647d6946c44d38c78fb6ea60",
               "kind": "jinja-template",
               "templateForms": 22,
               "literalFragments": 24,
@@ -3906,7 +3906,7 @@
             },
             {
               "path": "app/templates/booking/weather_minima.html",
-              "sha256": "86d390b5bb9241cb3c88f13d03b4f87b3033ef161723cfc47fc785c83d63660a",
+              "sha256": "dc0930005395627bed87eff07983604d214a2407277d249a562525f8016b34c3",
               "kind": "jinja-template",
               "templateForms": 11,
               "literalFragments": 12,
@@ -4014,7 +4014,7 @@
             },
             {
               "path": "app/templates/flight/check_in.html",
-              "sha256": "321d097d3196e0ce028d2f3d2323d65bbe2c7e608b999ead676f8609cc94384d",
+              "sha256": "3a8864ddc5dcfb48ba0e05ee3411d693fd3ff3f94047005231c0a80de4e1b01f",
               "kind": "jinja-template",
               "templateForms": 43,
               "literalFragments": 50,
@@ -4068,7 +4068,7 @@
             },
             {
               "path": "app/templates/flight/status.html",
-              "sha256": "c9860f5dadeac526dce71924b2c34410893f626f9b1a5465177a428c7e43cb52",
+              "sha256": "1909b23389164a3eaa6d59934d163d540f6891433321b9e14806902212ba3268",
               "kind": "jinja-template",
               "templateForms": 49,
               "literalFragments": 53,
@@ -4320,7 +4320,7 @@
             },
             {
               "path": "app/templates/main/profile.html",
-              "sha256": "dec160ecf93d03d194f103a7c6d5ed73b9e8452c6f12c77f54a08b9f0a8b79a7",
+              "sha256": "f04fd020a2c3597e62b257ae0bfc1e081f41416dc9541b2f61d80187cf4a7d5c",
               "kind": "jinja-template",
               "templateForms": 9,
               "literalFragments": 8,
@@ -4637,7 +4637,7 @@
             },
             {
               "path": "frontend/src/pages/UploadPage.tsx",
-              "sha256": "23ab00f4676be252fbe9df073023913fa759852f15d72030fc2d954e0670202b",
+              "sha256": "393a09ff63d049c5e52024846467ed9314e585ea8ec26c702e9a66ac98f62a49",
               "kind": "script",
               "sourceBodies": 9,
               "inlineBodies": 0

@@ -1366,3 +1366,15 @@ body {
     outline: 3px solid #d97706;
     outline-offset: 3px;
 }
+
+/* Keep long mission titles and details in one usable scroll surface. The
+   scoped specificity also preserves this layout after admin-styles.css loads. */
+.modal-overlay .mission-detail-modal {
+  display: block;
+  padding: 0;
+  overflow: auto;
+}
+
+.mission-detail-modal .modal-body {
+  overflow: visible;
+}

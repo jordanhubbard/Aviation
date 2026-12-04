@@ -201,3 +201,26 @@ routes. The current Meta image SHALL additionally serve byte-exact existing
 that hosted Meta asset and null for other applications. No route is introduced.
 
 The Missions adapter owns the private same-page configuration interface AviationMissionApp.explanationQuestion(): string. The original HTML registration and explicit brief action share its fixed attribution question. It has no parameters, mutation, network/credential effect, HTTP/MCP exposure or new public SDK export; existing synthetic startup/native invocation checks qualify this private boundary.
+
+### Requirement: Measure normal in-modal actionability
+
+Before measuring an in-modal action, qualification SHALL perform ordinary browser
+actionability with natural scrolling and no activation. Preserve44px minimums,
+viewport bounds and ancestor clipping checks after actionability settles; then
+activate the original action exactly through the existing request/focus contract.
+Do not force clicks, bypass hidden/disabled/covered controls, increase timeouts or
+skip genuinely unavailable context. A scrollable long title is valid only when
+its action can become fully visible in its real ancestor scrollports.
+
+The private deploy/modal-action.mjs `assertModalAction(action, viewport)` helper
+returns the measured rectangle or rejects on standard actionability, undersizing,
+viewport escape or ancestor clipping. It has no runtime service exposure or
+credential effects. Its browser controls use the real Missions script and loaded
+CSS cascade, plus hidden, disabled, covered and undersized negative controls.
+
+#### Scenario: Natural scrolling reveals the original modal action
+
+- **GIVEN** a long selected mission brief at320x740
+- **WHEN** standard trial actionability scrolls its Explain action into view
+- **THEN** no explanation request is sent, and size/viewport/ancestor checks pass
+- **AND** hidden, disabled, covered, undersized or ancestor-clipped actions refuse

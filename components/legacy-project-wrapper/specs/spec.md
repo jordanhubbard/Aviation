@@ -30,3 +30,5 @@ FlightSchool readable mobile calendar and interaction are declared in [flightsch
 Observed namespace/broker/application shutdown before isolated qualification success is declared in [isolated-e2e-outcome](isolated-e2e-outcome.md). This private process/qualification boundary adds no HTTP/MCP operation.
 
 Authenticated FlightSchool audit reads, private fixture limits and their existing school HTTP/MCP registration are declared in [flightschool-audit-log](flightschool-audit-log.md).
+
+Planner forecast, FlightSchool noncalendar pages and ForeFlight selected filenames follow [native responsive content](native-responsive-layout.md). These private UI and browser qualification boundaries add no HTTP/MCP operation.

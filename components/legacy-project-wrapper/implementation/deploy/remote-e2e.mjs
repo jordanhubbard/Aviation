@@ -7,9 +7,10 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 import { exerciseMetaChatLocal } from './meta-chat-local.mjs';
 import { assertUtilityPlacement } from './utility-layout.mjs';
+import { assertModalAction } from './modal-action.mjs';
 import { launchOwnedBrowser } from './browser-runner.mjs';
 import { assertGatewayCatalog, assertGatewayTools } from './gateway-qualification.mjs';
 import { installAviationDataFixtures, exerciseAviationDataPanel } from './aviation-data-qualification.mjs';
@@ -52,10 +53,7 @@ const explanationScreen = (page, run, api, expectedFact, visit = async () => {},
     let action, actionBox;
     if (modalAction) {
       action = page.getByRole('button', { name: modalAction.name, exact: true });
-      actionBox = await action.boundingBox();
-      if (!actionBox || actionBox.height < 44 || actionBox.width < 44 || actionBox.x < 0 || actionBox.y < 0
-        || actionBox.x + actionBox.width > browserContextOptions.viewport.width
-        || actionBox.y + actionBox.height > browserContextOptions.viewport.height) throw new Error('In-modal explanation action is clipped or undersized');
+      actionBox = await assertModalAction(action, browserContextOptions.viewport);
     }
     // Adapt only the SDK helper's existing activation locator to the real app action.
     const invocationPage = modalAction ? { getByRole: (role, options) => page.getByRole(role,
@@ -109,6 +107,29 @@ const runDeclaredScreens = async (expectedIds, screens) => {
   await runE2EScreens(expectedIds, screens.map(screen => ({ ...screen,
     verify: async () => {
       await screen.verify();
+      const responsivePage = screen.page || latestPage;
+      const schoolResponsive = appId === 'flightschool' && (
+        ['/admin/squawks', '/admin/maintenance/types', '/weather-minima', '/waitlist', '/profile'].includes(screen.id)
+        || ['/<int:booking_id>', '/flight/check-in/<int:booking_id>', '/flight/status/<int:booking_id>'].includes(screen.id));
+      if (responsivePage && (schoolResponsive
+        || appId === 'flight-planner' && screen.id === 'airports'
+        || appId === 'foreflight-dashboard' && screen.id === 'upload')) {
+        const geometry = await responsivePage.evaluate(() => ({
+          documentWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth,
+        }));
+        console.log(JSON.stringify({ schema: 'aviation/responsive-layout@1', app: appId,
+          screen: screen.id, viewport, ...geometry }));
+        if (geometry.documentWidth > geometry.viewportWidth) throw new Error('Responsive content overflows viewport');
+        for (const region of await responsivePage.locator('[role="region"][tabindex="0"]').all()) {
+          const size = await region.evaluate(el => ({ width: el.clientWidth, content: el.scrollWidth }));
+          if (size.content > size.width) {
+            await region.focus();
+            await region.press('ArrowRight');
+            await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+            await region.evaluate(el => { el.scrollLeft = 0; });
+          }
+        }
+      }
       if (process.env.AVIATION_E2E_FAIL_AFTER_SCREEN === screen.id) {
         throw new Error(`Injected E2E failure after ${screen.id}`);
       }
@@ -993,7 +1014,9 @@ if (appId === 'flightschool') {
         } else if (/^\/api\/weather\/(KOAK|KSFO)$/.test(path)) {
           body = run.tag({ ...mocks.weather, airport: path.split('/')[3] });
         } else if (/^\/api\/weather\/(KOAK|KSFO)\/forecast$/.test(path)) {
-          body = run.tag({ airport: path.split('/')[3], days: 3, daily: [] });
+          body = run.tag({ airport: path.split('/')[3], days: 3, daily: [
+            { date: '2026-12-04', temp_max_f: 68, temp_min_f: 0, precipitation_mm: 0, wind_speed_max_kt: null },
+          ] });
         } else if (/^\/api\/weather\/(KOAK|KSFO)\/recommendations$/.test(path)) {
           body = run.tag({ airport: path.split('/')[3], current_category: 'VFR',
             recommendation: 'Synthetic E2E weather', warnings: [], best_departure_windows: [] });
@@ -1104,6 +1127,11 @@ if (appId === 'flightschool') {
           verify: async () => {
             await page.getByText('Airport Details').waitFor();
             await page.getByText(airport.name).last().waitFor();
+            const label = page.getByRole('heading', { name: airport.name, exact: true });
+            if (await label.evaluate(el => el.scrollWidth > el.clientWidth)) throw new Error('Airport name is clipped');
+            const forecast = page.getByRole('region', { name: 'Airport daily forecast', exact: true });
+            await expect(forecast.getByRole('row').last()).toHaveText('2026-12-046800—');
+            await expect(forecast.getByRole('columnheader')).toHaveCount(5);
             if (errors.length) throw new Error(`Browser errors: ${errors.join('; ')}`);
           },
         },
@@ -1131,7 +1159,7 @@ if (appId === 'flightschool') {
           },
           verify: async () => {
             await page.getByText(`Selected: ${fixture.filename}`).waitFor();
-            await page.getByRole('button', { name: 'Process Logbook' }).waitFor();
+            await expect(page.getByRole('button', { name: 'Process Logbook' })).toBeEnabled();
           },
         },
         {

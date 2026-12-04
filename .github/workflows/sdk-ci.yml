@@ -112,6 +112,18 @@ jobs:
       - name: Verify shared utility placement and modal ownership
         timeout-minutes: 3
         run: pnpm --filter @aviation/ai-explainer run test:utility-browser
+      - name: Verify mission modal scrolling and strict actionability controls
+        timeout-minutes: 3
+        env:
+          AVIATION_MODAL_BROWSER_OUTPUT: ${{ github.workspace }}/_build/modal-action-browser
+        run: node deploy/modal-action.test.mjs
+      - name: Retain mission modal browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mission-modal-browser-qualification
+          path: _build/modal-action-browser/
+          if-no-files-found: ignore
       - name: Retain shared utility browser evidence
         if: always()
         uses: actions/upload-artifact@v7

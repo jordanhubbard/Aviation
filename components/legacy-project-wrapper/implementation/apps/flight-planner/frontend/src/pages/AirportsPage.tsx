@@ -9,6 +9,7 @@ import {
   Typography,
   Slider,
   Table,
+  TableContainer,
   TableBody,
   TableCell,
   TableHead,
@@ -233,9 +234,11 @@ const AirportsPage: React.FC = () => {
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'flex-start',
+                      flexWrap: 'wrap',
+                      gap: 1,
                     }}
                   >
-                    <Typography variant="h5" gutterBottom>
+                    <Typography variant="h5" gutterBottom sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
                       {selectedAirport.name}
                     </Typography>
                     <FavoriteButton
@@ -321,28 +324,30 @@ const AirportsPage: React.FC = () => {
                     Forecast unavailable.
                   </Typography>
                 ) : forecast.data ? (
-                  <Table size="small">
-                    <TableHead>
-                      <TableRow>
-                        <TableCell>Date (UTC)</TableCell>
-                        <TableCell align="right">High (°F)</TableCell>
-                        <TableCell align="right">Low (°F)</TableCell>
-                        <TableCell align="right">Precip (mm)</TableCell>
-                        <TableCell align="right">Max wind (kt)</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {forecast.data.daily.map((d) => (
-                        <TableRow key={d.date}>
-                          <TableCell>{d.date}</TableCell>
-                          <TableCell align="right">{d.temp_max_f ?? '—'}</TableCell>
-                          <TableCell align="right">{d.temp_min_f ?? '—'}</TableCell>
-                          <TableCell align="right">{d.precipitation_mm ?? '—'}</TableCell>
-                          <TableCell align="right">{d.wind_speed_max_kt ?? '—'}</TableCell>
+                  <TableContainer role="region" aria-label="Airport daily forecast" tabIndex={0}>
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>Date (UTC)</TableCell>
+                          <TableCell align="right">High (°F)</TableCell>
+                          <TableCell align="right">Low (°F)</TableCell>
+                          <TableCell align="right">Precip (mm)</TableCell>
+                          <TableCell align="right">Max wind (kt)</TableCell>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                      </TableHead>
+                      <TableBody>
+                        {forecast.data.daily.map((d) => (
+                          <TableRow key={d.date}>
+                            <TableCell>{d.date}</TableCell>
+                            <TableCell align="right">{d.temp_max_f ?? '—'}</TableCell>
+                            <TableCell align="right">{d.temp_min_f ?? '—'}</TableCell>
+                            <TableCell align="right">{d.precipitation_mm ?? '—'}</TableCell>
+                            <TableCell align="right">{d.wind_speed_max_kt ?? '—'}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
                 ) : null}
               </Box>
             </ResultsSection>

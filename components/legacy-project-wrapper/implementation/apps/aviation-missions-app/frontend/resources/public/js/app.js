@@ -1188,7 +1188,7 @@ class AviationMissionApp {
         const modal = document.createElement('div');
         modal.className = 'modal-overlay';
         modal.innerHTML = `
-            <div class="modal-content">
+            <div class="modal-content mission-detail-modal">
                 <div class="modal-header">
                     <h2>${this.escapeHtml(mission.title)}</h2>
                     <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
