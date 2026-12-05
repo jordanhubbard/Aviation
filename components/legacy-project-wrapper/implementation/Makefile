@@ -220,6 +220,15 @@ test-flightschool-bounded-forms:
 test-flightschool-dashboard:
 	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/dashboard_source.py
 
+.PHONY: test-flightschool-admin-accounts-browser
+test-flightschool-admin-accounts-browser:
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_accounts_browser.test.mjs
+
+.PHONY: test-flightschool-admin-accounts
+test-flightschool-admin-accounts:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/admin_accounts_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_accounts_wire.test.mjs
+
 .PHONY: test-flightschool-cancellation
 test-flightschool-cancellation:
 	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/cancellation_source.py
@@ -249,6 +258,7 @@ test-node:
 	$(MAKE) test-flightschool-dashboard
 	$(MAKE) test-flightschool-flight-logs
 	$(MAKE) test-flightschool-cancellation
+	$(MAKE) test-flightschool-admin-accounts
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build

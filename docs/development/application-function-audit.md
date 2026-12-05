@@ -2,11 +2,11 @@
 
 Status: partial. The owning issues are [#650](https://github.com/jordanhubbard/Aviation/issues/650) and [#442](https://github.com/jordanhubbard/Aviation/issues/442); the reader contracts also retain #639, #646, #648, #649 and #652. Artifact transport is tracked in #708.
 
-The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) admits the complete declared source unions of all twelve applications: 682 authored files and 4,948,761 bytes. This is current membership, byte identity and bounded syntax/reader evidence. A declared union is not a discovered whole-product dependency graph, and static counts are not semantic, domain, generated-code or runtime proof. Historical unpublished packets remain historical. The #647 refresh includes the current Accident Tracker ownership and keyboard regressions; all other eleven application packet entries remain unchanged.
+The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) admits the complete declared source unions of all twelve applications: 703 authored files and 5,048,241 bytes. This is current membership, byte identity and bounded syntax/reader evidence. A declared union is not a discovered whole-product dependency graph, and static counts are not semantic, domain, generated-code or runtime proof. Historical unpublished packets remain historical. The #770 refresh updates the School entry for current account forms and preserves the accumulated scheduling, log and cancellation witnesses. The other eleven application entries remain unchanged from parent `836aa814391bf156f3bb4d51681246f4054534c3`; #647 records the earlier Accident Tracker ownership and keyboard refresh.
 
-FlightSchool remains in `pendingTemplateApplications`: its 82 templates and 27 opaque image identities are included, but generated function/execution coverage remains unproved. Current template observations include 491 unparsed candidates and 3,114 unclassified fragments; these do not become zero executable coverage. All repository-wide, semantic, behavioral and generated-completeness flags remain false.
+FlightSchool remains in `pendingTemplateApplications`: its 89 templates and 27 opaque image identities are included, but generated function/execution coverage remains unproved. Current template observations include 501 unparsed candidates and 3,283 unclassified fragments; these do not become zero executable coverage. All repository-wide, semantic, behavioral and generated-completeness flags remain false.
 
-The packet records 5,659 ordinary source bodies, 63 literal inline bodies and 155 Clojure reader function forms as separate categories. Counts are syntax observations, not numbers of behaviors. Zero opaque cache observations describes the qualified checkout only; it does not establish that other checkouts contain no caches.
+The packet records 5,840 ordinary source bodies, 63 literal inline bodies and 156 Clojure reader function forms as separate categories. Counts are syntax observations, not numbers of behaviors. Zero opaque cache observations describes the qualified checkout only; it does not establish that other checkouts contain no caches.
 
 | Application | Authored files |
 | --- | ---: |
@@ -16,10 +16,10 @@ The packet records 5,659 ordinary source bodies, 63 literal inline bodies and 15
 | flight-planner | 263 |
 | flight-track-analyzer | 23 |
 | flight-tracker | 12 |
-| flightschool | 139 |
+| flightschool | 159 |
 | foreflight-dashboard | 27 |
 | g1000-simulator | 120 |
-| meta-app | 12 |
+| meta-app | 13 |
 | preflight-check | 4 |
 | weather-briefing | 4 |
 
@@ -48,3 +48,21 @@ The checker retains v1–v7 compatibility and complete declared membership. It r
 Clojure observations are unevaluated reader forms, with quoted forms and macro uncertainty separate. Jinja observations are grammar and independently normalized literal syntax candidates; output branches/fragments are never joined into invented rendered source. Complete membership can coexist with pending template function and generated execution coverage. All-pending packets deliberately refuse as an empty reviewed scope.
 
 Sequential final rereads are not atomic snapshots or continuous custody. Fresh whole-current application recensus, independent review, platform/hosted CI, lifecycle/current receipt, consumer/browser/provider/runtime evidence and native Component acceptance retain their own gates. No source-audit result closes #442 or releases the Mac #625/#636 holds.
+
+
+The #770 candidate was derived with the unchanged maintained analyzer exports from
+exact frozen working-tree hashes plus the parent Git baseline. School gains only
+`app/account_management.py` and `app/templates/admin/_account_list.html` in its
+existing declared roots; eight existing School entries change and none is removed.
+Private test files remain outside these production source selectors. The observed
+source union is still a static slice: all semantic, behavioral, repository-wide,
+template-function and generated-execution completeness flags stay false. The
+selected account source/HTTP/MCP/browser cases have their own evidence and scope.
+
+The earlier retained run correctly refused `function_audit.source_changed` before
+any receipt update. Its refusal remains preserved. This recensus updates the
+current packet without changing the checker, parser versions, roots, exclusions,
+bounds or refusal controls. Sequential rereads establish the recorded current
+identities; they do not establish continuous, atomic or transitive custody. Broader
+#652/#442 acceptance, independent review, current receipt/CI and protected/native
+readback remain separate gates.

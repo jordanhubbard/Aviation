@@ -383,3 +383,7 @@ Shared browser qualification dependencies: #739 / PR #741 includes modal invocat
 
 
 The current #764 integration records the documentation narrative review as an agent/caller review under the installed framework contract; earlier statements that this gate was human-only were incorrect. Independent code review remains separate. The retained run caught a calendar DOM-fixture lag; its fixed explicit-UTC time element is checked by the maintained calendar suite. Current lifecycle/receipt records are linked from #764.
+
+- [#770 — School admin accounts](https://github.com/jordanhubbard/Aviation/issues/770): `components/legacy-project-wrapper/specs/flightschool-admin-accounts.md` defines explicit-password v2 forms, actual-login syntax, active-admin admission and reference-aware deletion. Selected source/transport and full-base desktop/narrow browser checks are maintained separately. Current census/lifecycle/receipt/CI/review/delivery, administrator-profile parity and legacy v1 retirement remain issue-owned gates.
+
+- [#771 — School aircraft editing](https://github.com/jordanhubbard/Aviation/issues/771): active year/registration, optional maintenance persistence and empty-state/navigation semantics remain unresolved; preserve inactive alternative-template evidence under #652.

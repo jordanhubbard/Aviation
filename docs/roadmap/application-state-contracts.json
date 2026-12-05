@@ -1241,7 +1241,7 @@
           "backup": "operator-managed database backup",
           "rollback": "database migration downgrade or snapshot restore",
           "classification": "application-private-runtime-state",
-          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability); make test-flightschool-cancellation checks actual cancellation access/CSRF/status assignment/updated_at/rollback and direct/gateway/MCP effects using only owned in-memory SQLite; current strict HTTPS Referer policy is exercised using owned secure WSGI contexts, without claiming TLS/proxy deployment acceptance",
+          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability); make test-flightschool-cancellation checks actual cancellation access/CSRF/status assignment/updated_at/rollback and direct/gateway/MCP effects using only owned in-memory SQLite; current strict HTTPS Referer policy is exercised using owned secure WSGI contexts, without claiming TLS/proxy deployment acceptance; make test-flightschool-admin-accounts exercises actual v2 explicit-password account operations, selected existing LoginForm/login, mapped user-reference refusal and direct/gateway/real-MCP effects with owned SQLite, not normal factory/native/deployed or concurrent-writer acceptance",
           "evidence": [
             {
               "path": "apps/flightschool/config.py",
@@ -1305,6 +1305,50 @@
                 "assert.equal(ready.database,'sqlite:///:memory:')",
                 "['direct','http','mcp']",
                 "allStoredFieldsChecked:true"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/account_management.py",
+              "contains": [
+                "def account_operation(",
+                "current_user.is_active",
+                "def _referenced(",
+                "method='pbkdf2:sha256:1000000'"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_accounts_source.py",
+              "contains": [
+                "test_created_active_student_and_instructor_authenticate_through_actual_login",
+                "test_inactive_administrator_session_cannot_mutate_accounts",
+                "test_after_commit_failure_is_unconfirmed_without_replay",
+                "test_edit_preserves_stored_fields_not_owned_by_submitted_role",
+                "test_pending_and_unrecognized_status_forms_never_default_to_active"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_accounts_wire.test.mjs",
+              "contains": [
+                "['direct','http','mcp','hostname']",
+                "allStoredColumnsChecked:true",
+                "assert.equal(ready.database,'sqlite:///:memory:')"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_accounts_rendering.py",
+              "contains": [
+                "def configure(f, app_dir):",
+                "build_only=True",
+                "historical-status"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_accounts_browser.test.mjs",
+              "contains": [
+                "for(const width of [1280,320])",
+                "full-pasted-password-actual-LoginForm-login-accepted",
+                "native-no-JavaScript-explicit-password-json-outcome",
+                "postcommit"
               ]
             }
           ]
@@ -1432,7 +1476,9 @@
         "Production configuration does not fail closed when SECRET_KEY or CSRF key is absent",
         "Session/CSRF, DB/SMTP and Google configuration remain process-start snapshots; runtime reconfiguration and authenticated/CAS HTTP settings remain under #672",
         "Recurring selected-source and browser fixtures do not prove normal-factory/login, other engines, recurrence expansion, complete generated/template/domain or protected delivery acceptance (#758/#652).",
-        "Cancellation selected-source, wire and full-base browser fixtures use owned synthetic SQLite/session/CSRF; they do not prove normal-factory/other-engine/deployed, whole-template/generated/domain acceptance or provider/calendar effects (#765/#763/#652)."
+        "Cancellation selected-source, wire and full-base browser fixtures use owned synthetic SQLite/session/CSRF; they do not prove normal-factory/other-engine/deployed, whole-template/generated/domain acceptance or provider/calendar effects (#765/#763/#652).",
+        "V2 admin account selected-source and wire fixtures do not retire legacy v1 default-password/deletion behavior, migrate stored accounts, revoke legacy application sessions, prove concurrent LWW safety, or establish normal-factory/browser/native/deployed acceptance (#770/#652/#442).",
+        "The #770 maintained browser uses selected actual account/auth handlers, real base/static and synthetic loopback SQLite/session/CSRF/hosted assets; it does not admit normal factory, administrator-profile parity, v1 retirement, native/deployed, universal browser-history/Unicode or complete-template/generated acceptance."
       ]
     },
     {

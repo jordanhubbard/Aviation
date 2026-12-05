@@ -25,7 +25,7 @@ test('v2 form discovery preserves the original native School owner and registers
   assert.equal(service.mcpTool,'v2.school-forms.request');assert.equal(service.pageNamespace,'school');
   assert.equal(contract.services.filter(value=>value.nativeHost!==false).length,11);
   assert.equal(schema.info.version,'2.0.0');
-  assert.deepEqual(Object.keys(schema.paths).sort(),['/booking','/health','/openapi.json','/recurring','/waitlist']);
+  assert.deepEqual(Object.keys(schema.paths).sort(),['/admin/users','/admin/users/{account_id}/delete','/admin/users/{account_id}/edit','/booking','/health','/openapi.json','/recurring','/waitlist']);
   for(const path of ['/booking','/recurring','/waitlist']){
     const post=schema.paths[path].post;
     assert.deepEqual(post.security,[{schoolSession:[]}]);assert.equal(post['x-csrf-required'],true);

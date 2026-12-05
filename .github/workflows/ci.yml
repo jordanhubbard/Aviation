@@ -366,7 +366,7 @@ jobs:
   # controls execute only their declared route/calendar seams in isolated fixtures.
   test-application-source-audit:
     name: Static application source audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -429,6 +429,29 @@ jobs:
           make test-flightschool-dashboard
           make test-flightschool-flight-logs
           make test-flightschool-cancellation
+          make test-flightschool-admin-accounts
+
+      - name: Install pinned Chromium for isolated School account forms
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Verify full-base School account forms in desktop and narrow browsers
+        env:
+          AVIATION_FLIGHTSCHOOL_TEST_PYTHON: ${{ runner.temp }}/flightschool-audit-fixture/bin/python
+          AVIATION_BROWSER_ARTIFACT_ROOT: ${{ runner.temp }}/flightschool-admin-browser
+          NODE_DISABLE_COMPILE_CACHE: '1'
+        run: |
+          mkdir -p "$AVIATION_BROWSER_ARTIFACT_ROOT"
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(pnpm exec node -p "require('@playwright/test').chromium.executablePath()")"
+          make test-flightschool-admin-accounts-browser
+
+      - name: Retain isolated School account browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: flightschool-admin-account-browser
+          path: ${{ runner.temp }}/flightschool-admin-browser
+          if-no-files-found: ignore
+          retention-days: 7
 
   # Lint and format check
   lint:

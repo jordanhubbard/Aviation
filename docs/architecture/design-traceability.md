@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:70795d0c7fdae62aede43938cc2a02bc4ee05231195f81611d921f9183fe1d08 -->
+<!-- literate-ai:authority-reviewed sha256:1403db6aaa5ffb44b20d3f690fda56b18699fefd9774f20a3dc3f33b70d5b1a0 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -421,3 +421,51 @@ inputs. Explicit caller narrative review remains separate from independent code
 review; full retained/current receipt, exact CI and native/protected delivery are
 issue-owned gates. Frozen predecessor graphs and their approval scopes remain
 unchanged. No focused result closes #652/#442 or the broader roadmap.
+
+
+School admin account fields, passwords, active-session/admin authority, reference-aware
+deletion, v2 discovery and uncertain outcomes are owned by the
+`components/legacy-project-wrapper/specs/flightschool-admin-accounts.md`
+and [#770](https://github.com/jordanhubbard/Aviation/issues/770). Selected source
+and isolated HTTP/MCP witnesses are distinct from the full-base browser boundary;
+neither admits normal factory, concurrent LWW writers, legacy v1 retirement,
+native/deployed or complete-template acceptance.
+
+
+The #770 selected-source candidate registers all three account POST operations in
+school-forms-v2, and the four changed admin HTML GET/HEAD pages in existing School
+OpenAPI1.8.0. Public automatic OPTIONS, existing login/admin redirects and actual
+unconstrained page/query semantics are declared without invented per-page limits.
+Actual direct, gateway namespace, MCP and School Host-header consumer checks use
+owned SQLite/session/CSRF; synthetic upstream429 and secure WSGI scheme do not
+claim an application limiter or TLS.
+
+The maintained full-base browser qualifier selects actual account/auth handlers,
+shared base/static assets and locally supplied hosted assets. It exercises
+instructor/student creation, pasted Unicode password/login round trip, optional
+password edit, explicit status choice and preservation of role-unowned historical
+fields, required deletion confirmation/reference refusal, rollback, postcommit
+failure and lost-response locks, keyboard submission and native script-disabled
+POST. A narrow table exposes a labeled focusable horizontal scroll region, visible
+scroll guidance and keyboard arrows. Its long list stays within that scroll region;
+zero document overflow alone is not a claim that every table column fits at once.
+
+The observed password preimage silently truncated128 pasted emoji to64 because
+HTML maxlength counts UTF16 units. The candidate instead preserves the complete
+input and uses native Unicode-aware pattern validation. Explicit11/129-character
+browser refusals and full128-character create/login are selected-browser evidence,
+not a universal Unicode/password-manager guarantee. Native response and
+password-history guidance is always visible because script execution disabled by
+the browser did not expose noscript contents. Application-managed password clearing
+requires JavaScript; no universal browser-history clearing is claimed.
+
+The response reader cancels incomplete bodies while releasing fully consumed
+bodies without unnecessary cancellation. Earlier browser preparation/qualifier
+failures and the unexpected request-aborted observation remain retained separately;
+only a fresh successful maintained cohort can support current qualification.
+Normal browser/child shutdown, source/carrier custody, explicit caller narrative
+review, full retained/current receipt and exact CI remain separate evidence gates.
+Administrator profile parity and legacy v1 mutation/fallback-password retirement
+remain open under #770/#442. No normal accounts, credentials, provider/calendar,
+cutover, deployment, framework upgrade or Standard rebind occurred. The broader
+#652 semantic/generated/platform boundary and #771 aircraft work remain open.

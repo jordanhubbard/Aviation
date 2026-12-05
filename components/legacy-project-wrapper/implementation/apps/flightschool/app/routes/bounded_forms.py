@@ -51,6 +51,24 @@ def join_waitlist():
     return _invoke_legacy(legacy_booking.join_waitlist)
 
 
+@bounded_forms_bp.route('/admin/users', methods=['POST'])
+def admin_account_create():
+    from app.account_management import account_operation
+    return account_operation('create')
+
+
+@bounded_forms_bp.route('/admin/users/<int:account_id>/edit', methods=['POST'])
+def admin_account_edit(account_id):
+    from app.account_management import account_operation
+    return account_operation('edit', account_id)
+
+
+@bounded_forms_bp.route('/admin/users/<int:account_id>/delete', methods=['POST'])
+def admin_account_delete(account_id):
+    from app.account_management import account_operation
+    return account_operation('delete', account_id)
+
+
 @bounded_forms_bp.route('/health')
 def health():
     # Process/policy availability only, not database or dispatch readiness.

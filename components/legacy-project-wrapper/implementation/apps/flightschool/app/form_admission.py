@@ -13,7 +13,11 @@ MAX_FORM_FIELDS = 16
 MAX_FORM_KEY_BYTES = 64
 MAX_FORM_VALUE_BYTES = 16384
 _COMMON = frozenset({'csrf_token', 'submit', 'aircraft_id', 'instructor_id'})
+_ACCOUNT_FIELDS = frozenset({'csrf_token', 'role', 'email', 'first_name', 'last_name', 'phone', 'status', 'student_id', 'certificates', 'password'})
 _FORM_ENDPOINTS = {
+    'bounded_forms.admin_account_create': (_ACCOUNT_FIELDS, frozenset({'role', 'email', 'first_name', 'last_name', 'status', 'password'}), 'admin.users'),
+    'bounded_forms.admin_account_edit': (_ACCOUNT_FIELDS, frozenset({'role', 'email', 'first_name', 'last_name', 'status'}), 'admin.users'),
+    'bounded_forms.admin_account_delete': (frozenset({'csrf_token', 'confirm'}), frozenset({'confirm'}), 'admin.users'),
     'bounded_forms.create_booking': (
         _COMMON | {'start_time', 'duration', 'notes', 'calendar_datetime_start', 'calendar_datetime_end'},
         frozenset({'aircraft_id', 'start_time', 'duration'}),

@@ -87,7 +87,7 @@
       "http": "/api/v1/school",
       "mcpTool": "v1.school.request",
       "direct": "https://flightschool.jordanhubbard.net",
-      "description": "Flight school management, training and owner/admin stored flight-log reads; complete bounded CSV/PDF owner exports. Downstream session/role/ownership enforcement remains authoritative. Existing authenticated booking cancellation POST retains native session/CSRF and ownership rules; no provider/calendar effect.",
+      "description": "Flight school management, training and owner/admin stored flight-log reads; complete bounded CSV/PDF owner exports. Downstream session/role/ownership enforcement remains authoritative. Existing authenticated booking cancellation POST retains native session/CSRF and ownership rules; no provider/calendar effect. Admin account HTML page reads are described in the existing v1 schema; their first-party mutations select school-forms-v2. Legacy v1 mutation retirement remains pending.",
       "healthPath": "/health",
       "openapi": {
         "path": "/admin/audit-openapi.json",
@@ -149,7 +149,7 @@
       "direct": "https://flightschool.jordanhubbard.net/api/v2/forms",
       "upstreamBasePath": "/api/v2/forms",
       "pageNamespace": "school",
-      "description": "Bounded UTF8 URL-encoded booking, recurring-creation and waitlist forms. Explicit downstream session and CSRF remain required. Legacy v1 and native School host ownership remain unchanged. Use operation paths such as /booking; the registered provider prefix is applied automatically.",
+      "description": "Bounded UTF8 URL-encoded booking, recurring-creation and waitlist forms. Explicit downstream session and CSRF remain required. Legacy v1 and native School host ownership remain unchanged. Use operation paths such as /booking; the registered provider prefix is applied automatically. Additive administrator account create/edit/delete forms require downstream admin/session/CSRF and explicit-password/field/reference policy. Existing v1 account retirement debt remains under #770.",
       "healthPath": "/health",
       "openapi": {
         "path": "/openapi.json",

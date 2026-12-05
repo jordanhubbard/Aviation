@@ -2,6 +2,7 @@
   'use strict';
   const limits = { body: 65536, pairs: 16, key: 64, value: 16384, response: 8192 };
   const knownRefusals = new Set([400, 401, 411, 413, 415, 422]);
+  const accountPath = /^\/api\/v2\/forms\/admin\/users(?:\/[0-9]+\/(?:edit|delete))?$/;
   const encoder = new TextEncoder();
   function normalize(value) { return value.replace(/\r\n|\r|\n/g, '\r\n'); }
   function internalUrl(value) {
@@ -28,10 +29,10 @@
     return body;
   }
   async function json(response) {
-    const reader = response.body.getReader(); const chunks = []; let size = 0, count = 0;
+    const reader = response.body.getReader(); const chunks = []; let size = 0, count = 0, complete = false;
     try {
       for (;;) {
-        const item = await reader.read(); if (item.done) break;
+        const item = await reader.read(); if (item.done) { complete = true; break; }
         size += item.value.byteLength;
         if (size > limits.response || ++count > 1024) throw new Error('Unverified response');
         chunks.push(item.value);
@@ -40,7 +41,9 @@
       for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
       return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
     } finally {
-      try { await reader.cancel(); } finally { reader.releaseLock(); }
+      // Cancel only an incomplete response; an already consumed saved outcome
+      // must not be interrupted as its confirmed navigation starts.
+      try { if (!complete) await reader.cancel(); } finally { reader.releaseLock(); }
     }
   }
   function initialize() {
@@ -64,20 +67,21 @@
         message.textContent = value; message.hidden = false;
         if (focus) { message.focus({ preventScroll: true }); message.scrollIntoView({ block: 'nearest' }); }
       }
-      function unknown() {
+      function unknown(account = false) {
         state.locked = true; review.hidden = false;
-        tell('The outcome could not be confirmed. Review your requests before trying again. Your draft is still here.');
+        tell(account ? 'The account outcome could not be confirmed. Review users before trying again. Your non-secret entries are still here.' : 'The outcome could not be confirmed. Review your requests before trying again. Your draft is still here.');
       }
       if (modal) modal.addEventListener('hide.bs.modal', event => { if (state.pending) event.preventDefault(); });
       document.addEventListener('submit', async event => {
         if (event.target !== form || event.defaultPrevented) return;
         event.preventDefault();
         if (state.pending || state.locked) return;
-        let action, destination, body;
+        let action, destination, body, account = false;
         try {
           if (!form.reportValidity()) return;
           action = internalUrl(event.submitter?.getAttribute('formaction') || form.action);
-          if (!/^\/api\/v2\/forms\/(booking|recurring|waitlist)$/.test(action.pathname) || action.search) throw new Error('This form could not be verified. Reload it before submitting.');
+          account = accountPath.test(action.pathname);
+          if ((!/^\/api\/v2\/forms\/(booking|recurring|waitlist)$/.test(action.pathname) && !account) || action.search) throw new Error('This form could not be verified. Reload it before submitting.');
           const method = event.submitter?.getAttribute('formmethod') || form.method;
           const mime = event.submitter?.getAttribute('formenctype') || form.enctype;
           if (method.toLowerCase() !== 'post' || mime !== 'application/x-www-form-urlencoded') throw new Error('Use the standard text form to submit this request.');
@@ -85,6 +89,7 @@
           review.href = destination.href;
           body = encode(form, event.submitter);
         } catch (error) { tell(error instanceof Error ? error.message : 'This form could not be verified.'); return; }
+        const refused = status => knownRefusals.has(status) || (account && [403, 404, 409].includes(status));
         state.pending = true; message.hidden = false; message.textContent = 'Submitting…'; review.hidden = true; busy();
         const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 15000);
         try {
@@ -92,28 +97,32 @@
             headers: { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body });
           if (!(response.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
             await response.body?.cancel();
-            if (knownRefusals.has(response.status)) {
-              tell(response.status === 400 || response.status === 401 ? 'Your form or session could not be verified. Copy your draft before signing in again or reloading.' : 'The form was refused. Your draft is still here; check it before submitting again.');
+            if (refused(response.status)) {
+              tell(account ? 'Your form or session was refused. Your non-secret entries are still here; review them before signing in again or submitting.' : response.status === 400 || response.status === 401 ? 'Your form or session could not be verified. Copy your draft before signing in again or reloading.' : 'The form was refused. Your draft is still here; check it before submitting again.');
               return;
             }
-            unknown(); return;
+            unknown(account); return;
           }
           const data = await json(response);
           if (response.status === 201 && data?.status === 'success' && data.outcome === 'saved') {
             const next = typeof data.next === 'string' && data.next.length <= 1024 ? internalUrl(data.next) : null;
-            if (!next || next.href !== destination.href) { unknown(); return; }
+            if (!next || next.href !== destination.href) { unknown(account); return; }
             state.locked = true; state.saved = true; review.hidden = false;
-            tell('Request saved. Opening your requests…', false);
+            tell(account ? 'Account change saved. Opening users…' : 'Request saved. Opening your requests…', false);
             location.assign(next.href); return;
           }
-          if (knownRefusals.has(response.status) && data?.status === 'error' && (data.outcome === undefined || data.outcome === 'refused')) {
+          if (refused(response.status) && data?.status === 'error' && (data.outcome === undefined || data.outcome === 'refused')) {
             tell(typeof data.message === 'string' && data.message.length <= 256 ? data.message : 'The form was refused. Your draft is still here.');
             if (response.status === 401) review.hidden = false;
             return;
           }
-          unknown();
-        } catch { unknown(); }
-        finally { clearTimeout(timer); state.pending = false; busy(); }
+          unknown(account);
+        } catch { unknown(account); }
+        finally {
+          clearTimeout(timer);
+          if (account) for (const field of form.querySelectorAll('input[type="password"]')) field.value = '';
+          state.pending = false; busy();
+        }
       });
       busy();
     });
