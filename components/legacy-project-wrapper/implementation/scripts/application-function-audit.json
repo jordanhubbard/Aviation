@@ -2746,9 +2746,15 @@
             },
             {
               "path": "app/__init__.py",
-              "sha256": "fe693bb21f0ba7d51ca64ec063e614c10a1df198f7c7f550d02563919c828272",
+              "sha256": "cd23e130d9f6115657b38fac28073055f293f99a492bfdb73e99c3e58fac4424",
               "kind": "python",
-              "sourceBodies": 11
+              "sourceBodies": 12
+            },
+            {
+              "path": "app/account_management.py",
+              "sha256": "32e71cadb0f7c1b5a52a88822c46811ef392bc5f1cdc8d69ae4bc0b724319a47",
+              "kind": "python",
+              "sourceBodies": 5
             },
             {
               "path": "app/calendar_service.py",
@@ -2757,10 +2763,46 @@
               "sourceBodies": 10
             },
             {
+              "path": "app/dashboard.py",
+              "sha256": "d10531c476048210c460b0260de5f7662366bd49a16a563a59a713b3715b1968",
+              "kind": "python",
+              "sourceBodies": 8
+            },
+            {
               "path": "app/errors.py",
               "sha256": "fdbe3f6f5b2851166c04a8eaf5317ce1c003ef2e13b72ba30a9ba6453c8abe5e",
               "kind": "python",
               "sourceBodies": 4
+            },
+            {
+              "path": "app/flight_log_data.py",
+              "sha256": "ab27a3d4e975d203d53b26d67460ffe4ac7ac93dfaeac46775af5476e72dd5c0",
+              "kind": "python",
+              "sourceBodies": 9
+            },
+            {
+              "path": "app/flight_log_exports.py",
+              "sha256": "5522dc9362739b665a56f7708d2eb4ff95e18eba25fb040026f6216eb61707bb",
+              "kind": "python",
+              "sourceBodies": 14
+            },
+            {
+              "path": "app/flight_log_numbers.py",
+              "sha256": "b07dc5ebeece1f463d88fdf5a230c9d1a5ba52f179104cb1ef14cb1bb8bad4b3",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "app/flight_log_views.py",
+              "sha256": "c6037a703ff662968a5220a559be8f3a3b4cac0181456cd6ff1564a73f7acfbb",
+              "kind": "python",
+              "sourceBodies": 4
+            },
+            {
+              "path": "app/form_admission.py",
+              "sha256": "ae160c9b841a9715111d671c3ca715f8e5255c7f709ed417183691f6b6899ccf",
+              "kind": "python",
+              "sourceBodies": 6
             },
             {
               "path": "app/forms.py",
@@ -2770,9 +2812,9 @@
             },
             {
               "path": "app/models.py",
-              "sha256": "f4a83261f5f26a59911f759c96c9a9758edc770081fd71f91a645136456dcd08",
+              "sha256": "210606c237a3b2920bd9c49c67c7bd72e85fbff24cf6b54d5787f6875b7b3b7e",
               "kind": "python",
-              "sourceBodies": 67
+              "sourceBodies": 68
             },
             {
               "path": "app/models/scenario.py",
@@ -2781,10 +2823,16 @@
               "sourceBodies": 11
             },
             {
-              "path": "app/routes/admin.py",
-              "sha256": "03622a59ed1b60bac3e65bc7da24cc822800b824608c81b72a585265a1961776",
+              "path": "app/request_contracts.py",
+              "sha256": "1d6a3ddec89aeef1945916f0f7da87c594d96a2a7d2d9ff06c5dc499bb3afd15",
               "kind": "python",
-              "sourceBodies": 38
+              "sourceBodies": 2
+            },
+            {
+              "path": "app/routes/admin.py",
+              "sha256": "accf321640535da717db5f0fbfa7a90473287841a839d34374b14505b8b9f905",
+              "kind": "python",
+              "sourceBodies": 40
             },
             {
               "path": "app/routes/api_settings.py",
@@ -2794,19 +2842,25 @@
             },
             {
               "path": "app/routes/auth.py",
-              "sha256": "c66a9306e8785df8f475957e9e60f251c50ebe3c327c135568ca928383973e44",
+              "sha256": "0698e36c65295d080a21bfe9e7d4759955e7e0f3fba0faf54dd1144a02831ee2",
               "kind": "python",
-              "sourceBodies": 8
+              "sourceBodies": 10
             },
             {
               "path": "app/routes/booking.py",
-              "sha256": "dcbab5969531235a5f0aa73e4c72d30501c67ba27aeebedb1a07cdf3f50a9f72",
+              "sha256": "03cc03d48a1648c3c70e75af9162a3560de9b96b22b7de88ff00df2d1fd80fbb",
               "kind": "python",
-              "sourceBodies": 14
+              "sourceBodies": 17
+            },
+            {
+              "path": "app/routes/bounded_forms.py",
+              "sha256": "ff846f5d76b53a2fd7a40b6485358c49d92573d144e04116f18577af2ae6c432",
+              "kind": "python",
+              "sourceBodies": 11
             },
             {
               "path": "app/routes/flight.py",
-              "sha256": "584bd1ad753d2a0bb524e0e1b60f231a479c92879653a80105d3b5e494b16709",
+              "sha256": "3206f148108ce2a13fd1eb087ed01c6f1aa69a12629aa62e87d09a1a1a922f5c",
               "kind": "python",
               "sourceBodies": 8
             },
@@ -2835,10 +2889,23 @@
               "sourceBodies": 4
             },
             {
+              "path": "app/scheduling.py",
+              "sha256": "a7a947aa39417286a80356ffe170cca4fecc72097352e7e0754986d9e5e345a9",
+              "kind": "python",
+              "sourceBodies": 16
+            },
+            {
               "path": "app/services/educational_enhancements.py",
               "sha256": "1e53cc513c35ac6dcac82efb9a9d65ad2ee31177f016d2e69ed3db3e512d21ff",
               "kind": "python",
               "sourceBodies": 3
+            },
+            {
+              "path": "app/static/bounded-forms.js",
+              "sha256": "d029bb02eaeeaf6cf870e56bc37cd37bc6fbcb7bc6c389d747f996c2bdc84ad4",
+              "kind": "script",
+              "sourceBodies": 15,
+              "inlineBodies": 0
             },
             {
               "path": "app/static/calendar.css",
@@ -2861,7 +2928,7 @@
             },
             {
               "path": "app/static/css/aviation.css",
-              "sha256": "30ac649bb77d2be62d2e6632e852679dcdae86227b0d3e9302f65636bafdb007",
+              "sha256": "61f886d6b26dab14b80f573defc2a1a63397072129b670e09db4ac47ed97a9ee",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },
@@ -3034,11 +3101,79 @@
               "analysis": "not-analyzed"
             },
             {
+              "path": "app/static/js/booking-cancel.js",
+              "sha256": "3e12c782d9ab2a29a83f6824a969e110f244624829b7b2d29f565e3650a2f0dc",
+              "kind": "script",
+              "sourceBodies": 3,
+              "inlineBodies": 0
+            },
+            {
               "path": "app/static/js/datetime_utils.js",
               "sha256": "ebb4795f9a5cd4a03cc69ecde454013ab8f4a54bd1b9d864364442d55ed515ad",
               "kind": "script",
               "sourceBodies": 8,
               "inlineBodies": 0
+            },
+            {
+              "path": "app/static/recurring.js",
+              "sha256": "daa62be45331ac429cf8bb685601e1625a7642ecee8fc6f6aed3d71c0e9a1efb",
+              "kind": "script",
+              "sourceBodies": 22,
+              "inlineBodies": 0
+            },
+            {
+              "path": "app/templates/_bounded_form_status.html",
+              "sha256": "32157200b50705f6de6d4adc5833c0e68793ff2b779d8b5d4982444d20be0208",
+              "kind": "jinja-template",
+              "templateForms": 2,
+              "literalFragments": 2,
+              "outputExpressions": 1,
+              "stringConstants": 1,
+              "unresolvedReferences": 0,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 0,
+              "unclassifiedFragments": 3,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/_recurring_manager.html",
+              "sha256": "df361513ddb2cc3c7ff61a84fa1a97d33252212ec91f18eb2417f880628ab660",
+              "kind": "jinja-template",
+              "templateForms": 51,
+              "literalFragments": 63,
+              "outputExpressions": 33,
+              "stringConstants": 12,
+              "unresolvedReferences": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 14,
+              "unclassifiedFragments": 75,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/admin/_account_list.html",
+              "sha256": "8b41b781ef89d9bce6e2387982118a1431566c1fdf84a4d241fbc661758bf599",
+              "kind": "jinja-template",
+              "templateForms": 20,
+              "literalFragments": 27,
+              "outputExpressions": 19,
+              "stringConstants": 11,
+              "unresolvedReferences": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 8,
+              "unclassifiedFragments": 38,
+              "analysis": "literal-candidates-with-unclassified-output"
             },
             {
               "path": "app/templates/admin/aircraft.html",
@@ -3239,21 +3374,39 @@
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
-              "path": "app/templates/admin/flight_logs.html",
-              "sha256": "034304fc08be26fb313b74b2570ad2436f9b4a4bf40e5b674c66958cc1909330",
+              "path": "app/templates/admin/flight_log_detail.html",
+              "sha256": "1d608d9735f373886e4670243522cfd5f50c1c99ff6d71ae9231c2af2573cca4",
               "kind": "jinja-template",
-              "templateForms": 9,
-              "literalFragments": 18,
-              "outputExpressions": 14,
-              "stringConstants": 4,
+              "templateForms": 17,
+              "literalFragments": 16,
+              "outputExpressions": 8,
+              "stringConstants": 5,
               "unresolvedReferences": 1,
-              "literalScripts": 1,
-              "literalScriptBodies": 9,
-              "literalHandlers": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
               "unparsedCandidates": 1,
-              "unclassifiedFragments": 22,
+              "unclassifiedFragments": 21,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/admin/flight_logs.html",
+              "sha256": "b6511f6d8fe5e19f379b3dffaa4f0adc7ade7b32d93bde8c3d17deca3b1ce84c",
+              "kind": "jinja-template",
+              "templateForms": 26,
+              "literalFragments": 21,
+              "outputExpressions": 8,
+              "stringConstants": 4,
+              "unresolvedReferences": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 3,
+              "unclassifiedFragments": 25,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3276,20 +3429,20 @@
             },
             {
               "path": "app/templates/admin/instructor_list.html",
-              "sha256": "f00d6f07d3c5abbae8464bd4692284d8026dbe41769427f65d56cb046bc1bc1d",
+              "sha256": "7552df4b3a55f154d31fa7bb5e8846669d0c6f6967e4076b17151d0562b94ca0",
               "kind": "jinja-template",
-              "templateForms": 16,
-              "literalFragments": 17,
-              "outputExpressions": 9,
-              "stringConstants": 5,
-              "unresolvedReferences": 1,
+              "templateForms": 15,
+              "literalFragments": 9,
+              "outputExpressions": 2,
+              "stringConstants": 6,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 6,
-              "unclassifiedFragments": 22,
+              "unparsedCandidates": 2,
+              "unclassifiedFragments": 15,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3366,20 +3519,20 @@
             },
             {
               "path": "app/templates/admin/recurring_bookings.html",
-              "sha256": "40ccb22cd67f4e160257fd829fa492affbc954df03606071f2163d9909c3cb4b",
+              "sha256": "98d6d61249eb0ca311dcc600272915e6ad1e0e9f7f0b8826aeab5df55649e86c",
               "kind": "jinja-template",
-              "templateForms": 17,
-              "literalFragments": 23,
-              "outputExpressions": 15,
-              "stringConstants": 13,
-              "unresolvedReferences": 1,
-              "literalScripts": 1,
-              "literalScriptBodies": 9,
-              "literalHandlers": 1,
+              "templateForms": 11,
+              "literalFragments": 6,
+              "outputExpressions": 1,
+              "stringConstants": 4,
+              "unresolvedReferences": 2,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 4,
-              "unclassifiedFragments": 36,
+              "unparsedCandidates": 1,
+              "unclassifiedFragments": 10,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3492,38 +3645,38 @@
             },
             {
               "path": "app/templates/admin/user_form.html",
-              "sha256": "4b30cbc4ea7d95bd5e0e80bc708ac256fc8088e6fba834c4c31e22bd4b100813",
+              "sha256": "14b3e6d27b7d208ba525ec5a64204698b8d7301d3e83ed96606f030417875a7c",
               "kind": "jinja-template",
-              "templateForms": 30,
-              "literalFragments": 29,
-              "outputExpressions": 12,
-              "stringConstants": 15,
-              "unresolvedReferences": 1,
+              "templateForms": 47,
+              "literalFragments": 45,
+              "outputExpressions": 23,
+              "stringConstants": 53,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 14,
-              "unclassifiedFragments": 44,
+              "unparsedCandidates": 10,
+              "unclassifiedFragments": 98,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
               "path": "app/templates/admin/user_list.html",
-              "sha256": "7e9ee634f27f66159e87af31f3dcfd5cf38e92fb1ab141d27d2ae69639483b97",
+              "sha256": "2c1fbe55e8cb65b41d60107e02103464ac8e6997c931530da461be1ce8d53d00",
               "kind": "jinja-template",
-              "templateForms": 39,
-              "literalFragments": 37,
-              "outputExpressions": 21,
-              "stringConstants": 17,
-              "unresolvedReferences": 1,
+              "templateForms": 16,
+              "literalFragments": 10,
+              "outputExpressions": 3,
+              "stringConstants": 8,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 16,
-              "unclassifiedFragments": 54,
+              "unparsedCandidates": 3,
+              "unclassifiedFragments": 18,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3599,21 +3752,39 @@
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
-              "path": "app/templates/auth/flight_logs.html",
-              "sha256": "589355e03c217a7ba151ac6b4a84a71cc52b8ebb7a09d24cab58c0542d6dadf5",
+              "path": "app/templates/auth/flight_log_detail.html",
+              "sha256": "aa55d55e2c895917cc043eef44b49e96f3530b69f154dd3657d45569dd245d53",
               "kind": "jinja-template",
-              "templateForms": 42,
-              "literalFragments": 34,
-              "outputExpressions": 21,
-              "stringConstants": 23,
+              "templateForms": 17,
+              "literalFragments": 16,
+              "outputExpressions": 8,
+              "stringConstants": 5,
               "unresolvedReferences": 1,
-              "literalScripts": 1,
-              "literalScriptBodies": 9,
-              "literalHandlers": 2,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 2,
-              "unclassifiedFragments": 57,
+              "unparsedCandidates": 1,
+              "unclassifiedFragments": 21,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/auth/flight_logs.html",
+              "sha256": "e3cd4d16f01b0e6cf48f2239064bc9c9d67dfec38b86f71b1b489926c682e116",
+              "kind": "jinja-template",
+              "templateForms": 40,
+              "literalFragments": 39,
+              "outputExpressions": 20,
+              "stringConstants": 24,
+              "unresolvedReferences": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 8,
+              "unclassifiedFragments": 63,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3654,20 +3825,20 @@
             },
             {
               "path": "app/templates/base.html",
-              "sha256": "675947c2f2c488c52c248bb94591409c0432a6632ffb5c746c0f19438ba028e8",
+              "sha256": "f7340c48d36a5434ac899fe32f96fd5310d9b8d80d9d277ac2f0fdac8f002629",
               "kind": "jinja-template",
-              "templateForms": 52,
-              "literalFragments": 40,
-              "outputExpressions": 19,
-              "stringConstants": 18,
+              "templateForms": 53,
+              "literalFragments": 41,
+              "outputExpressions": 20,
+              "stringConstants": 20,
               "unresolvedReferences": 1,
               "literalScripts": 1,
               "literalScriptBodies": 3,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 3,
-              "unparsedCandidates": 17,
-              "unclassifiedFragments": 58,
+              "unparsedCandidates": 18,
+              "unclassifiedFragments": 61,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3690,20 +3861,20 @@
             },
             {
               "path": "app/templates/booking/book.html",
-              "sha256": "d61283afd41297b52e820f6bc3e3d934877f56c7c6e3d30d15c4968c894052d3",
+              "sha256": "89b92771499ae77dfe0ddc49a81a0e93b8ff45a829d504a1138636da54cd2663",
               "kind": "jinja-template",
-              "templateForms": 20,
-              "literalFragments": 18,
-              "outputExpressions": 11,
-              "stringConstants": 13,
-              "unresolvedReferences": 1,
+              "templateForms": 25,
+              "literalFragments": 23,
+              "outputExpressions": 15,
+              "stringConstants": 19,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 8,
-              "unclassifiedFragments": 31,
+              "unparsedCandidates": 9,
+              "unclassifiedFragments": 42,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3798,20 +3969,56 @@
             },
             {
               "path": "app/templates/booking/dashboard.html",
-              "sha256": "01767b53278c34caa211de3fdd6e5e2fbc52904f910db345e773ad6b3069be45",
+              "sha256": "027ac1f49e18bf0de4bf2ed81e88b1220a5f97ecb3957fc1e7cc69f6cce78cf0",
               "kind": "jinja-template",
-              "templateForms": 49,
-              "literalFragments": 50,
-              "outputExpressions": 27,
-              "stringConstants": 12,
+              "templateForms": 63,
+              "literalFragments": 62,
+              "outputExpressions": 35,
+              "stringConstants": 18,
               "unresolvedReferences": 1,
               "literalScripts": 1,
               "literalScriptBodies": 4,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 1,
-              "unparsedCandidates": 12,
-              "unclassifiedFragments": 62,
+              "unparsedCandidates": 20,
+              "unclassifiedFragments": 80,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/booking/dashboard_unavailable.html",
+              "sha256": "fa8853cf641bd1e78992ba5acfef6761998e35008ee31d8dac1f207567a39c7c",
+              "kind": "jinja-template",
+              "templateForms": 2,
+              "literalFragments": 5,
+              "outputExpressions": 4,
+              "stringConstants": 1,
+              "unresolvedReferences": 0,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 2,
+              "unclassifiedFragments": 6,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/booking/form_refusal.html",
+              "sha256": "81603e01becda633c4baaac0ca92f1ec4ce185fd7931e9080359f22a592d4a49",
+              "kind": "jinja-template",
+              "templateForms": 1,
+              "literalFragments": 3,
+              "outputExpressions": 2,
+              "stringConstants": 0,
+              "unresolvedReferences": 0,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 1,
+              "unclassifiedFragments": 3,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3852,20 +4059,20 @@
             },
             {
               "path": "app/templates/booking/recurring_bookings.html",
-              "sha256": "6f7e6a65711486a669f942d0cd56ff99c79ab47d6844195d913fcee4d0fc4f85",
+              "sha256": "b71012f9383a5dab7247deb64efcdefab048932455fb7b4c350ea80392836434",
               "kind": "jinja-template",
-              "templateForms": 34,
-              "literalFragments": 37,
-              "outputExpressions": 21,
-              "stringConstants": 12,
-              "unresolvedReferences": 1,
+              "templateForms": 11,
+              "literalFragments": 6,
+              "outputExpressions": 1,
+              "stringConstants": 4,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 13,
-              "unclassifiedFragments": 49,
+              "unparsedCandidates": 1,
+              "unclassifiedFragments": 10,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3888,20 +4095,20 @@
             },
             {
               "path": "app/templates/booking/waitlist.html",
-              "sha256": "cd65e48fd636d76157c60ffa312a8b578736e609647d6946c44d38c78fb6ea60",
+              "sha256": "8c6e0d851333cb87ffda5bdf2e6fec2254e757a1362e91ef411288d0baaa1c8e",
               "kind": "jinja-template",
-              "templateForms": 22,
-              "literalFragments": 24,
-              "outputExpressions": 13,
-              "stringConstants": 3,
-              "unresolvedReferences": 1,
+              "templateForms": 25,
+              "literalFragments": 26,
+              "outputExpressions": 14,
+              "stringConstants": 5,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
               "unparsedCandidates": 4,
-              "unclassifiedFragments": 27,
+              "unclassifiedFragments": 31,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -4083,7 +4290,12 @@
               "unparsedCandidates": 8,
               "unclassifiedFragments": 67,
               "analysis": "literal-candidates-with-unclassified-output"
-            },
+            }
+          ]
+        },
+        {
+          "id": "source-2",
+          "files": [
             {
               "path": "app/templates/flight/summary.html",
               "sha256": "170eef49d7a02f7dba20fd7a7c6037b512952df0497ccaa433f4c40abc3eb5e7",
@@ -4443,12 +4655,7 @@
               "unparsedCandidates": 3,
               "unclassifiedFragments": 61,
               "analysis": "literal-candidates-with-unclassified-output"
-            }
-          ]
-        },
-        {
-          "id": "source-2",
-          "files": [
+            },
             {
               "path": "app/templates/maintenance/squawk_form.html",
               "sha256": "d733be237cc8145ce1dbf64f8af95ccbcbbcb87b7529af1433acc05ef4062c34",
@@ -4535,9 +4742,9 @@
             },
             {
               "path": "app/utils/datetime_utils.py",
-              "sha256": "ab8312b62f2573409a66c4f0d3abe90b19aa11cd5b4525fc9250f4ee0f790b5f",
+              "sha256": "0c30bc104aaf9405545c182d220ff095e02b5e27a15e256685d6998a8b1d9a03",
               "kind": "python",
-              "sourceBodies": 5
+              "sourceBodies": 6
             },
             {
               "path": "app/utils/paths.py",
@@ -5678,9 +5885,9 @@
             },
             {
               "path": "gateway.mjs",
-              "sha256": "178a50f90318cfec0e67e779b2a464b652bd3813f25c6a3b17fc17624bd6086e",
+              "sha256": "118ade297a3de3d79e456f30197d175099946cc2d733c41a990392af4a81ccd5",
               "kind": "script",
-              "sourceBodies": 72,
+              "sourceBodies": 80,
               "inlineBodies": 0
             },
             {

@@ -35,6 +35,12 @@ def create_app(config_name='default'):
     app = Flask(__name__)
     app.config.from_object(config[config_name])
 
+    # Admit only recurring record mutation bodies before Flask-WTF form parsing.
+    from app.form_admission import bounded_form_request_admission
+    from app.request_contracts import recurring_request_admission
+    app.before_request(bounded_form_request_admission)
+    app.before_request(recurring_request_admission)
+
     # Initialize extensions
     db.init_app(app)
     login_manager.init_app(app)
@@ -45,6 +51,12 @@ def create_app(config_name='default'):
     @app.context_processor
     def inject_datetime():
         return dict(datetime=datetime)
+
+    from app.utils.datetime_utils import as_stored_utc
+
+    @app.template_filter('utc_iso')
+    def format_utc_iso(value):
+        return as_stored_utc(value).isoformat() if value is not None else ''
 
     @app.template_filter('datetime')
     def format_datetime(value, format='%Y-%m-%d %H:%M'):
@@ -87,6 +99,8 @@ def create_app(config_name='default'):
     app.register_blueprint(main_blueprint.main_bp)
     app.register_blueprint(auth_blueprint.auth_bp, url_prefix='/auth')
     app.register_blueprint(booking_blueprint.booking_bp)
+    from app.routes.bounded_forms import bounded_forms_bp
+    app.register_blueprint(bounded_forms_bp)
     app.register_blueprint(instructor_blueprint.instructor_bp)
     app.register_blueprint(admin_blueprint.admin_bp, url_prefix='/admin')
     app.register_blueprint(settings_blueprint.settings_bp, url_prefix='/settings')

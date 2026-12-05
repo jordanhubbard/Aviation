@@ -1,3 +1,5 @@
+from app.flight_log_views import flight_log_list, flight_log_detail
+from app.scheduling import recurring_operation, recurring_page
 from flask import Blueprint, render_template, flash, redirect, url_for, request, jsonify, make_response, current_app, send_file
 from flask_login import login_required, current_user
 from app.models import User, Aircraft, Booking, MaintenanceRecord, MaintenanceType, RecurringBooking, Squawk, AuditLog
@@ -502,7 +504,7 @@ def create_user():
 def edit_user(id):
     """Edit an existing user."""
     user = User.query.get_or_404(id)
-    user_type = 'instructor' if user.is_instructor else 'student'
+    user_type = 'administrator' if user.is_admin or user.role == 'admin' else 'instructor' if user.is_instructor else 'student'
     error_message = None
     
     if request.method == 'POST':
@@ -571,19 +573,21 @@ def waitlist():
 @login_required
 @admin_required
 def recurring_bookings():
-    """Display recurring bookings management page."""
-    recurring = RecurringBooking.query.order_by(RecurringBooking.start_date).all()
-    return render_template('admin/recurring_bookings.html', bookings=recurring,
-                           instructors=User.query.filter_by(is_instructor=True).all(),
-                           aircraft_list=Aircraft.query.all())
+    return recurring_page(admin=True)
 
 
 @admin_bp.route('/flight-logs')
 @login_required
 @admin_required
 def flight_logs():
-    """Display flight logs management page."""
-    return render_template('admin/flight_logs.html')
+    return flight_log_list(owner_id=None, admin=True)
+
+
+@admin_bp.route('/flight-logs/<log_id>')
+@login_required
+@admin_required
+def manage_flight_log(log_id):
+    return flight_log_detail(log_id, owner_id=None, admin=True)
 
 
 @admin_bp.route('/bookings')
@@ -859,3 +863,10 @@ def maintenance_delete(id):
         flash(f'Error deleting maintenance record: {str(e)}', 'error')
     
     return redirect(url_for('admin.maintenance_records'))
+
+
+@admin_bp.route('/recurring-bookings/<recurring_id>', methods=['GET', 'PUT', 'DELETE'])
+@login_required
+@admin_required
+def recurring_booking_record(recurring_id):
+    return recurring_operation(recurring_id, admin=True)

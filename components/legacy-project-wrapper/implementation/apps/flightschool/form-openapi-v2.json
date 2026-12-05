@@ -1,0 +1,2286 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FlightSchool bounded v2 forms",
+    "version": "2.0.0",
+    "description": "Distinct major form admission; v1 keeps its established behavior. Session authorization and CSRF remain downstream. HTTP gateway cookies use aviation_school-forms-v2_ names scoped to /api/v2/school-forms; MCP requires explicit service Cookie/CSRF and never inherits transport identity. Application-page redirects can target the existing School page namespace, without transferring authentication cookies. No new per-operation rate limiter. No streaming/WebSocket relay through MCP. Input limits bound admission parsing, not whole-app queries, workers or database effects. MCP envelope and response limits remain separate. Operation paths are relative to the registered provider prefix; callers do not repeat /api/v2/forms. Additive administrator account forms require explicit passwords and preserve role/field ownership. Legacy v1 account mutation/retirement debt remains open under #770. First-party UI uses the native School host."
+  },
+  "servers": [
+    {
+      "url": "https://flightschool.jordanhubbard.net/api/v2/forms"
+    },
+    {
+      "url": "https://meta-app.jordanhubbard.net/api/v2/school-forms"
+    }
+  ],
+  "paths": {
+    "/booking": {
+      "post": {
+        "operationId": "schoolFormsV2_booking",
+        "summary": "Bounded v2 booking form",
+        "tags": [
+          "Scheduling requests"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated user; owner is current_user, never a submitted student_id",
+        "x-csrf-required": true,
+        "x-current-availability-required": true,
+        "description": "Bounded new-major form input with the existing business/session/CSRF/availability/transaction authority. Saved201 is emitted only after commit; refused422 means no creation was attempted after validation; unconfirmed503 may include an uncertain committed outcome and must never be replayed automatically. V1 HTML/flashes/redirects remain unchanged. First-party fetch clients preserve drafts on errors and navigate only for saved201. No new rate limiter or provider/calendar effect.",
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Existing alternative to the csrf_token form field."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "UTF8 URL-encoded body, at most65536 encoded bytes and16 wire pairs. Strict percent/UTF8 decoding; no duplicate/unknown/missing required fields. Keys at most64 and values16384 decoded UTF8 bytes. Multipart/files and nonidentity Content-Encoding refuse415. An unknown unterminated WSGI input refuses411. Admission preserves stricter inherited caps with one refusal witness byte.",
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "aircraft_id",
+                  "start_time",
+                  "duration"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "aircraft_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "instructor_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "start_time": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Valid calendar date and minute in UTC, encoded YYYY-MM-DDTHH:mm without an offset suffix. V2 attaches UTC before conversion; it does not use the server local timezone.",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$",
+                    "x-time-zone": "UTC"
+                  },
+                  "duration": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "submit": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "calendar_datetime_start": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Optional existing calendar UI state, ignored by business validation. start_time and duration remain authoritative."
+                  },
+                  "calendar_datetime_end": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Optional existing calendar UI state, ignored by business validation. start_time and duration remain authoritative."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or existing CSRF failure. No form admission effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Encoded body, pair count, decoded field or stricter inherited cap exceeded. No form effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limit; preserve Retry-After.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Availability/storage failure under the existing error handler; no falsely admitted request.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Input length cannot be bounded at the WSGI boundary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported MIME/charset/content encoding; file/multipart parser is not invoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Saved after commit. next is a native application-relative GET page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated School identity; refused without creating a record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Shared business validation refused the form before mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Outcome is unknown. Review stored requests before any manual retry; never replay automatically.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified upstream/framework failure: preserve draft and treat outcome as unknown unless it is an explicit admission/CSRF refusal. Do not infer success from status or redirect alone.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "x-application-overall-content-length-limit": null,
+        "x-application-urlencoded-body-limit-bytes": null,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "x-file-parts-accepted": 0
+      },
+      "options": {
+        "operationId": "schoolFormsV2_booking_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Allowed methods. No form effect.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recurring": {
+      "post": {
+        "operationId": "schoolFormsV2_recurring",
+        "summary": "Bounded v2 recurring form",
+        "tags": [
+          "Scheduling requests"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated user; owner is current_user, never a submitted student_id",
+        "x-csrf-required": true,
+        "x-current-availability-required": true,
+        "description": "Bounded new-major form input with the existing business/session/CSRF/availability/transaction authority. Saved201 is emitted only after commit; refused422 means no creation was attempted after validation; unconfirmed503 may include an uncertain committed outcome and must never be replayed automatically. V1 HTML/flashes/redirects remain unchanged. First-party fetch clients preserve drafts on errors and navigate only for saved201. No new rate limiter or provider/calendar effect.",
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Existing alternative to the csrf_token form field."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "UTF8 URL-encoded body, at most65536 encoded bytes and16 wire pairs. Strict percent/UTF8 decoding; no duplicate/unknown/missing required fields. Keys at most64 and values16384 decoded UTF8 bytes. Multipart/files and nonidentity Content-Encoding refuse415. An unknown unterminated WSGI input refuses411. Admission preserves stricter inherited caps with one refusal witness byte.",
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "aircraft_id",
+                  "day_of_week",
+                  "start_time",
+                  "duration_hours",
+                  "start_date"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "aircraft_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "instructor_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "day_of_week": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "start_time": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "duration_hours": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "start_date": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "end_date": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "submit": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or existing CSRF failure. No form admission effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Encoded body, pair count, decoded field or stricter inherited cap exceeded. No form effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limit; preserve Retry-After.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Availability/storage failure under the existing error handler; no falsely admitted request.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Input length cannot be bounded at the WSGI boundary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported MIME/charset/content encoding; file/multipart parser is not invoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Saved after commit. next is a native application-relative GET page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated School identity; refused without creating a record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Shared business validation refused the form before mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Outcome is unknown. Review stored requests before any manual retry; never replay automatically.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified upstream/framework failure: preserve draft and treat outcome as unknown unless it is an explicit admission/CSRF refusal. Do not infer success from status or redirect alone.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "x-application-overall-content-length-limit": null,
+        "x-application-urlencoded-body-limit-bytes": null,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "x-file-parts-accepted": 0
+      },
+      "options": {
+        "operationId": "schoolFormsV2_recurring_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Allowed methods. No form effect.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/waitlist": {
+      "post": {
+        "operationId": "schoolFormsV2_waitlist",
+        "summary": "Bounded v2 waitlist form",
+        "tags": [
+          "Scheduling requests"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated user; owner is current_user, never a submitted student_id",
+        "x-csrf-required": true,
+        "x-current-availability-required": true,
+        "description": "Bounded new-major form input with the existing business/session/CSRF/availability/transaction authority. Saved201 is emitted only after commit; refused422 means no creation was attempted after validation; unconfirmed503 may include an uncertain committed outcome and must never be replayed automatically. V1 HTML/flashes/redirects remain unchanged. First-party fetch clients preserve drafts on errors and navigate only for saved201. No new rate limiter or provider/calendar effect.",
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Existing alternative to the csrf_token form field."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "UTF8 URL-encoded body, at most65536 encoded bytes and16 wire pairs. Strict percent/UTF8 decoding; no duplicate/unknown/missing required fields. Keys at most64 and values16384 decoded UTF8 bytes. Multipart/files and nonidentity Content-Encoding refuse415. An unknown unterminated WSGI input refuses411. Admission preserves stricter inherited caps with one refusal witness byte.",
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "aircraft_id",
+                  "requested_date",
+                  "duration_hours",
+                  "time_preference"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "aircraft_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "instructor_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "requested_date": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "duration_hours": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "time_preference": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  },
+                  "submit": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "x-maximum-utf8-bytes": 16384,
+                    "description": "Decoded text; existing business validation applies."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or existing CSRF failure. No form admission effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Encoded body, pair count, decoded field or stricter inherited cap exceeded. No form effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limit; preserve Retry-After.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Availability/storage failure under the existing error handler; no falsely admitted request.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Input length cannot be bounded at the WSGI boundary.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported MIME/charset/content encoding; file/multipart parser is not invoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Saved after commit. next is a native application-relative GET page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No authenticated School identity; refused without creating a record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Shared business validation refused the form before mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Outcome is unknown. Review stored requests before any manual retry; never replay automatically.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified upstream/framework failure: preserve draft and treat outcome as unknown unless it is an explicit admission/CSRF refusal. Do not infer success from status or redirect alone.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "x-application-overall-content-length-limit": null,
+        "x-application-urlencoded-body-limit-bytes": null,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "x-file-parts-accepted": 0
+      },
+      "options": {
+        "operationId": "schoolFormsV2_waitlist_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Allowed methods. No form effect.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "schoolFormsV2_health",
+        "security": [],
+        "description": "Process/policy availability only; no database or dispatch readiness guarantee.",
+        "responses": {
+          "200": {
+            "description": "Form API policy is available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "version"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "version": {
+                      "const": "2.0.0"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "operationId": "schoolFormsV2_health_head",
+        "security": [],
+        "description": "Process/policy availability only; no database or dispatch readiness guarantee.",
+        "responses": {
+          "200": {
+            "description": "Form API policy is available."
+          }
+        }
+      },
+      "options": {
+        "operationId": "schoolFormsV2_health_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Allowed methods; no data access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "schoolFormsV2_openapi",
+        "security": [],
+        "description": "The bounded v2 service operation schema. No account or database access.",
+        "responses": {
+          "200": {
+            "description": "Service OpenAPI document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Schema file unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormAdmissionError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "operationId": "schoolFormsV2_openapi_head",
+        "security": [],
+        "description": "The bounded v2 service operation schema. No account or database access.",
+        "responses": {
+          "200": {
+            "description": "Service OpenAPI document."
+          },
+          "503": {
+            "description": "Schema file unavailable."
+          }
+        }
+      },
+      "options": {
+        "operationId": "schoolFormsV2_openapi_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Allowed methods; no data access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "post": {
+        "operationId": "schoolFormsV2_adminAccount_create",
+        "summary": "Versioned administrator account create",
+        "tags": [
+          "Administrator accounts"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated, currently active School administrator; submitted roles/flags never grant admin",
+        "x-csrf-required": true,
+        "x-file-parts-accepted": 0,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "description": "Strict UTF8 URL-encoded bounded form admission before CSRF/body parser. No unknown/duplicate fields, file/multipart/nonidentity encoding or unbounded input. Preserve stricter inherited cap with one refusal witness byte. Existing v1 account routes remain unchanged and retain explicit retirement debt. Admin targets and self-deletion are refused; deletion refuses selected mapped users.id references before ORM deletion. Edit preserves role/privilege flags and existing LWW semantics; inconsistent legacy identity refuses. Password hashes use verifier-compatible pbkdf2:sha256:1000000 in the existing column. Response contains no user data/hash. No provider/calendar effect, account migration, new limiter, concurrent-writer guarantee, normal credential operation or automatic uncertain replay. MCP requires explicit downstream session/CSRF separate from transport identity, buffers at most4MiB, and does not relay streams/WebSockets.",
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative to csrf_token form field. Strict HTTPS native Referer remains required."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "role",
+                  "email",
+                  "first_name",
+                  "last_name",
+                  "status",
+                  "password"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "role": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "enum": [
+                      "student",
+                      "instructor"
+                    ]
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "Stripped1..120-character exact-case stored identity using the same default WTForms Email syntax validator as LoginForm, with no DNS/delivery check. Exact existing database uniqueness, not case-insensitive uniqueness. No mailbox deliverability guarantee.",
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim before storage; required values must remain nonempty. Semantic email syntax is validated by the existing LoginForm Email validator without DNS.",
+                    "minLength": 1
+                  },
+                  "first_name": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
+                    "minLength": 1
+                  },
+                  "last_name": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
+                    "minLength": 1
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved."
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 11,
+                    "enum": [
+                      "active",
+                      "inactive",
+                      "on_leave",
+                      "pending",
+                      "unavailable"
+                    ],
+                    "description": "Only active authenticates. Pending is used by registration; unavailable is a declared stored model state. An unknown legacy status is never silently selected as active in the form."
+                  },
+                  "student_id": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
+                    "description": "Student-owned identifier text, not a user/resource ownership ID. Empty clears to NULL for students; exact database uniqueness applies. Nonempty input for instructors refuses; stored instructor values are preserved on edit."
+                  },
+                  "certificates": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
+                    "description": "Instructor-owned stored text, not verified licensing. Nonempty input for students refuses; stored student values are preserved on edit."
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "format": "password",
+                    "writeOnly": true,
+                    "description": "Explicit12..128 characters/512UTF8 bytes on create or replacement; empty on edit preserves existing hash. No shared fallback. Never returned or logged.",
+                    "x-maximum-utf8-bytes": 512,
+                    "minLength": 12
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Committed account change. No automatic replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or inactive School identity. A signed cookie alone does not authenticate an inactive stored user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed active non-administrator or target-policy refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target missing or outside positive signed64-bit range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stored uniqueness/reference conflict; no accepted mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Field, role, status, password or confirmation policy refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unconfirmed failure. Outcome may be committed; review users before any manual retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or normal CSRF failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Unbounded unknown WSGI input length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body/field/count/inherited admission bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported MIME/charset/encoding/files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limiter, if applied. No new per-operation limiter. Preserve Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/transport failure. Never infer saved state or replay automatically.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "operationId": "schoolFormsV2_adminAccount_create_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic allowed methods, no account effect.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{account_id}/edit": {
+      "post": {
+        "operationId": "schoolFormsV2_adminAccount_edit",
+        "summary": "Versioned administrator account edit",
+        "tags": [
+          "Administrator accounts"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated, currently active School administrator; submitted roles/flags never grant admin",
+        "x-csrf-required": true,
+        "x-file-parts-accepted": 0,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "description": "Strict UTF8 URL-encoded bounded form admission before CSRF/body parser. No unknown/duplicate fields, file/multipart/nonidentity encoding or unbounded input. Preserve stricter inherited cap with one refusal witness byte. Existing v1 account routes remain unchanged and retain explicit retirement debt. Existing administrator profiles may edit common fields/status/password while preserving exact stored role and privilege flags; administrator creation and deletion remain unavailable. is_admin records may retain their stored student/instructor/admin role and dual instructor flag; admin role without is_admin refuses. Administrator student ID/certificates are preserved and nonempty role-field input refuses. Self-inactivation prevents later authenticated mutations; no last-active-administrator protection is established. Edit preserves role/privilege flags and existing LWW semantics; inconsistent legacy identity refuses. Password hashes use verifier-compatible pbkdf2:sha256:1000000 in the existing column. Response contains no user data/hash. No provider/calendar effect, account migration, new limiter, concurrent-writer guarantee, normal credential operation or automatic uncertain replay. MCP requires explicit downstream session/CSRF separate from transport identity, buffers at most4MiB, and does not relay streams/WebSockets.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AuditRecordId"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative to csrf_token form field. Strict HTTPS native Referer remains required."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "role",
+                  "email",
+                  "first_name",
+                  "last_name",
+                  "status"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "role": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "enum": [
+                      "student",
+                      "instructor",
+                      "admin"
+                    ],
+                    "description": "Must exactly match stored role; admin allowed only for an existing is_admin profile. No role or privilege grant/change."
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "description": "Stripped1..120-character exact-case stored identity using the same default WTForms Email syntax validator as LoginForm, with no DNS/delivery check. Exact existing database uniqueness, not case-insensitive uniqueness. No mailbox deliverability guarantee.",
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim before storage; required values must remain nonempty. Semantic email syntax is validated by the existing LoginForm Email validator without DNS.",
+                    "minLength": 1
+                  },
+                  "first_name": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
+                    "minLength": 1
+                  },
+                  "last_name": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
+                    "minLength": 1
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved."
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 11,
+                    "enum": [
+                      "active",
+                      "inactive",
+                      "on_leave",
+                      "pending",
+                      "unavailable"
+                    ],
+                    "description": "Only active authenticates. Pending is used by registration; unavailable is a declared stored model state. An unknown legacy status is never silently selected as active in the form."
+                  },
+                  "student_id": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
+                    "description": "Student-owned identifier text, not a user/resource ownership ID. Empty clears to NULL for students; exact database uniqueness applies. Nonempty input for instructors refuses; stored instructor values are preserved on edit. Administrator profiles must omit or submit empty; stored values are preserved."
+                  },
+                  "certificates": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
+                    "description": "Instructor-owned stored text, not verified licensing. Nonempty input for students refuses; stored student values are preserved on edit. Administrator profiles must omit or submit empty; stored values are preserved."
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "format": "password",
+                    "writeOnly": true,
+                    "description": "Explicit12..128 characters/512UTF8 bytes on create or replacement; empty on edit preserves existing hash. No shared fallback. Never returned or logged.",
+                    "x-maximum-utf8-bytes": 512,
+                    "anyOf": [
+                      {
+                        "maxLength": 0
+                      },
+                      {
+                        "minLength": 12,
+                        "maxLength": 128
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Committed account change. No automatic replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or inactive School identity. A signed cookie alone does not authenticate an inactive stored user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed active non-administrator or target-policy refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target missing or outside positive signed64-bit range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stored uniqueness/reference conflict; no accepted mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Field, role, status, password or confirmation policy refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unconfirmed failure. Outcome may be committed; review users before any manual retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or normal CSRF failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Unbounded unknown WSGI input length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body/field/count/inherited admission bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported MIME/charset/encoding/files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limiter, if applied. No new per-operation limiter. Preserve Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/transport failure. Never infer saved state or replay automatically.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "operationId": "schoolFormsV2_adminAccount_edit_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic allowed methods, no account effect.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/users/{account_id}/delete": {
+      "post": {
+        "operationId": "schoolFormsV2_adminAccount_delete",
+        "summary": "Versioned administrator account delete",
+        "tags": [
+          "Administrator accounts"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated, currently active School administrator; submitted roles/flags never grant admin",
+        "x-csrf-required": true,
+        "x-file-parts-accepted": 0,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "description": "Strict UTF8 URL-encoded bounded form admission before CSRF/body parser. No unknown/duplicate fields, file/multipart/nonidentity encoding or unbounded input. Preserve stricter inherited cap with one refusal witness byte. Existing v1 account routes remain unchanged and retain explicit retirement debt. Admin targets and self-deletion are refused; deletion refuses selected mapped users.id references before ORM deletion. Edit preserves role/privilege flags and existing LWW semantics; inconsistent legacy identity refuses. Password hashes use verifier-compatible pbkdf2:sha256:1000000 in the existing column. Response contains no user data/hash. No provider/calendar effect, account migration, new limiter, concurrent-writer guarantee, normal credential operation or automatic uncertain replay. MCP requires explicit downstream session/CSRF separate from transport identity, buffers at most4MiB, and does not relay streams/WebSockets.",
+        "parameters": [
+          {
+            "name": "account_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AuditRecordId"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative to csrf_token form field. Strict HTTPS native Referer remains required."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "confirm"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "confirm": {
+                    "type": "string",
+                    "const": "delete"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Committed account change. No automatic replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or inactive School identity. A signed cookie alone does not authenticate an inactive stored user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed active non-administrator or target-policy refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target missing or outside positive signed64-bit range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stored uniqueness/reference conflict; no accepted mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Field, role, status, password or confirmation policy refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unconfirmed failure. Outcome may be committed; review users before any manual retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccountOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or normal CSRF failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Unbounded unknown WSGI input length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body/field/count/inherited admission bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported MIME/charset/encoding/files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAccountOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limiter, if applied. No new per-operation limiter. Preserve Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/transport failure. Never infer saved state or replay automatically.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "operationId": "schoolFormsV2_adminAccount_delete_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic allowed methods, no account effect.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "schoolSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session",
+        "description": "Existing authenticated Flask session; required role/booking ownership is declared per operation. Never a provider key or MCP transport credential."
+      }
+    },
+    "schemas": {
+      "AuditRecordId": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+        "maxLength": 19,
+        "description": "Canonical positive ASCII decimal, at most 9223372036854775807. Represented as text to preserve int64 URL identity."
+      },
+      "AuditChanges": {
+        "type": "object",
+        "required": [
+          "changes"
+        ],
+        "properties": {
+          "changes": {}
+        },
+        "additionalProperties": false
+      },
+      "AuditReadError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RecurringRecordId": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+        "maxLength": 19,
+        "description": "Canonical positive ASCII decimal, at most 9223372036854775807. Represented as text to preserve int64 URL identity."
+      },
+      "RecurringOwnerReplacement": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "aircraft_id",
+          "instructor_id",
+          "day_of_week",
+          "start_time",
+          "duration_hours",
+          "start_date",
+          "end_date"
+        ],
+        "properties": {
+          "aircraft_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecurringRecordId"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "Prefer canonical decimal strings for lossless IDs; numeric IDs must be IEEE754-safe."
+          },
+          "instructor_id": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RecurringRecordId"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                ],
+                "description": "Prefer canonical decimal strings for lossless IDs; numeric IDs must be IEEE754-safe."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "day_of_week": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "start_time": {
+            "type": "string",
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Literal weekly HH:MM clock. No timezone is recorded or inferred."
+          },
+          "duration_hours": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 8
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "RecurringAdminReplacement": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "aircraft_id",
+          "instructor_id",
+          "day_of_week",
+          "start_time",
+          "duration_hours",
+          "start_date",
+          "end_date",
+          "status"
+        ],
+        "properties": {
+          "aircraft_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecurringRecordId"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            ],
+            "description": "Prefer canonical decimal strings for lossless IDs; numeric IDs must be IEEE754-safe."
+          },
+          "instructor_id": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RecurringRecordId"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                ],
+                "description": "Prefer canonical decimal strings for lossless IDs; numeric IDs must be IEEE754-safe."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "day_of_week": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "start_time": {
+            "type": "string",
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Literal weekly HH:MM clock. No timezone is recorded or inferred."
+          },
+          "duration_hours": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 8
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "completed"
+            ]
+          }
+        }
+      },
+      "RecurringRecord": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "aircraft_id",
+          "instructor_id",
+          "day_of_week",
+          "start_time",
+          "duration_hours",
+          "start_date",
+          "end_date",
+          "id",
+          "student_id",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "aircraft_id": {
+            "$ref": "#/components/schemas/RecurringRecordId"
+          },
+          "instructor_id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecurringRecordId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "day_of_week": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "start_time": {
+            "type": "string",
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "Literal weekly HH:MM clock. No timezone is recorded or inferred."
+          },
+          "duration_hours": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 8
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "$ref": "#/components/schemas/RecurringRecordId"
+          },
+          "student_id": {
+            "$ref": "#/components/schemas/RecurringRecordId"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "completed"
+            ]
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64,
+            "description": "Stored creation metadata; no timezone inference."
+          }
+        }
+      },
+      "RecurringError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "error"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 256
+          }
+        }
+      },
+      "FormAdmissionError": {
+        "type": "object",
+        "required": [
+          "status",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "const": "error"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "FormOutcome": {
+        "type": "object",
+        "required": [
+          "status",
+          "outcome",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "saved",
+              "refused",
+              "unknown"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Native application-relative GET page, only after saved201. HTTP gateway consumers use the catalog pageNamespace for UI links; credentials are never transferred implicitly."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdminAccountOutcome": {
+        "type": "object",
+        "required": [
+          "status",
+          "outcome",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "saved",
+              "refused",
+              "unconfirmed"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Native application-relative admin.users GET page, only for saved201. Gateway UI callers use the existing School page namespace; no credential transfer or implicit JSON URL rewrite."
+          }
+        }
+      }
+    }
+  }
+}

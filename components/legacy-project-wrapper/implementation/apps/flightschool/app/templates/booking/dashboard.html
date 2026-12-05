@@ -150,6 +150,28 @@
         border-radius: 8px;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
+    .booking-actions {
+        flex: 0 1 12rem;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .booking-action-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+    .booking-cancel-form {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 100%;
+    }
+    .booking-cancel-status {
+        display: block;
+        margin-top: 0.5rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 </style>
 {% endblock %}
 
@@ -167,30 +189,30 @@
             
             <!-- Upcoming Bookings Timeline -->
             <div class="card mb-4">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <div>
-                        <h5 class="mb-0">Upcoming Flights</h5>
-                        {% if date_range %}
-                        <small class="text-muted">{{ date_range }}</small>
-                        {% endif %}
+                <div class="card-header d-flex justify-content-between align-items-start gap-2">
+                    <div class="flex-grow-1" style="min-width:0;flex-basis:0">
+                        <h5 class="mb-0">Upcoming Bookings</h5>
+                        <small class="text-white">All upcoming bookings ending after
+                            <span class="utc-datetime" data-utc="{{ dashboard_cutoff }}"></span> (local time). Up to 20 per page.
+                        </small>
                     </div>
-                    <a href="{{ url_for('booking.list_bookings') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                    <a href="{{ url_for('booking.list_bookings') }}" class="btn btn-sm btn-outline-primary flex-shrink-0">View All</a>
                 </div>
                 <div class="card-body">
                     {% if upcoming_bookings %}
                         <div class="booking-timeline">
                             {% for booking in upcoming_bookings %}
-                                <div class="timeline-item">
+                                <div class="timeline-item" data-booking-id="{{ booking.id }}">
                                     <div class="timeline-date">
-                                        <span class="utc-datetime" data-utc="{{ booking.start_time.isoformat() }}" data-format="date"></span>
+                                        <span class="utc-datetime" data-utc="{{ booking.start_time|utc_iso }}" data-format="date"></span>
                                     </div>
                                     <div class="timeline-content">
-                                        <div class="d-flex justify-content-between align-items-start">
-                                            <div>
+                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                            <div class="text-break" style="min-width:0;flex:1 1 10rem">
                                                 <h6 class="mb-1">{{ booking.aircraft.display_name }} ({{ booking.aircraft.registration }})</h6>
                                                 <p class="mb-1">
                                                     <i class="fas fa-clock me-1"></i>
-                                                    <span class="utc-datetime" data-utc="{{ booking.start_time.isoformat() }}" data-format="time"></span> - <span class="utc-datetime" data-utc="{{ booking.end_time.isoformat() }}" data-format="time"></span>
+                                                    <span class="utc-datetime" data-utc="{{ booking.start_time|utc_iso }}" data-format="time"></span> - <span class="utc-datetime" data-utc="{{ booking.end_time|utc_iso }}" data-format="time"></span>
                                                 </p>
                                                 <p class="mb-1">
                                                     <i class="fas fa-user me-1"></i>
@@ -201,11 +223,11 @@
                                                     {% endif %}
                                                 </p>
                                             </div>
-                                            <div class="ms-3">
+                                            <div class="booking-actions">
                                                 <span class="badge bg-{{ 'success' if booking.status == 'confirmed' else 'warning' }}">
                                                     {{ booking.status|title }}
                                                 </span>
-                                                <div class="btn-group mt-2">
+                                                <div class="booking-action-controls mt-2">
                                                     <a href="{{ url_for('booking.view_booking', booking_id=booking.id) }}" 
                                                        class="btn btn-sm btn-outline-primary"
                                                        data-bs-toggle="tooltip"
@@ -213,13 +235,16 @@
                                                         <i class="fas fa-eye"></i>
                                                     </a>
                                                     {% if booking.status == 'pending' %}
-                                                        <a href="{{ url_for('booking.cancel_booking', booking_id=booking.id) }}" 
-                                                           class="btn btn-sm btn-outline-danger"
-                                                           onclick="return confirm('Are you sure you want to cancel this booking?')"
-                                                           data-bs-toggle="tooltip"
-                                                           title="Cancel Booking">
-                                                            <i class="fas fa-times"></i>
-                                                        </a>
+                                                        <form action="{{ url_for('booking.cancel_booking', booking_id=booking.id) }}" method="POST" class="booking-cancel-form" data-booking-cancel>
+                                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancel Booking" aria-label="Cancel booking">
+                                                                <i class="fas fa-times" aria-hidden="true"></i>
+                                                            </button>
+                                                            <span class="small booking-cancel-status d-none" role="status" data-cancel-status>
+                                                                Cancellation submitted. If no result appears,
+                                                                <a href="{{ url_for('booking.dashboard') }}">check current booking status</a> before trying again.
+                                                            </span>
+                                                        </form>
                                                     {% endif %}
                                                 </div>
                                             </div>
@@ -235,6 +260,10 @@
                             <a href="{{ url_for('booking.create_booking') }}" class="btn btn-accent mt-3">Book Your First Flight</a>
                         </div>
                     {% endif %}
+                    <nav aria-label="Upcoming booking pages" class="d-flex flex-wrap gap-2 mt-3">
+                        <a class="btn btn-outline-secondary" href="{{ url_for('booking.dashboard') }}">Fresh dashboard</a>
+                        {% if dashboard_next %}<a rel="next" class="btn btn-primary" href="{{ url_for('booking.dashboard', cursor=dashboard_next) }}">More upcoming bookings</a>{% endif %}
+                    </nav>
                 </div>
             </div>
         </div>
@@ -272,18 +301,20 @@
                 </div>
             {% endif %}
             
+            <p class="small text-muted mt-3">All your stored flight log entries; these are not total flight hours or a count of distinct flights.</p>
+            {% if dashboard_metrics.pic_hours is none %}<p role="status">Some stored PIC hours are missing or invalid.</p>{% endif %}
             <!-- Flight Stats -->
             <div class="row g-3 mt-3">
                 <div class="col-6">
-                    <div class="stats-widget text-center">
-                        <div class="stats-value">24.5</div>
-                        <div class="stats-label">Hours Flown</div>
+                    <div class="stats-widget text-center p-3">
+                        <div class="stats-value text-break{% if dashboard_metrics.pic_hours is none %} fs-6{% endif %}" id="dashboard-pic-hours">{{ dashboard_metrics.pic_hours if dashboard_metrics.pic_hours is not none else 'Unavailable' }}</div>
+                        <div class="stats-label">Logged PIC hours</div>
                     </div>
                 </div>
                 <div class="col-6">
-                    <div class="stats-widget text-center">
-                        <div class="stats-value">12</div>
-                        <div class="stats-label">Flights</div>
+                    <div class="stats-widget text-center p-3">
+                        <div class="stats-value text-break" id="dashboard-log-count">{{ dashboard_metrics.log_count }}</div>
+                        <div class="stats-label">Flight log entries</div>
                     </div>
                 </div>
             </div>
@@ -293,6 +324,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="{{ url_for('static', filename='js/booking-cancel.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
     // Initialize datetime picker
