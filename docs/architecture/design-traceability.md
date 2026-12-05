@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:48de0cba084c8deee2b7a60c910ede6e9c797c0ca482321e053d87fb6f7328eb -->
+<!-- literate-ai:authority-reviewed sha256:6abd4bc83363e223c4070dbcb2bc2db985c91f9b21e08c7d804d3a3a029bf2d5 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -220,3 +220,25 @@ explainDecision API in Accident Tracker event detail. The common SDK retains its
 host/dialog, provider scope and request limits. Private availability qualification
 distinguishes a genuinely hidden context-free trigger from covered controls;
 visible-tool hit testing remains mandatory. No public operation is added.
+
+
+### Preflight persistence and loading publication (#637/#638)
+
+The owning `components/legacy-project-wrapper/specs/preflight-check.md` contract
+requires bounded exact v1 profile/review admission, non-destructive restoration,
+strict review booleans and visible explicit save/clear failures. It retains the
+browser keys and cross-tab last-writer-wins behavior. Aircraft/loading edits revoke
+published results, blank loads remain unknown, and only Calculate publishes a
+current input snapshot. Profile validation delegates to the unchanged shared SDK;
+it neither duplicates loading mathematics nor publishes a zero-load flight.
+The [project map](../user/project-layout.md) describes the owning wrapper boundary.
+
+The private browser-state module and fixed-file isolated browser fixture introduce
+no new service operation. Synthetic storage faults target only the two declared
+keys/accessor, and provider/explanation submissions are refused before routing.
+The preserved predecessor has37 source controls and24 isolated browser cases;
+this fresh graph requires its own source, mixed-asset census, browser/custody,
+caller narrative, retained receipt and hosted CI admission. Earlier refused
+packets and failed controls remain retained. No old review is applied here.
+Independent state/security review, packaged/native/deployed acceptance and broader
+semantic/generated/whole-application requirements remain open under #442/#462.

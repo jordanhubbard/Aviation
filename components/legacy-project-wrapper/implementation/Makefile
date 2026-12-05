@@ -201,6 +201,10 @@ test-flightschool-audit:
 	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/audit_log_source.py --with-client-fixture "$${AVIATION_AUDIT_LOG_FIXTURE:?Select a fresh absolute fixture output path}"
 	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/audit_log_source.test.cjs
 
+.PHONY: test-preflight
+test-preflight:
+	$(PNPM) exec node --test apps/preflight-check/calculations.test.mjs apps/preflight-check/state.test.mjs apps/preflight-check/state-ui.test.mjs
+
 .PHONY: test-node-syntax
 test-node-syntax:
 	python3 -I -S -B scripts/test_qualify_node_syntax.py
@@ -213,6 +217,7 @@ test-node:
 	$(MAKE) test-flightschool-calendar
 	$(MAKE) test-flightschool-audit
 	$(PNPM) --filter @aviation/shared-sdk run build
+	$(MAKE) test-preflight
 	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build
 	$(PNPM) --filter @aviation/keystore run build

@@ -146,6 +146,18 @@ jobs:
           name: aviation-data-browser-qualification
           path: _build/aviation-data-browser/
           if-no-files-found: ignore
+      - name: Verify Preflight storage and current results
+        timeout-minutes: 3
+        env:
+          AVIATION_PREFLIGHT_BROWSER_OUTPUT: ${{ github.workspace }}/_build/preflight-state-browser
+        run: node deploy/preflight-state.test.mjs
+      - name: Retain Preflight state browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: preflight-state-browser-qualification
+          path: _build/preflight-state-browser/
+          if-no-files-found: ignore
       - name: Verify app-owned Missions creation layout
         timeout-minutes: 3
         env:

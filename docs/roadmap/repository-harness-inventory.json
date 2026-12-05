@@ -228,6 +228,10 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/preflight-state.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
       "path": "deploy/python-web-constraints.txt",
       "classification": "deployment-manifest"
     },
