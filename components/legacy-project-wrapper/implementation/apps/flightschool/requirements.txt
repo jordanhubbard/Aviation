@@ -2,7 +2,7 @@ python-dotenv>=1.0.0
 pytz>=2026.1.post1
 requests>=2.31.0
 filetype>=1.2.0
-Pillow>=12.2.0
+Pillow>=13.0.0
 google-auth>=2.28.0
 google-auth-oauthlib>=1.3.1
 google-api-python-client>=2.120.0
@@ -21,3 +21,6 @@ Werkzeug>=3.1.8
 # separately: the Dockerfile pip-installs it from /packages, and local runs
 # resolve it via app/utils/paths.py::add_package_path. A relative -e entry here
 # would break the image build, which installs requirements before copying it in.
+
+# Exact renderer qualified with bundled flight-log font identities.
+reportlab==5.1.3

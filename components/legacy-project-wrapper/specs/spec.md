@@ -36,3 +36,17 @@ Planner forecast, FlightSchool noncalendar pages and ForeFlight selected filenam
 Retained Python installation compatibility is declared in [Python web dependencies](python-web-dependencies.md). This private build/runtime dependency boundary adds no HTTP/MCP operation.
 
 Exact hosted script isolation and packaged-byte checks follow [hosted asset fixtures](hosted-asset-fixtures.md), a private browser qualification API with no new HTTP/MCP operation.
+
+School grounding/admission dependencies and recurring management are declared in [checkout grounding](flightschool-checkout-grounding.md), [booking availability](flightschool-booking-availability.md) and [recurring management](flightschool-recurring-management.md).
+
+Existing v1 gateway byte framing follows [gateway request body framing](gateway-request-body-framing.md).
+
+Versioned School form admission follows [form payload policy](flightschool-form-payload-policy.md).
+
+First-party booking instant authority follows [selected booking time](flightschool-booking-time-authority.md).
+
+Owner dashboard evidence (#763) is specified in [dashboard evidence](flightschool-dashboard-evidence.md).
+
+Owner stored-log reads and exports (#764) are specified in [owner flight logs](flightschool-owner-flight-logs.md).
+
+- [Bounded admin flight-log reads](flightschool-admin-flight-logs.md).

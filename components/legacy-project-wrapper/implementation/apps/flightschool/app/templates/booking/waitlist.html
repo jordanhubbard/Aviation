@@ -4,8 +4,9 @@
 <div class="container mt-4">
   <h1>Flight Waitlist</h1>
   <p>Request an available aircraft for a preferred day and time.</p>
-  <form method="post" action="{{ url_for('booking.join_waitlist') }}" class="card card-body mb-4">
+  <form method="post" action="{{ url_for('bounded_forms.join_waitlist') }}" data-bounded-form="v2" accept-charset="UTF-8" data-bounded-review-url="{{ url_for('booking.waitlist') }}" class="card card-body mb-4">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% include '_bounded_form_status.html' %}
     <div class="row g-3">
       <div class="col-md-4"><label class="form-label" for="aircraft_id">Aircraft</label>
         <select class="form-select" id="aircraft_id" name="aircraft_id" required>
