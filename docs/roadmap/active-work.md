@@ -366,3 +366,20 @@ Shared browser qualification dependencies: #739 / PR #741 includes modal invocat
 
 - [#751 — Frontend worker recurrence](https://github.com/jordanhubbard/Aviation/issues/751): [runner contract](../development/browser-ci.md#single-worker-recurrence-751). Preserve the failed two-worker hosted run; qualify the complete 157-test suite with one worker and unchanged deadlines, assertions and dependencies.
 - [#750](https://github.com/jordanhubbard/Aviation/issues/750): pinned real School browser assets at the existing isolated fixture boundary.
+
+- [#758 — Recurring schedule controls](https://github.com/jordanhubbard/Aviation/issues/758): implement actual owner/admin controls with literal weekly clock values, conditional writes, CSRF and complete School registration. The local candidate includes School #756/#759 dependency sources; the original combined review candidate stays frozen.
+
+- [#761 — Gateway request body framing](https://github.com/jordanhubbard/Aviation/issues/761): preserve buffered DELETE bytes and unknown-length streams across existing HTTP/MCP forwarding; local regression and transport evidence is distinct from review, retained, CI and delivery gates.
+
+- [#760 — School form payload policy](https://github.com/jordanhubbard/Aviation/issues/760): [ADR0003](../decisions/0003-school-form-payload-policy.md) records the observed v1 compatibility conflict and selected separate v2 design. The local v2 admission/provider/catalog/HTTP/MCP and first-party forms now have scoped source and isolated browser evidence; review/lifecycle/CI/delivery and explicit legacy transition acceptance remain open.
+
+- [#762 — Selected booking instant](https://github.com/jordanhubbard/Aviation/issues/762): preserved browser/server-zone failures and the #760 v2 candidate now have selected/submitted/stored UTC and refused-draft evidence. Raw v1 behavior and stored records are preserved; full review/lifecycle/CI/delivery remain open.
+
+- [#763 — Dashboard statistics and date window](https://github.com/jordanhubbard/Aviation/issues/763): the local candidate measures actual complete-history owner PIC/log-entry aggregates and preserves all upcoming records through bounded cursor pages. Long-label browser wrapping now passes with zero measured overflow; current source/authority, explicit caller narrative review, independent code review, retained/CI/protected delivery require their own admission.
+
+- [#764 — Owner flight-log reads and exports](https://github.com/jordanhubbard/Aviation/issues/764): local owner/admin readers and complete bounded CSV/PDF downloads share guarded stored-value handling. Evidence includes 46 maintained checks, seven resource-bound checks, 99 actual HTTP/MCP cases and desktop/mobile actions. The issue records current retained/receipt/review/CI/delivery admission; focused checks do not establish those gates.
+
+- [#765 — Dashboard cancellation POST action](https://github.com/jordanhubbard/Aviation/issues/765): the existing pending-booking anchor sends GET to a POST-only route. Restore and register the supported session/CSRF action with explicit failures and owned mutation/browser qualification; no real cancellation or implementation claim yet.
+
+
+The current #764 integration records the documentation narrative review as an agent/caller review under the installed framework contract; earlier statements that this gate was human-only were incorrect. Independent code review remains separate. The retained run caught a calendar DOM-fixture lag; its fixed explicit-UTC time element is checked by the maintained calendar suite. Current lifecycle/receipt records are linked from #764.

@@ -132,3 +132,61 @@ and `GET /api/notams/detail` to the existing five-origin credential-free browser
 data scope. Origin, method and preflight-header validation and cookie/Authorization
 stripping apply identically; other NMS paths and private planning operations are
 not admitted by this addition. Error responses remain readable to admitted origins.
+
+Request body framing preserves exact buffered bytes, including DELETE and UTF-8, and streams unknown-length incoming framed bodies using upstream chunked encoding. Adapter replacements discard stale lengths. Empty unframed GET/HEAD requests retain that shape. Application body validation remains downstream.
+
+
+## Bounded School forms, v2
+
+The existing `/api/v1/services` catalog and transport OpenAPI also advertise the
+new `school-forms-v2` service at `/api/v2/school-forms`. Its version2.0.0 boundary
+maps operation paths such as `/booking` to provider `/api/v2/forms/booking` using
+a declared upstream base prefix. Do not repeat that prefix in request-tool paths.
+Discover `aviation://v2/school-forms/openapi` or `v2.school-forms.describe`, then
+call `v2.school-forms.request` with explicit School session/CSRF inputs.
+
+This additive service owns no native application hostname. The original School
+entry continues to own that host and all existing v1 behavior. Manifest-derived
+bindings retain the v2 provider prefix; arbitrary paths cannot bypass it to a
+legacy form. HTML redirects to owned application pages outside the provider prefix
+use the declared `pageNamespace` (School v1). URL rewriting never transfers
+cookies or credentials between namespace paths. HTTP callers must supply their
+own service credentials at each boundary; MCP transport identity is separate.
+
+V2 forms accept at most65536 URL-encoded UTF8 bytes,16 wire pairs,64 decoded UTF8
+bytes per key and16384 per value. Unknown/duplicate/missing fields and malformed
+encoding refuse400, unsupported input MIME/charset/compression/files415, unknown
+unterminated WSGI input411 and oversize413. Stricter inherited admission caps
+retain a one-byte refusal witness; no truncated form is admitted. Legacy business
+validation still owns records, roles, dates and availability. The v2 adapter
+reports bounded JSON outcomes at the real handler decision: saved201 after
+commit, refused422 before mutation and unknown503 when the outcome cannot be
+confirmed. A missing session refuses401. The browser retains drafts on refusal
+and locks submission on unknown outcomes without replay. Booking start_time
+is a valid UTC minute, YYYY-MM-DDTHH:mm; v1 local-input interpretation is
+preserved. Recurring weekly clocks remain literal wall-clock values.
+No new per-operation rate limiter or provider/calendar effect is introduced.
+The whole MCP JSON-RPC envelope has an independent4MiB limit, so its available
+body capacity is smaller by serialization/header overhead; no exact4MiB tool-body
+acceptance is promised. V1 form caps and retirement remain separately tracked.
+
+### School owner flight-log reads
+
+The existing v1 school service exposes GET /auth/flight-logs,
+/auth/flight-logs/{log_id} and /auth/flight-logs/export, plus protected admin
+/flight-logs and /flight-logs/{log_id} reads. Full operations live in the School
+OpenAPI resource/describe tool. Use /api/v1/school plus each service-relative path
+for gateway HTTP, or v1.school.request with the same path and an explicit downstream
+Cookie header. MCP transport authentication does not select a School user. Owner
+URLs always restrict FlightLog.user_id, including administrator sessions.
+
+Owner list filters date_from/date_to (inclusive stored-UTC YYYY-MM-DD) and
+id_from/id_to (inclusive canonical63-bit decimal strings) survive navigation.
+before limits only a20-row page, not complete-history summaries or exports.
+Export format=csv|pdf includes the full filtered set or refuses all of it:1000rows,
+8192UTF8bytes per field,512KiB selection/output,200PDFpages. The512KiB export bound
+is separate from the4MiB MCP buffer. CSV returns UTF8; PDF returns base64 in the
+MCP response. HTTP downloads use attachment Content-Disposition. CSV guard reversal
+and PDF font/glyph limits are declared in the owning operation schema. First-party
+School templates use these registered paths. The common v1 request transport is
+reused; no typed School SDK method is added or claimed by this repair.

@@ -1241,7 +1241,7 @@
           "backup": "operator-managed database backup",
           "rollback": "database migration downgrade or snapshot restore",
           "classification": "application-private-runtime-state",
-          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py",
+          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability)",
           "evidence": [
             {
               "path": "apps/flightschool/config.py",
@@ -1255,6 +1255,23 @@
               "contains": [
                 "Migrate",
                 "migrate.init_app"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/scheduling.py",
+              "contains": [
+                "def recurring_operation(",
+                "def recurring_page(",
+                "statement.execution_options(synchronize_session=False)",
+                "def _bookable_aircraft("
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/recurring_source.py",
+              "contains": [
+                "test_controlled_conditional_write_race_does_not_overwrite",
+                "test_body_bounds_include_unknown_length_streams",
+                "test_fullwidth_resource_ids_roundtrip_as_strings"
               ]
             }
           ]
@@ -1380,7 +1397,8 @@
       ],
       "gaps": [
         "Production configuration does not fail closed when SECRET_KEY or CSRF key is absent",
-        "Session/CSRF, DB/SMTP and Google configuration remain process-start snapshots; runtime reconfiguration and authenticated/CAS HTTP settings remain under #672"
+        "Session/CSRF, DB/SMTP and Google configuration remain process-start snapshots; runtime reconfiguration and authenticated/CAS HTTP settings remain under #672",
+        "Recurring selected-source and browser fixtures do not prove normal-factory/login, other engines, recurrence expansion, complete generated/template/domain or protected delivery acceptance (#758/#652)."
       ]
     },
     {

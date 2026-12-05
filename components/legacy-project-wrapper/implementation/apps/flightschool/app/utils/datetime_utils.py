@@ -91,3 +91,12 @@ def format_datetime(dt, format_str='%Y-%m-%d %H:%M:%S'):
         
     local_dt = from_utc(dt)
     return local_dt.strftime(format_str)
+
+
+def as_stored_utc(value):
+    """Interpret a stored UTC column without applying the server's local zone."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)

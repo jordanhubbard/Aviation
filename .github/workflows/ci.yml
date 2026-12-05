@@ -403,6 +403,11 @@ jobs:
           AVIATION_AUDIT_TEMPLATE_HOME: ${{ runner.temp }}/aviation-template-reader
         run: make test-flightschool-calendar
 
+      - name: Prepare FlightSchool PDF extraction qualification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+
       - name: Prepare the isolated FlightSchool audit environment
         run: |
           "${{ steps.audit-python.outputs.python-path }}" -m venv "$RUNNER_TEMP/flightschool-audit-fixture"
@@ -412,7 +417,14 @@ jobs:
         env:
           AVIATION_FLIGHTSCHOOL_TEST_PYTHON: ${{ runner.temp }}/flightschool-audit-fixture/bin/python
           AVIATION_AUDIT_LOG_FIXTURE: ${{ runner.temp }}/flightschool-audit-client.json
-        run: make test-flightschool-audit
+        run: |
+          make test-flightschool-audit
+          make test-flightschool-checkout
+          make test-flightschool-availability
+          make test-flightschool-recurring
+          make test-flightschool-bounded-forms
+          make test-flightschool-dashboard
+          make test-flightschool-flight-logs
 
   # Lint and format check
   lint:
