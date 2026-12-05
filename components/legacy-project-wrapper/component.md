@@ -28,6 +28,7 @@ acceptance_contracts: []
 source_dependencies: []
 specification_roots:
   - component.md
+  - specs/preflight-check.md
   - specs/spec.md
   - specs/credential-interop.md
   - specs/aviation-chat-request.md

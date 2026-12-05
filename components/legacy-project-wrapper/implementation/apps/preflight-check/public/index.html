@@ -6,7 +6,7 @@
 <main>
   <section><h2>Aircraft profile</h2>
     <p>Enter figures from this aircraft’s current POH/AFM and weight and balance record. Profiles stay in this browser.</p>
-    <label>Registration <input id="registration" placeholder="N12345" required></label>
+    <label>Registration <input id="registration" maxlength="64" placeholder="N12345" required></label>
     <div class="grid">
       <label>Empty weight (lb) <input id="emptyWeight" type="number" min="1" step="any"></label>
       <label>Empty CG arm (in) <input id="emptyArm" type="number" step="any"></label>
@@ -18,6 +18,7 @@
     <h3>CG envelope</h3><p>Enter at least two weight rows, each with forward and aft CG limits in inches. Values are interpolated between rows.</p>
     <div id="envelope"></div><button type="button" id="addEnvelope">Add envelope row</button>
     <p><button type="button" id="saveProfile">Save aircraft profile</button> <button type="button" id="clearProfile">Clear profile</button></p>
+    <p id="profileStorageStatus" role="status"></p>
   </section>
   <section><h2>Flight loading</h2>
     <div id="loads"></div>
@@ -41,8 +42,9 @@
     <label><input type="checkbox" class="risk" data-risk="aircraft"> Aircraft: airworthiness and performance checked</label>
     <label><input type="checkbox" class="risk" data-risk="environment"> enVironment: weather, NOTAMs, runway, terrain checked</label>
     <label><input type="checkbox" class="risk" data-risk="external"> External pressures: alternatives and diversion plan checked</label></div>
-    <label>Notes and mitigations <textarea id="riskNotes" rows="4"></textarea></label>
+    <label>Notes and mitigations <textarea id="riskNotes" maxlength="8192" rows="4"></textarea></label>
     <p id="riskStatus" role="status"></p>
+    <p id="riskStorageStatus" role="status"></p>
     <nav><a href="https://weather-briefing.jordanhubbard.net/">Weather briefing</a>
     <a href="https://flight-planner.jordanhubbard.net/">Flight planner</a>
     <a href="https://notams.aim.faa.gov/notamSearch/" target="_blank" rel="noopener noreferrer">FAA NOTAM search</a></nav>

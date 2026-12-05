@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preflight Check preserves unreadable saved profiles/reviews, shows storage failures beside editable inputs and requires explicit loading values. Aircraft/loading changes revoke stale results until Calculate is used again (#637/#638).
+
 - Settings: keep complete service status, field labels and environment hints readable at 320px, with keyboard card expansion and preserved masked saves (#753).
 
 - Retained UI: keep long mission briefs scrollable, preserve mobile forecast and flight-school table access, and wrap complete profile identities and selected logbook filenames.

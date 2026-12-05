@@ -366,3 +366,5 @@ Shared browser qualification dependencies: #739 / PR #741 includes modal invocat
 
 - [#751 — Frontend worker recurrence](https://github.com/jordanhubbard/Aviation/issues/751): [runner contract](../development/browser-ci.md#single-worker-recurrence-751). Preserve the failed two-worker hosted run; qualify the complete 157-test suite with one worker and unchanged deadlines, assertions and dependencies.
 - [#750](https://github.com/jordanhubbard/Aviation/issues/750): pinned real School browser assets at the existing isolated fixture boundary.
+
+- [#637 — Preflight saved state](https://github.com/jordanhubbard/Aviation/issues/637) and [#638 — current explicit loading](https://github.com/jordanhubbard/Aviation/issues/638): fresh delivery graph reuses preserved repairs. Qualify shared-calculator/source controls, mixed-asset census, isolated browser/custody, current caller narrative, full retained receipt and CI before protected delivery. Independent state/security review and packaged/native acceptance remain separate.
