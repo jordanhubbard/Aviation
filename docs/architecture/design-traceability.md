@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:48de0cba084c8deee2b7a60c910ede6e9c797c0ca482321e053d87fb6f7328eb -->
+<!-- literate-ai:authority-reviewed sha256:70795d0c7fdae62aede43938cc2a02bc4ee05231195f81611d921f9183fe1d08 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -220,3 +220,204 @@ explainDecision API in Accident Tracker event detail. The common SDK retains its
 host/dialog, provider scope and request limits. Private availability qualification
 distinguishes a genuinely hidden context-free trigger from covered controls;
 visible-tool hit testing remains mandatory. No public operation is added.
+
+
+Recurring schedule management (#758) is owned by
+`components/legacy-project-wrapper/specs/flightschool-recurring-management.md`.
+Selected owner/admin controls edit or delete real recurring rows through bounded,
+conditional session/CSRF operations. Literal weekly clocks and dates retain the
+model's absent time-zone contract; no expansion, linked-booking cancellation or
+provider effect is invented. All actual stored columns participate in the current
+revision; this is a state comparison, not a historical version or ABA guarantee.
+The candidate explicitly overlays the selected School #756/#759 dependencies while
+their original combined packet stays frozen. Normal factory, other engines, native
+packages and deployed acceptance remain independent. The editor keeps keyboard
+focus in enabled modal controls through refused writes and subsequent fresh reads.
+
+Gateway body framing (#761) is owned by
+`components/legacy-project-wrapper/specs/gateway-request-body-framing.md`.
+Exact buffered byte lengths and outgoing streamed framing preserve application
+body validation across existing v1 HTTP/MCP operations, including DELETE. No new
+namespace, credentials, service binding or application body policy is introduced.
+Failed transport/browser preimages and preparation failures remain failed. Current
+selected source, synthetic transport and owned SQLite/browser fixtures do not
+establish generated, semantic, template-function, independent/human review, full
+retained receipt, hosted CI or protected delivery completeness.
+
+
+Bounded School first-party forms (#760) are owned by
+`components/legacy-project-wrapper/specs/flightschool-form-payload-policy.md`
+and the prospective ADR0003. The additive v2 prefix, native-host ownership,
+manifest bindings, schema/resource/tools, explicit session/CSRF and fixed form
+limits are qualified separately from unchanged v1 raw-input policy and its
+unresolved transition. Only saved201 after commit permits first-party navigation;
+unknown results retain the draft and lock replay even when the row committed.
+
+Selected booking instants (#762) are owned by
+`components/legacy-project-wrapper/specs/flightschool-booking-time-authority.md`.
+The calendar serializes UTC once; v2 attaches UTC before the existing runtime
+conversion. Stored UTC dashboard timestamps keep that authority through filtering
+and browser display. Existing v1 local-input semantics and all stored records
+remain unchanged. The dashboard caption and invented totals remain #763. Selected
+real-helper/browser/SQLite and actual HTTP/MCP evidence does not establish normal
+factory/automatic zone discovery, other engines, semantic/generated/template
+completeness, native packages, independent/human review, full retained/current
+receipt, hosted CI or exact protected/deployed acceptance.
+
+
+Owner dashboard metrics and selection (#763) are owned by
+`components/legacy-project-wrapper/specs/flightschool-dashboard-evidence.md`.
+The candidate counts actual FlightLog.user_id-owned entries across complete
+stored history and sums only supported PIC values; it does not invent total
+flight hours, persons, a distinct-flight count or completed-flight evidence.
+Missing/invalid PIC leaves hours unavailable while a valid count remains usable.
+One aggregate bounds result size, not database scan cost. All original upcoming
+owner/status/end-cutoff records remain reachable through twenty-row cursor pages,
+including ongoing and beyond-fourteen-day bookings. The caption describes that
+actual selection. Signed owner-bound cursors freeze a time boundary, not a DB
+snapshot. New list projections bound label transport and avoid unused bodies.
+The existing aircraft-choice/image paths remain an inherited resource/provider
+boundary. Selected SQLite/session/template, real HTTP/MCP and browser evidence
+has not qualified normal factory, other databases, semantic/generated/template
+completeness, independent/human review, full retained/current receipt, native/CI
+or exact protected deployment. Long unbroken/markup-looking labels now remain literal and wrap with their
+actions inside timeline cards at desktop/mobile widths; the cutoff caption is
+readable against its header. Current authority and the remaining gates must still
+be admitted. The separate owner flight-log page/actions are #764; the existing
+dashboard cancellation GET/POST mismatch is #765 and is not qualified as working.
+
+In the #763 integration graph, the copied #762 time-authority specification is
+reconciled to point to the dashboard evidence contract for later row/render
+bounds. The original #762-only graph introduced none; its frozen #760 packet and
+all source hashes remain unchanged. Earlier narrative approval cannot silently
+approve this changed specification/authority graph.
+
+The #763 aggregate also counts numeric eligibility separately from null presence.
+Numeric-looking binary PIC cells are not silently coerced into logged hours.
+Ineligible data suppresses textual min/max/sum projections inside SQL before
+Python hydration, preserving a valid log count for NUL/invalid-UTF8 input. SQL
+substrings independently cap diagnostic transport; a text-length check alone is
+not a bound on corrupt NUL-containing data. The one aggregate still has a
+constant-size result and no claimed constant database scan/latency guarantee.
+
+
+Owner flight-log history and complete selected exports (#764) are owned by
+`components/legacy-project-wrapper/specs/flightschool-owner-flight-logs.md`.
+This later integration graph also consolidates the selected #757 admin viewer
+under its own owning specification. The earlier #763-only narrative above did
+not repair owner flight-log pages. This new graph adds their actual owner-filtered
+list/detail and CSV/PDF actions, rather than treating that earlier packet as
+approval. Frozen #757/#763 and their predecessors are preserved unchanged.
+
+Owner URLs enforce signed current_user.id even for administrators; only protected
+admin callers choose the separate trusted admin scope. The list projects21 rows,
+displays20 newest IDs and preserves date/ID filters and full-range decimal IDs.
+Details use actual pilot/aircraft relations; PIC/SIC remain numeric hours, not
+extra people. The shared dashboard/history aggregate rejects corrupt binary,
+negative, nonfinite or incomplete categories without partial or fabricated totals.
+Categories can overlap and are never added as total flight time. Supported zero
+stays zero; missing/unsupported values and bounded display truncation are explicit.
+Counts are only totalled where integer precision is exact; full supported stored
+counts remain in individual detail/export. These result bounds do not promise
+constant database scan cost, snapshot semantics or certified flight time.
+
+Exports select every owner/date/ID-filtered row, independently of the visible
+before cursor. A streamed projected SELECT admits at most1000 rows and512KiB
+selection/output,8192UTF8 bytes per field, and200PDF pages; a witness or unsupported
+value refuses the whole download instead of exporting a silent sample. SQL projects
+bounded raw bytes before UTF8 decoding so embedded NUL cannot silently cut a field.
+CSV preserves full admitted values with explicit unknown/unavailable metadata and
+a declared reversible apostrophe guard for spreadsheet-sensitive cells. PDF uses
+ReportLab5.1.3 and unchanged bundled hash-identified licensed fonts in the owning
+vendor boundary. It embeds qualified subsets, checks glyphs, wraps text literally,
+keeps records together when they fit and repeats identity on continuation pages.
+Unsupported Unicode shaping/combining/bidi/glyphs refuse422 rather than replacing
+text. This first renderer does not claim arbitrary Unicode script support.
+
+Existing v1 School discovery/schema/resource/describe/request surfaces publish
+three owner and two admin GET operations. Native session/role/owner enforcement
+remains separate from MCP transport auth. Private data/error responses retain
+no-store/nosniff; public automatic OPTIONS reads no records. MCP independently
+buffers at most4MiB; CSV is UTF8 and PDF is base64, without a streaming relay.
+No new rate limiter, provider polling or Copy/edit/delete operation is admitted.
+Selected owned SQLite/session/template/controller, desktop/mobile download and
+actual gateway/MCP evidence is scoped progress. Normal factory/login, other DBs,
+real concurrent writers, arbitrary font/shaping coverage, whole semantic/generated/
+template-function acceptance, independent/human review, full retained/current
+receipt, exact hosted CI and protected/native/deployed delivery remain open.
+The dashboard cancellation repair remains the separate #765 gate. Neither #764,
+#757, #652/#442 nor the overall roadmap is closed by this private candidate.
+
+
+Documentation-review policy correction for this integration graph: earlier
+pending-human-review wording in these private candidates overstated the framework
+contract. The installed record_authority_review contract explicitly records the
+caller's review: "Calling this method is the review acknowledgement." It does not
+require that caller to be human. Current copied specifications now distinguish
+explicit caller narrative review from independent code review. An agent review
+must be recorded honestly as an agent review; it does not claim a human reviewed
+the packet or satisfy a separately required independent reviewer. Frozen earlier
+candidates and their exact packets remain unchanged. User/maintainer approvals
+that are explicitly required elsewhere still retain their actual scope. This
+correction removes an invented human-only hold, not any verified qualification,
+CI, protected-delivery, real-provider, operator or physical acceptance gate.
+
+
+Dashboard cancellation (#765) is owned by
+`components/legacy-project-wrapper/specs/flightschool-dashboard-cancellation.md`,
+declared in the Component specification roots. The
+[project map](../user/project-layout.md) explains that authority boundary.
+
+The original selected-source preimage rendered an anchor GET, while the real
+cancellation route refused GET405 and required CSRF for POST. The current local
+repair submits a named native POST/CSRF form with confirmation and a one-submission
+guard. Pending guidance and its fresh-status link wrap inside the timeline card.
+A lost response can follow a committed update; the client does not claim success
+from dispatch, automatically replay or unlock on an arbitrary timeout. Native
+navigation and a form without JavaScript retain the existing server boundary.
+
+The controller is unchanged: student owner, assigned instructor or administrator
+may assign cancelled from any existing status; the dashboard advertises only its
+own pending records. Preserve other business fields, unrelated records and normal
+model-owned updated_at metadata. No linked recurrence/calendar/provider effect,
+idempotency key, compare-and-swap or concurrent-status guarantee is introduced.
+
+School OpenAPI1.7.0 registers the existing operation through the unchanged v1
+namespace, catalog/resource/describe/request tools and generic clients. Native
+sessions/CSRF, ignored legacy body fields, existing parser/ingress limits and the
+MCP4MiB buffer remain distinct from the separate strict v2 form policy. When the
+application sees HTTPS with existing strict CSRF enabled, a same-origin HTTPS
+Referer is also required. The gateway presents the registry's canonical service
+host and preserves the caller's Referer; callers use that advertised origin,
+not the private binding origin. No policy weakening or TLS binding is inferred.
+
+Maintained evidence includes17 actual-controller/source methods and64 actual
+direct/gateway/MCP cases with owned SQLite, sessions and CSRF. The private fixture
+uses an ephemeral loopback listener, in-memory records and parent-owned stdin
+controls. Its secure flag changes only the WSGI scheme to test strict-referrer
+behavior; it does not qualify TLS handshakes or deployed proxy/native bindings.
+Full-base browser cases at1280px and320px cover confirmation, keyboard/native
+submission, locking, CSRF/precommit errors, lost-response status readback and the
+form without JavaScript. Retained images and hosted/provider assets are read-only
+or synthetic; no image-acquisition provider helper or real record is used.
+Unexecuted navigation comes from actual route declarations and gains no behavior
+acceptance. The normal application test suite passes its existing cases; that is
+not new cancellation-path or production qualification.
+
+Manual inspection found an existing #763 cutoff-caption/View All overlap at320px
+that document-wide zero overflow had missed. Its owning dashboard specification
+now requires separate readable header areas. The flex repair preserves cutoff,
+record-selection and navigation semantics. Current browser checks compare actual
+title/caption rectangles against the link before and after cancellation, and
+pending guidance against its timeline card. Root inspected the current eight
+initial/pending/success/error frames; those selected views do not establish whole
+template, accessibility, generated or semantic acceptance. The static census
+continues to declare the broader School template boundary pending.
+
+Earlier preparation failures, a recovered attempt and the original pending-layout
+failure remain retained. Only the successful current cohort contributes local
+acceptance: normal browser/fixture completion, no recovery and unchanged carrier
+inputs. Explicit caller narrative review remains separate from independent code
+review; full retained/current receipt, exact CI and native/protected delivery are
+issue-owned gates. Frozen predecessor graphs and their approval scopes remain
+unchanged. No focused result closes #652/#442 or the broader roadmap.

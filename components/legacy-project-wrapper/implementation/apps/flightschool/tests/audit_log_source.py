@@ -231,7 +231,7 @@ class AuditTests(unittest.TestCase):
     def test_public_schema_declares_data_authentication_and_exact_decimal_bounds(self):
         schema = json.loads((APP / 'audit-openapi.json').read_text())
         self.assertEqual(schema['openapi'], '3.1.0')
-        self.assertEqual(set(schema['paths']), {'/admin/audit-logs', '/admin/audit-logs/{log_id}/changes', '/admin/audit-openapi.json'})
+        self.assertEqual(set(schema['paths']), {'/{booking_id}/cancel', '/admin/audit-logs', '/admin/audit-logs/{log_id}/changes', '/admin/audit-openapi.json', '/flight/check-out/{booking_id}', '/dashboard', '/create', '/recurring', '/waitlist', '/recurring/create', '/waitlist/join', '/recurring-bookings/{recurring_id}', '/admin/recurring-bookings/{recurring_id}', '/admin/recurring-bookings', '/auth/flight-logs', '/auth/flight-logs/{log_id}', '/auth/flight-logs/export', '/admin/flight-logs', '/admin/flight-logs/{log_id}'})
         self.assertEqual(schema['components']['securitySchemes']['schoolSession']['in'], 'cookie')
         self.assertEqual(schema['components']['securitySchemes']['schoolSession']['name'], 'session')
         pattern = schema['components']['schemas']['AuditRecordId']['pattern']

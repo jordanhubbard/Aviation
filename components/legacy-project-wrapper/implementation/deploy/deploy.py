@@ -115,11 +115,23 @@ def load_manifest() -> tuple[dict, list[dict]]:
         images.add(registry_image)
     contract = json.loads((IMPLEMENTATION / 'apps/meta-app/gateway-contract.json').read_text())
     services = contract['services']
-    if {service['app'] for service in services} != names - {'meta-app'} or len(services) != len(apps) - 1:
-        raise ValueError('gateway registry must cover every non-Meta application exactly once')
+    native_services = [service for service in services if service.get('nativeHost', True)]
+    if {service['app'] for service in native_services} != names - {'meta-app'} or len(native_services) != len(apps) - 1:
+        raise ValueError('gateway registry must cover every non-Meta native application exactly once')
+    if len({service['namespace'] for service in services}) != len(services):
+        raise ValueError('duplicate gateway service namespace')
     for service in services:
-        app = next(item for item in apps if item['name'] == service['app'])
-        if service['direct'] != f"https://{app.get('hostname', app['name'])}.{config['domain']}":
+        if type(service.get('nativeHost', True)) is not bool:
+            raise ValueError('invalid native host ownership')
+        app = next((item for item in apps if item['name'] == service['app']), None)
+        if app is None:
+            raise ValueError('gateway application must exist in deployment manifest')
+        prefix = service.get('upstreamBasePath', '')
+        if prefix and not re.fullmatch(r'/api/v[1-9][0-9]*/[a-z][a-z0-9-]*', prefix):
+            raise ValueError('invalid versioned provider prefix')
+        if service.get('nativeHost', True) and prefix:
+            raise ValueError('native host ownership must retain the application root')
+        if service['direct'] != f"https://{app.get('hostname', app['name'])}.{config['domain']}" + prefix:
             raise ValueError('gateway application host must match deployment manifest')
     return config, apps
 
@@ -248,6 +260,8 @@ def render(app: dict, revision: str, dest: Path, tracking_key: dict | None = Non
         bindings = {service['namespace']: {'origin': f"http://127.0.0.1:{by_name[service['app']]['port']}"}
                     for service in contract['services']}
         for service in contract['services']:
+            if service.get('upstreamBasePath'):
+                bindings[service['namespace']]['basePath'] = service['upstreamBasePath']
             provider = by_name[service['app']]
             if 'websocket_port' in provider:
                 bindings[service['namespace']]['websocketOrigin'] = f"http://127.0.0.1:{provider['websocket_port']}"
@@ -516,7 +530,7 @@ def deploy(config: dict, app: dict, revision: str, host: str) -> None:
 def configure_ingress(config: dict, apps: list[dict], host: str) -> None:
     committed_revision()
     services = json.loads((IMPLEMENTATION / 'apps/meta-app/gateway-contract.json').read_text())['services']
-    namespaces = {service['app']: service['namespace'] for service in services}
+    namespaces = {service['app']: service['namespace'] for service in services if service.get('nativeHost', True)}
     payload = {
         'gateway_port': next(app['port'] for app in config['apps'] if app['name'] == 'meta-app'),
         'apps': [{'name': app['name'], 'host': f"{app.get('hostname', app['name'])}.{config['domain']}",

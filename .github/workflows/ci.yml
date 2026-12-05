@@ -403,16 +403,32 @@ jobs:
           AVIATION_AUDIT_TEMPLATE_HOME: ${{ runner.temp }}/aviation-template-reader
         run: make test-flightschool-calendar
 
+      - name: Prepare FlightSchool PDF extraction qualification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+
       - name: Prepare the isolated FlightSchool audit environment
         run: |
           "${{ steps.audit-python.outputs.python-path }}" -m venv "$RUNNER_TEMP/flightschool-audit-fixture"
           "$RUNNER_TEMP/flightschool-audit-fixture/bin/python" -m pip --isolated install --disable-pip-version-check --require-hashes --only-binary=:all: --index-url https://pypi.org/simple -r apps/flightschool/tests/audit_requirements.txt
 
+      - name: Install frozen gateway qualification dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @aviation/meta-app...
+
       - name: Check FlightSchool audit records, schema and change viewing
         env:
           AVIATION_FLIGHTSCHOOL_TEST_PYTHON: ${{ runner.temp }}/flightschool-audit-fixture/bin/python
           AVIATION_AUDIT_LOG_FIXTURE: ${{ runner.temp }}/flightschool-audit-client.json
-        run: make test-flightschool-audit
+        run: |
+          make test-flightschool-audit
+          make test-flightschool-checkout
+          make test-flightschool-availability
+          make test-flightschool-recurring
+          make test-flightschool-bounded-forms
+          make test-flightschool-dashboard
+          make test-flightschool-flight-logs
+          make test-flightschool-cancellation
 
   # Lint and format check
   lint:

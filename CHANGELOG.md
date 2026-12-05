@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Restore the School dashboard cancellation POST/CSRF action with confirmation, duplicate-submission locking, uncertain-outcome guidance and existing v1 API discovery (#765); keep the cutoff caption clear of View All on narrow screens (#763). Review and delivery remain pending.
+
+- Restore owner flight-log history, shared admin record reads and complete bounded CSV/PDF exports with literal values, explicit refusal limits and existing School API discovery (#764).
+
+- Replace invented School dashboard totals with actual owner PIC hours/log-entry counts and complete paginated upcoming-booking reads, retaining explicit unavailable states (#763; review and delivery pending).
+
+- Add the separate bounded v2 School form candidate with explicit saved/refused/unknown outcomes and preserved drafts (#760); preserve selected UTC booking instants through refusal, storage and dashboard display (#762). Review and delivery gates remain open.
+
+- Preserve DELETE request bytes and adapter replacement framing through the existing v1 gateway (#761).
+
+- Restore recurring owner/admin management with literal weekly clocks, conditional record writes, CSRF, full-range string IDs and existing School API discovery (#758); include unlanded School grounding/admission dependency sources without applying their pending approvals.
+
 - Settings: keep complete service status, field labels and environment hints readable at 320px, with keyboard card expansion and preserved masked saves (#753).
 
 - Retained UI: keep long mission briefs scrollable, preserve mobile forecast and flight-school table access, and wrap complete profile identities and selected logbook filenames.

@@ -445,6 +445,19 @@ class Aircraft(db.Model):
         """Return qualified common reference data for an exact fleet identity."""
         return match_aircraft_operating_profile(self.make, self.model)
 
+    def _grounding_squawk(self):
+        """Keep a true grounding flag until explicit resolution; request read failures propagate."""
+        from flask import current_app
+        if not current_app:
+            return None
+        return Squawk.query.filter_by(
+            aircraft_id=self.id,
+            ground_airplane=True
+        ).filter(db.or_(
+            Squawk.status != 'resolved',
+            Squawk.status.is_(None)
+        )).first()
+
     @property
     def is_available(self):
         """Check if aircraft is available for booking."""
@@ -465,21 +478,8 @@ class Aircraft(db.Model):
             
         # Check if there are any open squawks that ground the aircraft
         # Only check for grounding squawks if we're in an application context
-        from flask import current_app
-        if current_app:
-            try:
-                grounding_squawks = Squawk.query.filter_by(
-                    aircraft_id=self.id, 
-                    status='open',
-                    ground_airplane=True
-                ).first()
-                
-                if grounding_squawks:
-                    return False
-            except RuntimeError:
-                # If we're outside of application context (e.g., during tests),
-                # just check the other conditions
-                pass
+        if self._grounding_squawk() is not None:
+            return False
             
         return True
         
@@ -499,21 +499,8 @@ class Aircraft(db.Model):
                 return "Unavailable: Annual inspection overdue"
             
         # Only check for grounding squawks if we're in an application context
-        from flask import current_app
-        if current_app:
-            try:
-                grounding_squawks = Squawk.query.filter_by(
-                    aircraft_id=self.id, 
-                    status='open',
-                    ground_airplane=True
-                ).first()
-                
-                if grounding_squawks:
-                    return "Grounded: Open squawk requires grounding"
-            except RuntimeError:
-                # If we're outside of application context (e.g., during tests),
-                # just check the other conditions
-                pass
+        if self._grounding_squawk() is not None:
+            return "Grounded: Open squawk requires grounding"
             
         return "Available"
 

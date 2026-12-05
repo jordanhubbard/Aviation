@@ -313,6 +313,8 @@ class VerifyTests(unittest.TestCase):
                     self.assertEqual(env['AVIATION_GATEWAY_APP_HOSTS'], '1')
                     bindings = json.loads(env['AVIATION_GATEWAY_BINDINGS'])
                     self.assertEqual(bindings['tracking']['websocketOrigin'], 'http://127.0.0.1:18777')
+                    self.assertEqual(bindings['school-forms-v2']['basePath'], '/api/v2/forms')
+                    self.assertEqual(bindings['school-forms-v2']['origin'], bindings['school']['origin'])
                     self.assertEqual({binding['origin'] for binding in bindings.values()},
                                      {f"http://127.0.0.1:{item['port']}" for item in apps if item['name'] != 'meta-app'})
                 else:

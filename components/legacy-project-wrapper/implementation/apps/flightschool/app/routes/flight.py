@@ -122,7 +122,8 @@ def check_out(booking_id):
                     aircraft_id=booking.aircraft_id,
                     description=request.form.get('squawk_description'),
                     reported_by_id=current_user.id,
-                    status='open'
+                    status='open',
+                    ground_airplane=request.form.get('ground_airplane') == 'on'
                 )
                 db.session.add(squawk)
             
