@@ -413,6 +413,9 @@ jobs:
           "${{ steps.audit-python.outputs.python-path }}" -m venv "$RUNNER_TEMP/flightschool-audit-fixture"
           "$RUNNER_TEMP/flightschool-audit-fixture/bin/python" -m pip --isolated install --disable-pip-version-check --require-hashes --only-binary=:all: --index-url https://pypi.org/simple -r apps/flightschool/tests/audit_requirements.txt
 
+      - name: Install frozen gateway qualification dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @aviation/meta-app...
+
       - name: Check FlightSchool audit records, schema and change viewing
         env:
           AVIATION_FLIGHTSCHOOL_TEST_PYTHON: ${{ runner.temp }}/flightschool-audit-fixture/bin/python
