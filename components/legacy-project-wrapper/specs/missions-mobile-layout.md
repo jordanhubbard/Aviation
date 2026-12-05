@@ -138,3 +138,44 @@ browser context and binds no listening HTTP server. All other browser egress is
 refused. Fixture-owned data loaders supply explicit UI state; actual structure,
 rendering and creation-form methods remain unchanged. This private browser route
 does not authorize real API/provider calls or qualify server-side authentication.
+
+
+## Requirement: Await loaded mission content before layout qualification (#755)
+
+After ordinary navigation or reload, administrative dashboard cards alone SHALL
+NOT establish readiness for mission/filter layout checks. The maintained isolated
+browser controller SHALL wait for the exact seeded mission card and filter panel
+to be visible, with the loading indicator and error display hidden, before any
+four-state geometry capture or creation-shortcut activation. Preserve the existing
+assertion timeout and all browser/application/lease/shutdown budgets. A failed or
+permanently pending mission load SHALL fail rather than bypass layout checks.
+
+The private deploy/missions-readiness.mjs waitForMissionsLayout(page, missionId)
+helper owns this qualification-only readiness boundary. It uses browser-visible
+state and the caller's seeded mission identity; it changes no application state,
+public API, credentials, network policy or provider behavior. Require the mission
+grid, filters, loading indicator and error display to exist: missing status DOM
+cannot masquerade as hidden loading/error state. Its deterministic
+browser fixture deploy/missions-readiness.test.mjs SHALL run the actual app
+initialization, data-loading and rendering methods with context-local loopback
+HTTP routes. No listening service or real authentication is authorized. Refuse
+all unexpected egress and all writes; synthetic admin status and dashboard data
+are fixture inputs, not server-authentication evidence.
+
+### Scenario: Dashboard completes before mission loading
+
+- **GIVEN** the actual signed-in initialization and a held mission response
+- **WHEN** dashboard cards finish rendering while mission loading remains pending
+- **THEN** the readiness check remains pending and the filter panel remains hidden
+- **WHEN** the synthetic mission response is released
+- **THEN** the unchanged app renders its seeded card and filters before strict
+  shortcut geometry and ordinary keyboard open/close checks run
+- **AND** missing loading/error status DOM, mission loading failure or permanent
+  hold fails within the same existing
+  assertion bound, with no retry, deadline increase or hidden-control exception
+
+Exercise desktop 1280x720 and narrow 320x740. The private optional
+AVIATION_MISSIONS_READINESS_OUTPUT directory retains bounded screenshots/ARIA,
+readiness and negative-control results and normal owned browser closure. Preserve
+original failed packaged attempts separately; controlled fixture success alone
+cannot establish actual local/native packaged delivery or close #726/#717.
