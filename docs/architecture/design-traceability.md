@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:db750e5c03bcfd485a82b3f0d7a5e62d3112a97d3f70fa0b529b2272929ac2a7 -->
+<!-- literate-ai:authority-reviewed sha256:48de0cba084c8deee2b7a60c910ede6e9c797c0ca482321e053d87fb6f7328eb -->
 
 [Project guide](../README.md) → design traceability
 
@@ -13,6 +13,8 @@ derived evidence outside source authority. Changes should update the owning arti
 its nearby explanation or diagram,
 and an end-to-end test. Illustrations aid understanding; prose requirements and
 acceptance scenarios remain normative. See the [project map](../user/project-layout.md).
+
+The retained wrapper owns the shared React settings layout in `components/legacy-project-wrapper/specs/configuration-panel-layout.md`. G1000 renders the panel; Meta App uses its registry. Complete literal names, summaries and environment hints wrap inside 320px cards, with keyboard expansion and labelled inputs. Built-consumer fixtures check internal clipping and preserve secret masking, confirmation, pending and token/read-only behavior. This does not extend the portable configuration Component to own React rendering or add a delete API.
 
 Portable COM/NAV tuning, PTT state, auxiliary audio controls, and marker-input
 priority belong to the `aviation.avionics` Component contract.

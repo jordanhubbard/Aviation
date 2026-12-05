@@ -58,6 +58,7 @@ specification_roots:
   - specs/hosted-asset-fixtures.md
   - specs/flight-tracker-view.md
   - specs/flight-tracker-backend.md
+  - specs/configuration-panel-layout.md
 ---
 # Legacy Project Pipeline Wrapper
 

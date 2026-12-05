@@ -97,6 +97,8 @@ export function ConfigPanel({
   const needsSetupCount = visibleServices.length - configuredCount
 
   const panelStyle: React.CSSProperties = {
+    minWidth: 0,
+    overflowWrap: 'anywhere',
     fontFamily: 'system-ui, -apple-system, sans-serif',
     maxWidth: '800px',
     margin: '0 auto',
@@ -108,12 +110,16 @@ export function ConfigPanel({
 
   const headerStyle: React.CSSProperties = {
     display: 'flex',
+    flexWrap: 'wrap',
+    gap: '0.5rem',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: '1rem',
   }
 
   const titleStyle: React.CSSProperties = {
+    minWidth: 0,
+    flex: '1 1 12rem',
     fontSize: '1.25rem',
     fontWeight: 700,
     color: '#111827',
