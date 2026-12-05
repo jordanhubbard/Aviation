@@ -1,3 +1,7 @@
+# Optional named context; ordinary local builds start with an empty public cache.
+FROM scratch AS public-maven
+WORKDIR /repository
+
 # Multi-stage build for Clojure backend + Pure JavaScript frontend
 FROM node:24-alpine AS explanation-build
 WORKDIR /build
@@ -140,11 +144,15 @@ RUN echo "=== ANALYSIS SUMMARY ===" && \
 FROM base AS backend-build
 WORKDIR /app/backend
 
+# Copy only the admitted public cache, never host Maven settings or credentials.
+COPY --from=public-maven /repository/ /root/.m2/repository/
+
 # Copy project.clj first for dependency caching
 COPY apps/aviation-missions-app/backend/project.clj ./
 
 # Download dependencies (this will be cached unless project.clj changes)
-RUN lein deps
+RUN timeout -k 5 600 lein deps </dev/null; phase_status=$?; exit "$phase_status"
+RUN --network=none LEIN_OFFLINE=true timeout -k 5 60 lein -o deps </dev/null; phase_status=$?; exit "$phase_status"
 
 # Copy source code
 COPY apps/aviation-missions-app/backend/src ./src/
@@ -159,7 +167,7 @@ COPY apps/aviation-missions-app/missions.txt /app/missions.txt
 COPY apps/aviation-missions-app/missions.json /app/missions.json
 
 # Build the uberjar
-RUN lein uberjar
+RUN --network=none LEIN_OFFLINE=true timeout -k 5 600 lein -o uberjar </dev/null; phase_status=$?; exit "$phase_status"
 
 # Testing stage - run backend tests
 FROM base AS testing

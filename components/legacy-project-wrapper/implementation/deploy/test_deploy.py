@@ -564,6 +564,12 @@ console.log(JSON.stringify(result));});"""
         self.assertLess(self.controller.wait(timeout=3), 0)
         reader.join(timeout=2)
         self.assertTrue(self.exists(cid), 'must observe the live resource after SIGKILL')
+        # An attached log consumer must not turn controller loss into an early
+        # application stop when another actual stdout write arrives.
+        self.docker('exec', cid, 'sh', '-c',
+                    "printf 'controller-loss-output-witness\\n' > /proc/1/fd/1")
+        self.assertEqual(call('/__e2e/status')[1]['count'], 4,
+                         'consumer loss must preserve real data until independent expiry')
         until = time.monotonic() + 12
         while self.exists(cid) and time.monotonic() < until:
             time.sleep(.2)

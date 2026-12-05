@@ -1,6 +1,6 @@
 {
   "$schema": "aviation/repository-harness-inventory@1",
-  "revision": 2,
+  "revision": 3,
   "authority": "retained-repository-inventory",
   "boundary": "Deployment, monitoring, CI, release, performance, accessibility, integration-test, and operator tooling are repository harness or deployment policy. They are not common Aviation SDK behavior and do not claim Component authority.",
   "roots": [
@@ -64,7 +64,127 @@
       "classification": "immutable-test-fixture"
     },
     {
+      "path": "deploy/export_missions_maven.py",
+      "classification": "deployment-operator-tool"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/README.md",
+      "classification": "repository-documentation"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/all.min.css",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/bootstrap-5.3.0-LICENSE.txt",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/bootstrap.bundle.min.js",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/bootstrap.min.css",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-brands-400.ttf",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-brands-400.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-regular-400.ttf",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-regular-400.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-solid-900.ttf",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-solid-900.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-v4compatibility.ttf",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fa-v4compatibility.woff2",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/flatpickr-4.6.13-LICENSE.txt",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/flatpickr.min.css",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/flatpickr.min.js",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/fontawesome-free-6.0.0-LICENSE.txt",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/inter-LICENSE.txt",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/inter.css",
+      "classification": "immutable-test-fixture"
+    },
+    {
+      "path": "deploy/fixtures/school-assets/manifest.json",
+      "classification": "immutable-test-fixture"
+    },
+    {
       "path": "deploy/gateway-qualification.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/hosted-assets.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/hosted-assets.test.mjs",
       "classification": "deployment-test-harness"
     },
     {
@@ -84,12 +204,44 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/isolated-outcome.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/isolated-outcome.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/meta-chat-local.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/missions-creation.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/modal-action.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/modal-action.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/python-web-constraints.txt",
+      "classification": "deployment-manifest"
+    },
+    {
       "path": "deploy/remote-e2e.mjs",
       "classification": "deployment-test-harness"
     },
     {
       "path": "deploy/run_missions_backend_tests.py",
       "classification": "repository-test-harness"
+    },
+    {
+      "path": "deploy/school-hosted-assets.test.mjs",
+      "classification": "deployment-test-harness"
     },
     {
       "path": "deploy/test_deploy.py",
@@ -101,6 +253,14 @@
     },
     {
       "path": "deploy/test_missions_build_tools.py",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/test_missions_maven_export.py",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "deploy/utility-layout.mjs",
       "classification": "deployment-test-harness"
     },
     {

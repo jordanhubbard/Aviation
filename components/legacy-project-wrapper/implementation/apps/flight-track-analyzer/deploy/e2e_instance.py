@@ -8,6 +8,7 @@ directory and deadline independently of this controller or its SSH connection.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import select
@@ -44,6 +45,9 @@ def main() -> int:
         parser.error('invalid port')
     if not 1 <= args.lifetime_ms <= 900000:
         parser.error('invalid E2E lifetime')
+    effective_expiry_ms = time.time_ns() // 1000000 + args.lifetime_ms
+    if args.expires_at_ms is not None:
+        effective_expiry_ms = min(effective_expiry_ms, args.expires_at_ms)
     remaining_ms = args.lifetime_ms
     if args.expires_at_ms is not None:
         remaining_ms = min(remaining_ms, args.expires_at_ms - time.time_ns() // 1000000)
@@ -80,6 +84,12 @@ def main() -> int:
 
     marker = run_dir / '.aviation-e2e-run'
     child = None
+    stop_requested = False
+    forced = False
+    child_exit_observed = False
+    raw_status = None
+    completed = False
+    directory_removed = False
     try:
         marker.write_text(args.run_id)
         # The private broker must never discover normal provider settings or credentials.
@@ -103,20 +113,55 @@ def main() -> int:
                 raise RuntimeError(f'KMLab isolated server exited {child.returncode}')
             if select.select([sys.stdin], [], [], 0.5)[0] and not sys.stdin.read(1):
                 break
-        return 0
+        # Caller EOF requests an ordinary stop, not an invented successful result.
+        if child.poll() is not None:
+            raise RuntimeError('KMLab broker exited before the requested stop')
+        stop_requested = True
+        child.terminate()
+        try:
+            raw_status = child.wait(timeout=3)
+            child_exit_observed = True
+        except subprocess.TimeoutExpired:
+            forced = True
+            child.kill()
+            raw_status = child.wait(timeout=1)
+            child_exit_observed = True
+        completed = True
     finally:
-        if child is not None and child.poll() is None:
-            child.terminate()
-            try:
-                child.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                child.kill()
-                child.wait(timeout=1)
+        # Exceptional cleanup stays a failed run even when recovery removes it.
+        if child is not None:
+            if child.poll() is None:
+                child.terminate()
+                try:
+                    raw_status = child.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    forced = True
+                    child.kill()
+                    raw_status = child.wait(timeout=1)
+            else:
+                raw_status = child.returncode
+            child_exit_observed = child.poll() is not None
         if not run_dir.is_symlink():
             if marker.is_file() and marker.read_text() == args.run_id:
                 shutil.rmtree(run_dir)
             elif run_dir.is_dir() and not any(run_dir.iterdir()):
                 run_dir.rmdir()
+        directory_removed = not run_dir.exists() and not run_dir.is_symlink()
+        expired = time.time_ns() // 1000000 >= effective_expiry_ms
+        normal = (completed and stop_requested and child_exit_observed
+                  and raw_status == 0 and not forced and not expired
+                  and directory_removed)
+        record = dict(schema='aviation/native-e2e-worker-exit@1',
+                      app_id='flight-track-analyzer', runId=args.run_id,
+                      revision=args.revision, expiresAtMs=effective_expiry_ms, pid=os.getpid(),
+                      brokerPid=child.pid if child is not None else None,
+                      stopRequestedBeforeExit=stop_requested,
+                      rawBrokerStatus=raw_status,
+                      childExitObserved=child_exit_observed, forced=forced,
+                      expired=expired, directoryRemoved=directory_removed,
+                      normal=normal, exitCode=0 if normal else 1)
+        print(json.dumps(record, separators=(',', ':')), flush=True)
+    return 0 if normal else 1
 
 
 if __name__ == '__main__':

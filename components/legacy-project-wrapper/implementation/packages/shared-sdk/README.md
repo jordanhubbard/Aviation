@@ -407,3 +407,15 @@ an E2EHostExitRecord on stderr. Raw child outcomes remain distinct from a narrow
 accepted requested POSIX soft-stop convention. Expiry124, failure125, escalation
 and unrelated nonzero results remain failures. Diagnostics carry no command or
 environment values and never authorize cleanup. See the [private process contract](../../../specs/explanation-process-lifecycle.md#private-sdk-host-foreground-command-adapter).
+
+## Private namespace command outcomes
+
+The existing POSIX `e2eNamespaceDeadlineCommand` now emits one bounded stderr
+`E2ENamespaceExitRecord` with schema `aviation/e2e-namespace-exit@1`. It preserves
+child argv/input/output and raw shell status, stop/exit ordering, timer status,
+expiry and resulting status. Expiry stays124 even when the child handles TERM
+with0; unavailable clock or timer retirement fails125. Relative lifetime/grace
+retain their whole-second ceiling; absolute leases round down conservatively.
+This is separate from the broker's1000ms monotonic budget and the host adapter.
+Diagnostics never authorize cleanup or expose commands, input or credentials.
+See the [private isolated outcome contract](../../../specs/isolated-e2e-outcome.md).

@@ -2,7 +2,7 @@ import { CredentialStoreClient } from '@aviation/shared-sdk/credentials';
 import http from "http";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { createExplanationRuntime } from '@aviation/ai-explainer';
+import { createExplanationRuntime, manageApplicationLifecycle } from '@aviation/ai-explainer';
 import {
   GitHubIssueCreator,
   createHealthReport,
@@ -11,6 +11,7 @@ import {
 import { FlightTrackerService } from "./service";
 import { FlightWebSocketServer } from "./websocket-server";
 import { DataPublisher } from "./data-publisher";
+import { convert, speedConvert } from '@aviation/shared-sdk/aviation/navigation';
 import { loadAeroKey } from "./aero-key";
 import { createRegistrationTracking } from "./registration-tracking";
 
@@ -28,6 +29,60 @@ function configuredTestRun(environment: NodeJS.ProcessEnv) {
   if (!id && !secret) return null;
   if (!id || !secret || secret.length < 32) throw new Error('Partial Flight Tracker E2E configuration');
   return { id: parseE2ERunId(id), secret };
+}
+
+type TrackingBody = { status: 200; body: string } | { status: 400 | 413 };
+
+function displayUnits(altitude: number | null | undefined, velocity: number | null | undefined) {
+  const altitudeFt = typeof altitude === 'number' && Number.isFinite(altitude)
+    ? convert.metersToFeet(altitude) : null;
+  const speedKnots = typeof velocity === 'number' && Number.isFinite(velocity)
+    ? speedConvert.mpsToKnots(velocity) : null;
+  return {
+    altitudeFt: altitudeFt !== null && Number.isFinite(altitudeFt) ? altitudeFt : null,
+    speedKnots: speedKnots !== null && Number.isFinite(speedKnots) ? speedKnots : null,
+  };
+}
+
+/** Bound retained request bytes and settle aborted reads without a mutation. */
+function readTrackingBody(request: http.IncomingMessage): Promise<TrackingBody> {
+  return new Promise((resolve) => {
+    let input: Buffer | undefined = Buffer.alloc(65536);
+    let bytes = 0;
+    let settled = false;
+    const finish = (result: TrackingBody) => {
+      if (settled) return;
+      settled = true;
+      input = undefined;
+      request.off('data', onData);
+      request.off('end', onEnd);
+      request.off('aborted', onAborted);
+      resolve(result);
+    };
+    const onData = (chunk: Buffer | string) => {
+      if (settled) return;
+      const data = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      if (bytes + data.length > 65536) {
+        finish({ status: 413 });
+        request.resume();
+        return;
+      }
+      input!.set(data, bytes);
+      bytes += data.length;
+    };
+    const onEnd = () => finish({ status: 200, body: input!.subarray(0, bytes).toString('utf8') });
+    const onAborted = () => finish({ status: 400 });
+    const onError = () => finish({ status: 400 });
+    request.on('data', onData);
+    request.once('end', onEnd);
+    request.once('aborted', onAborted);
+    // Abort may emit error before close; retain this fixed handler until then.
+    request.once('error', onError);
+    request.once('close', () => {
+      finish({ status: 400 });
+      request.off('error', onError);
+    });
+  });
 }
 
 /** Separate test instances reuse the real HTTP handlers and service state. */
@@ -159,7 +214,9 @@ export function createFlightTrackerServer(
           }
         : undefined;
 
-      const flights = service.getLiveFlights(bounds);
+      const flights = service.getLiveFlights(bounds).map(flight => ({ ...flight,
+        display: displayUnits(flight.geoAltitude ?? flight.baroAltitude, flight.velocity),
+      }));
       sendJson(200, {
         flights,
         total: flights.length,
@@ -169,31 +226,32 @@ export function createFlightTrackerServer(
     }
 
     if (requestUrl.pathname === "/api/tracked" && req.method === "GET") {
-      const tracked = service.getTrackedAircraft();
+      const tracked = service.getTrackedAircraft().map(flight => ({ ...flight,
+        display: displayUnits(flight.position?.altitude, flight.position?.velocity),
+      }));
       sendJson(200, { tracked, total: tracked.length });
       return;
     }
 
     if (requestUrl.pathname === "/api/tracked" && req.method === "POST") {
-      const body = await new Promise<string>((resolve) => {
-        let data = "";
-        req.on("data", (chunk) => {
-          data += chunk;
-        });
-        req.on("end", () => resolve(data));
-      });
-
-      let payload: { icao24?: string } = {};
-      if (body) {
-        try {
-          payload = JSON.parse(body) as { icao24?: string };
-        } catch (error) {
-          sendJson(400, { error: "invalid JSON payload" });
-          return;
-        }
+      const body = await readTrackingBody(req);
+      if (req.aborted || res.destroyed) return;
+      if (body.status !== 200) {
+        if (body.status === 413) res.setHeader('Connection', 'close');
+        sendJson(body.status, { error: body.status === 413 ? 'request body exceeds limit' : 'invalid request body' });
+        return;
       }
-      if (!payload.icao24) {
-        sendJson(400, { error: "icao24 is required" });
+      let payload: unknown;
+      try {
+        payload = JSON.parse(body.body);
+      } catch {
+        sendJson(400, { error: 'invalid JSON payload' });
+        return;
+      }
+      if (payload === null || typeof payload !== 'object' || Array.isArray(payload)
+        || !('icao24' in payload) || typeof payload.icao24 !== 'string'
+        || !/^[a-f0-9]{6}$/i.test(payload.icao24.trim())) {
+        sendJson(400, { error: 'icao24 must be a six-character hexadecimal string' });
         return;
       }
       const added = service.trackAircraft(payload.icao24);
@@ -307,6 +365,7 @@ export function createFlightTrackerServer(
               color: #e2e8f0;
             }
             .sidebar {
+              min-width: 0;
               display: flex;
               flex-direction: column;
               gap: 12px;
@@ -341,6 +400,8 @@ export function createFlightTrackerServer(
               vertical-align: top;
             }
             .flight-tag {
+              max-width: 100%;
+              overflow-wrap: anywhere;
               display: inline-flex;
               flex-direction: column;
               gap: 2px;
@@ -348,6 +409,12 @@ export function createFlightTrackerServer(
             .flight-tag span:last-child {
               font-size: 0.75rem;
               color: #94a3b8;
+            }
+            .leaflet-tooltip {
+              width: max-content;
+              max-width: min(260px, calc(100vw - 64px));
+              white-space: normal;
+              overflow-wrap: anywhere;
             }
             .remove-btn {
               background: transparent;
@@ -453,14 +520,14 @@ export function createFlightTrackerServer(
               return colorPalette[Math.abs(hash) % colorPalette.length];
             };
 
-            const formatAltitude = (meters) => {
-              if (meters == null) return '—';
-              return Math.round(meters * 3.28084).toLocaleString() + ' ft';
+            const formatAltitude = (feet) => {
+              if (!Number.isFinite(feet)) return '—';
+              return Math.round(feet).toLocaleString() + ' ft';
             };
 
-            const formatSpeed = (metersPerSecond) => {
-              if (metersPerSecond == null) return '—';
-              return Math.round(metersPerSecond * 1.94384) + ' kt';
+            const formatSpeed = (knots) => {
+              if (!Number.isFinite(knots)) return '—';
+              return Math.round(knots) + ' kt';
             };
 
             const buildIcon = (flight, isTracked) => {
@@ -487,12 +554,11 @@ export function createFlightTrackerServer(
                 const marker = existing || L.marker([flight.latitude, flight.longitude]);
                 marker.setLatLng([flight.latitude, flight.longitude]);
                 marker.setIcon(buildIcon(flight, isTracked));
-                marker.bindTooltip(
-                  (flight.callsign || flight.icao24) +
-                    ' • ' +
-                    formatAltitude(flight.geoAltitude ?? flight.baroAltitude),
-                  { direction: 'top', opacity: 0.9 }
-                );
+                const tooltip = document.createElement('span');
+                tooltip.textContent = (flight.callsign || flight.icao24) +
+                  ' • ' + formatAltitude(flight.display?.altitudeFt);
+                if (existing) marker.setTooltipContent(tooltip);
+                else marker.bindTooltip(tooltip, { direction: 'top', opacity: 0.9 });
                 if (!existing) {
                   marker.on('click', () => trackFlight(flight.icao24));
                   marker.addTo(map);
@@ -554,10 +620,10 @@ export function createFlightTrackerServer(
                 flightCell.appendChild(tag);
 
                 const altitudeCell = document.createElement('td');
-                altitudeCell.textContent = formatAltitude(flight.position?.altitude ?? null);
+                altitudeCell.textContent = formatAltitude(flight.display?.altitudeFt);
 
                 const speedCell = document.createElement('td');
-                speedCell.textContent = formatSpeed(flight.position?.velocity ?? null);
+                speedCell.textContent = formatSpeed(flight.display?.speedKnots);
 
                 const actionCell = document.createElement('td');
                 const button = document.createElement('button');
@@ -676,9 +742,11 @@ async function main() {
   });
   if (!testRun) await service.start();
 
+  let wsServer: FlightWebSocketServer | undefined;
+  let dataPublisher: DataPublisher | undefined;
   if (!testRun) {
-    const wsServer = new FlightWebSocketServer(8080);
-    const dataPublisher = new DataPublisher(wsServer);
+    wsServer = new FlightWebSocketServer(8080);
+    dataPublisher = new DataPublisher(wsServer);
     dataPublisher.startPublishing();
   }
 
@@ -689,23 +757,13 @@ async function main() {
     console.log(`HTTP server listening on port ${port}`);
   });
 
-  // Handle graceful shutdown
-  const shutdown = async () => {
-    console.log("\nShutting down Flight Tracker...");
+  void manageApplicationLifecycle('flight-tracker', async () => {
+    dataPublisher?.stopPublishing();
     if (testRun) service.clearTracking();
-    else await service.stop();
-    await new Promise<void>((resolve) => {
-      server.close(() => resolve());
-    });
-    process.exit(0);
-  };
-
-  process.on("SIGINT", () => {
-    void shutdown();
-  });
-
-  process.on("SIGTERM", () => {
-    void shutdown();
+    await Promise.all([testRun ? Promise.resolve() : service.stop(), wsServer?.close(),
+      new Promise<void>((resolve, reject) => {
+        server.close(error => error ? reject(error) : resolve());
+      })]);
   });
 
   console.log("Flight Tracker is running. Press Ctrl+C to stop.");

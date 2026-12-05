@@ -2,7 +2,26 @@
 
 ## Unreleased
 
-- Bind native and container explanation packaging to the shared dependency lockfile (#721); qualification pending.
+- Retained UI: keep long mission briefs scrollable, preserve mobile forecast and flight-school table access, and wrap complete profile identities and selected logbook filenames.
+
+- Restore bounded admin audit pages and literal change viewing with visible results, keyboard focus recovery, authenticated school API discovery and preserved v1 sessions (#654).
+
+- Show the complete selected FlightSchool interval through its exclusive ending time while preserving inclusive booking fields (#734).
+
+- Qualification: preserve native Analyzer worker/broker/SSH results, refuse expired or forced cleanup, and require bounded linked shutdown evidence (#730).
+
+- Preserve namespace expiry as failure and require observed normal broker/application shutdown before isolated E2E success (#726).
+
+- Keep Missions signed-in controls, long labels and administrative review panels readable within narrow screens (#723).
+
+- Give Missions ordinary startup an INFO logging default while preserving explicit native Logback configuration and WARN/ERROR diagnostics (#727).
+
+- Carry verified public Maven inputs into Missions image builds with separate offline reuse and AOT gates (#719).
+
+- Keep FlightSchool calendar labels readable in a contained seven-day scroller, preserve scroll/focus and drafts, and support touch endpoint selection alongside mouse dragging (#716).
+
+- Preserve FlightSchool booking resource identity, repaint selected resources and serialize inline booking data as HTML-safe JSON (#653).
+- Bind native and container explanation packaging to the shared dependency lockfile (#721).
 
 - Resolve Missions dependencies from strict official Central, reuse public Maven artifacts and separate bounded resolution, offline reuse and backend test phases (#719).
 
@@ -35,6 +54,8 @@
 
 - Align retained agent credential instructions with the common local store, private identity builds, current authority and required same-PR API registration (#672).
 
+- Shared browser utilities: place Explain and Feedback in normal page flow, preserve late-loaded modal state and focus, and provide44px shared actions (#739). Accident Tracker modal decisions reuse an explicit in-modal action through the existing SDK, preserving context availability and focus return.
+- Meta App: offer shared chat in launcher and tabs views with a temporary browser page scope, protected local draft recovery and explicit sends through the registered gateway (#645). Maintained and packaged local-only checks share a request-blocking qualifier.
 - ChatPanel: protect scoped drafts and uncertain sends across page remounts, bound local state and transport, and require explicit recovery without replay or stale-response mixing (#645).
 
 - OpenClaw SDK: bound streamed replies and active sends, validate consumed fields, refuse credentialed redirects, and preserve uncertain capacity through cancellation settlement without exposing provider diagnostics (#644).

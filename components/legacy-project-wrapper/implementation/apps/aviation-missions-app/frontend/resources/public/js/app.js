@@ -2,6 +2,10 @@
 // Modern ES6+ implementation with clean architecture
 
 class AviationMissionApp {
+    static explanationQuestion() {
+        return 'Explain this mission and its suitability using the supplied objectives and requirements.';
+    }
+
     constructor() {
         this.apiBaseUrl = '';
         this.missions = [];
@@ -105,10 +109,10 @@ class AviationMissionApp {
                             <option value="all">All Experience Levels</option>
                         </select>
                     </div>
-                    <div class="fab" onclick="app.showNewMissionForm()">
-                        <span class="fab-icon">✈️</span>
+                    <button type="button" class="fab" aria-label="Create Mission from filters" onclick="app.showNewMissionForm()">
+                        <span class="fab-icon" aria-hidden="true">✈️</span>
                         <span class="fab-label">Create Mission</span>
-                    </div>
+                    </button>
                 </div>
 
                 <div class="content-area" id="contentArea">
@@ -1184,7 +1188,7 @@ class AviationMissionApp {
         const modal = document.createElement('div');
         modal.className = 'modal-overlay';
         modal.innerHTML = `
-            <div class="modal-content">
+            <div class="modal-content mission-detail-modal">
                 <div class="modal-header">
                     <h2>${this.escapeHtml(mission.title)}</h2>
                     <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">×</button>
@@ -1202,6 +1206,14 @@ class AviationMissionApp {
                 </div>
             </div>
         `;
+        const explanation = document.createElement('button');
+        explanation.type = 'button';
+        explanation.className = 'btn btn-secondary mission-explanation-action';
+        explanation.textContent = 'Explain selected mission';
+        explanation.addEventListener('click', () => {
+            void window.AviationExplain.open(this.explanationContext(), AviationMissionApp.explanationQuestion());
+        });
+        modal.querySelector('.modal-body').prepend(explanation);
         const aviationData = document.createElement('aviation-data-panel');
         aviationData.textContent = 'Loading aviation data review…';
         aviationData.setAttribute('airports', (mission.route || '').match(/\b[A-Z0-9]{4}\b/g)?.join(' ') || '');

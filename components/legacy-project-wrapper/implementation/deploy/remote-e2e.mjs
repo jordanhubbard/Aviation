@@ -6,7 +6,12 @@ import { existsSync } from 'node:fs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { chromium } from '@playwright/test';
+import { createHash } from 'node:crypto';
+import { chromium, expect } from '@playwright/test';
+import { exerciseMetaChatLocal } from './meta-chat-local.mjs';
+import { assertUtilityPlacement } from './utility-layout.mjs';
+import { assertModalAction } from './modal-action.mjs';
+import { installHostedAssetFixtures, installSchoolAssetFixtures } from './hosted-assets.mjs';
 import { launchOwnedBrowser } from './browser-runner.mjs';
 import { assertGatewayCatalog, assertGatewayTools } from './gateway-qualification.mjs';
 import { installAviationDataFixtures, exerciseAviationDataPanel } from './aviation-data-qualification.mjs';
@@ -34,10 +39,27 @@ let latestPage;
 const viewport = process.env.AVIATION_E2E_VIEWPORT || 'desktop';
 if (!['desktop', 'mobile'].includes(viewport)) throw new Error('Invalid E2E viewport');
 const browserContextOptions = { viewport: viewport === 'mobile'
-  ? { width: 390, height: 844 } : { width: 1280, height: 720 } };
-const explanationScreen = (page, run, api, expectedFact, visit = async () => {}) => ({
-  id: 'explanation', dataMode: 'sdk-mock', visit,
-  verify: async () => exerciseE2EExplanation(page, run, api,
+  ? { width: 320, height: 740 } : { width: 1280, height: 720 } };
+const utilityLayout = async (page, explanationAvailable = true) => {
+  await page.locator('#aviation-utilities > #aviation-explanation').waitFor({ state: 'attached' });
+  if (!explanationAvailable) await page.locator('#aviation-explanation .trigger').waitFor({ state: 'hidden' });
+  const geometry = await assertUtilityPlacement(page, 'body > :not(#aviation-utilities):not(#aviation-feedback-dialog):not(#aviation-explanation):not(script):not(style):not(link)', { explanationAvailable });
+  console.log(JSON.stringify({ schema: 'aviation/utility-layout@1', app: appId, viewport, geometry }));
+};
+const explanationScreen = (page, run, api, expectedFact, visit = async () => {}, modalAction = null) => ({
+  id: 'explanation', dataMode: 'sdk-mock',
+  visit: async () => { if (modalAction) await utilityLayout(page, modalAction.explanationAvailable); await visit(); },
+  verify: async () => {
+    if (!modalAction) await utilityLayout(page);
+    let action, actionBox;
+    if (modalAction) {
+      action = page.getByRole('button', { name: modalAction.name, exact: true });
+      actionBox = await assertModalAction(action, browserContextOptions.viewport);
+    }
+    // Adapt only the SDK helper's existing activation locator to the real app action.
+    const invocationPage = modalAction ? { getByRole: (role, options) => page.getByRole(role,
+      role === 'button' && options.name === 'Explain this decision' ? { ...options, name: modalAction.name } : options) } : page;
+    await exerciseE2EExplanation(invocationPage, run, api,
     typeof expectedFact === 'function' ? expectedFact() : expectedFact, async () => {
     const dialog = page.getByRole('dialog', { name: 'Decision explanation', exact: true });
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
@@ -54,7 +76,13 @@ const explanationScreen = (page, run, api, expectedFact, visit = async () => {})
       await page.screenshot({ path: join(directory, `${appId}-explanation-open-${viewport}.png`), fullPage: true });
       writeFileSync(join(directory, `${appId}-explanation-open-${viewport}.txt`), await dialog.innerText());
     }
-  }),
+  });
+    if (action) {
+      if (!await action.evaluate(element => document.activeElement === element)) throw new Error('Explanation did not restore its in-modal invoker focus');
+      console.log(JSON.stringify({ schema: 'aviation/utility-invocation@1', app: appId, viewport,
+        action: modalAction.name, button: actionBox, activation: 'pointer', focusReturned: true }));
+    }
+  },
 });
 const feedbackRunId = process.env.AVIATION_E2E_RUN_ID || createE2ERunId();
 const runDeclaredScreens = async (expectedIds, screens) => {
@@ -80,6 +108,29 @@ const runDeclaredScreens = async (expectedIds, screens) => {
   await runE2EScreens(expectedIds, screens.map(screen => ({ ...screen,
     verify: async () => {
       await screen.verify();
+      const responsivePage = screen.page || latestPage;
+      const schoolResponsive = appId === 'flightschool' && (
+        ['/admin/squawks', '/admin/maintenance/types', '/weather-minima', '/waitlist', '/profile'].includes(screen.id)
+        || ['/<int:booking_id>', '/flight/check-in/<int:booking_id>', '/flight/status/<int:booking_id>'].includes(screen.id));
+      if (responsivePage && (schoolResponsive
+        || appId === 'flight-planner' && screen.id === 'airports'
+        || appId === 'foreflight-dashboard' && screen.id === 'upload')) {
+        const geometry = await responsivePage.evaluate(() => ({
+          documentWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth,
+        }));
+        console.log(JSON.stringify({ schema: 'aviation/responsive-layout@1', app: appId,
+          screen: screen.id, viewport, ...geometry }));
+        if (geometry.documentWidth > geometry.viewportWidth) throw new Error('Responsive content overflows viewport');
+        for (const region of await responsivePage.locator('[role="region"][tabindex="0"]').all()) {
+          const size = await region.evaluate(el => ({ width: el.clientWidth, content: el.scrollWidth }));
+          if (size.content > size.width) {
+            await region.focus();
+            await region.press('ArrowRight');
+            await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+            await region.evaluate(el => { el.scrollLeft = 0; });
+          }
+        }
+      }
       if (process.env.AVIATION_E2E_FAIL_AFTER_SCREEN === screen.id) {
         throw new Error(`Injected E2E failure after ${screen.id}`);
       }
@@ -103,10 +154,8 @@ const runDeclaredScreens = async (expectedIds, screens) => {
 };
 const baseUrl = process.env.AVIATION_E2E_BASE_URL || `https://${appId}.jordanhubbard.net`;
 const isolatedHost = ['127.0.0.1', 'localhost'].includes(new URL(baseUrl).hostname);
-const feedbackScript = isolatedHost
-  ? readFileSync(new URL('../apps/meta-app/public/feedback-widget.js', import.meta.url), 'utf8') : null;
 let activeRun;
-const installIsolatedFeedbackScript = async page => {
+const installIsolatedPageAssets = async page => {
   const size = page.viewportSize();
   if (size?.width !== browserContextOptions.viewport.width
     || size?.height !== browserContextOptions.viewport.height) {
@@ -114,11 +163,33 @@ const installIsolatedFeedbackScript = async page => {
   }
   if (activeRun) await installE2EApiHeaders(page, baseUrl, appId, activeRun);
   latestPage = page;
+  if (isolatedHost) {
+    const expected = readFileSync(new URL('../packages/ai-explainer/browser/widget.js', import.meta.url));
+    const response = await page.request.get(new URL('/api/explain/widget.js', baseUrl).href);
+    if (!response.ok() || !(await response.body()).equals(expected)) throw new Error('Packaged shared utility SDK asset differs from the exact candidate');
+    let feedbackSha256 = null, aviationDataSha256 = null;
+    if (appId === 'meta-app') {
+      const dataAsset = await page.request.get(new URL('/aviation-data.js', baseUrl).href);
+      const dataSource = readFileSync(new URL('../apps/meta-app/public/aviation-data.js', import.meta.url));
+      if (!dataAsset.ok() || !(await dataAsset.body()).equals(dataSource)) throw new Error('Packaged hosted aviation-data asset differs from the exact candidate');
+      aviationDataSha256 = createHash('sha256').update(dataSource).digest('hex');
+    }
+    const hostedAssets = await installHostedAssetFixtures(page, {
+      candidateBaseUrl: baseUrl, verifyPackaged: appId === 'meta-app',
+    });
+    if (appId === 'meta-app') feedbackSha256 = hostedAssets.find(asset =>
+      asset.url.endsWith('/feedback-widget.js')).sha256;
+    console.log(JSON.stringify({ schema: 'aviation/hosted-asset-fixtures@1', app: appId, assets: hostedAssets }));
+    if (appId === 'flightschool') {
+      const assets = await installSchoolAssetFixtures(page, { candidateBaseUrl: baseUrl });
+      console.log(JSON.stringify({ schema: 'aviation/school-hosted-assets@1', app: appId, assets }));
+    }
+    console.log(JSON.stringify({ schema: 'aviation/utility-assets@1', app: appId,
+      sdkSha256: createHash('sha256').update(expected).digest('hex'), feedbackSha256, aviationDataSha256 }));
+  }
   if (isolatedHost && ['flight-planner', 'weather-briefing', 'preflight-check', 'aviation-missions-app', 'flightschool'].includes(appId)) {
     await installAviationDataFixtures(page, process.env.AVIATION_E2E_RUN_ID);
   }
-  if (feedbackScript) await page.route('https://meta-app.jordanhubbard.net/feedback-widget.js', route =>
-    route.fulfill({ status: 200, contentType: 'text/javascript', body: feedbackScript }));
 };
 const feedbackScreen = (page, runId) => ({
   id: 'feedback', dataMode: 'sdk-mock',
@@ -191,7 +262,7 @@ if (appId === 'flightschool') {
         const context = await browser.newContext(browserContextOptions);
         run.onCleanup(() => context.close());
         const page = await context.newPage();
-        await installIsolatedFeedbackScript(page);
+        await installIsolatedPageAssets(page);
         pages[role] = page;
         await page.route(`${origin}/**`, route => route.continue({ headers: {
           ...route.request().headers(), ...run.headersFor(appId),
@@ -218,7 +289,8 @@ if (appId === 'flightschool') {
       const pathFor = path => path.replaceAll('<int:booking_id>',
         path.startsWith('/flight/summary/') ? '3'
           : /^\/flight\/(status|check-out)\//.test(path) ? '2' : '1')
-        .replaceAll('<int:aircraft_id>', '1').replaceAll('<int:id>', '1');
+        .replaceAll('<int:aircraft_id>', '1').replaceAll('<int:id>', '1').replaceAll('<log_id>', '1');
+      const auditResponses = new Map();
       await runDeclaredScreens([...screens, 'explanation'], [...screens.map(path => ({
         id: path, dataMode: 'tagged-database',
         page: pages[roleFor(path)],
@@ -226,6 +298,7 @@ if (appId === 'flightschool') {
           const role = roleFor(path);
           const page = pages[role];
           const response = await page.goto(new URL(pathFor(path), baseUrl).toString(), { waitUntil: 'domcontentloaded' });
+          if (path === '/admin/audit-openapi.json' || path === '/admin/audit-logs/<log_id>/changes') auditResponses.set(path, response);
           if (!response || response.status() >= 400) throw new Error(`${path} returned HTTP ${response?.status()}`);
           // This alias intentionally opens the same user form with an instructor type.
           const expected = path === '/admin/instructor/create' ? '/admin/user/create' : pathFor(path);
@@ -237,7 +310,16 @@ if (appId === 'flightschool') {
           const role = roleFor(path);
           const page = pages[role];
           const body = await page.locator('body').innerText();
-          if (/Internal Server Error|Something went wrong|Application Error/i.test(body)) {
+          const auditResponse = auditResponses.get(path);
+          if (auditResponse) {
+            if (!(auditResponse.headers()['content-type'] || '').includes('application/json')) throw new Error('Audit API did not return JSON');
+            const value = await auditResponse.json();
+            if (path === '/admin/audit-openapi.json') {
+              const expectedSchema = JSON.parse(readFileSync(new URL('../apps/flightschool/audit-openapi.json', import.meta.url), 'utf8'));
+              if (JSON.stringify(value) !== JSON.stringify(expectedSchema)) throw new Error('Packaged school schema differs from the source document');
+            } else if (Object.keys(value).length !== 1 || value.changes?.note !== `Synthetic audit ${run.id}`) throw new Error('Audit changes fixture identity differs');
+          }
+          if (!auditResponse && /Internal Server Error|Something went wrong|Application Error/i.test(body)) {
             throw new Error(`${path} rendered an error page`);
           }
           if (path.startsWith('/flight/check-in/')) {
@@ -295,8 +377,106 @@ if (appId === 'flightschool') {
         }
         return response;
       };
+      const longWord = 'W'.repeat(64);
+      const longAdminLabel = `E2E Admin ${longWord} <&> "' Ω`;
+      // Labels remain synthetic data; the authenticated server-side identity stays E2E Admin.
+      const assertMissionsLayout = async (state, signedIn) => {
+        const geometry = await page.evaluate(() => {
+          const width = document.documentElement.clientWidth;
+          const visible = element => element.getClientRects().length > 0
+            && getComputedStyle(element).visibility !== 'hidden';
+          const measure = (selector, text = false) => [...document.querySelectorAll(selector)]
+            .filter(visible).map(element => {
+              const box = element.getBoundingClientRect();
+              const range = document.createRange(); range.selectNodeContents(element);
+              const label = range.getBoundingClientRect();
+              return { selector, left: box.left, right: box.right, width: box.width, height: box.height,
+                contained: box.left >= -1 && box.right <= width + 1 && box.width > 0,
+                textFits: !text || label.width > 0 && label.left >= box.left - 1 && label.right <= box.right + 1 };
+            });
+          const shortcut = document.querySelector('.fab');
+          const shortcutBox = shortcut?.getBoundingClientRect();
+          const creationShortcut = shortcut && {
+            position: getComputedStyle(shortcut).position, button: shortcut.tagName === 'BUTTON',
+            hasExpectedLabel: shortcut.getAttribute('aria-label') === 'Create Mission from filters',
+            visible: visible(shortcut), labelVisible: getComputedStyle(shortcut.querySelector(".fab-label")).opacity === "1", box: shortcutBox.toJSON(),
+            overlap: [...document.querySelectorAll('#filtersPanel input, #filtersPanel select, .mission-title, .header-actions button, #adminDashboard button')]
+              .filter(visible).some(target => {
+                const range = document.createRange(); range.selectNodeContents(target);
+                const boxes = target.matches('.mission-title') ? [...range.getClientRects()] : [target.getBoundingClientRect()];
+                return boxes.some(box => Math.min(box.right, shortcutBox.right) > Math.max(box.left, shortcutBox.left)
+                  && Math.min(box.bottom, shortcutBox.bottom) > Math.max(box.top, shortcutBox.top));
+              }),
+          };
+          return { viewportWidth: innerWidth, contentWidth: width,
+            documentWidth: document.documentElement.scrollWidth, creationShortcut,
+            regions: measure('.app-header, .header-actions, .admin-dashboard, .admin-section, .submission-card, .admin-user-card'),
+            labels: measure('.mission-title, .admin-status, .submission-card h4, .submission-card p, .admin-user-info', true),
+            controls: measure('.header-actions button, #adminDashboard button', true),
+            adminStatusCount: document.querySelectorAll('.header-actions .admin-status').length,
+            headerButtons: [...document.querySelectorAll('.header-actions button')].map(x => x.textContent.trim()) };
+        });
+        console.log(JSON.stringify({ schema: 'aviation/missions-layout@1', state, ...geometry }));
+        if (process.env.AVIATION_E2E_TRACE_DIR) {
+          const directory = join(process.env.AVIATION_E2E_TRACE_DIR, `missions-layout-${viewport}-${run.id}`);
+          mkdirSync(directory, { recursive: true, mode: 0o700 });
+          const screenshot = await page.screenshot({ fullPage: false });
+          const accessibility = await page.locator('body').ariaSnapshot();
+          if (screenshot.length > 2 * 1024 * 1024 || Buffer.byteLength(accessibility) > 65536) {
+            throw new Error('Missions layout artifact bound exceeded');
+          }
+          writeFileSync(join(directory, `${state}.png`), screenshot, { flag: 'wx', mode: 0o600 });
+          writeFileSync(join(directory, `${state}.aria.yml`), accessibility, { flag: 'wx', mode: 0o600 });
+          console.log(JSON.stringify({ schema: 'aviation/missions-layout-artifacts@1', state, viewport,
+            test_run_id: run.id, screenshotBytes: screenshot.length,
+            accessibilityBytes: Buffer.byteLength(accessibility) }));
+        }
+        const creation = geometry.creationShortcut;
+        if (!creation || !creation.visible || !creation.labelVisible || !creation.button || !creation.hasExpectedLabel
+          || !['static', 'relative'].includes(creation.position) || creation.overlap
+          || creation.box.width < 44 || creation.box.height < 44
+          || creation.box.left < -1 || creation.box.right > geometry.viewportWidth + 1) {
+          throw new Error(`Missions ${state} app-owned creation shortcut covers content or lacks readable flow space`);
+        }
+        if (geometry.documentWidth > geometry.viewportWidth + 1 || !geometry.regions.length
+            || !geometry.controls.length || geometry.regions.length + geometry.labels.length + geometry.controls.length > 128
+            || [...geometry.regions, ...geometry.labels, ...geometry.controls].some(x => !x.contained || !x.textFits)
+            || geometry.viewportWidth <= 768 && geometry.controls.some(x => x.height < 44)
+            || geometry.adminStatusCount !== (signedIn ? 1 : 0)
+            || !geometry.headerButtons.includes('Create Mission')
+            || !geometry.headerButtons.includes(signedIn ? 'Logout' : 'Admin Login')) {
+          throw new Error(`Missions ${state} readable layout refused`);
+        }
+        // Preserve original reading-state artifacts above; then exercise the real
+        // app-owned shortcut with ordinary actionability and keyboard activation.
+        const filtersBefore = await page.locator('#filtersPanel input, #filtersPanel select')
+          .evaluateAll(elements => elements.map(element => element.value));
+        const action = page.getByRole('button', { name: 'Create Mission from filters', exact: true });
+        const box = await assertModalAction(action, browserContextOptions.viewport);
+        await action.focus(); await action.press('Enter');
+        await expect(page.locator('#missionFormModal')).toBeVisible();
+        await expect(page.locator('#newMissionForm')).toHaveCount(1);
+        await page.locator('#missionFormModal .modal-close').click();
+        await expect(page.locator('#missionFormModal')).toHaveCount(0);
+        const filtersAfter = await page.locator('#filtersPanel input, #filtersPanel select')
+          .evaluateAll(elements => elements.map(element => element.value));
+        if (JSON.stringify(filtersBefore) !== JSON.stringify(filtersAfter)) throw new Error('Creation shortcut changed filters');
+        let artifact = null;
+        if (process.env.AVIATION_E2E_TRACE_DIR) {
+          const directory = join(process.env.AVIATION_E2E_TRACE_DIR, `missions-creation-${viewport}-${run.id}`);
+          mkdirSync(directory, { recursive: true, mode: 0o700 });
+          const screenshot = await page.screenshot(), accessibility = await page.locator('body').ariaSnapshot();
+          if (screenshot.length > 2 * 1024 * 1024 || Buffer.byteLength(accessibility) > 65536) throw new Error('Creation artifact bound exceeded');
+          writeFileSync(join(directory, `${state}.png`), screenshot, { flag: 'wx', mode: 0o600 });
+          writeFileSync(join(directory, `${state}.aria.yml`), accessibility, { flag: 'wx', mode: 0o600 });
+          artifact = { screenshotBytes: screenshot.length, accessibilityBytes: Buffer.byteLength(accessibility) };
+        }
+        console.log(JSON.stringify({ schema: 'aviation/missions-creation@1', state, viewport,
+          action: 'Create Mission from filters', activation: 'keyboard', button: box,
+          formOpened: true, formClosed: true, filtersPreserved: true, artifact }));
+      };
       const mission = await seedRemoteFixture(run, { appId, baseUrl, fetch: fixtureFetch }, 'mission',
-        { ...standardE2EFixtures(run.id).mission, title: `E2E Pattern Mission ${run.id}`,
+        { ...standardE2EFixtures(run.id).mission, title: `E2E Pattern Mission ${longWord} ${run.id}`,
           difficulty: 2, pilot_experience: 'Beginner (< 100 hours)',
           mission_description: 'Synthetic mission for remote E2E', why_description: 'Test mission navigation',
           route: 'KOAK KSFO', notes: `No flight required ${run.id}` });
@@ -306,7 +486,7 @@ if (appId === 'flightschool') {
         await context.close();
       });
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       const origin = new URL(baseUrl).origin;
       const errors = [];
       const wirePage = async target => {
@@ -330,12 +510,12 @@ if (appId === 'flightschool') {
         await dialog.accept(dialog.type() === 'prompt' ? `E2E Pilot ${run.id}` : undefined);
       });
       const card = page.locator(`.mission-card[data-mission-id="${mission.id}"]`);
-      const submittedTitle = `Submitted ${run.id}`;
-      const suggestedTitle = `Suggested ${run.id}`;
+      const submittedTitle = `Submitted ${longWord} ${run.id}`;
+      const suggestedTitle = `Suggested ${longWord} ${run.id}`;
       const submission = title => ({ title, category: 'Training', difficulty: 2,
         pilot_experience: 'Beginner (< 100 hours)', objective: 'Synthetic pattern',
         mission_description: 'Practice a synthetic approach', why_description: 'Exercise isolated persistence',
-        route: 'KOAK KSFO', suggested_route: 'KOAK KSFO', submitter_name: `E2E Pilot ${run.id}`,
+        route: 'KOAK KSFO', suggested_route: 'KOAK KSFO', submitter_name: `E2E Pilot ${longWord} ${run.id.slice(-12)}`,
         submitter_email: 'e2e@example.com', notes: `Synthetic mission ${run.id}` });
       const fillForm = async (form, title) => {
         for (const [name, value] of Object.entries(submission(title))) {
@@ -376,6 +556,7 @@ if (appId === 'flightschool') {
           verify: async () => {
             await page.getByRole('heading', { name: mission.title, exact: true }).waitFor();
             if (await page.locator('.mission-card').count() !== 1) throw new Error('Missions catalog leaked into isolated fixtures');
+            await assertMissionsLayout('unsigned', false);
           } },
         { id: 'filters', dataMode: 'tagged-database',
           visit: () => page.locator('#searchInput').fill('NO_MATCH_E2E'),
@@ -395,7 +576,7 @@ if (appId === 'flightschool') {
         { ...explanationScreen(page, run, explanationApi(), mission.title, async () => {
             await card.getByRole('button', { name: 'BRIEF' }).click();
             await page.locator('.modal-overlay').getByRole('heading', { name: mission.title }).waitFor();
-          }), afterVerify: () => page.locator('.modal-close').click() },
+          }, { name: 'Explain selected mission', explanationAvailable: true }), afterVerify: () => page.locator('.modal-close').click() },
         { id: 'comments', dataMode: 'tagged-database',
           visit: () => card.getByRole('button', { name: /Comments/ }).click(),
           verify: async () => {
@@ -468,14 +649,29 @@ if (appId === 'flightschool') {
             await page.locator('.admin-status').filter({ hasText: 'Admin: E2E Admin' }).waitFor();
             adminToken = await page.evaluate(() => localStorage.getItem('admin_token'));
             if (!adminToken) throw new Error('Real admin session missing');
+            // Settle the real login's two dashboard loads before navigation.
             await page.locator('#adminDashboard .submission-card').filter({ hasText: submittedTitle }).waitFor();
             await page.locator('#adminDashboard .update-card').filter({ hasText: suggestedTitle }).waitFor();
+            await page.evaluate(name => localStorage.setItem('admin_name', name), longAdminLabel);
+            // The ordinary reload path reads and renders the browser-local name once.
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            await page.locator('.admin-status').filter({ hasText: longAdminLabel }).waitFor();
+            if (!(await page.locator('.admin-status').textContent()).includes(longAdminLabel)) {
+              throw new Error('Long admin display label did not remain literal data');
+            }
+            await page.locator('#adminDashboard .submission-card').filter({ hasText: submittedTitle }).waitFor();
+            await page.locator('#adminDashboard .update-card').filter({ hasText: suggestedTitle }).waitFor();
+            await assertMissionsLayout('signed-in', true);
           } },
         { id: 'admin-dashboard', dataMode: 'tagged-database',
           visit: () => page.reload({ waitUntil: 'domcontentloaded' }),
           verify: async () => {
             await page.locator('#adminDashboard .submission-card').filter({ hasText: submittedTitle }).waitFor();
             await page.locator('#adminDashboard .update-card').filter({ hasText: suggestedTitle }).waitFor();
+            if (!(await page.locator('.admin-status').textContent()).includes(longAdminLabel)) {
+              throw new Error('Reload lost the browser-local literal display label');
+            }
+            await assertMissionsLayout('pending-review', true);
           } },
         { id: 'submission-review', dataMode: 'tagged-database',
           visit: () => page.locator('#adminDashboard .submission-card').filter({ hasText: submittedTitle })
@@ -547,6 +743,7 @@ if (appId === 'flightschool') {
           verify: async () => {
             await page.getByRole('button', { name: 'Admin Login' }).waitFor();
             if (await page.evaluate(() => localStorage.getItem('admin_token'))) throw new Error('Browser admin token remained after logout');
+            await assertMissionsLayout('logged-out', false);
           } },
         { id: 'api-docs', dataMode: 'stateless', page: docsPage,
           visit: () => docsPage.goto(new URL('/api', baseUrl).toString(), { waitUntil: 'domcontentloaded' }),
@@ -573,7 +770,7 @@ if (appId === 'flightschool') {
     if (!seeded?.id || seeded.test_run_id !== run.id) throw new Error('KMLab fixture was not tagged');
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       await installE2EApiHeaders(page, baseUrl, appId, run);
       run.onCleanup(async () => {
         await page.evaluate(() => localStorage.removeItem('kmlab.tail'));
@@ -587,7 +784,7 @@ if (appId === 'flightschool') {
         try {
           const freshPage = await fresh.newPage();
           freshPage.on('pageerror', error => errors.push(error.message));
-          await installIsolatedFeedbackScript(freshPage);
+          await installIsolatedPageAssets(freshPage);
           await installE2EApiHeaders(freshPage, baseUrl, appId, run);
           await freshPage.goto(baseUrl, { waitUntil: 'domcontentloaded' });
           await freshPage.getByRole('heading', { name: `Flights (${tails.length})`, exact: true }).waitFor();
@@ -808,7 +1005,7 @@ if (appId === 'flightschool') {
       }
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       run.onCleanup(async () => {
         await page.evaluate(() => localStorage.clear());
         if (await page.evaluate(() => localStorage.length)) throw new Error('Planner browser data remains');
@@ -868,7 +1065,9 @@ if (appId === 'flightschool') {
         } else if (/^\/api\/weather\/(KOAK|KSFO)$/.test(path)) {
           body = run.tag({ ...mocks.weather, airport: path.split('/')[3] });
         } else if (/^\/api\/weather\/(KOAK|KSFO)\/forecast$/.test(path)) {
-          body = run.tag({ airport: path.split('/')[3], days: 3, daily: [] });
+          body = run.tag({ airport: path.split('/')[3], days: 3, daily: [
+            { date: '2026-12-04', temp_max_f: 68, temp_min_f: 0, precipitation_mm: 0, wind_speed_max_kt: null },
+          ] });
         } else if (/^\/api\/weather\/(KOAK|KSFO)\/recommendations$/.test(path)) {
           body = run.tag({ airport: path.split('/')[3], current_category: 'VFR',
             recommendation: 'Synthetic E2E weather', warnings: [], best_departure_windows: [] });
@@ -979,6 +1178,11 @@ if (appId === 'flightschool') {
           verify: async () => {
             await page.getByText('Airport Details').waitFor();
             await page.getByText(airport.name).last().waitFor();
+            const label = page.getByRole('heading', { name: airport.name, exact: true });
+            if (await label.evaluate(el => el.scrollWidth > el.clientWidth)) throw new Error('Airport name is clipped');
+            const forecast = page.getByRole('region', { name: 'Airport daily forecast', exact: true });
+            await expect(forecast.getByRole('row').last()).toHaveText('2026-12-046800—');
+            await expect(forecast.getByRole('columnheader')).toHaveCount(5);
             if (errors.length) throw new Error(`Browser errors: ${errors.join('; ')}`);
           },
         },
@@ -992,7 +1196,7 @@ if (appId === 'flightschool') {
     await withApplicationRun(secret, async run => {
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       const fixture = standardForeFlightCsv(run.id);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -1006,7 +1210,7 @@ if (appId === 'flightschool') {
           },
           verify: async () => {
             await page.getByText(`Selected: ${fixture.filename}`).waitFor();
-            await page.getByRole('button', { name: 'Process Logbook' }).waitFor();
+            await expect(page.getByRole('button', { name: 'Process Logbook' })).toBeEnabled();
           },
         },
         {
@@ -1106,7 +1310,7 @@ if (appId === 'flightschool') {
       const origin = new URL(baseUrl).origin;
       const prepare = async target => {
         target.setDefaultTimeout(15000);
-        await installIsolatedFeedbackScript(target);
+        await installIsolatedPageAssets(target);
         await target.route(`${origin}/**`, route => route.continue({
           headers: { ...route.request().headers(), ...run.headersFor(appId) },
         }));
@@ -1223,7 +1427,7 @@ if (appId === 'flightschool') {
       };
       const page = await context.newPage();
       page.setDefaultTimeout(15000);
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       const origin = new URL(baseUrl).origin;
       await page.route(`${origin}/**`, route => route.continue({
         headers: { ...route.request().headers(), ...run.headersFor(appId) },
@@ -1262,7 +1466,7 @@ if (appId === 'flightschool') {
             freshPage.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
             freshPage.on('requestfailed', request => errors.push(`${request.failure()?.errorText} ${request.url()}`));
             freshPage.on('response', response => { if (response.status() >= 400) errors.push(`HTTP ${response.status()} ${response.url()}`); });
-            await installIsolatedFeedbackScript(freshPage);
+            await installIsolatedPageAssets(freshPage);
             await freshPage.route(`${origin}/**`, route => route.continue({
               headers: { ...route.request().headers(), ...run.headersFor(appId) },
             }));
@@ -1296,7 +1500,7 @@ if (appId === 'flightschool') {
     try {
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -1363,7 +1567,7 @@ if (appId === 'flightschool') {
     await withApplicationRun(secret, async run => {
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       run.onCleanup(async () => {
         await page.evaluate(() => localStorage.removeItem('weather-briefing.customStations'));
         if (await page.evaluate(() => localStorage.getItem('weather-briefing.customStations'))) {
@@ -1438,7 +1642,7 @@ if (appId === 'flightschool') {
     await withApplicationRun(secret, async run => {
     const context = await browser.newContext(browserContextOptions);
     const page = await context.newPage();
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -1473,6 +1677,7 @@ if (appId === 'flightschool') {
           if (missing.length || links.length !== expected.length) {
             throw new Error(`Launcher inventory mismatch: missing=${missing} count=${links.length}/${expected.length}`);
           }
+          console.log(JSON.stringify(await exerciseMetaChatLocal(page, `Isolated local draft ${run.id}`)));
         },
       },
       explanationScreen(page, run, explanationApi(), '"selectedPane": "launcher"'),
@@ -1518,7 +1723,7 @@ if (appId === 'flightschool') {
       const context = await browser.newContext(browserContextOptions);
       const page = await context.newPage();
       await installE2EApiHeaders(page, baseUrl, appId, run);
-      await installIsolatedFeedbackScript(page);
+      await installIsolatedPageAssets(page);
       run.onCleanup(async () => {
         await page.evaluate(() => {
           localStorage.removeItem('aviation-preflight-profile-v1');
@@ -1646,7 +1851,7 @@ if (appId === 'flightschool') {
   const browser = traceE2EBrowser(await launchOwnedBrowser(chromium, { headless: true, ...(executable ? { executablePath: executable } : {}) }), appId, process.env.AVIATION_E2E_TRACE_DIR);
   try {
     const page = await browser.newPage(browserContextOptions);
-    await installIsolatedFeedbackScript(page);
+    await installIsolatedPageAssets(page);
     await installE2EApiHeaders(page, baseUrl, appId, run);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -1705,7 +1910,7 @@ if (appId === 'flightschool') {
       { ...explanationScreen(page, run, explanationApi(), 'N123ET', async () => {
           await page.getByRole('row', { name: /View details for N123ET/ }).click();
           await page.getByRole('dialog').getByText('Synthetic E2E event').waitFor();
-        }), afterVerify: () => page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click() },
+        }, { name: 'Explain selected event', explanationAvailable: false }), afterVerify: () => page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click() },
     ]);
     await page.close();
   } finally {

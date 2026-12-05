@@ -1,4 +1,6 @@
 # GitHub work index
+
+- [#730 — Native Analyzer shutdown evidence](https://github.com/jordanhubbard/Aviation/issues/730): owning private contract in `components/legacy-project-wrapper/specs/isolated-e2e-outcome.md`. Preserve actual broker/worker/SSH outcomes and independent manager cleanup; source, finite controls, native packaged acceptance, review and delivery remain pending.
 - [#717 — Truthful common-broker shutdown](https://github.com/jordanhubbard/Aviation/issues/717): decision-explanation broker and SDK foreground private process contracts; composed consumer and synthetic process controls, unchanged deadline, review and delivery pending.
 - [#642 — Bounded Chat context selection](https://github.com/jordanhubbard/Aviation/issues/642): Component-owned `specs/aviation-chat-context.md`; packaged async helper, descriptor/publication checks and synthetic/image acceptance; original audit/native/runtime gates remain separate.
 - [#641 — Chat request validation and error containment](https://github.com/jordanhubbard/Aviation/issues/641): Component-owned `specs/aviation-chat-request.md`, bounded explicit strings, fixed errors and common HTTP/MCP discovery; runtime/provider acceptance remains separate.
@@ -20,9 +22,36 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
-- [#721 — Locked production packaging](https://github.com/jordanhubbard/Aviation/issues/721): current-main Analyzer packaging re-resolves dependencies through hoisted legacy deploy. Qualify shared-lockfile production deployment and external dependency identity preservation across native/image consumers; lifecycle, review, CI and delivery remain pending.
+- [#747 — Exact hosted asset fixtures](https://github.com/jordanhubbard/Aviation/issues/747): owning `specs/hosted-asset-fixtures.md` removes normal-host asset dependencies from private browser qualification; original native failures and acceptance remain in GitHub.
+
+- [#746 — Python web dependency compatibility](https://github.com/jordanhubbard/Aviation/issues/746): owning `specs/python-web-dependencies.md` declares one private compatibility boundary for fresh SDK/application/container installations; GitHub retains failure, qualification and delivery evidence.
+
+- [#743](https://github.com/jordanhubbard/Aviation/issues/743), [#744](https://github.com/jordanhubbard/Aviation/issues/744), [#745](https://github.com/jordanhubbard/Aviation/issues/745): native responsive findings owned by `specs/native-responsive-layout.md`; coordinate with #739 mission-modal repair, then qualify one complete candidate. GitHub issues retain acceptance and closure authority.
+
+- [#739 — Shared widget coexistence](https://github.com/jordanhubbard/Aviation/issues/739): actual Meta App/Tracker observations show floating Explain/Feedback controls over content; owning `specs/shared-utility-layout.md` declares one SDK-owned normal-flow toolbar, original modal/focus preservation in both late-loading directions and all twelve consumers; implementation and full acceptance remain open.
+
+- [#645 — Protected ChatPanel maintained consumer](https://github.com/jordanhubbard/Aviation/issues/645): Meta App integration through the registered chat gateway; existing `specs/chat-panel-recovery.md` owns page scope/recovery and controlled actual-artifact qualification, including a shared private guard that blocks sends before routing. Provider/runtime, independent review and authorized delivery remain separate.
+
+- [#632 — Owned Tracker plugins](https://github.com/jordanhubbard/Aviation/issues/632), [#633 — Strict provider records](https://github.com/jordanhubbard/Aviation/issues/633): owning `specs/flight-tracker-backend.md`, current pending-poll composition and typed cached-read discovery; review, native/consumer and wider #442 acceptance remain separate.
+
+- [#631 — Shared Tracker display units](https://github.com/jordanhubbard/Aviation/issues/631), [#634 — Literal map tooltips](https://github.com/jordanhubbard/Aviation/issues/634), [#635 — Bounded long labels](https://github.com/jordanhubbard/Aviation/issues/635): owning `specs/flight-tracker-view.md`, existing tracking discovery, synthetic transport parity and compatible Linux browser qualification. Native Mac #625/#636 diagnosis and wider #442 acceptance remain separate.
+
+- [#462 — Runtime and responsive UI integration](https://github.com/jordanhubbard/Aviation/issues/462#issuecomment-7397214073): consolidate the qualified booking, Missions and process-outcome leaves; regenerate combined evidence, then qualify one exact revision through review, CI and deployment. Wider #442 native rewrite acceptance remains separate.
+
+- [#726 — Normal isolated qualification shutdown](https://github.com/jordanhubbard/Aviation/issues/726): `components/legacy-project-wrapper/specs/isolated-e2e-outcome.md`. Require actual namespace/broker outcomes before normal success; preserve forced-removal and zero-on-expiry refusals.
+
+- [#723 — Missions mobile administrative layout](https://github.com/jordanhubbard/Aviation/issues/723): `components/legacy-project-wrapper/specs/missions-mobile-layout.md`. Preserve controls and literal long labels; qualify actual signed review flows, geometry and normal cleanup.
+
+- [#727 — Missions production logging](https://github.com/jordanhubbard/Aviation/issues/727): `components/legacy-project-wrapper/specs/missions-runtime-logging.md`. Qualify the ordinary INFO default, retained diagnostics and native packaged behavior without increasing #726 bounds.
+
+- [#719 — Missions image Maven reuse](https://github.com/jordanhubbard/Aviation/issues/719): hosted backend cache reuse does not reach Docker. Qualify a bounded public-only context export, actual image offline reuse/AOT and the existing runtime/lifecycle/CI/delivery gates. Source remains separate from locked Node packaging #721/#722.
+
+- [#721 — Locked production packaging](https://github.com/jordanhubbard/Aviation/issues/721): records exact-main CI and twelve-application delivery at `59ac46958750a1265a0e6032aab943623fa52d51`. The issue owns scoped completion; native Component and wider application acceptance remain under #442.
 
 - [#719 — Missions dependency setup](https://github.com/jordanhubbard/Aviation/issues/719): `components/legacy-project-wrapper/specs/missions-dependency-setup.md`. Qualify explicit strict Central, public-only cache reuse and bounded setup/offline/test phases; retain upstream refusals and real backend results.
+- [#716 — Readable mobile booking calendar](https://github.com/jordanhubbard/Aviation/issues/716): `components/legacy-project-wrapper/specs/flightschool-calendar-layout.md`. Preserve seven-day access, scroll/focus, selection/draft and resource colors; actual geometry/touch/browser and normal cleanup evidence remain separate gates.
+- [#734 — Complete selected interval summary](https://github.com/jordanhubbard/Aviation/issues/734): `components/legacy-project-wrapper/specs/flightschool-calendar-layout.md`. Display the exclusive end; preserve inclusive callback/booking fields. Regression, actual browser, retained/CI, review and delivery evidence belong to the issue.
+- [#654 — Authorized audit-log visibility](https://github.com/jordanhubbard/Aviation/issues/654): `components/legacy-project-wrapper/specs/flightschool-audit-log.md`. Recover the preserved bounded reader, publish school API discovery, and qualify real isolated browser/data seams; review and delivery remain issue-owned.
 
 - [#647 — Accident Tracker UI read ownership](https://github.com/jordanhubbard/Aviation/issues/647): the private UI contract registered in the owning Component and collection. Current-main adoption, controlled ownership/keyboard regressions and independent review precede lifecycle, CI and browser/runtime acceptance.
 - [#640 — Explicit Node syntax qualification](https://github.com/jordanhubbard/Aviation/issues/640): [caller/context inventory](../development/node-syntax-qualification.md). Qualify the selected Analyzer parser without target execution; retain the reproducible package/process membership, historical/upstream context and wider-inventory limits.
@@ -327,3 +356,11 @@ Current tracking: [GitHub issue](https://github.com/jordanhubbard/Aviation/issue
 <a id="release-001-reconcile-all-outstanding-contributions-into-release-10"></a>
 
 <a id="release-002-publish-and-verify-aviation-10"></a>
+
+Shared browser qualification dependencies: #739 / PR #741 includes modal invocation adapters; #742 tracks the observed320px common aviation-data provenance overflow. GitHub issue evidence and protected delivery gates remain authoritative.
+
+- [#748](https://github.com/jordanhubbard/Aviation/issues/748): readable shared aviation-data tables in dark/quirks hosts.
+- [#749](https://github.com/jordanhubbard/Aviation/issues/749): app-owned Missions creation shortcut without content/control overlap.
+
+- [#751 — Frontend worker recurrence](https://github.com/jordanhubbard/Aviation/issues/751): [runner contract](../development/browser-ci.md#single-worker-recurrence-751). Preserve the failed two-worker hosted run; qualify the complete 157-test suite with one worker and unchanged deadlines, assertions and dependencies.
+- [#750](https://github.com/jordanhubbard/Aviation/issues/750): pinned real School browser assets at the existing isolated fixture boundary.

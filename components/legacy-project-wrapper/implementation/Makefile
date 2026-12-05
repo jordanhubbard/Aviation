@@ -190,6 +190,17 @@ test-function-audit-packet:
 	$(PNPM) exec node scripts/check_application_function_audit.cjs
 
 
+.PHONY: test-flightschool-calendar
+test-flightschool-calendar:
+	"$${AVIATION_AUDIT_PYTHON:?Select the exact audit Python}" -I -S -B apps/flightschool/tests/booking_calendar_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/booking_calendar_source.test.cjs
+
+
+.PHONY: test-flightschool-audit
+test-flightschool-audit:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/audit_log_source.py --with-client-fixture "$${AVIATION_AUDIT_LOG_FIXTURE:?Select a fresh absolute fixture output path}"
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/audit_log_source.test.cjs
+
 .PHONY: test-node-syntax
 test-node-syntax:
 	python3 -I -S -B scripts/test_qualify_node_syntax.py
@@ -199,7 +210,10 @@ test-node:
 	$(PNPM) install --frozen-lockfile
 	$(MAKE) test-function-audit
 	$(MAKE) test-node-syntax
+	$(MAKE) test-flightschool-calendar
+	$(MAKE) test-flightschool-audit
 	$(PNPM) --filter @aviation/shared-sdk run build
+	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build
 	$(PNPM) --filter @aviation/keystore run build
 	$(PNPM) --filter @aviation/ai-explainer run build
@@ -249,7 +263,7 @@ test-sdk-python:
 	@set -e; \
 	python_env="$(abspath _build/python-envs/shared-sdk)"; \
 	python3 -m venv "$$python_env"; \
-	"$$python_env/bin/python" -m pip install -q -e packages/shared-sdk/python pytest httpx fastapi flask; \
+	"$$python_env/bin/python" -m pip install -q -c deploy/python-web-constraints.txt -e packages/shared-sdk/python pytest httpx fastapi flask; \
 	"$$python_env/bin/python" -m pytest packages/keystore/python/tests packages/shared-sdk/python/tests -q
 	@echo "✅ Python shared SDK tests PASSED"
 
@@ -270,7 +284,7 @@ test-configuration-python:
 	@set -e; \
 	python_env="$(abspath _build/python-envs/configuration)"; \
 	python3 -m venv "$$python_env"; \
-	"$$python_env/bin/python" -m pip install -q -e packages/shared-sdk/python pytest httpx fastapi; \
+	"$$python_env/bin/python" -m pip install -q -c deploy/python-web-constraints.txt -e packages/shared-sdk/python pytest httpx fastapi; \
 	PYTHONPATH=packages/aviation-config/python "$$python_env/bin/python" -m pytest packages/aviation-config/python/tests -q
 	@echo "✅ Python configuration Component tests PASSED"
 
@@ -278,7 +292,7 @@ test-flight-dynamics:
 	@echo "🧪 Running flight-dynamics Component tests..."
 	@python_env="$(abspath _build/python-envs/flight-dynamics)"; \
 	python3 -m venv "$$python_env"; \
-	"$$python_env/bin/python" -m pip install -q -e packages/shared-sdk/python -e packages/flight-dynamics pytest httpx; \
+	"$$python_env/bin/python" -m pip install -q -c deploy/python-web-constraints.txt -e packages/shared-sdk/python -e packages/flight-dynamics pytest httpx; \
 	"$$python_env/bin/python" -m pytest packages/flight-dynamics/tests packages/flight-dynamics/test_api.py -q
 	@echo "✅ Flight-dynamics Component tests PASSED"
 

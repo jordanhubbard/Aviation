@@ -158,7 +158,7 @@ const UploadPage: React.FC = () => {
           </label>
           
           {file && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
               Selected: {file.name}
             </Typography>
           )}

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import text
 
 from app import create_app, db
-from app.models import Aircraft, Booking, CheckIn, CheckOut, MaintenanceRecord, MaintenanceType, Squawk, User
+from app.models import Aircraft, AuditLog, Booking, CheckIn, CheckOut, MaintenanceRecord, MaintenanceType, Squawk, User
 
 run = os.environ['AVIATION_E2E_RUN_ID']
 app = create_app('e2e')
@@ -66,5 +66,8 @@ with app.app_context():
                                      notes=f'Synthetic maintenance {run}', status='completed', hobbs_hours=100.0))
     db.session.add(Squawk(aircraft_id=aircraft.id, reported_by_id=users['student'].id,
                           description=f'Synthetic squawk {run}', status='open'))
+    db.session.add(AuditLog(user_id=users['admin'].id, action='updated', table_name='e2e_fixture',
+                            record_id=1, changes={'note': f'Synthetic audit {run}',
+                                                  'literal': '</script><img src=x onerror=globalThis.auditInjected=1>'}))
     db.session.commit()
     print(f'Seeded isolated Flight School E2E run {run}', flush=True)

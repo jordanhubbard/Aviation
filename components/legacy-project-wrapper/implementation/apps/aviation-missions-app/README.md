@@ -527,3 +527,15 @@ CI resolves the public dependency closure from strict official Central and retai
     python3 ../../../deploy/run_missions_backend_tests.py --repository "$HOME/.m2/repository" --deadline-seconds 590 -- lein -o test
 
 Use a repository already prepared by dependency resolution. The runner supplies a test-only unavailable DATABASE_URL keystore lookup, synthetic startup storage and owned Java temporary paths; existing per-test fixtures remain in charge of their state. It does not activate E2E mode or change production guards. The ten-minute CI test phase includes cleanup headroom. Cache status, offline reuse and actual test results remain separate evidence.
+
+### Mission brief explanation action
+
+Explain selected mission invokes the existing shared AviationExplain.open API
+from the brief, using the same context getter and attribution question as the
+page-scoped registered provider. No request is sent by constructing the brief.
+The original shared SDK dialog returns focus to the local action on close; the
+brief, selection and original page provider remain. Closing the brief restores
+background Feedback access. No new provider client, conversation store, HTTP/MCP
+operation, credential or deployment binding is introduced.
+
+The Missions adapter owns the private same-page configuration interface AviationMissionApp.explanationQuestion(): string. The original HTML registration and explicit brief action share its fixed attribution question. It has no parameters, mutation, network/credential effect, HTTP/MCP exposure or new public SDK export; existing synthetic startup/native invocation checks qualify this private boundary.

@@ -1,3 +1,4 @@
+import { isValidCoordinate } from '@aviation/shared-sdk/aviation/navigation';
 import {
   BackgroundService,
   ServiceConfig,
@@ -10,6 +11,15 @@ import {
 } from '@aviation/shared-sdk';
 import { createSecretLoader } from '@aviation/keystore';
 import { parseE2ERunId, tagTestData } from '@aviation/shared-sdk/e2e';
+
+function optionalFiniteNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+function providerLabel(value: unknown, maximum: number, fallback: string): string {
+  if (typeof value !== 'string' || value.length > maximum
+    || /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(value)) return fallback;
+  return value.trim() || fallback;
+}
 
 interface TestSource { is_test_data?: true; test_run_id?: string }
 function sourceTagged<T extends object>(source: TestSource, record: T): T {
@@ -97,24 +107,56 @@ interface AirportConditions {
 import { G1000Plugin } from './plugin-interface';
 
 export class FlightTrackerService extends BackgroundService {
-  private plugins: G1000Plugin[] = [];
+  private plugins = new Map<string, G1000Plugin>();
+  private pluginOwners: G1000Plugin[] = [];
+  private pluginCleanupFailed = false;
 
   public registerPlugin(plugin: G1000Plugin): void {
-    this.plugins.push(plugin);
-    plugin.initialize({ service: this });
+    if (this.getStatus().status !== 'stopped' || this.pluginOwners.length) {
+      throw new Error('Flight Tracker plugin registration requires a clean stopped service');
+    }
+    let id: string;
+    try {
+      if (!plugin || typeof plugin !== 'object') throw new Error();
+      id = plugin.id;
+      if (typeof id !== 'string' || !id.trim() || id.length > 128
+        || typeof plugin.initialize !== 'function' || typeof plugin.destroy !== 'function'
+        || this.plugins.has(id) || Array.from(this.plugins.values()).includes(plugin)) throw new Error();
+    } catch { throw new Error('Invalid Flight Tracker plugin registration'); }
+    this.plugins.set(id, plugin);
+  }
+
+  public getPluginStatus() {
+    return { registered: this.plugins.size, owned: this.pluginOwners.length,
+      cleanupFailed: this.pluginCleanupFailed };
+  }
+
+  public override reset(): void {
+    if (this.getStatus().status === 'failed' && this.pluginOwners.length) {
+      throw new Error('Flight Tracker plugin cleanup remains unresolved');
+    }
+    super.reset();
   }
 
   private async initializePlugins(): Promise<void> {
-    for (const plugin of this.plugins) {
+    for (const plugin of this.plugins.values()) {
+      // Even a rejected initializer may have allocated resources.
+      this.pluginOwners.push(plugin);
       await plugin.initialize({ service: this });
     }
   }
 
   private async destroyPlugins(): Promise<void> {
-    for (const plugin of this.plugins) {
-      await plugin.destroy();
+    for (let index = this.pluginOwners.length - 1; index >= 0; index--) {
+      try {
+        await this.pluginOwners[index].destroy();
+        this.pluginOwners.splice(index, 1);
+      } catch { this.pluginCleanupFailed = true; }
     }
+    if (this.pluginOwners.length) throw new Error('Flight Tracker plugin cleanup failed');
+    this.pluginCleanupFailed = false;
   }
+  private timerLifetime = {};
   private secrets = createSecretLoader('flight-tracker');
   private intervalId?: NodeJS.Timeout;
   private liveIntervalId?: NodeJS.Timeout;
@@ -124,6 +166,7 @@ export class FlightTrackerService extends BackgroundService {
   private trackedAircraft: Map<string, TrackedAircraft> = new Map();
   private lastLiveFetch = 0;
   private isLiveFetchInProgress = false;
+  private readonly pendingPolls = new Set<Promise<void>>();
   private readonly maxTrackPoints = Number(process.env.FLIGHT_TRACK_MAX_POINTS ?? '60');
   private readonly livePollMs = Number(process.env.FLIGHT_LIVE_POLL_MS ?? '10000');
   private readonly liveMinFetchMs = Number(process.env.FLIGHT_LIVE_MIN_FETCH_MS ?? '9000');
@@ -137,36 +180,48 @@ export class FlightTrackerService extends BackgroundService {
   }
 
   protected async onStart(): Promise<void> {
-    // Get API keys from keystore (optional for demo)
-    const flightApiKey = this.secrets.get('FLIGHT_API_KEY');
-    const flightAwareKey = this.secrets.get('FLIGHTAWARE_API_KEY');
-    const aviationStackKey = this.secrets.get('AVIATIONSTACK_API_KEY');
-    
-    if (!flightApiKey && !flightAwareKey && !aviationStackKey) {
-      console.warn('⚠️  No flight API keys found. Running in demo mode.');
-      console.warn('Add keys with: npm run keystore set flight-tracker FLIGHT_API_KEY "your-key"');
+    // An unresolved owner is quarantined; do not replay its cleanup on restart.
+    if (this.pluginOwners.length) throw new Error('Flight Tracker plugin cleanup remains unresolved');
+    const lifetime = this.timerLifetime = {};
+    try {
+      await this.initializePlugins();
+      // Get API keys from keystore (optional for demo)
+      const flightApiKey = this.secrets.get('FLIGHT_API_KEY');
+      const flightAwareKey = this.secrets.get('FLIGHTAWARE_API_KEY');
+      const aviationStackKey = this.secrets.get('AVIATIONSTACK_API_KEY');
+
+      if (!flightApiKey && !flightAwareKey && !aviationStackKey) {
+        console.warn('⚠️  No flight API keys found. Running in demo mode.');
+        console.warn('Add keys with: npm run keystore set flight-tracker FLIGHT_API_KEY "your-key"');
+      }
+
+      // Add some demo flights for demonstration
+      this.addDemoFlights();
+
+      // Start polling for weather data
+      this.intervalId = setInterval(() => {
+        if (lifetime === this.timerLifetime) void this.observePoll(this.pollFlightData());
+      }, 120000); // Poll every 2 minutes
+
+      this.liveIntervalId = setInterval(() => {
+        if (lifetime === this.timerLifetime) void this.observePoll(this.pollLiveFlights());
+      }, this.livePollMs);
+
+      console.log('✈️  Flight Tracker Service is now monitoring flights...');
+
+      // Do initial poll
+      await this.observePoll(this.pollFlightData());
+      await this.observePoll(this.pollLiveFlights());
+    } catch {
+      await this.stopPolling();
+      await this.destroyPlugins();
+      throw new Error('Flight Tracker startup failed');
     }
-
-    // Add some demo flights for demonstration
-    this.addDemoFlights();
-
-    // Start polling for weather data
-    this.intervalId = setInterval(() => {
-      this.pollFlightData();
-    }, 120000); // Poll every 2 minutes
-
-    this.liveIntervalId = setInterval(() => {
-      void this.pollLiveFlights();
-    }, this.livePollMs);
-
-    console.log('✈️  Flight Tracker Service is now monitoring flights...');
-    
-    // Do initial poll
-    await this.pollFlightData();
-    await this.pollLiveFlights();
   }
 
-  protected async onStop(): Promise<void> {
+  /** Fence timers and settle admitted work before clearing state or plugin owners. */
+  private async stopPolling(): Promise<boolean> {
+    this.timerLifetime = {};
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = undefined;
@@ -175,8 +230,23 @@ export class FlightTrackerService extends BackgroundService {
       clearInterval(this.liveIntervalId);
       this.liveIntervalId = undefined;
     }
+    const settled = await Promise.allSettled([...this.pendingPolls]);
     this.clearTracking();
+    return settled.some(result => result.status === 'rejected');
+  }
+
+  protected async onStop(): Promise<void> {
+    const pollFailed = await this.stopPolling();
+    await this.destroyPlugins();
+    if (pollFailed) throw new Error('Flight Tracker poll cleanup failed');
     console.log('✈️  Flight Tracker Service stopped monitoring flights.');
+  }
+
+  /** Retain actual admitted work; the caller still observes its original result. */
+  private observePoll(pending: Promise<void>): Promise<void> {
+    const observed = pending.finally(() => { this.pendingPolls.delete(observed); });
+    this.pendingPolls.add(observed);
+    return observed;
   }
 
   /**
@@ -242,7 +312,7 @@ export class FlightTrackerService extends BackgroundService {
     this.isLiveFetchInProgress = true;
     try {
       const states = await this.fetchOpenSkyStates();
-      if (!states.length) {
+      if (states === null) {
         return;
       }
       this.replaceLiveFlights(states);
@@ -254,7 +324,7 @@ export class FlightTrackerService extends BackgroundService {
     }
   }
 
-  private async fetchOpenSkyStates(bounds?: FlightBounds): Promise<FlightState[]> {
+  private async fetchOpenSkyStates(bounds?: FlightBounds): Promise<FlightState[] | null> {
     const url = new URL('https://opensky-network.org/api/states/all');
     if (bounds) {
       url.searchParams.set('lamin', bounds.lamin.toString());
@@ -279,17 +349,18 @@ export class FlightTrackerService extends BackgroundService {
       this.liveThrottleUntil = Date.now() + backoffMs;
       this.liveBackoffMs = Math.min(this.liveBackoffMs * 2, this.liveMaxBackoffMs);
       console.warn(`⚠️  OpenSky rate limited. Backing off for ${Math.round(backoffMs / 1000)}s.`);
-      return [];
+      return null;
     }
     if (!response.ok) {
       throw new Error(`OpenSky error: ${response.status}`);
     }
-    const payload = (await response.json()) as { states?: unknown[] };
-    this.liveBackoffMs = this.liveBaseBackoffMs;
-    if (!payload.states) {
-      return [];
+    const payload: unknown = await response.json();
+    if (payload === null || typeof payload !== 'object' || Array.isArray(payload)
+      || !('states' in payload) || (payload.states !== null && !Array.isArray(payload.states))) {
+      throw new Error('Invalid Flight Tracker provider response');
     }
-    return payload.states
+    this.liveBackoffMs = this.liveBaseBackoffMs;
+    return (payload.states ?? [])
       .map((state) => this.mapOpenSkyState(state))
       .filter((state): state is FlightState => Boolean(state));
   }
@@ -313,27 +384,32 @@ export class FlightTrackerService extends BackgroundService {
     if (!Array.isArray(state) || state.length < 11) {
       return null;
     }
-    const longitude = typeof state[5] === 'number' ? state[5] : null;
-    const latitude = typeof state[6] === 'number' ? state[6] : null;
-    if (longitude === null || latitude === null) {
+    const rawIdentity = state[0];
+    if (typeof rawIdentity !== 'string' || rawIdentity.length > 64
+      || !/^[0-9a-f]{6}$/i.test(rawIdentity.trim()) || typeof state[8] !== 'boolean') {
       return null;
     }
-    const icao24 = typeof state[0] === 'string' ? state[0].trim() : '';
-    const callsign = typeof state[1] === 'string' ? state[1].trim() : '';
-    const originCountry = typeof state[2] === 'string' ? state[2] : 'Unknown';
+    const longitude = typeof state[5] === 'number' ? state[5] : null;
+    const latitude = typeof state[6] === 'number' ? state[6] : null;
+    if (longitude === null || latitude === null || !isValidCoordinate(latitude, longitude)) {
+      return null;
+    }
+    const icao24 = rawIdentity.trim().toLowerCase();
+    const callsign = providerLabel(state[1], 64, '');
+    const originCountry = providerLabel(state[2], 128, 'Unknown');
     return {
       icao24,
       callsign,
       originCountry,
       longitude,
       latitude,
-      baroAltitude: typeof state[7] === 'number' ? state[7] : null,
-      onGround: Boolean(state[8]),
-      velocity: typeof state[9] === 'number' ? state[9] : null,
-      heading: typeof state[10] === 'number' ? state[10] : null,
-      verticalRate: typeof state[11] === 'number' ? state[11] : null,
-      lastContact: typeof state[4] === 'number' ? state[4] : null,
-      geoAltitude: typeof state[13] === 'number' ? state[13] : null,
+      baroAltitude: optionalFiniteNumber(state[7]),
+      onGround: state[8],
+      velocity: optionalFiniteNumber(state[9]),
+      heading: optionalFiniteNumber(state[10]),
+      verticalRate: optionalFiniteNumber(state[11]),
+      lastContact: optionalFiniteNumber(state[4]),
+      geoAltitude: optionalFiniteNumber(state[13]),
     };
   }
 

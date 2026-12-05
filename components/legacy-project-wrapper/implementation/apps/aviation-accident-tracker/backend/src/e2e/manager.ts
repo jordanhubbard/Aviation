@@ -6,9 +6,17 @@ import { EventRepository } from '../db/repository.js';
 
 /** Each authenticated run has its own SQLite file; production uses a different repository. */
 export class AccidentE2EManager {
+  private closing = false;
   private readonly repositories = new Map<E2ERunId, Promise<EventRepository>>();
 
   constructor(private readonly secret: string | undefined, private readonly directory: string) {}
+
+  /** Close handles only; lifecycle shutdown does not delete fixture files. */
+  async close(): Promise<void> {
+    this.closing = true;
+    await Promise.all([...this.repositories.values()].map(async pending => (await pending).close()));
+    this.repositories.clear();
+  }
 
   authenticate(headers: HeaderSource): E2ERunId | null {
     return verifyE2EHeaders('aviation-accident-tracker', headers, this.secret);
@@ -19,6 +27,7 @@ export class AccidentE2EManager {
   }
 
   async repository(runId: E2ERunId): Promise<EventRepository> {
+    if (this.closing) throw new Error('E2E repository owner closed');
     let pending = this.repositories.get(runId);
     if (!pending) {
       pending = (async () => {

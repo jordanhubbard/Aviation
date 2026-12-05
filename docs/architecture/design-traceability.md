@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:20e8f825d4bc54d0e9a11f380e29d54ed29e4d01cd4c36df021011386d2e7ad4 -->
+<!-- literate-ai:authority-reviewed sha256:db750e5c03bcfd485a82b3f0d7a5e62d3112a97d3f70fa0b529b2272929ac2a7 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -158,3 +158,63 @@ use isolated synthetic context and loopback consumers with external networking
 disabled. Sequential fences and timeout signals do not establish atomic
 snapshots or arbitrary descendant settlement. Historical unpublished static-audit
 packets and original native/owner/runtime acceptance remain separate.
+
+
+Flight Tracker owns the cached display and literal-label boundary specified in
+`components/legacy-project-wrapper/specs/flight-tracker-view.md` (#631/#634/#635).
+The HTTP adapter delegates SI-to-display projection to public shared navigation;
+browser tooltips and tracked rows format that one projection and preserve literal,
+complete labels within desktop/mobile containers. The owning public
+`apps/flight-tracker/tracking-openapi.json` extends the existing tracking service
+schema/resource/describe/request discovery while preserving the independently
+authorized registration lookup. Cached reads do not start providers or change
+history. Synthetic direct HTTP/gateway/MCP, shared-SDK sentinel and real Leaflet
+controls establish this retained boundary. Compatible Linux browser acceptance
+does not diagnose native Mac custody/manager failures, complete native Component
+generation, or establish full provider/application rewrite acceptance (#442).
+
+
+Flight Tracker owns provider record admission and trusted in-process plugin
+lifecycle in `components/legacy-project-wrapper/specs/flight-tracker-backend.md`
+(#632/#633). Provider rows use shared coordinate admission, finite-or-null numeric
+observations, normalized ICAO24/boolean ground state and bounded literal labels.
+Successful empty snapshots remain distinct from malformed/refused responses.
+The existing tracking service schema describes these cached-read semantics and
+keeps private plugin status outside HTTP/MCP discovery. Actual service/HTTP/
+gateway/MCP fixtures preserve public cache/auth/schema behavior without provider
+effects or service polling startup. Ordered plugin ownership composes with the
+current timer fences and pending-poll settlement before state clearing/reverse
+cleanup; fixed failures preserve unresolved-owner quarantine. These boundaries
+do not force hanging promises, establish external plugin compatibility, qualify
+full feed lifetime/vendor schema, activate plugins/providers, or complete wider
+#442 native Component generation/acceptance.
+
+
+Meta App's maintained shared ChatPanel adapter is specified by
+`components/legacy-project-wrapper/specs/chat-panel-recovery.md` (#645). The
+public panel owns protected state and request admission; Meta App owns an
+initially closed disclosure, anonymous loaded-page scope and same-origin
+registered chat base. No new service API, credentials or provider selection
+is introduced. Actual built launcher/tabs and desktop/mobile fixtures use the
+real gateway with a disposable synthetic chat upstream, preserving separate
+provider/native/review/delivery and broader #442 gates.
+
+
+The local Meta App draft qualifier has one private owned interception shared by
+maintained-browser and native packaged procedures. It aborts prohibited chat
+attempts before routing, refuses any attempt and proves that boundary with an
+actual injected browser request and zero upstream traffic. It is an internal
+qualification interface, not a new application endpoint or provider permission.
+
+
+Shared browser utilities (#739) reuse the explanation Component's private browser
+host contract and the retained hosted feedback asset as a participant. The existing SDK browser renderer owns the shared toolbar. The owning wrapper contract
+in `specs/shared-utility-layout.md` requires normal-flow tool placement, original
+modal state/focus, explicit transport and twelve-consumer qualification. Layout
+remains rendering-adapter policy; aviation.ui.panes does not acquire it.
+
+The shared utility modal follow-up in #739 reuses the existing public browser
+explainDecision API in Accident Tracker event detail. The common SDK retains its
+host/dialog, provider scope and request limits. Private availability qualification
+distinguishes a genuinely hidden context-free trigger from covered controls;
+visible-tool hit testing remains mandatory. No public operation is added.

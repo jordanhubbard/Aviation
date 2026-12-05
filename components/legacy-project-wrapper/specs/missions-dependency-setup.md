@@ -65,3 +65,61 @@ The fixed local stdout record aviation/missions-backend-test@1 reports raw child
 Execute the full actual backend suite through the same wrapper locally and in CI. Verify the owned unavailable bootstrap was used, then preserve all existing per-test assertions. Qualify successful isolation, nonzero child exit, unexpected bootstrap requests and timeout with real synthetic processes before full execution.
 
 The test JVM uses a fixed2GiB heap cap and owned Java user/tmp properties; arbitrary caller JAVA_TOOL_OPTIONS are not inherited. A retained-scratch failure reports only its generated scratch token and a failed result; it never authorizes cleanup of another process group.
+
+## Requirement: Private public-cache transfer into image builds
+
+The deployment-image workflow SHALL reuse the same protected-main public Maven
+cache boundary as the backend job. Bind its key to the project, both workflows
+and the export helper. Preserve verified Leiningen/Java selection, the ten-minute
+cold resolution phase and separate one-minute offline reuse check. Pull requests
+consume caches read-only; cache admission is never backend or image acceptance.
+
+The wrapper-owned private CLI `deploy/export_missions_maven.py --repository PATH
+--destination PATH` exports an explicitly selected public Maven repository to a
+new isolated build context. It is local build-only: no HTTP/MCP, credential,
+normal-service, provider, KVS or public gateway exposure is added. Admit regular
+release JAR/POM files only when their Maven origin tags name Central/Clojars and
+an adjacent SHA1 matches the observed bytes. These cache tags are not proof of a
+hostile cache's remote provenance; retain the existing protected-main cache trust
+boundary and strict upstream resolution. Skip snapshots and private/local-build
+origins. Exclude settings, identities, application data and failed-download
+markers. Refuse symlinks, malformed paths, changed/oversized inputs, checksum
+failures and an empty public closure. Bound traversal to16384 entries, each
+artifact to64MiB and total artifact bytes to1GiB. Do not mutate the source cache
+or merge/replace an existing destination.
+
+The context contains `repository/` with admitted bytes, their SHA1 sidecars and
+sanitized origin tags, plus a public relative-path/SHA256 artifact manifest.
+Emit one fixed `aviation/public-maven-export@1` stdout record with ok, artifact
+count and byte count on success, or a fixed reason on refusal; never emit input
+paths, environment or file contents on errors. CLI refusal exits nonzero.
+
+Image builds MAY select that context through the named `public-maven` Docker
+boundary. Without a supplied context, its empty default preserves ordinary
+cold-source resolution. Before compilation, the actual image JVM SHALL prove
+its restored/resolved closure works offline; AOT/uberjar compilation SHALL then
+remain offline. No cache hit permits skipped tests or relaxed repository policy.
+Only the uberjar enters the final runtime image; the Maven repository remains
+build-only. Preserve independent actual image and hosted-Java17 acceptance.
+
+### Scenario: A public context is reused in an isolated build
+
+Export an isolated actual freshly resolved closure, preserve source identities,
+then use it through the actual named Docker context. Prove full image-JVM offline
+dependency reuse and AOT packaging, and run the resulting application through
+isolated acceptance. Synthetic controls SHALL reject corruption, symlinks,
+private-only inputs, missing checksums, bounds and existing destinations while
+preserving all original inputs. A cold image path and supplied-context path
+remain distinct evidence; no generic cache success establishes either one.
+
+### Scenario: Image build deadline actually terminates its child
+
+Keep the timeout utility under a shell that waits for its result and explicitly
+returns that result. A direct timeout utility in an optimized namespace-init
+position cannot establish the intended deadline. Qualify the actual Dockerfile
+RUN shape with a harmless finite TERM-ignoring child: the deadline must produce
+an unsuccessful build within deadline/grace headroom, retaining the forced child
+result. Preserve a preceding RUN-shape refusal; a Docker CLI observation timeout
+or an eventually successful child is not deadline acceptance. Real dependency,
+offline and AOT phases keep their authored600/60/600 second budgets and5 second
+kill grace. No timing threshold is enlarged to admit the refused shape.

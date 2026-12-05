@@ -40,3 +40,47 @@ native Component acceptance evidence.
    match the source lockfile, workspace exports exist and no symlink escapes.
    Preserve failure/termination cleanup controls. Qualify affected image packaging
    separately; a native artifact alone does not prove image or deployed acceptance.
+
+
+### In-process application lifecycle
+
+Execute real finite Node/HTTP controls for normal requested closure, a rejected
+closer, an overdue closer and normal closure after a preexisting process failure. Confirm exact process identity, unchanged1000ms budget,
+truthful compact records, no backend-child fiction and nonzero failure. Retain the
+existing supervision race/group controls. Then qualify the actual in-process
+application adapters and their native packaged images; missing-frame or forced
+cleanup attempts are not accepted by changing a role declaration alone.
+
+## Browser adapter placement acceptance
+
+Use actual browser assets with owned synthetic services. Qualify both script
+orders, no-feedback normal-flow access, no duplicate controls, late feedback
+arrival during an open explanation, SDK arrival during open Feedback and original-trigger focus preservation. Original
+decision/transcript/follow-up/request state must remain unchanged while the dialog
+is open. Verify readable narrow/desktop content,44px triggers/actions and existing
+modal/explicit transport/cleanup behavior. These adapter checks do not alter the
+portable protocol vectors or establish native generated-Component acceptance.
+
+### Scenario: Modal decision invocation preserves explicit requests and focus
+
+Actual Accident Tracker event detail exposes a labelled44px explicit action
+through the existing browser API, using current bounded selected-event facts and
+the existing attribution question. Mount/rerender produces no explanation call.
+The registered provider remains single and disposes when event detail closes.
+Real isolated desktop/320px mobile flows retain the original SDK dialog, two
+expected synthetic request/follow-up operations, zero residual records, selected
+event detail and focus return to the in-modal invoker. Background Feedback is
+usable after event detail closes. Context-free toolbar checks require the SDK
+trigger to be hidden; default visible-tool occlusion checks remain strict.
+
+
+### Scenario: Mission brief invokes the original shared decision dialog
+
+The maintained Missions brief contains an explicit44px Explain selected mission
+action using the existing AviationExplain.open entry. Registration and this
+action share one attribution question and the existing explanationContext getter.
+Opening the brief sends no provider request. Native desktop/320px mobile verifies
+the selected title in the unchanged bounded context, two synthetic explanation
+requests/follow-up, zero residual records and focus return to the original brief
+button. The page-scoped provider remains registered after closing the brief;
+normal background Feedback access returns when application modality closes.

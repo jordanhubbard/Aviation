@@ -1,0 +1,840 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FlightSchool authorized audit reads",
+    "version": "1.0.0",
+    "description": "Audit-read operations only; legacy school UI routing remains available through the unchanged v1 request API. Login session and admin role are downstream authority. HTTP gateway uses aviation_school_ scoped cookies; MCP uses the explicit downstream Cookie header, independently of MCP transport authentication. GET has no supported request body. No per-operation application rate limiter is added; existing ingress/transport limits and upstream429 are preserved. MCP buffers at most4MiB and relays no streaming/WebSocket session; audit JSON is bounded to128KiB."
+  },
+  "servers": [
+    {
+      "url": "https://flightschool.jordanhubbard.net"
+    },
+    {
+      "url": "https://meta-app.jordanhubbard.net/api/v1/school"
+    }
+  ],
+  "paths": {
+    "/admin/audit-logs": {
+      "get": {
+        "operationId": "schoolListAuditRecords",
+        "summary": "Read at most fifty authorized audit summaries.",
+        "tags": [
+          "Audit reads"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive older-record cursor; one value only, no empty/duplicate/noncanonical spelling.",
+            "schema": {
+              "$ref": "#/components/schemas/AuditRecordId"
+            }
+          }
+        ],
+        "x-required-role": "admin",
+        "x-maximum-database-rows": 51,
+        "x-maximum-displayed-rows": 50,
+        "responses": {
+          "200": {
+            "description": "Newest-first summary page; empty is distinct from an unavailable read.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid audit cursor; no audit query is performed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Audit records are unavailable; fixed page diagnostic.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Flask login/admin redirect; gateway rewrites same-service Location, with no audit data.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated read when Flask authentication refuses instead of redirecting.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream rate refusal is forwarded; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Framework/ingress refusal without an admitted audit record.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "operationId": "schoolListAuditRecordsHead",
+        "summary": "HEAD: Read at most fifty authorized audit summaries.",
+        "tags": [
+          "Audit reads"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "description": "Exclusive older-record cursor; one value only, no empty/duplicate/noncanonical spelling.",
+            "schema": {
+              "$ref": "#/components/schemas/AuditRecordId"
+            }
+          }
+        ],
+        "x-required-role": "admin",
+        "x-maximum-database-rows": 51,
+        "x-maximum-displayed-rows": 50,
+        "responses": {
+          "200": {
+            "description": "Newest-first summary page; empty is distinct from an unavailable read.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid audit cursor; no audit query is performed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Audit records are unavailable; fixed page diagnostic.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Flask login/admin redirect; gateway rewrites same-service Location, with no audit data.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated read when Flask authentication refuses instead of redirecting."
+          },
+          "429": {
+            "description": "Existing ingress/upstream rate refusal is forwarded; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Framework/ingress refusal without an admitted audit record."
+          }
+        }
+      },
+      "options": {
+        "operationId": "schoolListAuditRecordsOptions",
+        "summary": "Advertise framework methods without reading audit data.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Automatic Flask OPTIONS; no role/record/cursor read or validation.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/audit-logs/{log_id}/changes": {
+      "get": {
+        "operationId": "schoolReadAuditChanges",
+        "summary": "Read one bounded authorized change value.",
+        "tags": [
+          "Audit reads"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "log_id",
+            "in": "path",
+            "required": true,
+            "description": "Canonical record ID. Invalid spelling/range refuses before database access.",
+            "schema": {
+              "$ref": "#/components/schemas/AuditRecordId"
+            }
+          }
+        ],
+        "x-required-role": "admin",
+        "x-limits": {
+          "projectionCharacters": 16385,
+          "admittedCharacters": 16384,
+          "admittedUtf8Bytes": 65536,
+          "serializedBytes": 131072,
+          "valueNodes": 8192,
+          "depth": 64
+        },
+        "responses": {
+          "200": {
+            "description": "The complete admitted JSON change value, including known null.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditChanges"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid ID or audit record not found.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditReadError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Changes exceed this viewer's limit; stored data stays unchanged.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditReadError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Stored changes cannot be displayed as finite valid JSON.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditReadError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Audit changes are unavailable; fixed diagnostic.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditReadError"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Flask login/admin redirect; gateway rewrites same-service Location, with no audit data.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated read when Flask authentication refuses instead of redirecting.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream rate refusal is forwarded; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Framework/ingress refusal without an admitted audit record.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "operationId": "schoolReadAuditChangesHead",
+        "summary": "HEAD: Read one bounded authorized change value.",
+        "tags": [
+          "Audit reads"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "log_id",
+            "in": "path",
+            "required": true,
+            "description": "Canonical record ID. Invalid spelling/range refuses before database access.",
+            "schema": {
+              "$ref": "#/components/schemas/AuditRecordId"
+            }
+          }
+        ],
+        "x-required-role": "admin",
+        "x-limits": {
+          "projectionCharacters": 16385,
+          "admittedCharacters": 16384,
+          "admittedUtf8Bytes": 65536,
+          "serializedBytes": 131072,
+          "valueNodes": 8192,
+          "depth": 64
+        },
+        "responses": {
+          "200": {
+            "description": "The complete admitted JSON change value, including known null.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invalid ID or audit record not found.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Changes exceed this viewer's limit; stored data stays unchanged.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Stored changes cannot be displayed as finite valid JSON.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Audit changes are unavailable; fixed diagnostic.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Flask login/admin redirect; gateway rewrites same-service Location, with no audit data.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated read when Flask authentication refuses instead of redirecting."
+          },
+          "429": {
+            "description": "Existing ingress/upstream rate refusal is forwarded; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Framework/ingress refusal without an admitted audit record."
+          }
+        }
+      },
+      "options": {
+        "operationId": "schoolReadAuditChangesOptions",
+        "summary": "Advertise framework methods without reading audit data.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Automatic Flask OPTIONS; no role/record/cursor read or validation.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "log_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Routing segment only; automatic OPTIONS does not perform record admission."
+          }
+        ]
+      }
+    },
+    "/admin/audit-openapi.json": {
+      "get": {
+        "operationId": "schoolDescribeAuditReads",
+        "summary": "Read the public data-free OpenAPI document.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current owning OpenAPI document, never audit rows or private configuration.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "openapi",
+                    "info",
+                    "paths",
+                    "components"
+                  ],
+                  "properties": {
+                    "openapi": {
+                      "type": "string",
+                      "const": "3.1.0"
+                    },
+                    "info": {
+                      "type": "object"
+                    },
+                    "paths": {
+                      "type": "object"
+                    },
+                    "components": {
+                      "type": "object"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Framework/packaging failure; no audit data.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "head": {
+        "operationId": "schoolDescribeAuditReadsHead",
+        "summary": "HEAD: Read the public data-free OpenAPI document.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Current owning OpenAPI document, never audit rows or private configuration.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "const": "nosniff"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Framework/packaging failure; no audit data."
+          }
+        }
+      },
+      "options": {
+        "operationId": "schoolDescribeAuditReadsOptions",
+        "summary": "Advertise framework methods without reading audit data.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Automatic Flask OPTIONS; no role/record/cursor read or validation.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "schoolSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session",
+        "description": "Existing authenticated Flask session with admin role; never a provider key or MCP transport credential."
+      }
+    },
+    "schemas": {
+      "AuditRecordId": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+        "maxLength": 19,
+        "description": "Canonical positive ASCII decimal, at most 9223372036854775807. Represented as text to preserve int64 URL identity."
+      },
+      "AuditChanges": {
+        "type": "object",
+        "required": [
+          "changes"
+        ],
+        "properties": {
+          "changes": {}
+        },
+        "additionalProperties": false
+      },
+      "AuditReadError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

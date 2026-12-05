@@ -3,6 +3,7 @@
 {% block content %}
 <div class="container mt-4">
   <h1>Maintenance Types</h1>
+  <div class="table-responsive" role="region" aria-label="Maintenance types" tabindex="0">
   <table class="table table-striped">
     <thead><tr><th>Name</th><th>Description</th><th>Calendar interval</th><th>Operating hours</th></tr></thead>
     <tbody>
@@ -15,5 +16,6 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 </div>
 {% endblock %}

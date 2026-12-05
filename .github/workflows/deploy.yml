@@ -59,6 +59,67 @@ jobs:
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
+      - name: Restore public Missions Maven inputs
+        if: matrix.app == 'aviation-missions-app'
+        uses: actions/setup-java@v6
+        id: public_maven
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-jdk: false
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-dependency-path: |
+            components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend/project.clj
+            .github/workflows/ci.yml
+            .github/workflows/deploy.yml
+            components/legacy-project-wrapper/implementation/deploy/export_missions_maven.py
+          cache-path: |
+            ~/.m2/repository
+            !~/.m2/repository/**/*.lastUpdated
+      - name: Report image Maven cache restoration
+        if: matrix.app == 'aviation-missions-app'
+        env:
+          MISSIONS_MAVEN_CACHE_HIT: ${{ steps.public_maven.outputs.cache-hit }}
+          MISSIONS_MAVEN_CACHE_KEY: ${{ steps.public_maven.outputs.cache-primary-key }}
+        run: |
+          python3 - <<'PYCODE'
+          import json,os
+          print(json.dumps({'scope':'public-maven-image-inputs','cacheHit':os.environ['MISSIONS_MAVEN_CACHE_HIT'],'cacheKey':os.environ['MISSIONS_MAVEN_CACHE_KEY']}))
+          PYCODE
+      - name: Install verified Leiningen for Missions image closure
+        if: matrix.app == 'aviation-missions-app'
+        env:
+          CREDENTIAL_TOOLS: ${{ runner.temp }}/lein-tools
+        run: |
+          python3 - <<'PYCODE'
+          import hashlib,os,urllib.request
+          from pathlib import Path
+          root=Path(os.environ['CREDENTIAL_TOOLS']);(root/'bin').mkdir(parents=True)
+          data=urllib.request.urlopen('https://github.com/technomancy/leiningen/releases/download/2.13.1/leiningen-2.13.1-standalone.jar',timeout=60).read()
+          assert hashlib.sha256(data).hexdigest()=='2e4c36cbaef717d0fa589a1f95e4c526a1cb6c35b48dc92e6dbb30d6f8595b5c'
+          jar=root/'lein.jar';jar.write_bytes(data)
+          launcher=root/'bin/lein';launcher.write_text('#!/bin/sh\nexec java -cp "'+str(jar)+'" clojure.main -m leiningen.core.main "$@"\n');launcher.chmod(0o755)
+          with open(os.environ['GITHUB_PATH'],'a') as f:f.write(str(root/'bin')+'\n')
+          PYCODE
+
+      - name: Resolve public Missions image closure
+        if: matrix.app == 'aviation-missions-app'
+        working-directory: components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend
+        timeout-minutes: 10
+        run: lein deps </dev/null
+      - name: Verify image input closure offline
+        if: matrix.app == 'aviation-missions-app'
+        working-directory: components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend
+        timeout-minutes: 1
+        env:
+          LEIN_OFFLINE: 'true'
+        run: lein -o deps </dev/null
+      - name: Export verified public image inputs
+        if: matrix.app == 'aviation-missions-app'
+        env:
+          MAVEN_IMAGE_CONTEXT: ${{ runner.temp }}/missions-maven
+        run: python3 -I -B components/legacy-project-wrapper/implementation/deploy/export_missions_maven.py --repository "$HOME/.m2/repository" --destination "$MAVEN_IMAGE_CONTEXT"
       - uses: docker/setup-buildx-action@v4
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request'
@@ -82,6 +143,7 @@ jobs:
           context: ./components/legacy-project-wrapper/implementation
           file: ./components/legacy-project-wrapper/implementation/apps/${{ matrix.app }}/Dockerfile
           platforms: linux/amd64
+          build-contexts: ${{ matrix.app == 'aviation-missions-app' && format('public-maven={0}/missions-maven', runner.temp) || '' }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

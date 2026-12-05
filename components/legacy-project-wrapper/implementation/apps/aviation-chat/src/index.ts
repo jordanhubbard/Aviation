@@ -5,7 +5,7 @@ import { gatewayConfiguration } from './gateway-configuration';
 import { createHealthReport, createOpenClawClient } from '@aviation/shared-sdk';
 import { loadAppContext } from './context';
 import { beginHistory, HISTORY_LIMITS, type HistoryOperation } from './memory';
-import { createExplanationRuntime } from '@aviation/ai-explainer';
+import { createExplanationRuntime, manageApplicationLifecycle } from '@aviation/ai-explainer';
 import { tagTestData, verifyE2EHeaders } from '@aviation/shared-sdk/e2e';
 
 const app = express();
@@ -168,3 +168,9 @@ const server = app.listen(port, () => {
 
 });
 server.once('close', () => explanation.close());
+void manageApplicationLifecycle('aviation-chat', async () => {
+  explanation.close();
+  await new Promise<void>((resolve, reject) => {
+    server.close(error => error ? reject(error) : resolve());
+  });
+});

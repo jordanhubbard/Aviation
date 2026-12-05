@@ -87,7 +87,7 @@ function formatLocalDatetime(dtString) {
 }
 
 // Booking blocks from backend
-const bookingBlocks = {{ booking_blocks|safe }};
+const bookingBlocks = {{ booking_blocks|tojson }};
 
 // Color config
 const aircraftBlockColor = '#ffcccc';
@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Calendar integration
     let selectedStart = null, selectedEnd = null;
     if (window.WeekCalendar) {
-        new WeekCalendar('calendar-widget', function(start, end) {
+        const calendar = new WeekCalendar('calendar-widget', function(start, end) {
             selectedStart = start;
             selectedEnd = end;
             document.getElementById('calendar-datetime-start').value = start.toISOString();
@@ -126,12 +126,16 @@ document.addEventListener('DOMContentLoaded', function() {
             // Calculate duration in minutes
             const duration = Math.round((end - start) / (1000 * 60)) + 30; // slot is inclusive
             document.getElementById('duration').value = duration;
-            document.getElementById('duration-local').textContent = `Selected: ${duration} minutes (${formatLocalDatetime(start.toISOString())} to ${formatLocalDatetime(end.toISOString())})`;
+            const exclusiveEnd = new Date(start.getTime() + duration * 60 * 1000);
+            document.getElementById('duration-local').textContent = `Selected: ${duration} minutes (${formatLocalDatetime(start.toISOString())} to ${formatLocalDatetime(exclusiveEnd.toISOString())})`;
         }, {
             bookingBlocks: bookingBlocks,
             aircraftBlockColor: aircraftBlockColor,
             instructorBlockColor: instructorBlockColor
         });
+        for (const id of ['aircraft_id', 'instructor_id']) {
+            document.getElementById(id).addEventListener('change', () => calendar.render());
+        }
     }
     // Hide manual time input
     document.getElementById('start_time').classList.add('d-none');

@@ -17,7 +17,7 @@ remain governed by their own declared configuration.
 
 ## Frontend unit-test worker bound (#605)
 
-Flight Planner runs its complete Vitest/JSDOM suite with at most two workers.
+Flight Planner runs its complete Vitest/JSDOM suite with one worker.
 Retained qualification on a 12-CPU Mac observed seven existing tests exceeding
 Vitest's five-second timeout with host-default parallelism, 130.59 seconds of
 aggregate imports and 75.70 seconds of aggregate environment startup. CPU/import
@@ -26,6 +26,22 @@ Keep all test cases, assertions and default timeouts; do not mask contention wit
 retries or longer test deadlines. Run the full retained gate without another
 backend suite competing on the same worker, and preserve any failed run. Browser
 lifecycle cleanup and shutdown deadlines remain independently required.
+
+### Single-worker recurrence (#751)
+
+The first CI run at `14a88a7074fae9315a59df1073e3fff4125f3eb1`
+failed ten five-second tests and one subsequent chart-link assertion across five
+files, despite the existing two-worker cap. The unchanged suite passed all 157
+tests on the Linux arm64 qualification worker. This does not establish the cause
+of the hosted Linux amd64 failure or admit an unchanged retry. Preserve both
+observations and the original failed run 47439907776.
+
+Use one worker for the complete suite to avoid overlapping JSDOM/import startup
+and interaction work across files. Keep the complete 157-test collection, frozen
+dependencies, assertions, default five-second timeouts, and independent browser
+startup/shutdown bounds. Do not add retries or exclusions. Require the changed
+configuration's complete local suite, retained gates and exact-head hosted CI;
+local success alone cannot qualify the hosted runner or native applications.
 
 ## Owned Chromium startup target (#607)
 

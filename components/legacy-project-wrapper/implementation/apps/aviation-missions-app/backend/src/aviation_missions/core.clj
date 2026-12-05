@@ -17,7 +17,10 @@
             [aviation-missions.handlers :as handlers]
             [aviation-missions.missions-storage :as storage]
             [aviation-missions.swagger :as swagger]
-            [clojure.tools.logging :as log])
+            [clojure.tools.logging :as log]
+            [clojure.string :as string])
+  (:import [ch.qos.logback.classic Level Logger]
+           [org.slf4j LoggerFactory])
   (:gen-class))
 
 (def swagger-ui-html
@@ -172,9 +175,17 @@
       e2e/wrap-test-traffic
       (explanation/wrap-explanation "aviation-missions-app")))
 
+(defn- configure-runtime-logging!
+  "Use an ordinary INFO default; explicit native Logback configuration stays authoritative."
+  []
+  (when (string/blank? (System/getProperty "logback.configurationFile"))
+    (.setLevel ^Logger (LoggerFactory/getLogger org.slf4j.Logger/ROOT_LOGGER_NAME)
+               Level/INFO)))
+
 (defn -main
   "Start the server"
   [& _args]
+  (configure-runtime-logging!)
   (log/info "🚀 Aviation Mission Management System starting up...")
 
   ;; Phase 1: Database initialization

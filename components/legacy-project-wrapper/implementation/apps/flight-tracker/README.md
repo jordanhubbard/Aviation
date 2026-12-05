@@ -356,3 +356,73 @@ location. Other errors remain failures, and the adapter does not retry or query
 another flight/provider. The same operation/schema remains registered through the
 Meta App tracking HTTP and MCP namespace. See issue #705 and the provider's
 [description of this position response](https://discussions.flightaware.com/t/getting-400-on-all-calls-to-position/99234).
+
+
+### Cached map display and literal labels
+
+GET `/api/flights` and GET `/api/tracked` read the current process-local snapshots
+without making provider requests. Each record adds `display.altitudeFt` and
+`display.speedKnots`, converted through the shared navigation SDK. Raw SI fields
+remain present; unavailable/nonfinite display values are null and observed zero
+remains zero. Both views format those projections. `updatedAt` on the live
+response is HTTP projection time, not observation time. Tooltip text and complete
+long table labels remain literal and wrap at narrow mobile widths.
+
+The owning [OpenAPI](tracking-openapi.json) is served at
+`/api/registration/openapi.json`, including the existing separately authorized
+registration lookup. The two cached reads are public GET operations with no new
+per-operation limiter. Unsupported methods retain the legacy HTTP200 HTML page
+fallback; POST/DELETE tracking mutations are separate operations. The existing
+tracking namespace publishes the document at
+`/api/v1/tracking/api/registration/openapi.json`, `aviation://v1/tracking/openapi`
+and `v1.tracking.describe`; requests use `v1.tracking.request`. Gateway/MCP
+transport authentication remains independent. MCP buffers at most 4 MiB and does
+not relay streaming or WebSocket sessions. These JSON reads use neither.
+
+`pnpm test` includes synthetic HTTP/shared-conversion and literal DOM boundary
+checks. `pnpm run test:browser:tooltip` exercises real Leaflet at desktop/mobile
+widths using the built HTTP adapter and local synthetic data. Set
+`AVIATION_LEAFLET_ASSET_ROOT` to a local Leaflet 1.9.4 asset directory matching
+the served map's exact SRI pins, and use the admitted platform browser profile.
+The separate tail-map vendored assets have different bytes and are not substitutes
+for these pinned main-map assets. The fixture does not start the
+application polling service or request provider data or external map tiles.
+
+
+### Provider records and private plugin ownership
+
+Provider rows require a trimmed six-hex aircraft ID (stored lowercase), a real
+boolean ground-state value, shared-valid coordinates and finite-or-null optional
+numbers. Callsign/country labels remain bounded literal text with existing unknown
+sentinels. A successful empty/null/admission-empty snapshot clears old live rows;
+a refusal or malformed envelope retains the cache. This does not establish full
+vendor schema, observation freshness or all polling/history lifetime behavior.
+
+`FlightTrackerService.registerPlugin` remains synchronous/void and performs no
+initialization. Plugins are private trusted in-process application extensions;
+there is no new plugin-management HTTP/MCP route or production plugin activation.
+Startup awaits registered owners in order before polling. Stop/rollback fences
+timers and drains existing admitted polls before clearing state and reverse
+cleanup. Every owner is attempted; failed cleanup retains ownership and blocks
+reset/reinitialization. `getPluginStatus()` returns fresh registered/owned counts
+and a cleanup-failure flag without identifiers or callback exceptions. Poll
+rejection cannot skip plugin cleanup or produce a falsely successful stop.
+Unsettled trusted promises are not forced, and external plugin compatibility is
+a separate acceptance requirement. Current fixtures preserve the existing
+pending-poll path and use synthetic plugins/provider responses only.
+
+
+The same tracking OpenAPI registers POST `/api/tracked` and DELETE
+`/api/tracked/{icao24}` alongside cached reads. POST accepts at most64KiB of UTF-8
+JSON with a string `icao24` that trims to six hex characters; extra properties
+remain ignored. Malformed/partial input returns fixed400 when writable, overflow
+returns413 and closes the direct connection before mutation, absent aircraft
+return404, and successful/repeated selection returns200/status=tracked. DELETE
+retains legacy literal-suffix/case-normalized idempotent removal and returns
+200/status=removed, or400 for an empty suffix. Both mutate cached data only and
+retain normal public exposure; no provider request or new limiter is introduced.
+The gateway and existing generic/browser clients reuse these operations; MCP's
+4MiB buffered limit and lack of streaming/WebSocket relay remain. Hop-by-hop
+connection handling is transport-specific. Signed private test instances retain
+their existing authorization guard. Tests cover real loopback request limits,
+chunked overflow and partial aborts, plus actual HTTP/gateway/MCP composition.

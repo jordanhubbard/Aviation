@@ -36,6 +36,8 @@ specification_roots:
   - specs/aviation-chat-history.md
   - specs/openclaw-transport.md
   - specs/chat-panel-recovery.md
+  - specs/shared-utility-layout.md
+  - specs/native-responsive-layout.md
   - specs/tracking-no-data.md
   - specs/application-function-audit.md
   - specs/multi-root-audit.md
@@ -43,9 +45,19 @@ specification_roots:
   - specs/paged-function-audit.md
   - specs/template-source-audit.md
   - specs/accident-request-lifecycle.md
+  - specs/flightschool-booking-data.md
   - specs/explanation-process-lifecycle.md
   - specs/missions-dependency-setup.md
   - specs/explanation-packaging.md
+  - specs/missions-mobile-layout.md
+  - specs/missions-runtime-logging.md
+  - specs/flightschool-calendar-layout.md
+  - specs/flightschool-audit-log.md
+  - specs/isolated-e2e-outcome.md
+  - specs/python-web-dependencies.md
+  - specs/hosted-asset-fixtures.md
+  - specs/flight-tracker-view.md
+  - specs/flight-tracker-backend.md
 ---
 # Legacy Project Pipeline Wrapper
 

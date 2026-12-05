@@ -87,6 +87,8 @@ jobs:
           pnpm --filter @aviation/meta-app run build
           pnpm --filter @aviation/weather-briefing run build
           pnpm --filter g1000-simulator-frontend run build
+      - name: Verify private isolated process outcome and ownership admission
+        run: node --test deploy/isolated-outcome.test.mjs
       - name: Verify the legacy TypeScript SDK root consumer
         run: pnpm --filter @aviation/g1000-simulator-backend run test
       - name: Install browser for SDK consumer verification
@@ -106,6 +108,86 @@ jobs:
         with:
           name: chat-panel-browser-qualification
           path: _build/chat-panel-browser/
+          if-no-files-found: ignore
+      - name: Verify shared utility placement and modal ownership
+        timeout-minutes: 3
+        run: pnpm --filter @aviation/ai-explainer run test:utility-browser
+      - name: Verify mission modal scrolling and strict actionability controls
+        timeout-minutes: 3
+        env:
+          AVIATION_MODAL_BROWSER_OUTPUT: ${{ github.workspace }}/_build/modal-action-browser
+        run: node deploy/modal-action.test.mjs
+      - name: Verify isolated exact hosted assets
+        timeout-minutes: 3
+        env:
+          AVIATION_HOSTED_ASSET_OUTPUT: ${{ github.workspace }}/_build/hosted-asset-browser
+        run: node deploy/hosted-assets.test.mjs
+      - name: Verify School pinned browser dependencies
+        timeout-minutes: 3
+        env:
+          AVIATION_SCHOOL_ASSET_OUTPUT: ${{ github.workspace }}/_build/school-asset-browser
+        run: node deploy/school-hosted-assets.test.mjs
+      - name: Retain School browser dependency evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: school-asset-browser-qualification
+          path: _build/school-asset-browser/
+          if-no-files-found: ignore
+      - name: Verify shared aviation-data rendering
+        timeout-minutes: 3
+        env:
+          AVIATION_DATA_BROWSER_OUTPUT: ${{ github.workspace }}/_build/aviation-data-browser
+        run: node --test apps/meta-app/aviation-data.test.mjs
+      - name: Retain aviation-data browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: aviation-data-browser-qualification
+          path: _build/aviation-data-browser/
+          if-no-files-found: ignore
+      - name: Verify app-owned Missions creation layout
+        timeout-minutes: 3
+        env:
+          AVIATION_CREATION_BROWSER_OUTPUT: ${{ github.workspace }}/_build/missions-creation-browser
+        run: node deploy/missions-creation.test.mjs
+      - name: Retain Missions creation browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: missions-creation-browser-qualification
+          path: _build/missions-creation-browser/
+          if-no-files-found: ignore
+      - name: Retain hosted asset browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hosted-asset-browser-qualification
+          path: _build/hosted-asset-browser/
+          if-no-files-found: ignore
+      - name: Retain mission modal browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mission-modal-browser-qualification
+          path: _build/modal-action-browser/
+          if-no-files-found: ignore
+      - name: Retain shared utility browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shared-utility-browser-qualification
+          path: _build/utility-browser/
+          if-no-files-found: ignore
+      - name: Verify maintained Meta App ChatPanel consumer
+        timeout-minutes: 3
+        run: pnpm --filter @aviation/meta-app run test:chat-browser
+      - name: Retain Meta App chat consumer evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: meta-app-chat-browser-qualification
+          path: _build/meta-chat-browser/
           if-no-files-found: ignore
       - name: Test common SDK and Component conformance
         run: |
@@ -145,7 +227,7 @@ jobs:
           pnpm --filter @aviation/keystore run build
           pnpm --filter @aviation/ai-explainer run build
       - name: Install common SDK packages and test runner
-        run: python -m pip install -e packages/shared-sdk/python -e packages/flight-dynamics -e packages/g1000-avionics-sdk/python pytest httpx fastapi flask
+        run: python -m pip install -c deploy/python-web-constraints.txt -e packages/shared-sdk/python -e packages/flight-dynamics -e packages/g1000-avionics-sdk/python pytest httpx fastapi flask
       - name: Test common Python SDK and Component conformance
         run: |
           PYTHONPATH=packages/aviation-config/python python -m pytest packages/aviation-config/python/tests

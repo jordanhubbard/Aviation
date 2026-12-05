@@ -78,6 +78,8 @@ jobs:
           cache-dependency-path: |
             components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend/project.clj
             .github/workflows/ci.yml
+            .github/workflows/deploy.yml
+            components/legacy-project-wrapper/implementation/deploy/export_missions_maven.py
           cache-path: |
             ~/.m2/repository
             !~/.m2/repository/**/*.lastUpdated
@@ -360,7 +362,8 @@ jobs:
           python3 -I -S apps/aviation-chat/tests/context-reader.check.py &&
           node apps/aviation-chat/tests/context-image.mjs'
 
-  # Static readers never import or execute application source.
+  # Static readers never evaluate application source. The separate booking
+  # controls execute only their declared route/calendar seams in isolated fixtures.
   test-application-source-audit:
     name: Static application source audit
     runs-on: ubuntu-latest
@@ -393,6 +396,23 @@ jobs:
           AVIATION_AUDIT_CLOJURE_HOME: ${{ runner.temp }}/aviation-clojure-reader
           AVIATION_AUDIT_TEMPLATE_HOME: ${{ runner.temp }}/aviation-template-reader
         run: AVIATION_AUDIT_JAVA="$JAVA_HOME/bin/java" make test-function-audit
+
+      - name: Qualify isolated FlightSchool booking data and calendar
+        env:
+          AVIATION_AUDIT_PYTHON: ${{ steps.audit-python.outputs.python-path }}
+          AVIATION_AUDIT_TEMPLATE_HOME: ${{ runner.temp }}/aviation-template-reader
+        run: make test-flightschool-calendar
+
+      - name: Prepare the isolated FlightSchool audit environment
+        run: |
+          "${{ steps.audit-python.outputs.python-path }}" -m venv "$RUNNER_TEMP/flightschool-audit-fixture"
+          "$RUNNER_TEMP/flightschool-audit-fixture/bin/python" -m pip --isolated install --disable-pip-version-check --require-hashes --only-binary=:all: --index-url https://pypi.org/simple -r apps/flightschool/tests/audit_requirements.txt
+
+      - name: Check FlightSchool audit records, schema and change viewing
+        env:
+          AVIATION_FLIGHTSCHOOL_TEST_PYTHON: ${{ runner.temp }}/flightschool-audit-fixture/bin/python
+          AVIATION_AUDIT_LOG_FIXTURE: ${{ runner.temp }}/flightschool-audit-client.json
+        run: make test-flightschool-audit
 
   # Lint and format check
   lint:

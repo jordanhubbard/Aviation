@@ -12,7 +12,17 @@ pool using the SDK supervisor; Python workers share queued requests, callbacks a
 result ownership through its loopback HTTP API. Provider behavior and browser UI
 remain in the common SDK. See the [explanation package](../../ai-explainer/README.md)
 for configuration, launch and isolated-test instructions. Install the application's
-chosen web framework separately; these bindings import it only when used.
+chosen web framework separately; these bindings import it only when used. For the
+repository's qualified FastAPI environment, use the shared compatibility declaration
+(from the implementation root):
+
+```bash
+python -m pip install -c deploy/python-web-constraints.txt -e packages/shared-sdk/python fastapi
+```
+
+The constraint does not install FastAPI into the SDK core or change application
+framework pins. It is repository installation policy; ordinary request, authorization,
+error, WebSocket and cleanup tests remain required.
 
 ### Google Calendar Integration
 

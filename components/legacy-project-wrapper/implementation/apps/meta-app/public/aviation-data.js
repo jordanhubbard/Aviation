@@ -21,7 +21,7 @@
       if (this.shadowRoot) return;
       const root = this.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>
-        :host{display:block;margin:16px 0;color:#172033;font:15px/1.5 system-ui,sans-serif;color-scheme:light;min-width:0}
+        :host{display:block;margin:16px 0;color:#172033;font:15px/1.5 system-ui,sans-serif;color-scheme:light;min-width:0;overflow-wrap:anywhere}
         *{box-sizing:border-box}section{border:1px solid #b8c5d6;border-radius:10px;background:#fff;padding:16px}
         h2{font-size:1.25rem;margin:0 0 8px}h3{font-size:1.05rem;margin:16px 0 8px}h4{margin:10px 0 4px}
         p{margin:6px 0}form,.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
@@ -31,7 +31,7 @@
         .notam-inactive{flex-direction:row;align-items:center}.notam-inactive input{width:auto}
         pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace;background:#edf2f8;padding:10px}
         article{border-top:1px solid #d1dbe7;padding:10px 0;overflow-wrap:anywhere}details{margin:10px 0}summary{cursor:pointer;font-weight:600}
-        .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{padding:7px;text-align:left;border-bottom:1px solid #d1dbe7;white-space:nowrap}
+        .scroll{overflow-x:auto}table{color:inherit;border-collapse:collapse;width:100%;font-size:.85rem}td,th{padding:7px;text-align:left;border-bottom:1px solid #d1dbe7;white-space:nowrap}
         a{color:#174b99}dl{display:grid;grid-template-columns:minmax(90px,1fr) 2fr;gap:4px}dd{margin:0;overflow-wrap:anywhere}
         [hidden]{display:none!important}@media(max-width:550px){section{padding:12px}form,label,input,button{width:100%}h2{font-size:1.1rem}}
       </style><section aria-label="Aviation data review">

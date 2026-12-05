@@ -213,6 +213,15 @@ export function classifyE2ELease(value: unknown, appId: string, now = Date.now()
   return expires <= now ? 'expired' : 'active';
 }
 
+/** Private POSIX namespace result; a shell status is not a reconstructed signal. */
+export interface E2ENamespaceExitRecord {
+  schema: 'aviation/e2e-namespace-exit@1';
+  pid: number; childPid: number | null; rawChildStatus: number | null;
+  childExitObserved: boolean; stopRequested: boolean; stopRequestedBeforeChildExit: boolean;
+  rawTimerStatus: number | null; timerRetired: boolean; expired: boolean;
+  clockValid: boolean; exitCode: number;
+}
+
 /** Deadline for a private PID namespace; container exit discards all namespace children. */
 export function e2eNamespaceDeadlineCommand(command: readonly string[], lifetimeMs: number, graceMs = 2000, expiresAtMs?: number): string[] {
   if (!command.length || command.some(arg => typeof arg !== 'string' || arg.includes('\0')) || !command[0]
@@ -223,33 +232,76 @@ export function e2eNamespaceDeadlineCommand(command: readonly string[], lifetime
   }
   const script = `
 ttl=$1; grace=$2; deadline=$3; shift 3
+app_pid=null; result=null; timer_result=null; child_observed=false
+stop_requested=false; stop_before_exit=false; expired=false; clock_valid=true; timer_retired=true
+report() {
+  printf '{"schema":"aviation/e2e-namespace-exit@1","pid":%s,"childPid":%s,"rawChildStatus":%s,"childExitObserved":%s,"stopRequested":%s,"stopRequestedBeforeChildExit":%s,"rawTimerStatus":%s,"timerRetired":%s,"expired":%s,"clockValid":%s,"exitCode":%s}\\n' "$$" "$app_pid" "$result" "$child_observed" "$stop_requested" "$stop_before_exit" "$timer_result" "$timer_retired" "$expired" "$clock_valid" "$1" >&2
+}
 if [ "$deadline" -ge 0 ]; then
-  now=$(date +%s) || exit 125
-  case "$now" in ''|*[!0-9]*) exit 125;; esac
+  now=$(date +%s) || { clock_valid=false; report 125; exit 125; }
+  case "$now" in ''|*[!0-9]*) clock_valid=false; report 125; exit 125;; esac
   remaining=$((deadline - now))
-  [ "$remaining" -gt 0 ] || exit 124
+  if [ "$remaining" -le 0 ]; then expired=true; report 124; exit 124; fi
   if [ "$remaining" -lt "$ttl" ]; then ttl=$remaining; fi
 fi
+interrupted=0
+stop() {
+  stop_requested=true; interrupted=1
+  if [ "$child_observed" = false ]; then
+    stop_before_exit=true
+    if [ "$app_pid" != null ]; then kill -TERM "$app_pid" 2>/dev/null || :; fi
+  fi
+}
+trap stop TERM INT
 exec 3<&0
 "$@" <&3 & app_pid=$!
+if [ "$stop_requested" = true ]; then kill -TERM "$app_pid" 2>/dev/null || :; fi
 (
-  sleeper=''
-  trap 'if [ -n "$sleeper" ]; then kill -TERM "$sleeper" 2>/dev/null || :; wait "$sleeper" 2>/dev/null || :; fi; exit 0' TERM INT
-  sleep "$ttl" & sleeper=$!; wait "$sleeper"
+  sleeper=''; expiry_status=0
+  retire() {
+    trap '' TERM INT
+    if [ -n "$sleeper" ]; then
+      kill -TERM "$sleeper" 2>/dev/null || :
+      wait "$sleeper" 2>/dev/null || :
+    fi
+    exit "$expiry_status"
+  }
+  trap retire TERM INT
+  sleep "$ttl" & sleeper=$!; wait "$sleeper"; sleeper=''
+  # Publish expiry through the timer's retained wait status before signalling the child.
+  expiry_status=124
   kill -TERM "$app_pid" 2>/dev/null || :
-  sleep "$grace" & sleeper=$!; wait "$sleeper"
+  sleep "$grace" & sleeper=$!; wait "$sleeper"; sleeper=''
   kill -KILL "$app_pid" 2>/dev/null || :
+  exit 124
 ) & timer_pid=$!
-interrupted=0
-trap 'interrupted=1; kill -TERM "$app_pid" 2>/dev/null || :' TERM INT
-wait "$app_pid"; result=$?
-if [ "$interrupted" -eq 1 ]; then wait "$app_pid"; result=$?; fi
+timer_retired=false
+while :; do
+  interrupted=0; wait "$app_pid"; result=$?
+  [ "$interrupted" -eq 0 ] && break
+done
+child_observed=true
 kill -TERM "$timer_pid" 2>/dev/null || :
-wait "$timer_pid" 2>/dev/null || :
-exit "$result"
+while :; do
+  interrupted=0; wait "$timer_pid"; timer_result=$?
+  [ "$interrupted" -eq 0 ] && break
+done
+# 143 is the raw POSIX shell status when cancellation wins before trap installation.
+case "$timer_result" in 0|143) timer_retired=true;; 124) timer_retired=true; expired=true;; esac
+if [ "$deadline" -ge 0 ]; then
+  now=$(date +%s) || clock_valid=false
+  case "$now" in ''|*[!0-9]*) clock_valid=false;; *) [ "$now" -ge "$deadline" ] && expired=true;; esac
+fi
+code=$result
+if [ "$timer_retired" != true ] || [ "$clock_valid" != true ]; then code=125; fi
+if [ "$expired" = true ]; then code=124; fi
+report "$code"
+exit "$code"
 `;
+  // The POSIX timer retains its existing whole-second ceiling. Absolute leases
+  // round down, so a subsecond remainder may refuse early rather than overrun.
   return ['sh', '-c', script, 'aviation-e2e-deadline', String(Math.ceil(lifetimeMs / 1000)),
-    String(Math.ceil(graceMs / 1000)), expiresAtMs === undefined ? '-1' : String(Math.ceil(expiresAtMs / 1000)), ...command];
+    String(Math.ceil(graceMs / 1000)), expiresAtMs === undefined ? '-1' : String(Math.floor(expiresAtMs / 1000)), ...command];
 }
 
 /** Private local-process diagnostic; never a lease or cleanup authorization. */

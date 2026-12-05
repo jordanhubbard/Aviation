@@ -70,6 +70,26 @@ decision can be explained. Removing an inactive scope does not disturb the activ
 decision. Getter output is captured when the pilot opens the explanation; follow-ups
 stay bound to that captured decision until close or a scope change.
 
+## Private shared browser placement
+
+The common SDK browser rendering adapter owns one normal-flow Aviation tools
+landmark. It mounts its original `aviation-explanation` open ShadowRoot host
+directly there and retains the existing public methods. It may adopt the original
+direct-body `aviation-feedback-button` into that toolbar, preserving its focus
+when necessary. Neither original modal dialog nor an open explanation host moves
+or resets. Both late-loading directions preserve the original modal's decision,
+transcript, follow-up/feedback draft, pending request and focus. Unrelated focus
+must not be stolen. One direct-body child-list observer waits for feedback and
+disconnects after original-button adoption; no subtree observation, retained
+mutation payload, polling, new event/API or network acquisition is permitted.
+Without feedback, the SDK toolbar still exposes Explain; without the SDK,
+Feedback remains reachable in normal flow. Triggers and dialog actions retain
+labelled keyboard access and44px minimum target height. Placement, adoption,
+scrolling and focus cause no provider or feedback submission. This private DOM
+boundary adds no HTTP/MCP operation or public browser method. The retained
+adapter qualification and twelve-consumer layout obligation are specified in
+`components/legacy-project-wrapper/specs/shared-utility-layout.md`.
+
 ## Private application-process lifecycle
 
 The common SDK broker owns one backend process, with its process group on POSIX.
@@ -129,3 +149,43 @@ dependencies and workspace packages. Packaging SHALL derive a frozen deployment
 lockfile; successful frozen source installation followed by unlocked resolution is
 insufficient. Built workspace exports SHALL be present in the relocated artifact.
 No runtime credential or provider access is needed to qualify this private boundary.
+
+
+## Private in-process application lifecycle
+
+The retained Node binding exposes manageApplicationLifecycle(appId,close), where
+appId is an application identifier and close returns Promise<void> after all owned
+HTTP/service/runtime resources close. This is a private process-local SDK adapter,
+not an HTTP/MCP or browser API. It adds no listener, provider request or credential
+surface. Realize it through the existing childless superviseApplication owner and
+its1000ms monotonic budget; do not create a second broker or another deadline model.
+
+Emit one compact local aviation/application-ready@1 record with app_id and pid when
+the lifecycle owner is installed. On requested SIGTERM/SIGINT, await the closer and
+emit aviation/application-exit@1 with app_id,pid,stopping,stopSignalRequested,
+adapterClosed,adapterCloseFailed,deadlineExpired,elapsedMs,normal,exitCode. Keep raw
+normal/failure state truthful and set the process exit status accordingly. A thrown,
+unknown or overdue closer cannot become normal. Include no command, arguments,
+environment, request or credential values. These records never authorize cleanup.
+The outer namespace independently observes the actual process exit. HTTP readiness
+and all application/data assertions remain separate from lifecycle readiness.
+
+Successful resource closure must preserve a nonzero process exit status already
+recorded by the application. The local owner outcome describes closure; the outer
+namespace still observes and refuses the actual nonzero process result.
+
+## Private modal invocation and context availability
+
+Application adapters may invoke the existing public `explainDecision(context,
+question)` or equivalent `AviationExplain.open(context, question)` from an explicitly activated in-modal button. Reuse the same current
+bounded context as `registerDecisionContext`; no new public export or transport
+operation is introduced. Original SDK host/dialog and application modal remain
+owned by their existing lifecycles. Background controls respect application
+modality; close returns focus to the original application invoker.
+
+The private DOM geometry qualifier's optional `explanationAvailable` boolean
+defaults true. False requires the actual SDK trigger to be hidden after context
+disposal, and checks Feedback normally; it cannot exempt a visible covered tool.
+Private `aviation/utility-invocation@1` stdout reports app/viewport, static action
+label, button rectangle, activation kind and focus-return result only. No public
+HTTP/MCP discovery, auth, rate/payload bound or browser API signature changes.

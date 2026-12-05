@@ -42,6 +42,7 @@ RUN ! command -v npm && ! command -v ts-node \
 WORKDIR /app
 COPY packages/aviation-config/python /packages/aviation-config/python
 COPY packages/keystore/python /packages/keystore/python
+COPY deploy/python-web-constraints.txt /deploy/python-web-constraints.txt
 COPY apps/g1000-simulator/backend/requirements.txt ./requirements.txt
 COPY packages/shared-sdk/python /packages/shared-sdk/python
 COPY packages/shared-sdk/data /packages/shared-sdk/data
