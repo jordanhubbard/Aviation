@@ -150,7 +150,9 @@ jobs:
         timeout-minutes: 3
         env:
           AVIATION_PREFLIGHT_BROWSER_OUTPUT: ${{ github.workspace }}/_build/preflight-state-browser
-        run: node deploy/preflight-state.test.mjs
+        run: |
+          make test-preflight
+          node deploy/preflight-state.test.mjs
       - name: Retain Preflight state browser evidence
         if: always()
         uses: actions/upload-artifact@v7
