@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import type { ServiceFieldDefinition } from '../types'
 
 export type ApiKeyFieldProps = {
@@ -10,6 +10,7 @@ export type ApiKeyFieldProps = {
 }
 
 export function ApiKeyField({ field, initialValue = '', isConfigured, onSave, disabled = false }: ApiKeyFieldProps) {
+  const inputId = useId()
   const [value, setValue] = useState(initialValue)
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -60,12 +61,16 @@ export function ApiKeyField({ field, initialValue = '', isConfigured, onSave, di
 
   const rowStyle: React.CSSProperties = {
     display: 'flex',
+    flexWrap: 'wrap',
     gap: '0.5rem',
     alignItems: 'center',
   }
 
   const inputStyle: React.CSSProperties = {
-    flex: 1,
+    flex: '1 1 10rem',
+    minWidth: 0,
+    width: '100%',
+    boxSizing: 'border-box',
     padding: '0.375rem 0.625rem',
     border: '1px solid #d1d5db',
     borderRadius: '0.375rem',
@@ -102,17 +107,20 @@ export function ApiKeyField({ field, initialValue = '', isConfigured, onSave, di
 
   const fieldWrapStyle: React.CSSProperties = {
     marginBottom: '0.75rem',
+    minWidth: 0,
+    overflowWrap: 'anywhere',
   }
 
   return (
     <div style={fieldWrapStyle}>
-      <label style={labelStyle}>
+      <label htmlFor={inputId} style={labelStyle}>
         {field.label}
         {field.required && <span style={{ color: '#dc2626', marginLeft: '0.2rem' }}>*</span>}
       </label>
       <div style={descStyle}>{field.description}</div>
       <div style={rowStyle}>
         <input
+          id={inputId}
           type={field.secret ? 'password' : 'text'}
           value={displayValue}
           onChange={(e) => {

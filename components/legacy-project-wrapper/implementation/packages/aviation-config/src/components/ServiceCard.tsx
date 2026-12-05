@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import type { ServiceDefinition, ServiceStatus } from '../types'
 import { ApiKeyField } from './ApiKeyField'
 
@@ -22,6 +22,7 @@ const CATEGORY_COLORS: Record<string, string> = {
 
 export function ServiceCard({ service, status, onSave, isLoading = false, writeDisabled = false }: ServiceCardProps) {
   const [expanded, setExpanded] = useState(false)
+  const bodyId = useId()
 
   const configuredCount = status
     ? status.fields.filter((f) => f.configured).length
@@ -42,6 +43,13 @@ export function ServiceCard({ service, status, onSave, isLoading = false, writeD
 
   const headerStyle: React.CSSProperties = {
     display: 'flex',
+    flexWrap: 'wrap',
+    gap: '0.5rem',
+    width: '100%',
+    boxSizing: 'border-box',
+    border: 0,
+    font: 'inherit',
+    textAlign: 'left',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: '0.75rem 1rem',
@@ -54,11 +62,14 @@ export function ServiceCard({ service, status, onSave, isLoading = false, writeD
     display: 'flex',
     flexDirection: 'column',
     gap: '0.2rem',
-    flex: 1,
+    flex: '1 1 12rem',
+    minWidth: 0,
+    overflowWrap: 'anywhere',
   }
 
   const titleRowStyle: React.CSSProperties = {
     display: 'flex',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: '0.5rem',
   }
@@ -89,8 +100,7 @@ export function ServiceCard({ service, status, onSave, isLoading = false, writeD
     fontSize: '0.8rem',
     color: allConfigured ? '#16a34a' : '#b45309',
     fontWeight: 600,
-    whiteSpace: 'nowrap',
-    marginLeft: '0.75rem',
+    overflowWrap: 'anywhere',
   }
 
   const chevronStyle: React.CSSProperties = {
@@ -119,15 +129,15 @@ export function ServiceCard({ service, status, onSave, isLoading = false, writeD
 
   return (
     <div style={cardStyle}>
-      <div style={headerStyle} onClick={() => setExpanded((e) => !e)}>
-        <div style={titleGroupStyle}>
-          <div style={titleRowStyle}>
+      <button type="button" style={headerStyle} aria-expanded={expanded} aria-controls={bodyId} onClick={() => setExpanded((e) => !e)}>
+        <span style={titleGroupStyle}>
+          <span style={titleRowStyle}>
             <span style={nameStyle}>{service.name}</span>
             <span style={categoryBadgeStyle}>{service.category}</span>
-          </div>
+          </span>
           <span style={descStyle}>{service.description}</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        </span>
+        <span style={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
           <span style={summaryStyle}>
             {isLoading
               ? 'Loading…'
@@ -136,10 +146,10 @@ export function ServiceCard({ service, status, onSave, isLoading = false, writeD
               : `${configuredCount}/${totalCount} configured`}
           </span>
           <span style={chevronStyle}>{expanded ? '▲' : '▼'}</span>
-        </div>
-      </div>
+        </span>
+      </button>
       {expanded && (
-        <div style={bodyStyle}>
+        <div id={bodyId} style={bodyStyle}>
           {service.docsUrl && (
             <a
               href={service.docsUrl}
