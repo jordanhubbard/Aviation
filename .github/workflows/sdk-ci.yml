@@ -151,6 +151,18 @@ jobs:
         env:
           AVIATION_CREATION_BROWSER_OUTPUT: ${{ github.workspace }}/_build/missions-creation-browser
         run: node deploy/missions-creation.test.mjs
+      - name: Verify Missions reload readiness
+        timeout-minutes: 3
+        env:
+          AVIATION_MISSIONS_READINESS_OUTPUT: ${{ github.workspace }}/_build/missions-readiness-browser
+        run: node deploy/missions-readiness.test.mjs
+      - name: Retain Missions readiness browser evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: missions-readiness-browser-qualification
+          path: _build/missions-readiness-browser/
+          if-no-files-found: ignore
       - name: Retain Missions creation browser evidence
         if: always()
         uses: actions/upload-artifact@v7

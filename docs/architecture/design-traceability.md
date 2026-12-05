@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:48de0cba084c8deee2b7a60c910ede6e9c797c0ca482321e053d87fb6f7328eb -->
+<!-- literate-ai:authority-reviewed sha256:3c38f5632ef3d9d504405581919b66ed03ecc93f3c01fb1740ffdbbd550fba7d -->
 
 [Project guide](../README.md) → design traceability
 
@@ -220,3 +220,22 @@ explainDecision API in Accident Tracker event detail. The common SDK retains its
 host/dialog, provider scope and request limits. Private availability qualification
 distinguishes a genuinely hidden context-free trigger from covered controls;
 visible-tool hit testing remains mandatory. No public operation is added.
+
+
+### Missions reload readiness (#755)
+
+The owning `components/legacy-project-wrapper/specs/missions-mobile-layout.md`
+contract requires the exact seeded mission, visible filters and complete hidden
+loading/error status before the isolated controller tests layout. Dashboard cards
+alone cannot establish that boundary. The two private deployment modules use
+context-local synthetic read routes and actual application initialization; they
+add no public API or normal authentication authority. See the declared
+[project map](../user/project-layout.md) for the owning wrapper boundary.
+
+The preserved earlier fixture passed ten desktop/narrow cases, including held,
+failed and missing-status controls. This fresh graph requires its own source,
+browser/custody, caller narrative, retained receipt and hosted CI admission.
+Independent review and exact packaged local/native Missions qualification remain
+open, as do #726/#717/#752 and broader #442/#462. No old human review is applied
+to this graph; the installed documentation contract permits an explicit current
+caller/agent review, which does not substitute for independent code review.

@@ -11,6 +11,7 @@ import { chromium, expect } from '@playwright/test';
 import { exerciseMetaChatLocal } from './meta-chat-local.mjs';
 import { assertUtilityPlacement } from './utility-layout.mjs';
 import { assertModalAction } from './modal-action.mjs';
+import { waitForMissionsLayout } from './missions-readiness.mjs';
 import { installHostedAssetFixtures, installSchoolAssetFixtures } from './hosted-assets.mjs';
 import { launchOwnedBrowser } from './browser-runner.mjs';
 import { assertGatewayCatalog, assertGatewayTools } from './gateway-qualification.mjs';
@@ -381,6 +382,7 @@ if (appId === 'flightschool') {
       const longAdminLabel = `E2E Admin ${longWord} <&> "' Ω`;
       // Labels remain synthetic data; the authenticated server-side identity stays E2E Admin.
       const assertMissionsLayout = async (state, signedIn) => {
+        await waitForMissionsLayout(page, mission.id);
         const geometry = await page.evaluate(() => {
           const width = document.documentElement.clientWidth;
           const visible = element => element.getClientRects().length > 0

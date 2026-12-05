@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Missions isolated browser checks wait for the seeded mission and visible filters after reload before testing layout or opening creation. Failed or pending loads still fail within the existing deadline (#755).
+
 - Settings: keep complete service status, field labels and environment hints readable at 320px, with keyboard card expansion and preserved masked saves (#753).
 
 - Retained UI: keep long mission briefs scrollable, preserve mobile forecast and flight-school table access, and wrap complete profile identities and selected logbook filenames.
