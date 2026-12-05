@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add explicit-password v2 School admin account forms, field-preserving edits, confirmed reference-aware deletion and HTTP/MCP discovery. Preserve pasted Unicode passwords and show native-response guidance; legacy v1 retirement, review and delivery remain pending (#770).
+- Add explicit-password v2 School admin account forms, field-preserving student/instructor and administrator-profile edits, confirmed reference-aware deletion and HTTP/MCP discovery. Preserve pasted Unicode passwords and show native-response guidance; legacy v1 retirement, review and delivery remain pending (#770).
 
 - Restore the School dashboard cancellation POST/CSRF action with confirmation, duplicate-submission locking, uncertain-outcome guidance and existing v1 API discovery (#765); keep the cutoff caption clear of View All on narrow screens (#763). Review and delivery remain pending.
 

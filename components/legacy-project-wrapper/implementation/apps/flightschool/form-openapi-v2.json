@@ -1268,7 +1268,7 @@
         "x-application-maximum-form-pairs": 16,
         "x-application-maximum-decoded-key-utf8-bytes": 64,
         "x-application-maximum-decoded-value-utf8-bytes": 16384,
-        "description": "Strict UTF8 URL-encoded bounded form admission before CSRF/body parser. No unknown/duplicate fields, file/multipart/nonidentity encoding or unbounded input. Preserve stricter inherited cap with one refusal witness byte. Existing v1 account routes remain unchanged and retain explicit retirement debt. Admin targets and self-deletion are refused; deletion refuses selected mapped users.id references before ORM deletion. Edit preserves role/privilege flags and existing LWW semantics; inconsistent legacy identity refuses. Password hashes use verifier-compatible pbkdf2:sha256:1000000 in the existing column. Response contains no user data/hash. No provider/calendar effect, account migration, new limiter, concurrent-writer guarantee, normal credential operation or automatic uncertain replay. MCP requires explicit downstream session/CSRF separate from transport identity, buffers at most4MiB, and does not relay streams/WebSockets.",
+        "description": "Strict UTF8 URL-encoded bounded form admission before CSRF/body parser. No unknown/duplicate fields, file/multipart/nonidentity encoding or unbounded input. Preserve stricter inherited cap with one refusal witness byte. Existing v1 account routes remain unchanged and retain explicit retirement debt. Existing administrator profiles may edit common fields/status/password while preserving exact stored role and privilege flags; administrator creation and deletion remain unavailable. is_admin records may retain their stored student/instructor/admin role and dual instructor flag; admin role without is_admin refuses. Administrator student ID/certificates are preserved and nonempty role-field input refuses. Self-inactivation prevents later authenticated mutations; no last-active-administrator protection is established. Edit preserves role/privilege flags and existing LWW semantics; inconsistent legacy identity refuses. Password hashes use verifier-compatible pbkdf2:sha256:1000000 in the existing column. Response contains no user data/hash. No provider/calendar effect, account migration, new limiter, concurrent-writer guarantee, normal credential operation or automatic uncertain replay. MCP requires explicit downstream session/CSRF separate from transport identity, buffers at most4MiB, and does not relay streams/WebSockets.",
         "parameters": [
           {
             "name": "account_id",
@@ -1312,8 +1312,10 @@
                     "maxLength": 10,
                     "enum": [
                       "student",
-                      "instructor"
-                    ]
+                      "instructor",
+                      "admin"
+                    ],
+                    "description": "Must exactly match stored role; admin allowed only for an existing is_admin profile. No role or privilege grant/change."
                   },
                   "email": {
                     "type": "string",
@@ -1355,13 +1357,13 @@
                     "type": "string",
                     "maxLength": 20,
                     "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
-                    "description": "Student-owned identifier text, not a user/resource ownership ID. Empty clears to NULL for students; exact database uniqueness applies. Nonempty input for instructors refuses; stored instructor values are preserved on edit."
+                    "description": "Student-owned identifier text, not a user/resource ownership ID. Empty clears to NULL for students; exact database uniqueness applies. Nonempty input for instructors refuses; stored instructor values are preserved on edit. Administrator profiles must omit or submit empty; stored values are preserved."
                   },
                   "certificates": {
                     "type": "string",
                     "maxLength": 200,
                     "x-normalization": "Enforce decoded character/Cc limits first; trim owned values before storage; required values remain nonempty. Unowned stored fields are preserved.",
-                    "description": "Instructor-owned stored text, not verified licensing. Nonempty input for students refuses; stored student values are preserved on edit."
+                    "description": "Instructor-owned stored text, not verified licensing. Nonempty input for students refuses; stored student values are preserved on edit. Administrator profiles must omit or submit empty; stored values are preserved."
                   },
                   "password": {
                     "type": "string",

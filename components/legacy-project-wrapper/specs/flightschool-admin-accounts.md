@@ -39,8 +39,14 @@ admission, not database queries, full response/list size or server-wide resource
 Create/edit accept csrf_token, role, email, first_name, last_name, phone, status,
 student_id, certificates and password. role is required and selects student or
 instructor at creation; role and privilege flags SHALL NOT change during edit.
-Existing administrator accounts are outside v2 edit/delete. Refuse inconsistent
-legacy role/instructor-flag records instead of silently repairing their identity. Email is stripped,
+Existing administrator accounts may edit common profile fields without changing
+stored role, is_admin or is_instructor. For an is_admin record, the submitted role
+must exactly equal its existing student,instructor or admin role; an admin role
+without is_admin refuses as inconsistent. Preserve historical dual instructor/admin
+flags and both role-specific stored fields on administrator edits, and refuse
+nonempty student_id/certificates submissions for these profiles. Administrator
+creation and deletion remain prohibited. For non-admin student/instructor profiles,
+refuse inconsistent legacy role/instructor-flag records instead of silently repairing their identity. Email is stripped,
 1..120 characters and SHALL pass the same default WTForms Email syntax
 validator as the existing LoginForm, with delivery/DNS checking disabled. Preserve case and exact
 existing database uniqueness rather than inventing case-insensitive uniqueness.
@@ -56,7 +62,13 @@ status before submitting such a record.
 Student ID belongs to students, certificates to instructors; refuse conflicting
 nonempty fields. Edit SHALL preserve stored fields owned by the other role rather
 than clearing values absent from the form. Empty student ID becomes NULL, avoiding collisions of empty
-unique values. Honor submitted status on create/edit and all owned visible fields.
+unique values. Honor submitted status on create/edit and all owned visible fields. Administrator
+profiles own only common fields, status and optional password here. Status changes
+retain their existing authentication effect, including making the signed-in
+administrator inactive; the form SHALL explain this before submission. No last-active-
+administrator, session revocation across legacy handlers or concurrent-writer
+protection is established. The list SHALL offer profile editing for administrators
+while explaining that roles/privileges and administrator deletion are unavailable.
 
 The native password field SHALL preserve pasted Unicode characters without silent
 UTF16 maxlength truncation; use Unicode-aware validation for the stated character
@@ -159,7 +171,11 @@ separate requirements; this contract and local fixtures do not complete #652/#44
 
 #### Scenario: Focused proof remains scoped to current owned source
 - **WHEN** maintained source, HTTP/MCP or full-base browser qualifiers complete against synthetic in-memory SQLite and ephemeral loopback listeners
-- **THEN** retain exact source/carrier hashes and normal owned cleanup; preserve earlier failures and leave normal factory, independent review, receipt/CI, administrator parity, v1 retirement and protected/native/deployed acceptance as separate gates.
+- **THEN** retain exact source/carrier hashes and normal owned cleanup; preserve earlier failures and leave normal factory, independent review, receipt/CI, v1 retirement and protected/native/deployed acceptance as separate gates.
+
+#### Scenario: Administrator profile edits preserve stored authority
+- **WHEN** an active owned administrator edits its own or another administrator profile, including a stored dual instructor/admin identity
+- **THEN** save only common profile/status/password fields, preserve exact role/privilege flags and role-specific historical fields, refuse role/grant/role-field changes and administrator deletion, and refuse further authenticated mutations after self-inactivation.
 
 ## Private qualifier registration
 

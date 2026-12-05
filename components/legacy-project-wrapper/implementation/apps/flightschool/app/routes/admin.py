@@ -504,7 +504,7 @@ def create_user():
 def edit_user(id):
     """Edit an existing user."""
     user = User.query.get_or_404(id)
-    user_type = 'instructor' if user.is_instructor else 'student'
+    user_type = 'administrator' if user.is_admin or user.role == 'admin' else 'instructor' if user.is_instructor else 'student'
     error_message = None
     
     if request.method == 'POST':

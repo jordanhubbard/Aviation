@@ -21,10 +21,13 @@
       <div class="mb-3"><label for="certificates" class="form-label">Certificates</label>
         <input class="form-control" id="certificates" name="certificates" maxlength="200" value="{{ user.certificates or '' if user else '' }}">
       </div>
-      {% else %}
+      {% elif user_type == 'student' %}
       <div class="mb-3"><label for="student_id" class="form-label">Student ID</label>
         <input class="form-control" id="student_id" name="student_id" maxlength="20" value="{{ user.student_id or '' if user else '' }}">
       </div>
+      {% endif %}
+      {% if user_type == 'administrator' %}
+      <p>Administrator profile: roles, privileges, student ID and certificates are preserved. Administrator creation and deletion are unavailable here. Making your signed-in profile inactive prevents further authenticated changes.</p>
       {% endif %}
       <div class="mb-3"><label for="status" class="form-label">Status</label>
         <select class="form-select" id="status" name="status" required>

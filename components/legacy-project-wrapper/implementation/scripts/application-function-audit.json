@@ -2752,7 +2752,7 @@
             },
             {
               "path": "app/account_management.py",
-              "sha256": "c57d07717b5fff9317154014c72df7a0de94047abe6e8be5162e9f279bb50202",
+              "sha256": "32e71cadb0f7c1b5a52a88822c46811ef392bc5f1cdc8d69ae4bc0b724319a47",
               "kind": "python",
               "sourceBodies": 5
             },
@@ -2830,7 +2830,7 @@
             },
             {
               "path": "app/routes/admin.py",
-              "sha256": "665aae337d35ca721a4a147fa263dbb0bf6d9326a4c928e9ad8307cd7873bc99",
+              "sha256": "accf321640535da717db5f0fbfa7a90473287841a839d34374b14505b8b9f905",
               "kind": "python",
               "sourceBodies": 40
             },
@@ -3159,20 +3159,20 @@
             },
             {
               "path": "app/templates/admin/_account_list.html",
-              "sha256": "a7bfe87ce3aa571313dda95d0b416447af381621849720de42fa320375f9f7e6",
+              "sha256": "8b41b781ef89d9bce6e2387982118a1431566c1fdf84a4d241fbc661758bf599",
               "kind": "jinja-template",
-              "templateForms": 19,
-              "literalFragments": 25,
-              "outputExpressions": 17,
-              "stringConstants": 10,
+              "templateForms": 20,
+              "literalFragments": 27,
+              "outputExpressions": 19,
+              "stringConstants": 11,
               "unresolvedReferences": 1,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 7,
-              "unclassifiedFragments": 35,
+              "unparsedCandidates": 8,
+              "unclassifiedFragments": 38,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3645,12 +3645,12 @@
             },
             {
               "path": "app/templates/admin/user_form.html",
-              "sha256": "38fcf13b6f09a835669970de516e0a61d42897a7d661d8232046a3571703e313",
+              "sha256": "14b3e6d27b7d208ba525ec5a64204698b8d7301d3e83ed96606f030417875a7c",
               "kind": "jinja-template",
-              "templateForms": 43,
-              "literalFragments": 43,
+              "templateForms": 47,
+              "literalFragments": 45,
               "outputExpressions": 23,
-              "stringConstants": 51,
+              "stringConstants": 53,
               "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
@@ -3658,7 +3658,7 @@
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
               "unparsedCandidates": 10,
-              "unclassifiedFragments": 94,
+              "unclassifiedFragments": 98,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {

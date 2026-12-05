@@ -103,6 +103,11 @@ for(const transport of ['direct','http','mcp','hostname']){
   await check('duplicate-email','/admin/users',409,post());
   await check('edit-instructor','/admin/users/4/edit',201,post({email:'owned-edited@example.com',first_name:'Updated',status:'inactive',certificates:'CFII',password:''}),{kind:'edit',id:'4',fields:{email:'owned-edited@example.com',first_name:'Updated',status:'inactive',certificates:'CFII'}});
   await check('role-change-refused','/admin/users/4/edit',422,post({role:'student',certificates:'',password:''}));
+  const adminBefore=(await command('observe')).rows.users.find(r=>r.id==='3');
+  await check('edit-admin-profile','/admin/users/3/edit',201,post({role:adminBefore.role,email:'owned-admin-profile@example.com',first_name:adminBefore.first_name,last_name:adminBefore.last_name,phone:'Admin profile',student_id:'',certificates:'',password:''}),{kind:'edit',id:'3',fields:{phone:'Admin profile',email:'owned-admin-profile@example.com'}});
+  await check('admin-role-change-refused','/admin/users/3/edit',422,post({role:adminBefore.role==='admin'?'student':'admin',student_id:'',certificates:'',password:''}));
+  await check('admin-owned-field-refused','/admin/users/3/edit',422,post({role:adminBefore.role,student_id:'NEW',certificates:'',password:''}));
+  await check('admin-privilege-input-refused','/admin/users/3/edit',400,post({role:adminBefore.role,student_id:'',certificates:'',password:'',is_admin:'false'}));
   await check('referenced-student','/admin/users/1/delete',409,del());await check('referenced-instructor','/admin/users/2/delete',409,del());await check('admin-target','/admin/users/3/delete',403,del());await check('missing-target','/admin/users/999/delete',404,del());await check('noncanonical-target','/admin/users/04/delete',404,del());
   await command('fault',{enabled:true});await check('precommit-fault','/admin/users',503,post({email:'owned-precommit@example.com'}));await command('fault',{enabled:false});
   await command('postcommit',{enabled:true});await check('postcommit-fault','/admin/users',503,post({email:'owned-unconfirmed@example.com'}),{kind:'create',fields:{email:'owned-unconfirmed@example.com'}});await command('postcommit',{enabled:false});

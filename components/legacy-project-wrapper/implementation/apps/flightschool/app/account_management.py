@@ -39,8 +39,13 @@ def _text(form, name, maximum, required=False):
 
 def _fields(form, target):
     role = form.get('role', '')
-    if role not in _ROLES or (target is not None and
-            (role != target.role or bool(target.is_instructor) != (role == 'instructor'))):
+    administrator = target is not None and bool(target.is_admin)
+    if administrator:
+        valid_role = role in _ROLES | {'admin'} and role == target.role
+    else:
+        valid_role = role in _ROLES and (target is None or
+                (role == target.role and bool(target.is_instructor) == (role == 'instructor')))
+    if not valid_role:
         raise ValueError('Invalid account role')
     status = form.get('status', '')
     if status not in _STATUSES:
@@ -57,12 +62,13 @@ def _fields(form, target):
                   status=status)
     student_id = _text(form, 'student_id', 20)
     certificates = _text(form, 'certificates', 200)
-    if (role == 'student' and certificates) or (role == 'instructor' and student_id):
+    if (administrator and (student_id or certificates)) or (role == 'student' and certificates) or (role == 'instructor' and student_id):
         raise ValueError('Field does not belong to this role')
-    if role == 'student':
-        values['student_id'] = student_id or None
-    else:
-        values['certificates'] = certificates
+    if not administrator:
+        if role == 'student':
+            values['student_id'] = student_id or None
+        else:
+            values['certificates'] = certificates
     password = form.get('password', '')
     if password or target is None:
         if not 12 <= len(password) <= 128 or len(password.encode('utf-8')) > 512 or '\x00' in password:
@@ -100,8 +106,8 @@ def account_operation(operation, account_id=None):
             target = db.session.get(User, account_id)
             if target is None:
                 return _response(404, 'The account was not found. Review the current user list.')
-            if target.is_admin or target.role == 'admin':
-                return _response(403, 'Administrator accounts require a separate account review.')
+            if operation == 'delete' and (target.is_admin or target.role == 'admin'):
+                return _response(403, 'Administrator accounts cannot be deleted here.')
         if operation == 'delete':
             if target.id == current_user.id:
                 return _response(403, 'You cannot delete your signed-in account.')

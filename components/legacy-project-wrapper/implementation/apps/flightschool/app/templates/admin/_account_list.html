@@ -3,7 +3,7 @@
 <p class="form-text">Scroll horizontally within the account table to reach details and actions. Keyboard users can focus the table region and use arrow keys.</p>
 <div class="table-responsive" role="region" aria-label="{{ heading }} account details and actions" tabindex="0">
 <table class="table table-hover">
-  <caption>{{ heading }} — stored accounts; administrator changes require separate review</caption>
+  <caption>{{ heading }} — stored accounts; administrator profiles preserve roles and privileges</caption>
   <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Phone</th><th scope="col">Role / Status</th><th scope="col">Stored certificates / Student ID</th><th scope="col">Actions</th></tr></thead>
   <tbody>
   {% for account in accounts %}
@@ -13,7 +13,8 @@
       <td>{{ (account.certificates if account.is_instructor else account.student_id) or 'Not recorded' }}</td>
       <td class="account-actions">
       {% if account.is_admin or account.role == 'admin' %}
-        <p>Administrator account — separate review required.</p>
+        <a class="btn btn-sm btn-primary mb-2" href="{{ url_for('admin.edit_user', id=account.id) }}" aria-label="Edit profile for {{ account.full_name }}">Edit profile</a>
+        <p>Administrator account — role and privileges preserved; deletion unavailable.</p>
       {% else %}
         <a class="btn btn-sm btn-primary mb-2" href="{{ url_for('admin.edit_user', id=account.id) }}" aria-label="Edit {{ account.full_name }}">Edit</a>
         <form method="post" action="{{ url_for('bounded_forms.admin_account_delete', account_id=account.id) }}" data-bounded-form data-bounded-review-url="{{ url_for('admin.users') }}">

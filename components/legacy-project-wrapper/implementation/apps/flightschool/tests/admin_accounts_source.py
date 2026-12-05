@@ -134,9 +134,26 @@ class Accounts(unittest.TestCase):
             for kind in ['create','edit','delete']:self.assert_refused(f,400,csrf=value,kind=kind)
     def test_admin_target_and_missing_or_out_of_range_target_refuse(self):
         f=self.fixture()
+        self.assert_refused(f,403,kind='delete',identifier=3)
         for kind in ['edit','delete']:
-            self.assert_refused(f,403,kind=kind,identifier=3)
             for ident in [0,999,9223372036854775808]:self.assert_refused(f,404,kind=kind,identifier=ident)
+    def test_admin_profile_self_edit_preserves_authority_and_unowned_fields(self):
+        f=self.fixture();row=f.db.session.get(f.models.User,3);row.role='admin';row.student_id='Historic admin';row.certificates='Historic CFI';row.password_hash=generate_password_hash('old-admin-password',method='pbkdf2:sha256:1000000');f.db.session.commit();before=f.users();old=row.password_hash
+        response=f.post_account('edit',3,role='admin',student_id='',certificates='',email='profile@example.com',phone='Profile phone',password='')
+        self.assertEqual(response.status_code,201);expected=before;expected[2].update(email='profile@example.com',first_name='Owned',last_name='Account',phone='Profile phone');self.assertEqual(f.users(),expected);self.assertEqual(row.password_hash,old)
+        html=f.get('/admin/user/3/edit').get_data(as_text=True);self.assertIn('Edit Administrator',html);self.assertNotIn('name="student_id"',html);self.assertNotIn('name="certificates"',html);self.assertIn('inactive prevents further',html)
+        self.assertIn('Edit profile',f.get('/admin/users').get_data(as_text=True));self.assert_refused(f,403,kind='delete',identifier=3)
+    def test_admin_profile_dual_flags_and_second_admin_are_preserved(self):
+        f=self.fixture();other=f.models.User(id=4,email='other-admin@example.com',first_name='Other',last_name='Admin',role='instructor',is_admin=True,is_instructor=True,status='active',certificates='Historical CFI',student_id='Prior ID');f.db.session.add(other);f.db.session.commit();before=f.users()
+        self.assertEqual(f.post_account('edit',4,role='instructor',student_id='',certificates='',email='other-admin@example.com',phone='Updated',password='new-admin-password').status_code,201);after=f.users();expected=before;expected[3].update(first_name='Owned',last_name='Account',phone='Updated',password_hash=after[3]['password_hash']);self.assertEqual(after,expected);self.assertTrue(other.check_password('new-admin-password'))
+        for changes in [dict(role='admin'),dict(student_id='NEW'),dict(certificates='NEW')]:self.assert_refused(f,422,kind='edit',identifier=4,**changes)
+        self.assert_refused(f,400,kind='edit',identifier=4,is_admin='false')
+    def test_inconsistent_admin_identity_is_not_promoted_or_repaired(self):
+        f=self.fixture();row=f.db.session.get(f.models.User,1);row.role='admin';f.db.session.commit();self.assert_refused(f,422,kind='edit',identifier=1,role='admin',student_id='');self.assert_refused(f,403,kind='delete',identifier=1)
+    def test_admin_self_inactivation_prevents_subsequent_mutation(self):
+        f=self.fixture();role=f.db.session.get(f.models.User,3).role
+        self.assertEqual(f.post_account('edit',3,role=role,student_id='',certificates='',status='inactive',email='inactive-admin@example.com',password='').status_code,201)
+        self.assert_refused(f,401)
     def test_no_reference_delete_requires_explicit_confirmation(self):
         f=self.fixture();self.assert_refused(f,422,kind='delete',identifier=2,confirm='no')
         self.assertEqual(f.post_account('delete',2).status_code,201);self.assertIsNone(f.db.session.get(f.models.User,2));self.assert_refused(f,404,kind='delete',identifier=2)
