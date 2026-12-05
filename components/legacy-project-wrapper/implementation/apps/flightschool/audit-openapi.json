@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "FlightSchool application operations",
-    "version": "1.6.0",
-    "description": "Audit reads and affected checkout/scheduling forms; legacy school UI routing remains available through the unchanged v1 request API. Login session, operation-specific role/ownership and form CSRF are downstream authority. HTTP gateway uses aviation_school_ scoped cookies; MCP uses the explicit downstream Cookie header, independently of MCP transport authentication. GET has no supported request body. No per-operation application rate limiter is added; existing ingress/transport limits and upstream429 are preserved. MCP buffers at most4MiB and relays no streaming/WebSocket session; audit JSON is bounded to128KiB. Recurring record operations retain separate owner/admin boundaries, current-state If-Match, CSRF and bounded JSON; weekly clocks have no recorded timezone and are not UTC instants. Record changes never expand/cancel bookings or call providers. Recurring record IDs are decimal strings; replacement inputs also accept positive JSON integers only through9007199254740991. Full-range IDs require strings. Owner dashboard timestamps carry explicit UTC offsets and are presented in browser-local time; raw v1 input interpretation is unchanged. Dashboard caption/statistic correctness remains tracked separately (#763). Dashboard metrics count actual owner FlightLog rows and sum only supported PIC hours across complete stored history, without date/Booking-status filtering. Its all-upcoming owner list uses20-row signed cursor pages; the old14-day caption is removed. Inherited aircraft-choice/image paths retain separate resource/provider qualification limits. Owner flight-log list/detail/export reads and shared admin views use actual stored records. Owner URLs always enforce signed user_id, including admins; native login precedes data reads. Numeric PIC/SIC are hours, not extra pilot identities. Individual complete-filtered-history category sums do not imply combined flight time. CSV/PDF export full selected sets or refuse them without a partial download. Existing v1 namespace, downstream session roles, transport limits, no per-operation rate limiter and upstream429 preservation continue."
+    "version": "1.7.0",
+    "description": "Audit reads and affected checkout/scheduling forms; legacy school UI routing remains available through the unchanged v1 request API. Login session, operation-specific role/ownership and form CSRF are downstream authority. HTTP gateway uses aviation_school_ scoped cookies; MCP uses the explicit downstream Cookie header, independently of MCP transport authentication. GET has no supported request body. No per-operation application rate limiter is added; existing ingress/transport limits and upstream429 are preserved. MCP buffers at most4MiB and relays no streaming/WebSocket session; audit JSON is bounded to128KiB. Recurring record operations retain separate owner/admin boundaries, current-state If-Match, CSRF and bounded JSON; weekly clocks have no recorded timezone and are not UTC instants. Record changes never expand/cancel bookings or call providers. Recurring record IDs are decimal strings; replacement inputs also accept positive JSON integers only through9007199254740991. Full-range IDs require strings. Owner dashboard timestamps carry explicit UTC offsets and are presented in browser-local time; raw v1 input interpretation is unchanged. Dashboard caption/statistic correctness remains tracked separately (#763). Dashboard metrics count actual owner FlightLog rows and sum only supported PIC hours across complete stored history, without date/Booking-status filtering. Its all-upcoming owner list uses20-row signed cursor pages; the old14-day caption is removed. Inherited aircraft-choice/image paths retain separate resource/provider qualification limits. Owner flight-log list/detail/export reads and shared admin views use actual stored records. Owner URLs always enforce signed user_id, including admins; native login precedes data reads. Numeric PIC/SIC are hours, not extra pilot identities. Individual complete-filtered-history category sums do not imply combined flight time. CSV/PDF export full selected sets or refuse them without a partial download. Existing v1 namespace, downstream session roles, transport limits, no per-operation rate limiter and upstream429 preservation continue. The existing booking cancellation POST preserves student/assigned-instructor/admin authorization, native CSRF and cancelled status assignment; no provider/calendar effect is introduced."
   },
   "servers": [
     {
@@ -6086,6 +6086,203 @@
         "x-csv-policy": "UTF8 RFC quoted fields. Fixed columns include export UTC/filter metadata and unknown_fields/unavailable_fields/guarded_fields JSON arrays. Spreadsheet-sensitive text is prefixed with one apostrophe; remove that single prefix only for columns named by guarded_fields to recover the original. Individual IDs/counts are full-range decimal strings. No viewer truncation prefixes.",
         "x-pdf-policy": "ReportLab5.1.3; bundled hash-identified licensed DejaVuSans/AR PL UMing embedded subsets. Literal horizontal LTR Latin/Greek/Cyrillic/Han/Kana with glyph coverage checks; combining/bidi/complex shaping/missing glyph refuses422. Wrapped paginated report; CRLF/CR line breaks and four-space tabs. Arbitrary Unicode shaping is unqualified.",
         "x-mcp-policy": "v1.school.request buffers at most4MiB independently of export512KiB limit. CSV is UTF8; PDF uses bodyEncoding=base64. Explicit downstream Cookie required independently of MCP transport auth. HTTP/gateway attachments retain native session enforcement. No streaming or WebSocket relay."
+      }
+    },
+    "/{booking_id}/cancel": {
+      "parameters": [
+        {
+          "name": "booking_id",
+          "in": "path",
+          "required": true,
+          "description": "Native Flask integer route identity. Use decimal text for stored positive signed63-bit IDs; no JavaScript numeric round-trip. Missing/zero returns404; huge or corrupt identities have no new bounded-resource guarantee.",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "schoolCancelBooking",
+        "summary": "Assign an authorized existing booking status to cancelled.",
+        "tags": [
+          "Scheduling requests"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Valid current-session CSRF token, an alternative to csrf_token in the form. Flask-WTF also accepts its existing X-CSRF-Token spelling."
+          },
+          {
+            "name": "Referer",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Required in existing strict-CSRF mode when the application sees HTTPS: same HTTPS origin as the effective application host. Native browsers supply it; generic HTTP/MCP callers must supply it when required. Gateway forwarding does not synthesize or relax the check. Deployed TLS/proxy/native binding acceptance is separate. The gateway presents the canonical service.direct host; use that advertised School HTTPS origin through gateway HTTP/MCP, not the private binding origin."
+          }
+        ],
+        "description": "Existing v1 native POST. An authenticated student owner, assigned instructor or administrator may assign cancelled from any current status; the dashboard advertises only owned pending records. The model retains its normal updated_at update. No other business field, linked recurring record, calendar, notification or provider is changed by this handler. Repeated authorized POST assigns the same value and creates no extra record; this is not an idempotency key or protection against concurrent changes. First-party clients send URL-encoded csrf_token. Valid header CSRF also permits an empty or ignored legacy body; extra fields cannot select owner or status. No v2 strict field/body policy is applied. Existing multipart/parser/ingress limits remain distinct; no application-wide MAX_CONTENT_LENGTH or custom URL-encoded body cap is claimed. Unsupported huge/corrupt IDs or bodies gain no new direct resource guarantee. MCP uses an explicit downstream Cookie plus CSRF, separately from transport auth, and buffers at most4MiB. No streaming/WebSocket operation or automatic retry is supported. Existing Flask-WTF WTF_CSRF_SSL_STRICT defaults true: when request.is_secure, missing or foreign Referer is400 even with valid token/session; a matching HTTPS-origin Referer is required. This documents unchanged native policy, not a new TLS binding.",
+        "requestBody": {
+          "required": false,
+          "description": "No business fields are consumed. Supply valid CSRF in a form or supported header; empty body is valid with header CSRF. Preserve legacy parsing rather than imposing the strict v2 form policy. For MCP, send the encoded form as a string with its Content-Type.",
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "*/*": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "302": {
+            "description": "Native success redirects to /dashboard; guest redirects to login and foreign user to /list. A302 alone is not proof of cancellation. CSRF precedes login. Relative locations are rewritten by the gateway.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "/dashboard on successful assignment; login or /list on authorization refusal. Follow only the appropriate downstream service origin."
+              }
+            }
+          },
+          "400": {
+            "description": "Missing/invalid form/header CSRF, or missing/foreign Referer when the application sees HTTPS with existing strict-CSRF enabled; no cancellation.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching booking (or unsupported route identity).",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Unsupported method; GET/HEAD do not cancel.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Existing framework/ingress request limit, without a new per-operation cap.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing upstream/ingress rate limit; preserve Retry-After. No per-operation application limiter.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Existing error handler rolls back uncommitted storage failure. A lost response or later redirect/read failure can follow a committed cancellation; check current state before deciding to retry.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "x-required-role": "student owner OR assigned instructor OR administrator; no status precondition",
+        "x-csrf-required": true,
+        "x-application-rate-limit": null,
+        "x-application-overall-content-length-limit": null,
+        "x-application-urlencoded-body-limit-bytes": null
+      },
+      "options": {
+        "operationId": "schoolCancelBookingOptions",
+        "summary": "Describe existing POST without reading or changing a booking.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Automatic public Flask OPTIONS; no handler authorization or mutation.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },

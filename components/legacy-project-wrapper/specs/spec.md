@@ -50,3 +50,6 @@ Owner dashboard evidence (#763) is specified in [dashboard evidence](flightschoo
 Owner stored-log reads and exports (#764) are specified in [owner flight logs](flightschool-owner-flight-logs.md).
 
 - [Bounded admin flight-log reads](flightschool-admin-flight-logs.md).
+
+The existing dashboard cancellation POST and its compatible School registration
+follow [dashboard cancellation](flightschool-dashboard-cancellation.md).

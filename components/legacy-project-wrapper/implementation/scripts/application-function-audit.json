@@ -3095,6 +3095,13 @@
               "analysis": "not-analyzed"
             },
             {
+              "path": "app/static/js/booking-cancel.js",
+              "sha256": "3e12c782d9ab2a29a83f6824a969e110f244624829b7b2d29f565e3650a2f0dc",
+              "kind": "script",
+              "sourceBodies": 3,
+              "inlineBodies": 0
+            },
+            {
               "path": "app/static/js/datetime_utils.js",
               "sha256": "ebb4795f9a5cd4a03cc69ecde454013ab8f4a54bd1b9d864364442d55ed515ad",
               "kind": "script",
@@ -3938,20 +3945,20 @@
             },
             {
               "path": "app/templates/booking/dashboard.html",
-              "sha256": "7e98e366e50e72b20144a6c605d44c2d64b750a587936523785351b01f575150",
+              "sha256": "027ac1f49e18bf0de4bf2ed81e88b1220a5f97ecb3957fc1e7cc69f6cce78cf0",
               "kind": "jinja-template",
-              "templateForms": 60,
-              "literalFragments": 59,
-              "outputExpressions": 32,
-              "stringConstants": 15,
+              "templateForms": 63,
+              "literalFragments": 62,
+              "outputExpressions": 35,
+              "stringConstants": 18,
               "unresolvedReferences": 1,
               "literalScripts": 1,
               "literalScriptBodies": 4,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 1,
-              "unparsedCandidates": 17,
-              "unclassifiedFragments": 74,
+              "unparsedCandidates": 20,
+              "unclassifiedFragments": 80,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -4295,7 +4302,12 @@
               "unparsedCandidates": 0,
               "unclassifiedFragments": 1,
               "analysis": "literal-candidates-with-unclassified-output"
-            },
+            }
+          ]
+        },
+        {
+          "id": "source-2",
+          "files": [
             {
               "path": "app/templates/includes/flash_messages.html",
               "sha256": "2b916c0ab74a965e70c8894183ef14e061628253ebcb69be5659f3e650205d6c",
@@ -4313,12 +4325,7 @@
               "unparsedCandidates": 1,
               "unclassifiedFragments": 7,
               "analysis": "literal-candidates-with-unclassified-output"
-            }
-          ]
-        },
-        {
-          "id": "source-2",
-          "files": [
+            },
             {
               "path": "app/templates/instructor/dashboard.html",
               "sha256": "6678cc841e6c2764aeb0934717d35ddc9d96907179f9b0bd525709f82920cdda",

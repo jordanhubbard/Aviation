@@ -32,6 +32,7 @@ specification_roots:
   - specs/flightschool-owner-flight-logs.md
   - specs/flightschool-admin-flight-logs.md
   - specs/flightschool-dashboard-evidence.md
+  - specs/flightschool-dashboard-cancellation.md
   - specs/flightschool-booking-time-authority.md
   - specs/flightschool-form-payload-policy.md
   - specs/gateway-request-body-framing.md

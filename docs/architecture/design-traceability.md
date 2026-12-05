@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:9e3c8b30d642a8e2cb5513f2726e29924c08abdf377537e2c56ca897bb6c8688 -->
+<!-- literate-ai:authority-reviewed sha256:70795d0c7fdae62aede43938cc2a02bc4ee05231195f81611d921f9183fe1d08 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -361,3 +361,63 @@ candidates and their exact packets remain unchanged. User/maintainer approvals
 that are explicitly required elsewhere still retain their actual scope. This
 correction removes an invented human-only hold, not any verified qualification,
 CI, protected-delivery, real-provider, operator or physical acceptance gate.
+
+
+Dashboard cancellation (#765) is owned by
+`components/legacy-project-wrapper/specs/flightschool-dashboard-cancellation.md`,
+declared in the Component specification roots. The
+[project map](../user/project-layout.md) explains that authority boundary.
+
+The original selected-source preimage rendered an anchor GET, while the real
+cancellation route refused GET405 and required CSRF for POST. The current local
+repair submits a named native POST/CSRF form with confirmation and a one-submission
+guard. Pending guidance and its fresh-status link wrap inside the timeline card.
+A lost response can follow a committed update; the client does not claim success
+from dispatch, automatically replay or unlock on an arbitrary timeout. Native
+navigation and a form without JavaScript retain the existing server boundary.
+
+The controller is unchanged: student owner, assigned instructor or administrator
+may assign cancelled from any existing status; the dashboard advertises only its
+own pending records. Preserve other business fields, unrelated records and normal
+model-owned updated_at metadata. No linked recurrence/calendar/provider effect,
+idempotency key, compare-and-swap or concurrent-status guarantee is introduced.
+
+School OpenAPI1.7.0 registers the existing operation through the unchanged v1
+namespace, catalog/resource/describe/request tools and generic clients. Native
+sessions/CSRF, ignored legacy body fields, existing parser/ingress limits and the
+MCP4MiB buffer remain distinct from the separate strict v2 form policy. When the
+application sees HTTPS with existing strict CSRF enabled, a same-origin HTTPS
+Referer is also required. The gateway presents the registry's canonical service
+host and preserves the caller's Referer; callers use that advertised origin,
+not the private binding origin. No policy weakening or TLS binding is inferred.
+
+Maintained evidence includes17 actual-controller/source methods and64 actual
+direct/gateway/MCP cases with owned SQLite, sessions and CSRF. The private fixture
+uses an ephemeral loopback listener, in-memory records and parent-owned stdin
+controls. Its secure flag changes only the WSGI scheme to test strict-referrer
+behavior; it does not qualify TLS handshakes or deployed proxy/native bindings.
+Full-base browser cases at1280px and320px cover confirmation, keyboard/native
+submission, locking, CSRF/precommit errors, lost-response status readback and the
+form without JavaScript. Retained images and hosted/provider assets are read-only
+or synthetic; no image-acquisition provider helper or real record is used.
+Unexecuted navigation comes from actual route declarations and gains no behavior
+acceptance. The normal application test suite passes its existing cases; that is
+not new cancellation-path or production qualification.
+
+Manual inspection found an existing #763 cutoff-caption/View All overlap at320px
+that document-wide zero overflow had missed. Its owning dashboard specification
+now requires separate readable header areas. The flex repair preserves cutoff,
+record-selection and navigation semantics. Current browser checks compare actual
+title/caption rectangles against the link before and after cancellation, and
+pending guidance against its timeline card. Root inspected the current eight
+initial/pending/success/error frames; those selected views do not establish whole
+template, accessibility, generated or semantic acceptance. The static census
+continues to declare the broader School template boundary pending.
+
+Earlier preparation failures, a recovered attempt and the original pending-layout
+failure remain retained. Only the successful current cohort contributes local
+acceptance: normal browser/fixture completion, no recovery and unchanged carrier
+inputs. Explicit caller narrative review remains separate from independent code
+review; full retained/current receipt, exact CI and native/protected delivery are
+issue-owned gates. Frozen predecessor graphs and their approval scopes remain
+unchanged. No focused result closes #652/#442 or the broader roadmap.

@@ -1241,7 +1241,7 @@
           "backup": "operator-managed database backup",
           "rollback": "database migration downgrade or snapshot restore",
           "classification": "application-private-runtime-state",
-          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability)",
+          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability); make test-flightschool-cancellation checks actual cancellation access/CSRF/status assignment/updated_at/rollback and direct/gateway/MCP effects using only owned in-memory SQLite; current strict HTTPS Referer policy is exercised using owned secure WSGI contexts, without claiming TLS/proxy deployment acceptance",
           "evidence": [
             {
               "path": "apps/flightschool/config.py",
@@ -1272,6 +1272,39 @@
                 "test_controlled_conditional_write_race_does_not_overwrite",
                 "test_body_bounds_include_unknown_length_streams",
                 "test_fullwidth_resource_ids_roundtrip_as_strings"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/routes/booking.py",
+              "contains": [
+                "def booking_access_required(",
+                "booking.status = 'cancelled'",
+                "def cancel_booking("
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/cancellation_source.py",
+              "contains": [
+                "test_owned_post_changes_target_status_and_update_metadata",
+                "test_precommit_storage_fault_uses_actual_rollback_handler",
+                "test_repeated_post_creates_no_extra_records"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/cancellation_wire_fixture.py",
+              "contains": [
+                "make_server('127.0.0.1',0,owned_wsgi,threaded=True)",
+                "syntheticOnly=True",
+                "database=f.app.config['SQLALCHEMY_DATABASE_URI']",
+                "if secure_scheme:environ['wsgi.url_scheme']='https'"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/cancellation_wire.test.mjs",
+              "contains": [
+                "assert.equal(ready.database,'sqlite:///:memory:')",
+                "['direct','http','mcp']",
+                "allStoredFieldsChecked:true"
               ]
             }
           ]
@@ -1398,7 +1431,8 @@
       "gaps": [
         "Production configuration does not fail closed when SECRET_KEY or CSRF key is absent",
         "Session/CSRF, DB/SMTP and Google configuration remain process-start snapshots; runtime reconfiguration and authenticated/CAS HTTP settings remain under #672",
-        "Recurring selected-source and browser fixtures do not prove normal-factory/login, other engines, recurrence expansion, complete generated/template/domain or protected delivery acceptance (#758/#652)."
+        "Recurring selected-source and browser fixtures do not prove normal-factory/login, other engines, recurrence expansion, complete generated/template/domain or protected delivery acceptance (#758/#652).",
+        "Cancellation selected-source, wire and full-base browser fixtures use owned synthetic SQLite/session/CSRF; they do not prove normal-factory/other-engine/deployed, whole-template/generated/domain acceptance or provider/calendar effects (#765/#763/#652)."
       ]
     },
     {

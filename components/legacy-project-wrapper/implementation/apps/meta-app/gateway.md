@@ -190,3 +190,46 @@ MCP response. HTTP downloads use attachment Content-Disposition. CSV guard rever
 and PDF font/glyph limits are declared in the owning operation schema. First-party
 School templates use these registered paths. The common v1 request transport is
 reused; no typed School SDK method is added or claimed by this repair.
+
+
+### School existing booking cancellation
+
+Discover POST /{booking_id}/cancel and public OPTIONS through the existing School
+OpenAPI resource/describe tool. Gateway HTTP uses
+/api/v1/school/{booking_id}/cancel; generic v1.school.request uses the same
+service-relative path, method POST, explicit downstream Cookie and valid
+X-CSRFToken, or an encoded csrf_token form string with its Content-Type.
+Transport authentication alone never grants School authority. Keep sessions and
+CSRF private; never use provider keys for this operation.
+
+The student owner, assigned instructor or administrator may assign cancelled
+from any existing status; the first-party dashboard advertises only pending own
+records. No linked recurrence/calendar/provider effect is promised. The model
+retains updated_at metadata. Native302 can mean success (/dashboard), foreign
+refusal (/list) or login; inspect the location and current state. Missing/invalid
+CSRF is400, missing record404 and uncommitted storage failure500 with rollback.
+A response can be lost after commit. Do not automatically replay; read current
+status before choosing to resubmit. Repeated assignment creates no extra record
+but has no new idempotency-key or concurrent-update guarantee.
+
+The dashboard uses native URL-encoded POST/CSRF and a confirmation/submission
+guard. The compatible v1 handler retains ignored extra-body fields and existing
+header CSRF, parser and ingress behavior; it does not acquire the v2 strict
+payload policy or an application URL-encoded body cap. MCP's4MiB buffer limit is
+separate. No streaming/WebSocket transport or typed School SDK method is added;
+existing generic request clients are reused. Browser, HTTP/MCP and normal/deployed
+acceptance require their own evidence.
+
+
+School's existing Flask-WTF strict-CSRF default also requires a matching
+HTTPS-origin Referer when the application sees HTTPS. A session and token alone
+are then insufficient. Native forms supply their browser referrer; generic
+HTTP/MCP requests must carry the required Referer for the effective application
+host. The gateway preserves that header and does not synthesize or weaken it.
+Owned WSGI-scheme tests qualify this conditional application rule; actual TLS,
+proxy/native host bindings and deployed acceptance remain separate.
+
+For School gateway HTTP/MCP the effective Host is the registry service's canonical
+public host, even with an isolated/private origin binding. Use the advertised
+School `direct` HTTPS origin for a required Referer; the binding's loopback origin
+is not that host. Direct requests instead match their actual application host.

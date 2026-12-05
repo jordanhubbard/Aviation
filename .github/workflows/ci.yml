@@ -425,6 +425,7 @@ jobs:
           make test-flightschool-bounded-forms
           make test-flightschool-dashboard
           make test-flightschool-flight-logs
+          make test-flightschool-cancellation
 
   # Lint and format check
   lint:

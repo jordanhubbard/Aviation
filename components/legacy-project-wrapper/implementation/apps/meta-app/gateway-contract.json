@@ -87,7 +87,7 @@
       "http": "/api/v1/school",
       "mcpTool": "v1.school.request",
       "direct": "https://flightschool.jordanhubbard.net",
-      "description": "Flight school management, training and owner/admin stored flight-log reads; complete bounded CSV/PDF owner exports. Downstream session/role/ownership enforcement remains authoritative.",
+      "description": "Flight school management, training and owner/admin stored flight-log reads; complete bounded CSV/PDF owner exports. Downstream session/role/ownership enforcement remains authoritative. Existing authenticated booking cancellation POST retains native session/CSRF and ownership rules; no provider/calendar effect.",
       "healthPath": "/health",
       "openapi": {
         "path": "/admin/audit-openapi.json",

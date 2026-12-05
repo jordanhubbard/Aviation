@@ -1,3 +1,4 @@
+from functools import wraps
 """Actual selected School models/form/routes in owned SQLite; no app import or listener."""
 import ast
 import importlib.util
@@ -79,7 +80,7 @@ class Fixture:
             nodes=[node for node in ast.parse(dashboard_path.read_text()).body if not (isinstance(node,ast.ImportFrom) and (node.module=='app' or node.module.startswith('app.')))]
             exec(compile(ast.Module(body=nodes,type_ignores=[]),'<actual-dashboard-helpers>','exec'),scope)
         tree=ast.parse((APP/'app/routes/booking.py').read_text())
-        names={'_dashboard_response','_dashboard_failure','dashboard','recurring_bookings','create_recurring_booking','waitlist','join_waitlist','create_booking','_available_aircraft','_bookable_aircraft'}
+        names={'booking_access_required','cancel_booking','_dashboard_response','_dashboard_failure','dashboard','recurring_bookings','create_recurring_booking','waitlist','join_waitlist','create_booking','_available_aircraft','_bookable_aircraft'}
         selected=[n for n in tree.body if (isinstance(n,ast.FunctionDef) and n.name in names) or (isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='booking_bp' for t in n.targets))]
         exec(compile(ast.Module(body=selected,type_ignores=[]),'<actual-booking-routes>','exec'),scope)
         self.app.register_blueprint(scope['booking_bp'])

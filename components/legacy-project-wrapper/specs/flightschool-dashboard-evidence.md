@@ -109,3 +109,17 @@ numeric text projections before Python hydration. Scalar diagnostics SHALL
 remain bounded even for corrupt input; SQL text-length treatment of a NUL is
 not sufficient as a transport bound. A valid entry count SHALL not be lost
 merely because an ineligible PIC cell cannot be decoded as text.
+
+
+### Requirement: Keep the cutoff caption separate from navigation
+
+The upcoming-bookings header SHALL keep its title and complete local cutoff
+caption readable alongside the View All link at desktop and narrow mobile widths.
+Caption text SHALL wrap within its allocated column and SHALL NOT run underneath
+or be covered by the navigation control. Preserve the actual all-upcoming scope,
+UTC cutoff and existing link destination; document-wide zero overflow alone does
+not establish internal readability.
+
+#### Scenario: Narrow header keeps its cutoff and link readable
+- **WHEN** the actual populated dashboard is rendered at320px and desktop widths with its complete cutoff timestamp
+- **THEN** title/caption text and the View All control occupy separate visible areas, without intersecting text rectangles or changing record selection or navigation.
