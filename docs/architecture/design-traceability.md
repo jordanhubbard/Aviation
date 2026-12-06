@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:478023935be56487a310d821e061d85a246503a9a8e4762afd3e23463c210fe4 -->
+<!-- literate-ai:authority-reviewed sha256:c375becb846c11781fd7548755face6498e518741c9446b17af74f2bcbbfe1aa -->
 
 [Project guide](../README.md) → design traceability
 
@@ -645,3 +645,50 @@ records, provider effects, framework/Standard promotion or release gates change.
 All706 declared production source identities remain unchanged by this observer
 follow-up; current caller/receipt/CI and independent/protected delivery retain
 separate gates. Original failures remain unresolved evidence rather than fixes.
+
+
+At #775 / PR #776 diagnostic head ec5fd27836fe0e0fa9bed1fea17a65925ae9a2a6,
+five hosted workflows pass and17 other Monorepo jobs complete successfully. The
+instrumented account browser step passes, followed by aircraft. The first hosted
+maintenance browser remains active beyond four minutes. Its source contains an
+unbounded response.finished() wait (and body read), unlike its bounded fixture
+control waits. The operator records current job/step state and requests cancellation
+of that suspected stalled run rather than admit an unfinished browser. No raw
+maintenance result or normal cleanup is inferred; the actual stalled phase/cause
+and the two original account abort causes remain unproved. No unchanged-head
+rerun is requested. Earlier failures and diagnostic results remain retained.
+
+A maintenance-qualifier follow-up applies the existing15-second bound to response
+completion/body reads and records phase-specific wait failure, bounded passive
+transport/runtime/submit metadata and completed fixed503 JSON evidence. It changes
+no application behavior, deadline value, navigation/readiness timing or network
+failure allowance. Malformed503 and indefinitely pending completion operator
+controls must refuse with normal owned local fixture cleanup; source and the
+original473-member carrier remain unchanged through qualification. These controls
+are planned evidence until their actual runs pass. All706 production source
+identities remain unchanged by the qualifier edit. Caller review/current receipt,
+new-head CI, raw artifact admission and independent/protected/native/deployed/
+legacy-v1-retirement/source-promotion/release gates remain separate and open.
+
+
+The cancelled ec5fd run's API-digest-verified artifacts contain account30 and
+aircraft38 successful cases with normal owned fixture/browser exits. The account
+runtime is x64 Node24.22.3 / Chromium147.0.7727.15 and both controlled503 bodies
+complete. The maintenance artifact has21 partial desktop files and no final
+browser-result.json. Its last server events include a clear-save201 followed by
+list navigation; this is consistent with the missing completion bound, not proof
+of the Playwright/network cause. Runner logs explicitly terminate orphan make,
+Node, Chrome and Python processes. Maintenance normal cleanup/acceptance is not
+admitted. The tested merge a2658d2ad1678a5059aecc37e21e8a92e005e91a has the same
+tree as ec5fd. Metadata, raw log and all three original ZIPs/digests are retained.
+
+The updated maintenance qualifier now passes34 local desktop/narrow cases with
+normal owned closure, unchanged source and473-member original browser carrier.
+An operator malformed-completed503 control fails JSON parsing despite visible
+generic uncertainty UI. A separate operator control makes only the qualifier's
+completion promise remain pending; it fails at the existing15-second deadline,
+with labelled phase evidence, rather than hanging. Both negative controls have
+normal owned fixture/browser exits and unchanged source/carrier; neither counts
+as a successful application cohort. They qualify the guard, not the original
+hosted stall or account abort causes. The new exact-head hosted run remains
+required after full retained/current-receipt and caller-review qualification.

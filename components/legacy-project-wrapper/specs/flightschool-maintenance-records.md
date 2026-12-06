@@ -243,3 +243,24 @@ never invokes it. Required prior account/fleet browser regressions remain gates.
 The full-base-only stdin `empty` control may clear only the owned synthetic
 maintenance rows and their owned test reference table, after fault modes are off;
 it is not a public operation and SHALL be witnessed as a fixture transformation.
+
+
+Every qualifier response-completion and body-read wait SHALL use the existing
+15-second owned bound, with a phase-specific response label distinct from fixture
+control deadlines. A pending Playwright completion SHALL fail within that bound;
+it cannot leave hosted qualification waiting indefinitely. Preserve nonempty
+bounded application/json, fatal UTF-8 decoding and the exact fixed controlled503
+status/outcome/message before counting a completed response. Generic uncertainty
+UI, completed teardown or response headers alone cannot qualify that response.
+
+The parent-owned maintenance browser artifact SHALL retain actual runtime/engine
+versions and bounded passive CDP/Playwright request, byte, status, finish/failure,
+completion and navigation metadata. A validated passive window-bubble submit
+marker may record path/readiness/defaultPrevented/busy/trusted/timing flags only.
+Use at most2048 records per viewport and128 protocol contexts/completion observers
+per page; refuse overflow/invalid marker shape. Copy no bodies, raw headers,
+cookies, authorization, CSRF, passwords or other field values. The observer adds
+no application API/DOM interface, readiness delay, interception/navigation change,
+provider effect, timeout increase or failed-request allowance. Script-disabled
+pages remain disabled. Forced CI cancellation or startup/cleanup failure cannot
+qualify owned normal exit or native/hosted acceptance; retain it separately.
