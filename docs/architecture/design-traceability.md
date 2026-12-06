@@ -1,8 +1,13 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:48de0cba084c8deee2b7a60c910ede6e9c797c0ca482321e053d87fb6f7328eb -->
+<!-- literate-ai:authority-reviewed sha256:6c4f68c7986c5e06c1b7080d77343c9bde7f526f507241a6901d951534066ad6 -->
 
 [Project guide](../README.md) → design traceability
+
+[ADR 0002](../decisions/0002-native-literate-ai-rewrite.md) has project-owner
+architecture approval recorded on [#442](https://github.com/jordanhubbard/Aviation/issues/442#issuecomment-7452450379).
+Each boundary still requires independent acceptance and regenerative qualification
+before release authority transfers; publication and deletion retain separate authorization.
 
 Behavior belongs in Component specifications; target variance belongs in Flavors;
 conversion technique belongs in exact skills; execution order belongs in workflows;
