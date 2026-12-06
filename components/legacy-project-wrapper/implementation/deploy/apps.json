@@ -87,6 +87,7 @@
       ],
       "environment": {
         "DATABASE_URL": "sqlite:////data/flightschool.db",
+        "AIRCRAFT_UPLOAD_ROOT": "/data/aircraft-uploads-v2",
         "FLASK_ENV": "production"
       }
     },

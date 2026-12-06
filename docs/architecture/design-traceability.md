@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:e88c55cd5142f888e4044ce0d9de97feaaac4a91e84e5c6e702e2c2a8fd7ceb5 -->
+<!-- literate-ai:authority-reviewed sha256:e1ffae86ddcd9ee5a2d36924c4177fc0839ecb1f8a72a6cc6a2ac40a653454c0 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -469,3 +469,78 @@ Administrator profile parity and legacy v1 mutation/fallback-password retirement
 remain open under #770/#442. No normal accounts, credentials, provider/calendar,
 cutover, deployment, framework upgrade or Standard rebind occurred. The broader
 #652 semantic/generated/platform boundary and #771 aircraft work remain open.
+
+
+School aircraft editing and displayed maintenance semantics are owned by
+`components/legacy-project-wrapper/specs/flightschool-aircraft-administration.md`
+and [#771](https://github.com/jordanhubbard/Aviation/issues/771). The common aircraft
+Component still owns reference profiles/limits, not School registrations, rates,
+equipment, availability or maintenance records. The repair does not migrate
+historical values, create maintenance events or declare airworthiness. It accepts
+supported registration spellings and current/later/historical years under an
+explicit policy; unchanged imported outliers/choices are preserved. Optional
+omission, explicit clear and numeric zero have distinct semantics. Native list and
+form actions target registered v2 operations; legacy v1 mutation retirement remains
+separate.
+
+Create/edit/delete and public opaque-name photo GET/HEAD/OPTIONS are registered in
+the existing school-forms-v2 service, with additive School read-page OpenAPI1.9.0
+metadata and the existing gateway/client request model. Administrator authorization,
+session/CSRF, fixed errors and known/uncertain transaction outcomes remain
+service-side. MCP transport identity is distinct from explicit School session and
+CSRF. URL-encoded, multipart, file, text and decoded image limits are independent;
+existing account/booking boundaries retain their own narrower limits.
+
+PNG/JPEG uploads are decoded/re-encoded with orientation applied and metadata
+removed. The owned immutable file root is separate from legacy photo/cache paths;
+private pending files publish to exclusive opaque names only after complete writes.
+Flush conflicts precede publication. Once commit is attempted, unexpected outcomes
+stay unconfirmed and possibly referenced new files are retained. Replacement,
+removal and aircraft deletion do not delete prior photo copies. Public photo
+exposure and retained copies are visible before submission. The manifest and image
+configuration place the new root under the existing persistent data mount; rendered
+bindings are not deployed ownership, multihost atomicity, quota or persistence proof.
+
+The complete MCP JSON envelope has its own4MiB limit; base64/tool/header overhead
+reduces usable binary upload below3MiB before decoded-body limits apply. HTTP
+supports separately bounded5MiB images/6MiB multipart requests. An owned fixed-seed
+large-photo vector qualifies HTTP bytes above4MiB and MCP response_too_large,
+without provider acquisition, normal storage or shared cache effects. Public
+reads have no database catalog/listing or image-provider acquisition.
+
+Full-base browser witnesses use actual selected routes/templates/static files and
+owned synthetic SQLite, signed sessions, CSRF, photos and assets. Desktop and320px
+flows cover keyboard pending locks, supported/invalid fields, imported-year/choice
+preservation, real photo preview, clear/zero dates/hours, known refusal draft/photo
+retention, reference-aware deletion and native script-disabled create/edit/delete.
+Known/uncertain failures and lost responses retain inputs and prohibit automatic
+replay. Native forms expose JSON/manual-review guidance and gain no idempotency or
+JavaScript submission lock. Empty, nonempty no-match and mixed maintenance panels
+are qualified separately. The labeled focusable table scrolls locally, with narrow
+action/error content kept readable; fitting every column at once is not claimed.
+
+Earlier unqualified qualifier runs remain retained: an initially incorrect expected
+maintenance navigation path, a rejected overlong random Werkzeug test boundary,
+the MCP envelope refusal and a no-script checkbox click stability timeout. The
+maintained fixture uses a valid deterministic boundary while testing70/71-byte
+policy separately, the actual declared maintenance URL, and native keyboard
+checkbox/submit interactions. Only fresh successful cohorts with normal browser,
+listener/child/photo cleanup and unchanged source/carrier evidence contribute
+qualification. Caller narrative review is distinct from independent code review.
+The retained source census admits705 declared files while all semantic, generated,
+repository-wide and broad behavioral completeness flags remain false. No selected
+result closes #652/#442, retires v1 mutations or admits protected/native/deployed
+acceptance, framework source promotion, cutover or release.
+
+
+An additional owned testing-factory witness for #771 uses actual create_app,
+LoginForm/login and fleet routes with real CSRF enabled and synthetic SQLite,
+photos and account credentials. Missing CSRF refuses without database/file effects;
+a request-class trap proves factory admission precedes native form parsing. Native
+multipart create, explicit clear/remove, deletion and anonymous public photo reads
+pass through that composition, with legacy image/provider acquisition forbidden.
+The complete current School testing suite passes87 cases with25 declared legacy
+skips. This is owned testing composition and regression evidence; normal stores,
+credentials/providers, native Component generation and deployed persistence are
+not exercised or admitted. The deployment render-only checks retain their separate
+scope and declared optional Docker-image skips.

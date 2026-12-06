@@ -25,7 +25,7 @@ test('v2 form discovery preserves the original native School owner and registers
   assert.equal(service.mcpTool,'v2.school-forms.request');assert.equal(service.pageNamespace,'school');
   assert.equal(contract.services.filter(value=>value.nativeHost!==false).length,11);
   assert.equal(schema.info.version,'2.0.0');
-  assert.deepEqual(Object.keys(schema.paths).sort(),['/admin/users','/admin/users/{account_id}/delete','/admin/users/{account_id}/edit','/booking','/health','/openapi.json','/recurring','/waitlist']);
+  assert.deepEqual(Object.keys(schema.paths).sort(),['/admin/aircraft','/admin/aircraft/{aircraft_id}/delete','/admin/aircraft/{aircraft_id}/edit','/admin/users','/admin/users/{account_id}/delete','/admin/users/{account_id}/edit','/aircraft-images/{name}','/booking','/health','/openapi.json','/recurring','/waitlist']);
   for(const path of ['/booking','/recurring','/waitlist']){
     const post=schema.paths[path].post;
     assert.deepEqual(post.security,[{schoolSession:[]}]);assert.equal(post['x-csrf-required'],true);
@@ -38,6 +38,23 @@ test('v2 form discovery preserves the original native School owner and registers
     assert.equal(post.requestBody.content['application/x-www-form-urlencoded'].schema.additionalProperties,false);
     for(const status of ['400','411','413','415'])assert(post.responses[status]);
   }
+  for(const path of ['/admin/aircraft','/admin/aircraft/{aircraft_id}/edit','/admin/aircraft/{aircraft_id}/delete']){
+    const operations=schema.paths[path],post=operations.post,deletion=path.endsWith('/delete');
+    assert.deepEqual(Object.keys(operations).sort(),['options','post']);
+    assert.deepEqual(post.security,[{schoolSession:[]}]);assert.equal(post['x-csrf-required'],true);assert.deepEqual(operations.options.security,[]);
+    assert.equal(post['x-application-maximum-request-body-bytes'],deletion?65536:6291456);
+    assert.equal(post['x-application-maximum-form-pairs'],deletion?16:32);
+    assert.equal(post['x-file-parts-accepted'],deletion?0:1);
+    assert.equal(post['x-application-maximum-decoded-key-utf8-bytes'],64);assert.equal(post['x-application-maximum-decoded-value-utf8-bytes'],16384);
+    assert.deepEqual(Object.keys(post.requestBody.content),deletion?['application/x-www-form-urlencoded']:['application/x-www-form-urlencoded','multipart/form-data']);
+    if(!deletion){assert.equal(post['x-image-maximum-bytes'],5242880);assert.equal(post['x-multipart-header-buffer-maximum-bytes'],65536);}
+    for(const content of Object.values(post.requestBody.content))assert.equal(content.schema.additionalProperties,false);
+    for(const status of ['201','400','401','403','404','409','411','413','415','422','429','503'])assert(post.responses[status]);
+  }
+  const photos=schema.paths['/aircraft-images/{name}'];assert.deepEqual(Object.keys(photos).sort(),['get','head','options']);
+  for(const method of ['get','head']){assert.deepEqual(photos[method].security,[]);assert.equal(photos[method]['x-maximum-response-bytes'],method==='get'?5242880:0);for(const status of ['200','404','503']){assert(photos[method].responses[status]);if(method==='head')assert.equal(photos.head.responses[status].content,undefined);}}
+  assert.equal(photos.head['x-image-maximum-bytes'],5242880);
+  assert.deepEqual(photos.options.security,[]);
   const calls=[];
   const origin=await listen(t,(req,res)=>{
     calls.push({path:req.url,cookie:req.headers.cookie});

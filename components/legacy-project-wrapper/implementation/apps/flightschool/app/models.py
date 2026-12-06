@@ -410,7 +410,10 @@ class Aircraft(db.Model):
 
     @property
     def image_url(self):
-        """Get the URL for the aircraft's image, ensuring it exists and is non-empty."""
+        """Map v2 photos without providers; preserve legacy image acquisition."""
+        if self.image_filename and self.image_filename.startswith("v2:"):
+            from app.aircraft_management import aircraft_image_url
+            return aircraft_image_url(self)
         if self.image_filename:
             img_path = ensure_aircraft_image(self.image_filename, self.make, self.model)
             return url_for('static', filename=img_path)

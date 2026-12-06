@@ -15,6 +15,7 @@ MAX_FORM_VALUE_BYTES = 16384
 _COMMON = frozenset({'csrf_token', 'submit', 'aircraft_id', 'instructor_id'})
 _ACCOUNT_FIELDS = frozenset({'csrf_token', 'role', 'email', 'first_name', 'last_name', 'phone', 'status', 'student_id', 'certificates', 'password'})
 _FORM_ENDPOINTS = {
+    'bounded_forms.admin_aircraft_delete': (frozenset({'csrf_token', 'confirm'}), frozenset({'confirm'}), 'admin.aircraft'),
     'bounded_forms.admin_account_create': (_ACCOUNT_FIELDS, frozenset({'role', 'email', 'first_name', 'last_name', 'status', 'password'}), 'admin.users'),
     'bounded_forms.admin_account_edit': (_ACCOUNT_FIELDS, frozenset({'role', 'email', 'first_name', 'last_name', 'status'}), 'admin.users'),
     'bounded_forms.admin_account_delete': (frozenset({'csrf_token', 'confirm'}), frozenset({'confirm'}), 'admin.users'),
@@ -39,12 +40,12 @@ class FormAdmissionError(Exception):
         self.status, self.message = status, message
 
 
-def parse_bounded_form(raw, allowed, required):
+def parse_bounded_form(raw, allowed, required, *, max_fields=MAX_FORM_FIELDS):
     """Decode one bounded wire form without evaluating application business rules."""
     if len(raw) > MAX_FORM_BYTES:
         raise FormAdmissionError(413, 'This form is too large. Shorten notes and try again.')
     count = raw.count(b'&') + 1 if raw else 0
-    if count > MAX_FORM_FIELDS:
+    if count > max_fields:
         raise FormAdmissionError(413, 'This form contains too many fields. Reload the form and try again.')
     fields = {}
     for pair in raw.split(b'&') if raw else []:

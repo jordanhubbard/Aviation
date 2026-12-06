@@ -2746,7 +2746,7 @@
             },
             {
               "path": "app/__init__.py",
-              "sha256": "cd23e130d9f6115657b38fac28073055f293f99a492bfdb73e99c3e58fac4424",
+              "sha256": "2237dd12ede051b5ccff3477bed86b764716acc68e607d21b912b83b9c29d9e2",
               "kind": "python",
               "sourceBodies": 12
             },
@@ -2755,6 +2755,18 @@
               "sha256": "32e71cadb0f7c1b5a52a88822c46811ef392bc5f1cdc8d69ae4bc0b724319a47",
               "kind": "python",
               "sourceBodies": 5
+            },
+            {
+              "path": "app/aircraft_admission.py",
+              "sha256": "28891d974c7fa3b131a9276552f884c3f816ed41eadf5e9a3158ed513627ca49",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "app/aircraft_management.py",
+              "sha256": "3cd9faff439012168d249384292c2eed4ae8fa9e4d46d3242e7d388fd60a6cd6",
+              "kind": "python",
+              "sourceBodies": 16
             },
             {
               "path": "app/calendar_service.py",
@@ -2800,7 +2812,7 @@
             },
             {
               "path": "app/form_admission.py",
-              "sha256": "ae160c9b841a9715111d671c3ca715f8e5255c7f709ed417183691f6b6899ccf",
+              "sha256": "b635107c0770a7aa7a2fdc1cd808f3924cc47317dc2ba88275ecb37b5c527e85",
               "kind": "python",
               "sourceBodies": 6
             },
@@ -2812,7 +2824,7 @@
             },
             {
               "path": "app/models.py",
-              "sha256": "210606c237a3b2920bd9c49c67c7bd72e85fbff24cf6b54d5787f6875b7b3b7e",
+              "sha256": "03494f92fee77ca1f582cf3998288e3b7c121f4df94a0e66f10eb258cb3e96fd",
               "kind": "python",
               "sourceBodies": 68
             },
@@ -2830,7 +2842,7 @@
             },
             {
               "path": "app/routes/admin.py",
-              "sha256": "accf321640535da717db5f0fbfa7a90473287841a839d34374b14505b8b9f905",
+              "sha256": "740b1b4ca3e569ec9444cdfbc0d1885a79c0ce9149314be195276c1a306bf229",
               "kind": "python",
               "sourceBodies": 40
             },
@@ -2854,9 +2866,9 @@
             },
             {
               "path": "app/routes/bounded_forms.py",
-              "sha256": "ff846f5d76b53a2fd7a40b6485358c49d92573d144e04116f18577af2ae6c432",
+              "sha256": "1ec56c3286333799669fed0ee510180b72277a01559d696da8e0e4ca4ef422e1",
               "kind": "python",
-              "sourceBodies": 11
+              "sourceBodies": 15
             },
             {
               "path": "app/routes/flight.py",
@@ -2902,9 +2914,9 @@
             },
             {
               "path": "app/static/bounded-forms.js",
-              "sha256": "d029bb02eaeeaf6cf870e56bc37cd37bc6fbcb7bc6c389d747f996c2bdc84ad4",
+              "sha256": "07b1e922846c5f88c093f0aacf2347d985892f601dc9baf6474b234a601788f6",
               "kind": "script",
-              "sourceBodies": 15,
+              "sourceBodies": 16,
               "inlineBodies": 0
             },
             {
@@ -3177,38 +3189,38 @@
             },
             {
               "path": "app/templates/admin/aircraft.html",
-              "sha256": "9cd1f6e51d882984a242e26f12461f3dbfa708d70a420419a9d62fe3bf75e352",
+              "sha256": "54bb88306a7acebe4be9d30539502774e0883125625add1e8d4ea43674a20c65",
               "kind": "jinja-template",
-              "templateForms": 49,
-              "literalFragments": 49,
-              "outputExpressions": 22,
-              "stringConstants": 10,
+              "templateForms": 46,
+              "literalFragments": 46,
+              "outputExpressions": 26,
+              "stringConstants": 17,
+              "unresolvedReferences": 3,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 9,
+              "unclassifiedFragments": 63,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/admin/aircraft_form.html",
+              "sha256": "29a1c6564a7c99565d7aedebd28b7857cc7bc2bfb30019444656292a248e1145",
+              "kind": "jinja-template",
+              "templateForms": 86,
+              "literalFragments": 82,
+              "outputExpressions": 43,
+              "stringConstants": 59,
               "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 8,
-              "unclassifiedFragments": 59,
-              "analysis": "literal-candidates-with-unclassified-output"
-            },
-            {
-              "path": "app/templates/admin/aircraft_form.html",
-              "sha256": "07a0b20b0ae7c43b3dcca89dc491692bf4bf01dcb13d08d8c13cb4480c89641d",
-              "kind": "jinja-template",
-              "templateForms": 88,
-              "literalFragments": 76,
-              "outputExpressions": 26,
-              "stringConstants": 34,
-              "unresolvedReferences": 1,
-              "literalScripts": 1,
-              "literalScriptBodies": 2,
-              "literalHandlers": 0,
-              "literalHandlerBodies": 0,
-              "externalScriptCandidates": 0,
-              "unparsedCandidates": 40,
-              "unclassifiedFragments": 110,
+              "unparsedCandidates": 21,
+              "unclassifiedFragments": 141,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -4254,7 +4266,12 @@
               "unparsedCandidates": 10,
               "unclassifiedFragments": 53,
               "analysis": "literal-candidates-with-unclassified-output"
-            },
+            }
+          ]
+        },
+        {
+          "id": "source-2",
+          "files": [
             {
               "path": "app/templates/flight/maintenance.html",
               "sha256": "7d820f3c70d82b460e876b9f9c276779b05b8947dbd222de22984d38192b7336",
@@ -4290,12 +4307,7 @@
               "unparsedCandidates": 8,
               "unclassifiedFragments": 67,
               "analysis": "literal-candidates-with-unclassified-output"
-            }
-          ]
-        },
-        {
-          "id": "source-2",
-          "files": [
+            },
             {
               "path": "app/templates/flight/summary.html",
               "sha256": "170eef49d7a02f7dba20fd7a7c6037b512952df0497ccaa433f4c40abc3eb5e7",
@@ -4760,7 +4772,7 @@
             },
             {
               "path": "config.py",
-              "sha256": "8b04d28f7268d1ca2ffd3f50bfb6d2849f527fa54b80d14f1313743046980503",
+              "sha256": "e229b9e949d9fe9e4a7692198b0dffd2663fd756ebc7de80a2833dd3287a2b80",
               "kind": "python",
               "sourceBodies": 10
             },

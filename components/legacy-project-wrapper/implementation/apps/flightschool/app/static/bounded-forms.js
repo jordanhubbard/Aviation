@@ -3,6 +3,7 @@
   const limits = { body: 65536, pairs: 16, key: 64, value: 16384, response: 8192 };
   const knownRefusals = new Set([400, 401, 411, 413, 415, 422]);
   const accountPath = /^\/api\/v2\/forms\/admin\/users(?:\/[0-9]+\/(?:edit|delete))?$/;
+  const aircraftPath = /^\/api\/v2\/forms\/admin\/aircraft(?:\/[0-9]+\/(?:edit|delete))?$/;
   const encoder = new TextEncoder();
   function normalize(value) { return value.replace(/\r\n|\r|\n/g, '\r\n'); }
   function internalUrl(value) {
@@ -26,6 +27,25 @@
     }
     const body = values.toString();
     if (encoder.encode(body).byteLength > limits.body) throw new Error('This form is too large. Shorten notes before submitting.');
+    return body;
+  }
+  function encodeAircraft(form, submitter) {
+    const source = submitter ? new FormData(form, submitter) : new FormData(form);
+    const body = new FormData(); let count = 0, files = 0;
+    const seen = new Set();
+    for (const [rawKey, rawValue] of source) {
+      if (++count > 32 || seen.has(rawKey) || rawKey.length > 64 || encoder.encode(rawKey).byteLength > 64) throw new Error('The aircraft form fields could not be verified.');
+      seen.add(rawKey);
+      if (typeof rawValue !== 'string') {
+        if (++files > 1 || rawKey !== 'image' || rawValue.size > 5242880 || encoder.encode(rawValue.name).byteLength > 255) throw new Error('Choose one PNG/JPEG photo up to 5 MiB.');
+        body.append(rawKey, rawValue, rawValue.name);
+      } else {
+        if (rawValue.length > limits.value) throw new Error('This aircraft field is too long.');
+        const value = normalize(rawValue);
+        if (encoder.encode(value).byteLength > limits.value) throw new Error('This aircraft field is too long.');
+        body.append(rawKey, value);
+      }
+    }
     return body;
   }
   async function json(response) {
@@ -67,48 +87,50 @@
         message.textContent = value; message.hidden = false;
         if (focus) { message.focus({ preventScroll: true }); message.scrollIntoView({ block: 'nearest' }); }
       }
-      function unknown(account = false) {
+      function unknown(account = false, aircraft = false) {
         state.locked = true; review.hidden = false;
-        tell(account ? 'The account outcome could not be confirmed. Review users before trying again. Your non-secret entries are still here.' : 'The outcome could not be confirmed. Review your requests before trying again. Your draft is still here.');
+        tell(aircraft ? 'The aircraft outcome could not be confirmed. Review the fleet before trying again. Your entries are still here.' : account ? 'The account outcome could not be confirmed. Review users before trying again. Your non-secret entries are still here.' : 'The outcome could not be confirmed. Review your requests before trying again. Your draft is still here.');
       }
       if (modal) modal.addEventListener('hide.bs.modal', event => { if (state.pending) event.preventDefault(); });
       document.addEventListener('submit', async event => {
         if (event.target !== form || event.defaultPrevented) return;
         event.preventDefault();
         if (state.pending || state.locked) return;
-        let action, destination, body, account = false;
+        let action, destination, body, account = false, aircraft = false, multipart = false;
         try {
           if (!form.reportValidity()) return;
           action = internalUrl(event.submitter?.getAttribute('formaction') || form.action);
           account = accountPath.test(action.pathname);
-          if ((!/^\/api\/v2\/forms\/(booking|recurring|waitlist)$/.test(action.pathname) && !account) || action.search) throw new Error('This form could not be verified. Reload it before submitting.');
+          aircraft = aircraftPath.test(action.pathname);
+          if ((!/^\/api\/v2\/forms\/(booking|recurring|waitlist)$/.test(action.pathname) && !account && !aircraft) || action.search) throw new Error('This form could not be verified. Reload it before submitting.');
           const method = event.submitter?.getAttribute('formmethod') || form.method;
           const mime = event.submitter?.getAttribute('formenctype') || form.enctype;
-          if (method.toLowerCase() !== 'post' || mime !== 'application/x-www-form-urlencoded') throw new Error('Use the standard text form to submit this request.');
+          multipart = aircraft && !action.pathname.endsWith('/delete') && mime === 'multipart/form-data';
+          if (method.toLowerCase() !== 'post' || (!multipart && mime !== 'application/x-www-form-urlencoded')) throw new Error('Use the registered form representation to submit this request.');
           destination = internalUrl(form.dataset.boundedReviewUrl);
           review.href = destination.href;
-          body = encode(form, event.submitter);
+          body = multipart ? encodeAircraft(form, event.submitter) : encode(form, event.submitter);
         } catch (error) { tell(error instanceof Error ? error.message : 'This form could not be verified.'); return; }
-        const refused = status => knownRefusals.has(status) || (account && [403, 404, 409].includes(status));
+        const refused = status => knownRefusals.has(status) || ((account || aircraft) && [403, 404, 409].includes(status));
         state.pending = true; message.hidden = false; message.textContent = 'Submitting…'; review.hidden = true; busy();
         const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 15000);
         try {
           const response = await fetch(action.href, { method: 'POST', redirect: 'error', credentials: 'same-origin', signal: controller.signal,
-            headers: { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body });
+            headers: multipart ? { accept: 'application/json' } : { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body });
           if (!(response.headers.get('content-type') || '').toLowerCase().includes('application/json')) {
             await response.body?.cancel();
             if (refused(response.status)) {
               tell(account ? 'Your form or session was refused. Your non-secret entries are still here; review them before signing in again or submitting.' : response.status === 400 || response.status === 401 ? 'Your form or session could not be verified. Copy your draft before signing in again or reloading.' : 'The form was refused. Your draft is still here; check it before submitting again.');
               return;
             }
-            unknown(account); return;
+            unknown(account, aircraft); return;
           }
           const data = await json(response);
           if (response.status === 201 && data?.status === 'success' && data.outcome === 'saved') {
             const next = typeof data.next === 'string' && data.next.length <= 1024 ? internalUrl(data.next) : null;
-            if (!next || next.href !== destination.href) { unknown(account); return; }
+            if (!next || next.href !== destination.href) { unknown(account, aircraft); return; }
             state.locked = true; state.saved = true; review.hidden = false;
-            tell(account ? 'Account change saved. Opening users…' : 'Request saved. Opening your requests…', false);
+            tell(aircraft ? 'Aircraft change saved. Opening the fleet…' : account ? 'Account change saved. Opening users…' : 'Request saved. Opening your requests…', false);
             location.assign(next.href); return;
           }
           if (refused(response.status) && data?.status === 'error' && (data.outcome === undefined || data.outcome === 'refused')) {
@@ -116,8 +138,8 @@
             if (response.status === 401) review.hidden = false;
             return;
           }
-          unknown(account);
-        } catch { unknown(account); }
+          unknown(account, aircraft);
+        } catch { unknown(account, aircraft); }
         finally {
           clearTimeout(timer);
           if (account) for (const field of form.querySelectorAll('input[type="password"]')) field.value = '';

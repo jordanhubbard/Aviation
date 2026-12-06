@@ -78,7 +78,9 @@ def users():
 def aircraft():
     """Display aircraft management page."""
     aircraft = Aircraft.query.order_by(Aircraft.registration).all()
-    return render_template('admin/aircraft.html', aircraft=aircraft)
+    from app.aircraft_management import aircraft_image_url
+    return render_template('admin/aircraft.html', aircraft=aircraft,
+                           image_urls={row.id: aircraft_image_url(row) for row in aircraft})
 
 
 @admin_bp.route('/reports')
@@ -289,7 +291,9 @@ def create_aircraft():
             db.session.rollback()
             error_message = f"Error creating aircraft: {str(e)}"
     
-    return render_template('admin/aircraft_form.html', aircraft=None, edit_mode=False, error_message=error_message)
+    from app.aircraft_management import aircraft_form_context
+    return render_template('admin/aircraft_form.html', aircraft=None, edit_mode=False, error_message=error_message,
+                           **aircraft_form_context())
 
 
 @admin_bp.route('/aircraft/<int:id>/delete', methods=['POST'])
@@ -390,7 +394,9 @@ def edit_aircraft(id):
             db.session.rollback()
             error_message = f"Error updating aircraft: {str(e)}"
     
-    return render_template('admin/aircraft_form.html', aircraft=aircraft, edit_mode=True, error_message=error_message)
+    from app.aircraft_management import aircraft_form_context
+    return render_template('admin/aircraft_form.html', aircraft=aircraft, edit_mode=True, error_message=error_message,
+                           **aircraft_form_context(aircraft))
 
 
 @admin_bp.route('/calendar/oauth')

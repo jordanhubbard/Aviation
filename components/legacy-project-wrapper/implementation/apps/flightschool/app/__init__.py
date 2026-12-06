@@ -35,9 +35,11 @@ def create_app(config_name='default'):
     app = Flask(__name__)
     app.config.from_object(config[config_name])
 
-    # Admit only recurring record mutation bodies before Flask-WTF form parsing.
+    # Apply each owned request boundary before Flask-WTF form parsing.
+    from app.aircraft_admission import aircraft_request_admission
     from app.form_admission import bounded_form_request_admission
     from app.request_contracts import recurring_request_admission
+    app.before_request(aircraft_request_admission)
     app.before_request(bounded_form_request_admission)
     app.before_request(recurring_request_admission)
 

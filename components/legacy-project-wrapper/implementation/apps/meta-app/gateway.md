@@ -233,3 +233,47 @@ For School gateway HTTP/MCP the effective Host is the registry service's canonic
 public host, even with an isolated/private origin binding. Use the advertised
 School `direct` HTTPS origin for a required Referer; the binding's loopback origin
 is not that host. Direct requests instead match their actual application host.
+
+
+### School aircraft forms
+
+The existing `school-forms-v2` namespace also owns POST `/admin/aircraft`,
+`/admin/aircraft/{aircraft_id}/edit` and `/admin/aircraft/{aircraft_id}/delete`,
+relative to its registered `/api/v2/forms` provider prefix. Native first-party
+forms use the School host; namespace HTTP is `/api/v2/school-forms`. Existing
+account/scheduling limits remain unchanged. Aircraft create/edit accept strict
+UTF8 text up to64 KiB or multipart up to6 MiB,32 parts,64-byte keys,16 KiB text
+values and one5 MiB static PNG/JPEG. The service OpenAPI owns full field,
+validation, session/CSRF/admin, outcome and storage semantics.
+
+Use the existing request tool's `body_base64` for raw multipart bytes, not a
+second upload protocol. Existing MCP envelope and decoded4 MiB request/response
+limits remain in force; larger photos require HTTP. Responses never establish
+saved state before an admitted commit or authorize automatic uncertain replay.
+Native no-JavaScript forms receive the bounded outcome and require manual fleet
+review; their submissions do not acquire an idempotency key.
+
+GET/HEAD `/aircraft-images/{name}` is an explicitly public opaque-name image read,
+matching public fleet-photo exposure. It performs no database listing, provider
+acquisition or shared-cache cleanup. Canonical photo bytes use application-owned
+`AIRCRAFT_UPLOAD_ROOT` (default `instance/aircraft-images-v2`; container default
+`/data/aircraft-uploads-v2`) outside source/cache trees. Production requires a
+qualified persistent writable parent. Pending/unsafe/partial names are not public
+assets; fixed missing/unavailable outcomes remain separate. Replacing/removing a
+photo changes its stored reference and retains prior files. Storage quota,
+reconciliation, legacy cache acquisition, concurrent filesystem/database writers
+and protected/native/deployed persistence retain separate acceptance gates.
+
+The changed native admin fleet/create/edit HTML reads are described in School
+OpenAPI1.9.0. Their first-party mutations use v2; legacy v1 mutation retirement
+remains open under #771/#442. Generic namespace clients and the existing service
+origin/health/OpenAPI bindings are reused; no extra service or WebSocket origin is
+introduced. Qualify safe isolated HTTP/MCP binary behavior and deployment routing
+before claiming delivery. Companion plugins retain their own tracked acceptance.
+
+The MCP transport bounds the entire JSON request envelope to 4 MiB as well.
+For binary `body_base64`, encoding and tool/header metadata mean usable upload
+capacity is below 3 MiB, even though the request tool separately bounds decoded
+body bytes to 4 MiB. An oversized envelope returns transport HTTP413 before the
+request tool and School mutation execute. Use direct/gateway HTTP for larger
+photos within School's 5 MiB image / 6 MiB multipart bounds.

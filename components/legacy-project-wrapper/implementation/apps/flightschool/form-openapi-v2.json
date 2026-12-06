@@ -3,7 +3,7 @@
   "info": {
     "title": "FlightSchool bounded v2 forms",
     "version": "2.0.0",
-    "description": "Distinct major form admission; v1 keeps its established behavior. Session authorization and CSRF remain downstream. HTTP gateway cookies use aviation_school-forms-v2_ names scoped to /api/v2/school-forms; MCP requires explicit service Cookie/CSRF and never inherits transport identity. Application-page redirects can target the existing School page namespace, without transferring authentication cookies. No new per-operation rate limiter. No streaming/WebSocket relay through MCP. Input limits bound admission parsing, not whole-app queries, workers or database effects. MCP envelope and response limits remain separate. Operation paths are relative to the registered provider prefix; callers do not repeat /api/v2/forms. Additive administrator account forms require explicit passwords and preserve role/field ownership. Legacy v1 account mutation/retirement debt remains open under #770. First-party UI uses the native School host."
+    "description": "Distinct major form admission; v1 keeps its established behavior. Session authorization and CSRF remain downstream. HTTP gateway cookies use aviation_school-forms-v2_ names scoped to /api/v2/school-forms; MCP requires explicit service Cookie/CSRF and never inherits transport identity. Application-page redirects can target the existing School page namespace, without transferring authentication cookies. No new per-operation rate limiter. No streaming/WebSocket relay through MCP. Input limits bound admission parsing, not whole-app queries, workers or database effects. MCP envelope and response limits remain separate. Operation paths are relative to the registered provider prefix; callers do not repeat /api/v2/forms. Additive administrator account forms require explicit passwords and preserve role/field ownership. Legacy v1 account mutation/retirement debt remains open under #770. First-party UI uses the native School host. Aircraft operations declare independent multipart/text limits, immutable owned photo storage and public opaque-name photo reads; existing scheduling/account admission is unchanged."
   },
   "servers": [
     {
@@ -1879,6 +1879,1545 @@
           }
         }
       }
+    },
+    "/admin/aircraft": {
+      "post": {
+        "operationId": "schoolFormsV2_adminAircraft_create",
+        "summary": "Versioned School aircraft create",
+        "tags": [
+          "Administrator aircraft"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated, currently active School administrator; submitted roles/flags never grant admin",
+        "x-csrf-required": true,
+        "x-file-parts-accepted": 1,
+        "x-application-maximum-request-body-bytes": 6291456,
+        "x-application-maximum-form-pairs": 32,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "description": "School-owned fleet form. Current active administrator/session/CSRF required, canonical signed64-bit IDs and fixed saved/refused/unconfirmed outcomes. No provider/calendar or normal credential effect. All mapped aircraft.id references refuse deletion before ORM deletion. Optional omission/preserve, empty/clear and zero remain distinct. Immutable photos use owned storage; prior cache/files remain unchanged; uncertain commits retain new files and prohibit automatic replay. No global quota, last-writer concurrency or native/deployed persistence proof. MCP body_base64 supports binary within independent4 MiB decoded request/response limits. The complete JSON request envelope is separately capped at4 MiB, so base64 and tool/header metadata reduce usable binary upload below3 MiB; oversized envelopes return transport HTTP413 before School dispatch. Larger photos require HTTP. Legacy v1 retirement remains open.",
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative to csrf_token form field. Strict HTTPS native Referer remains required."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "registration",
+                  "make",
+                  "model",
+                  "status",
+                  "rate_per_hour"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "submit": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "registration": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed: stripped1..10 ASCII letters/digits/internal hyphens, case preserved, exact DB uniqueness; unchanged stored legacy value may be preserved. No national registry verification."
+                  },
+                  "make": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required stripped1..50 characters without controls; exact unchanged imported value may be preserved."
+                  },
+                  "model": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required stripped1..50 characters without controls; exact unchanged imported value may be preserved."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed text at most4000 characters; tab/CR/LF allowed, other Cc refused; omitted edit preserves, empty clears text. Unchanged imported text may be preserved."
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "available",
+                      "maintenance",
+                      "reserved",
+                      "inactive",
+                      "retired",
+                      "out_of_service"
+                    ]
+                  },
+                  "category": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "single_engine_land",
+                      "multi_engine_land",
+                      "single_engine",
+                      "multi_engine"
+                    ]
+                  },
+                  "engine_type": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "piston",
+                      "turboprop",
+                      "jet"
+                    ]
+                  },
+                  "year": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration."
+                  },
+                  "num_engines": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration."
+                  },
+                  "rate_per_hour": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "hobbs_time": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "tach_time": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "time_to_next_oil_change": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "time_to_next_100hr": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "last_maintenance": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Empty clears NULL; omitted edit preserves; otherwise actual YYYY-MM-DD calendar date. Unchanged last-maintenance date preserves its stored time; changed date stores naive midnight without creating a maintenance event."
+                  },
+                  "date_of_next_annual": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Empty clears NULL; omitted edit preserves; otherwise actual YYYY-MM-DD calendar date. Unchanged last-maintenance date preserves its stored time; changed date stores naive midnight without creating a maintenance event."
+                  },
+                  "ifr_equipped": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "gps": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "autopilot": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "image_action": {
+                    "type": "string",
+                    "enum": [
+                      "preserve",
+                      "upload",
+                      "remove"
+                    ],
+                    "default": "preserve",
+                    "description": "Upload requires one nonempty image; remove detaches the reference and retains old bytes. No shared-cache cleanup or file erasure claim."
+                  }
+                }
+              },
+              "x-maximum-wire-bytes": 65536
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "registration",
+                  "make",
+                  "model",
+                  "status",
+                  "rate_per_hour"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "submit": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "registration": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed: stripped1..10 ASCII letters/digits/internal hyphens, case preserved, exact DB uniqueness; unchanged stored legacy value may be preserved. No national registry verification."
+                  },
+                  "make": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required stripped1..50 characters without controls; exact unchanged imported value may be preserved."
+                  },
+                  "model": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required stripped1..50 characters without controls; exact unchanged imported value may be preserved."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed text at most4000 characters; tab/CR/LF allowed, other Cc refused; omitted edit preserves, empty clears text. Unchanged imported text may be preserved."
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "available",
+                      "maintenance",
+                      "reserved",
+                      "inactive",
+                      "retired",
+                      "out_of_service"
+                    ]
+                  },
+                  "category": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "single_engine_land",
+                      "multi_engine_land",
+                      "single_engine",
+                      "multi_engine"
+                    ]
+                  },
+                  "engine_type": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "piston",
+                      "turboprop",
+                      "jet"
+                    ]
+                  },
+                  "year": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration."
+                  },
+                  "num_engines": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration."
+                  },
+                  "rate_per_hour": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "hobbs_time": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "tach_time": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "time_to_next_oil_change": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "time_to_next_100hr": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "last_maintenance": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Empty clears NULL; omitted edit preserves; otherwise actual YYYY-MM-DD calendar date. Unchanged last-maintenance date preserves its stored time; changed date stores naive midnight without creating a maintenance event."
+                  },
+                  "date_of_next_annual": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Empty clears NULL; omitted edit preserves; otherwise actual YYYY-MM-DD calendar date. Unchanged last-maintenance date preserves its stored time; changed date stores naive midnight without creating a maintenance event."
+                  },
+                  "ifr_equipped": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "gps": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "autopilot": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "image_action": {
+                    "type": "string",
+                    "enum": [
+                      "preserve",
+                      "upload",
+                      "remove"
+                    ],
+                    "default": "preserve",
+                    "description": "Upload requires one nonempty image; remove detaches the reference and retains old bytes. No shared-cache cleanup or file erasure claim."
+                  },
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Optional static PNG/JPEG, actual decode authoritative,5 MiB input/canonical output,8192 per side/16M pixels/one frame; no caller-derived path.",
+                    "x-maximum-bytes": 5242880
+                  }
+                }
+              },
+              "encoding": {
+                "image": {
+                  "contentType": "image/png, image/jpeg, application/octet-stream"
+                }
+              },
+              "x-maximum-wire-bytes": 6291456
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Committed aircraft change. No automatic replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or inactive School identity. A signed cookie alone does not authenticate an inactive stored user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed active non-administrator or target-policy refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target missing or outside positive signed64-bit range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stored uniqueness/reference conflict; no accepted mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields/date/finite bounds/image selection/format or deletion confirmation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unconfirmed failure. Outcome may be committed; review aircraft before any manual retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or normal CSRF failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Unbounded unknown WSGI input length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body/field/count/inherited admission bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported representation, content/part encoding or photo MIME/content format.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limiter, if applied. No new per-operation limiter. Preserve Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/transport failure. Never infer saved state or replay automatically.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-image-maximum-bytes": 5242880,
+        "x-multipart-header-buffer-maximum-bytes": 65536
+      },
+      "options": {
+        "operationId": "schoolFormsV2_adminAircraft_create_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Automatic public Allow; no database/file mutation."
+          }
+        }
+      }
+    },
+    "/admin/aircraft/{aircraft_id}/edit": {
+      "post": {
+        "operationId": "schoolFormsV2_adminAircraft_edit",
+        "summary": "Versioned School aircraft edit",
+        "tags": [
+          "Administrator aircraft"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated, currently active School administrator; submitted roles/flags never grant admin",
+        "x-csrf-required": true,
+        "x-file-parts-accepted": 1,
+        "x-application-maximum-request-body-bytes": 6291456,
+        "x-application-maximum-form-pairs": 32,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "description": "School-owned fleet form. Current active administrator/session/CSRF required, canonical signed64-bit IDs and fixed saved/refused/unconfirmed outcomes. No provider/calendar or normal credential effect. All mapped aircraft.id references refuse deletion before ORM deletion. Optional omission/preserve, empty/clear and zero remain distinct. Immutable photos use owned storage; prior cache/files remain unchanged; uncertain commits retain new files and prohibit automatic replay. No global quota, last-writer concurrency or native/deployed persistence proof. MCP body_base64 supports binary within independent4 MiB decoded request/response limits. The complete JSON request envelope is separately capped at4 MiB, so base64 and tool/header metadata reduce usable binary upload below3 MiB; oversized envelopes return transport HTTP413 before School dispatch. Larger photos require HTTP. Legacy v1 retirement remains open.",
+        "parameters": [
+          {
+            "name": "aircraft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AircraftRecordId"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative to csrf_token form field. Strict HTTPS native Referer remains required."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "registration",
+                  "make",
+                  "model",
+                  "status",
+                  "rate_per_hour"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "submit": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "registration": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed: stripped1..10 ASCII letters/digits/internal hyphens, case preserved, exact DB uniqueness; unchanged stored legacy value may be preserved. No national registry verification."
+                  },
+                  "make": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required stripped1..50 characters without controls; exact unchanged imported value may be preserved."
+                  },
+                  "model": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required stripped1..50 characters without controls; exact unchanged imported value may be preserved."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed text at most4000 characters; tab/CR/LF allowed, other Cc refused; omitted edit preserves, empty clears text. Unchanged imported text may be preserved."
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "available",
+                      "maintenance",
+                      "reserved",
+                      "inactive",
+                      "retired",
+                      "out_of_service"
+                    ]
+                  },
+                  "category": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "single_engine_land",
+                      "multi_engine_land",
+                      "single_engine",
+                      "multi_engine"
+                    ]
+                  },
+                  "engine_type": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "piston",
+                      "turboprop",
+                      "jet"
+                    ]
+                  },
+                  "year": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration."
+                  },
+                  "num_engines": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration."
+                  },
+                  "rate_per_hour": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "hobbs_time": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "tach_time": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "time_to_next_oil_change": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "time_to_next_100hr": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "last_maintenance": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Empty clears NULL; omitted edit preserves; otherwise actual YYYY-MM-DD calendar date. Unchanged last-maintenance date preserves its stored time; changed date stores naive midnight without creating a maintenance event."
+                  },
+                  "date_of_next_annual": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Empty clears NULL; omitted edit preserves; otherwise actual YYYY-MM-DD calendar date. Unchanged last-maintenance date preserves its stored time; changed date stores naive midnight without creating a maintenance event."
+                  },
+                  "ifr_equipped": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "gps": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "autopilot": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "image_action": {
+                    "type": "string",
+                    "enum": [
+                      "preserve",
+                      "upload",
+                      "remove"
+                    ],
+                    "default": "preserve",
+                    "description": "Upload requires one nonempty image; remove detaches the reference and retains old bytes. No shared-cache cleanup or file erasure claim."
+                  }
+                }
+              },
+              "x-maximum-wire-bytes": 65536
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "registration",
+                  "make",
+                  "model",
+                  "status",
+                  "rate_per_hour"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "submit": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "registration": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed: stripped1..10 ASCII letters/digits/internal hyphens, case preserved, exact DB uniqueness; unchanged stored legacy value may be preserved. No national registry verification."
+                  },
+                  "make": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required stripped1..50 characters without controls; exact unchanged imported value may be preserved."
+                  },
+                  "model": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required stripped1..50 characters without controls; exact unchanged imported value may be preserved."
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed text at most4000 characters; tab/CR/LF allowed, other Cc refused; omitted edit preserves, empty clears text. Unchanged imported text may be preserved."
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "available",
+                      "maintenance",
+                      "reserved",
+                      "inactive",
+                      "retired",
+                      "out_of_service"
+                    ]
+                  },
+                  "category": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "single_engine_land",
+                      "multi_engine_land",
+                      "single_engine",
+                      "multi_engine"
+                    ]
+                  },
+                  "engine_type": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Known choices below, or exactly unchanged stored legacy choice; do not infer a default/migration. Semantic validation requires the target record.",
+                    "x-known-values": [
+                      "piston",
+                      "turboprop",
+                      "jet"
+                    ]
+                  },
+                  "year": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration."
+                  },
+                  "num_engines": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration."
+                  },
+                  "rate_per_hour": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "hobbs_time": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "tach_time": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "time_to_next_oil_change": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "time_to_next_100hr": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Canonical bounded finite numeric text. Year: blank NULL or1..UTC-current-year+1; engine count1..4. Rate required0..1e9; Hobbs/tach nullable0..1e9; remaining intervals nullable-1e9..1e9, zero due/negative exceeded. Omitted optional edit preserves; empty nullable clears. Exact unchanged finite stored outlier may be preserved; no auto migration. Nonzero underflow to stored zero refuses; existing floating-point storage does not establish arbitrary precision."
+                  },
+                  "last_maintenance": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Empty clears NULL; omitted edit preserves; otherwise actual YYYY-MM-DD calendar date. Unchanged last-maintenance date preserves its stored time; changed date stores naive midnight without creating a maintenance event."
+                  },
+                  "date_of_next_annual": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Empty clears NULL; omitted edit preserves; otherwise actual YYYY-MM-DD calendar date. Unchanged last-maintenance date preserves its stored time; changed date stores naive midnight without creating a maintenance event."
+                  },
+                  "ifr_equipped": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "gps": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "autopilot": {
+                    "type": "string",
+                    "enum": [
+                      "on"
+                    ],
+                    "description": "Checked sends on; omitted means false in this full-form operation."
+                  },
+                  "image_action": {
+                    "type": "string",
+                    "enum": [
+                      "preserve",
+                      "upload",
+                      "remove"
+                    ],
+                    "default": "preserve",
+                    "description": "Upload requires one nonempty image; remove detaches the reference and retains old bytes. No shared-cache cleanup or file erasure claim."
+                  },
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Optional static PNG/JPEG, actual decode authoritative,5 MiB input/canonical output,8192 per side/16M pixels/one frame; no caller-derived path.",
+                    "x-maximum-bytes": 5242880
+                  }
+                }
+              },
+              "encoding": {
+                "image": {
+                  "contentType": "image/png, image/jpeg, application/octet-stream"
+                }
+              },
+              "x-maximum-wire-bytes": 6291456
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Committed aircraft change. No automatic replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or inactive School identity. A signed cookie alone does not authenticate an inactive stored user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed active non-administrator or target-policy refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target missing or outside positive signed64-bit range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stored uniqueness/reference conflict; no accepted mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields/date/finite bounds/image selection/format or deletion confirmation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unconfirmed failure. Outcome may be committed; review aircraft before any manual retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or normal CSRF failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Unbounded unknown WSGI input length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body/field/count/inherited admission bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported representation, content/part encoding or photo MIME/content format.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limiter, if applied. No new per-operation limiter. Preserve Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/transport failure. Never infer saved state or replay automatically.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-image-maximum-bytes": 5242880,
+        "x-multipart-header-buffer-maximum-bytes": 65536
+      },
+      "options": {
+        "operationId": "schoolFormsV2_adminAircraft_edit_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Automatic public Allow; no database/file mutation."
+          }
+        }
+      }
+    },
+    "/admin/aircraft/{aircraft_id}/delete": {
+      "post": {
+        "operationId": "schoolFormsV2_adminAircraft_delete",
+        "summary": "Versioned School aircraft delete",
+        "tags": [
+          "Administrator aircraft"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated, currently active School administrator; submitted roles/flags never grant admin",
+        "x-csrf-required": true,
+        "x-file-parts-accepted": 0,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "description": "School-owned fleet form. Current active administrator/session/CSRF required, canonical signed64-bit IDs and fixed saved/refused/unconfirmed outcomes. No provider/calendar or normal credential effect. All mapped aircraft.id references refuse deletion before ORM deletion. Optional omission/preserve, empty/clear and zero remain distinct. Immutable photos use owned storage; prior cache/files remain unchanged; uncertain commits retain new files and prohibit automatic replay. No global quota, last-writer concurrency or native/deployed persistence proof. MCP body_base64 supports binary within independent4 MiB decoded request/response limits. The complete JSON request envelope is separately capped at4 MiB, so base64 and tool/header metadata reduce usable binary upload below3 MiB; oversized envelopes return transport HTTP413 before School dispatch. Larger photos require HTTP. Legacy v1 retirement remains open.",
+        "parameters": [
+          {
+            "name": "aircraft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AircraftRecordId"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative to csrf_token form field. Strict HTTPS native Referer remains required."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "confirm"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "confirm": {
+                    "type": "string",
+                    "const": "delete"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Committed aircraft change. No automatic replay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or inactive School identity. A signed cookie alone does not authenticate an inactive stored user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed active non-administrator or target-policy refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Target missing or outside positive signed64-bit range.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Stored uniqueness/reference conflict; no accepted mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields/date/finite bounds/image selection/format or deletion confirmation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unconfirmed failure. Outcome may be committed; review aircraft before any manual retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAircraftOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or normal CSRF failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Unbounded unknown WSGI input length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body/field/count/inherited admission bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported representation, content/part encoding or photo MIME/content format.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AdminAircraftOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limiter, if applied. No new per-operation limiter. Preserve Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/transport failure. Never infer saved state or replay automatically.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "operationId": "schoolFormsV2_adminAircraft_delete_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Automatic public Allow; no database/file mutation."
+          }
+        }
+      }
+    },
+    "/aircraft-images/{name}": {
+      "get": {
+        "operationId": "schoolFormsV2_aircraftImage",
+        "summary": "Read an immutable opaque-name public fleet photo",
+        "security": [],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}\\.(png|jpg)$",
+              "maxLength": 36
+            }
+          }
+        ],
+        "description": "Public exposure matches existing fleet photos; no database listing or provider acquisition. Reads only owned regular bounded files from the separate private filesystem root. New image references never invoke legacy image cache acquisition. HTTP supports up to5 MiB; MCP binary responses use bodyEncoding base64 and its independent4 MiB cap. Missing names/files404, unsafe/unavailable storage503; no raw paths.",
+        "responses": {
+          "200": {
+            "description": "Canonical PNG/JPEG bytes, nosniff, immutable public cache policy.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "nosniff"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/invalid opaque name or file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AircraftImageError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unsafe/unavailable storage or changing file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AircraftImageError"
+                }
+              }
+            }
+          }
+        },
+        "x-maximum-response-bytes": 5242880
+      },
+      "head": {
+        "operationId": "schoolFormsV2_aircraftImage_head",
+        "summary": "Read an immutable opaque-name public fleet photo",
+        "security": [],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}\\.(png|jpg)$",
+              "maxLength": 36
+            }
+          }
+        ],
+        "description": "Return the public photo metadata/headers without a response body on every status. The same owned-file eligibility and5 MiB canonical image limit as GET applies. Missing names/files404 and unsafe/unavailable storage503 remain bodyless; no database/provider acquisition or raw paths.",
+        "responses": {
+          "200": {
+            "description": "Canonical PNG/JPEG bytes, nosniff, immutable public cache policy.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "nosniff"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/invalid opaque name or file."
+          },
+          "503": {
+            "description": "Unsafe/unavailable storage or changing file."
+          }
+        },
+        "x-maximum-response-bytes": 0,
+        "x-image-maximum-bytes": 5242880
+      },
+      "options": {
+        "operationId": "schoolFormsV2_aircraftImage_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic Allow without file access."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2278,6 +3817,73 @@
             "type": "string",
             "maxLength": 1024,
             "description": "Native application-relative admin.users GET page, only for saved201. Gateway UI callers use the existing School page namespace; no credential transfer or implicit JSON URL rewrite."
+          }
+        }
+      },
+      "AdminAircraftOutcome": {
+        "type": "object",
+        "required": [
+          "status",
+          "outcome",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "saved",
+              "refused",
+              "unconfirmed"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Native application-relative admin.users GET page, only for saved201. Gateway UI callers use the existing School page namespace; no credential transfer or implicit JSON URL rewrite."
+          }
+        }
+      },
+      "AircraftRecordId": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+        "maxLength": 19,
+        "description": "Canonical positive ASCII decimal, at most 9223372036854775807. Represented as text to preserve int64 URL identity."
+      },
+      "AircraftImageError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "outcome",
+          "message"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "refused",
+              "unconfirmed"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 256
           }
         }
       }

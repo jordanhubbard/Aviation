@@ -149,7 +149,7 @@
       "direct": "https://flightschool.jordanhubbard.net/api/v2/forms",
       "upstreamBasePath": "/api/v2/forms",
       "pageNamespace": "school",
-      "description": "Bounded UTF8 URL-encoded booking, recurring-creation and waitlist forms. Explicit downstream session and CSRF remain required. Legacy v1 and native School host ownership remain unchanged. Use operation paths such as /booking; the registered provider prefix is applied automatically. Additive administrator account create/edit/delete forms require downstream admin/session/CSRF and explicit-password/field/reference policy. Existing v1 account retirement debt remains under #770.",
+      "description": "Bounded UTF8 URL-encoded booking, recurring-creation and waitlist forms. Explicit downstream session and CSRF remain required. Legacy v1 and native School host ownership remain unchanged. Use operation paths such as /booking; the registered provider prefix is applied automatically. Additive administrator account create/edit/delete forms require downstream admin/session/CSRF and explicit-password/field/reference policy. Existing v1 account retirement debt remains under #770. Aircraft create/edit/delete operations have their own 32-field text/multipart policy (6 MiB multipart envelope,5 MiB static PNG/JPEG). Existing account/scheduling bounds stay unchanged. Opaque-name public aircraft image reads preserve public fleet-photo exposure; new files use separate owned storage, not the shared image cache. MCP body_base64 carries binary multipart within its independent4 MiB decoded request/response bounds; larger photos require HTTP.",
       "healthPath": "/health",
       "openapi": {
         "path": "/openapi.json",

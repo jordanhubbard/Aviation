@@ -2,11 +2,11 @@
 
 Status: partial. The owning issues are [#650](https://github.com/jordanhubbard/Aviation/issues/650) and [#442](https://github.com/jordanhubbard/Aviation/issues/442); the reader contracts also retain #639, #646, #648, #649 and #652. Artifact transport is tracked in #708.
 
-The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) admits the complete declared source unions of all twelve applications: 703 authored files and 5,049,143 bytes. This is current membership, byte identity and bounded syntax/reader evidence. A declared union is not a discovered whole-product dependency graph, and static counts are not semantic, domain, generated-code or runtime proof. Historical unpublished packets remain historical. The #770 refresh updates the School entry for current account forms and preserves the accumulated scheduling, log and cancellation witnesses. The other eleven application entries remain unchanged from parent `836aa814391bf156f3bb4d51681246f4054534c3`; #647 records the earlier Accident Tracker ownership and keyboard refresh.
+The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) admits the complete declared source unions of all twelve applications: 705 authored files and 5,062,122 bytes. This is current membership, byte identity and bounded syntax/reader evidence. A declared union is not a discovered whole-product dependency graph, and static counts are not semantic, domain, generated-code or runtime proof. Historical unpublished packets remain historical. The #771 refresh adds the two owned aircraft modules and updates nine existing School entries, preserving the accumulated account, scheduling, log and cancellation witnesses. The other eleven application entries remain unchanged from parent `947789996f210d4389d1cfc7529adcd28c3d985f`; #647 records the earlier Accident Tracker ownership and keyboard refresh.
 
-FlightSchool remains in `pendingTemplateApplications`: its 89 templates and 27 opaque image identities are included, but generated function/execution coverage remains unproved. Current template observations include 502 unparsed candidates and 3,290 unclassified fragments; these do not become zero executable coverage. All repository-wide, semantic, behavioral and generated-completeness flags remain false.
+FlightSchool remains in `pendingTemplateApplications`: its 89 templates and 27 opaque image identities are included, but generated function/execution coverage remains unproved. Current template observations include 484 unparsed candidates and 3,325 unclassified fragments; these do not become zero executable coverage. All repository-wide, semantic, behavioral and generated-completeness flags remain false.
 
-The packet records 5,840 ordinary source bodies, 63 literal inline bodies and 156 Clojure reader function forms as separate categories. Counts are syntax observations, not numbers of behaviors. Zero opaque cache observations describes the qualified checkout only; it does not establish that other checkouts contain no caches.
+The packet records 5,864 ordinary source bodies, 63 literal inline bodies and 156 Clojure reader function forms as separate categories. Counts are syntax observations, not numbers of behaviors. Zero opaque cache observations describes the qualified checkout only; it does not establish that other checkouts contain no caches.
 
 | Application | Authored files |
 | --- | ---: |
@@ -16,7 +16,7 @@ The packet records 5,840 ordinary source bodies, 63 literal inline bodies and 15
 | flight-planner | 263 |
 | flight-track-analyzer | 23 |
 | flight-tracker | 12 |
-| flightschool | 159 |
+| flightschool | 161 |
 | foreflight-dashboard | 27 |
 | g1000-simulator | 120 |
 | meta-app | 13 |
@@ -79,3 +79,22 @@ role-specific fields. Administrator creation/deletion and privilege editing rema
 unavailable. Self-inactivation retains its existing authentication effect; this is
 not last-active-administrator or concurrent-writer protection. These focused cases
 do not establish whole-template, native, deployed or independent review acceptance.
+
+
+The #771 aircraft increment uses the unchanged maintained analyzer exports and
+frozen current hashes against parent `947789996f210d4389d1cfc7529adcd28c3d985f`.
+School adds `app/aircraft_admission.py` and `app/aircraft_management.py`, updates nine
+existing entries, and removes none. Its active forms/list, imported-value handling,
+optional date/hour semantics, independent multipart admission, immutable owned
+photo storage and v2 operations have selected source/HTTP/MCP/browser witnesses.
+The private qualifier files remain outside production selectors. The dormant
+`admin/aircraft_list.html` remains retained without a registered literal render
+caller; its unresolved generated/semantic behavior is not erased or admitted.
+
+Current membership remains 89 templates and 27 opaque image identities. The
+literal candidate counts changed with the active template repair; they remain
+uncertainty observations, not generated executable coverage. The default bundled
+JPEG's separate owned read/decode witness does not qualify every opaque image or
+its provenance. All broad completeness flags remain false. Normal-factory,
+independent review, current receipt/CI, legacy v1 retirement, native/protected and
+deployed persistence evidence retain their distinct scope and gates.

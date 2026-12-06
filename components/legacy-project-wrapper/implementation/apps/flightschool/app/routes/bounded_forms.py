@@ -1,6 +1,6 @@
 """Versioned form boundary; legacy handlers retain business/session ownership."""
 from pathlib import Path
-from flask import Blueprint, jsonify, make_response, send_file
+from flask import Blueprint, jsonify, make_response, send_file, request
 from app.routes import booking as legacy_booking
 from app import db
 from app.form_admission import bounded_form_outcome
@@ -20,6 +20,9 @@ def _bounded_response(value):
 
 @bounded_forms_bp.after_request
 def secure_form_responses(response):
+    if request.endpoint == 'bounded_forms.aircraft_image':
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        return response
     return _bounded_response(response)
 
 
@@ -67,6 +70,30 @@ def admin_account_edit(account_id):
 def admin_account_delete(account_id):
     from app.account_management import account_operation
     return account_operation('delete', account_id)
+
+
+@bounded_forms_bp.route('/admin/aircraft', methods=['POST'])
+def admin_aircraft_create():
+    from app.aircraft_management import aircraft_operation
+    return aircraft_operation('create')
+
+
+@bounded_forms_bp.route('/admin/aircraft/<int:aircraft_id>/edit', methods=['POST'])
+def admin_aircraft_edit(aircraft_id):
+    from app.aircraft_management import aircraft_operation
+    return aircraft_operation('edit', aircraft_id)
+
+
+@bounded_forms_bp.route('/admin/aircraft/<int:aircraft_id>/delete', methods=['POST'])
+def admin_aircraft_delete(aircraft_id):
+    from app.aircraft_management import aircraft_operation
+    return aircraft_operation('delete', aircraft_id)
+
+
+@bounded_forms_bp.route('/aircraft-images/<name>')
+def aircraft_image(name):
+    from app.aircraft_management import image_response
+    return image_response(name)
 
 
 @bounded_forms_bp.route('/health')
