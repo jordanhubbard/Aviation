@@ -252,3 +252,33 @@ output. Script-disabled native POST is separately exercised. It is a selected
 source regression check, not a normal factory, packaged, OS matrix or deployed
 acceptance claim. Normal child/browser exit and carrier/source custody remain
 qualification requirements; forced recovery cannot qualify.
+
+
+The private browser artifact SHALL retain bounded passive transport observations
+for the exercised account operations. Record the Node/platform/architecture and
+actual browser version, request-start phase, method/path/resource type, protocol
+request identity, response status/MIME, received/encoded byte counts, completion
+or failure and navigation timing. Preserve pending or rejected Playwright response
+completion observations and label a controlled response-completion deadline
+separately from fixture-control deadlines. The existing15-second bounds, valid
+completed controlled503 JSON requirement, one deliberate lost-response reset and
+refusal of every unexpected failed request SHALL remain unchanged. Do not delay
+navigation, change interception, accept aborts, increase timeouts or replace a
+failure with teardown success to obtain qualification.
+
+These observations belong only to the parent-owned qualifier artifact, with at
+most2048 records and128 protocol request contexts per viewport/page. Refuse
+observation overflow. Record only declared metadata, never request/response bodies,
+headers, cookies, authorization, CSRF or passwords. The observer adds no application
+HTTP/MCP/DOM interface, provider call, storage or normal startup behavior. An
+unsupported platform, startup crash, forced cleanup or diagnostic-only control
+cannot count as successful native/hosted browser acceptance.
+
+
+The same test-owned observer MAY passively observe the existing submit event at
+window bubbling, after document handlers. Its validated console marker contains
+only target path, ready-state flags, defaultPrevented, aria-busy, isTrusted and
+timing, never field values. It does not await readiness, prevent submission or
+change the native fallback. Script-disabled pages remain script-disabled. Bound
+pending Playwright completion observers to128 per page as well as the protocol
+request map; reject invalid diagnostic marker shape or observation overflow.

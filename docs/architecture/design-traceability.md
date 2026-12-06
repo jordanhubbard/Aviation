@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:54b1688705dd014b058fd70bfcdf017dde04137f25e341a7c2e10ca2390c8528 -->
+<!-- literate-ai:authority-reviewed sha256:478023935be56487a310d821e061d85a246503a9a8e4762afd3e23463c210fe4 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -602,3 +602,46 @@ browser carrier evidence. Only that expected schema membership is extended;
 parser/authentication/query/error assertions remain intact. The focused audit
 qualification passes; a fresh complete retained run remains required before
 receipt advancement or publication.
+
+
+At #775 / PR #776 head cb181d6f04acc91cde07005bdf9299a547c68336, five hosted
+workflows pass and Monorepo source/browser qualification refuses two account
+browser attempts. Attempt1 records an edit-preserve201 ERR_ABORTED14ms after
+request start despite subsequent list navigation and successful state assertions.
+Attempt2 records postcommit503 ERR_ABORTED212ms after start and then the15-second
+controlled response-completion wait deadline. Both fixture/browser teardowns exit
+normally. Their original ZIPs, digests, raw logs and observations remain retained;
+maintenance/aircraft hosted browser steps did not run. The tested merge tree equals
+the published head tree. Neither abort's cause is proven and no successful hosted
+browser acceptance is inferred from local passes or retained receipt validity.
+
+A diagnostic follow-up changes only the account browser qualifier and its owning
+private contract. It records bounded passive CDP/Playwright byte/completion events,
+actual engine/runtime versions and passive submit-mode flags after document
+handlers. It records no request/response bodies, passwords, CSRF, cookies or raw
+headers; overflow and forbidden credential-bearing fields refuse qualification.
+The15-second deadlines, completed valid controlled503 bodies, required known
+outcomes and exact one deliberate-reset allowance are unchanged. No readiness
+wait, response proxy, navigation delay or application code change is introduced.
+
+The current observer's actual account cohort passes30 desktop/narrow cases with
+normal owned cleanup and unchanged473-member original carrier/source. Deliberate
+malformed completed503 and controlled postcommit transport-reset operator probes
+both refuse qualification with normally closed fixtures and unchanged source/
+carrier. Generic uncertainty UI is insufficient to count a response as completed.
+Two60-fast-edit diagnostic cohorts on ARM Python3.14.7 and3.15.2 did not reproduce
+the first edit abort; those controls do not qualify the separate hosted503 failure.
+The runtime metadata records ARM Chromium147.0.7727.0 while hosted x86 downloads
+Chrome-for-Testing147.0.7727.15. This difference is observed, not a causal finding.
+
+A separate x86 worker control preserves its primary working state and runs in a
+clean detached checkout. The pinned Playwright installer refuses Ubuntu26.04.
+A separate copy of the exact public CFT147.0.7727.15 linux64 archive verifies its
+transfer checksum but exits SIGTRAP during owned startup, before any application
+scenario. Its316 carrier members and source remain unchanged. Unsupported-platform,
+startup/forced-cleanup and compatible diagnostic outcomes do not count as hosted
+or native acceptance. No system defaults, browser-failure allowances, production
+records, provider effects, framework/Standard promotion or release gates change.
+All706 declared production source identities remain unchanged by this observer
+follow-up; current caller/receipt/CI and independent/protected delivery retain
+separate gates. Original failures remain unresolved evidence rather than fixes.
