@@ -272,6 +272,8 @@ test-node:
 	$(MAKE) test-flightschool-maintenance
 	$(MAKE) test-flightschool-admin-bookings
 	$(PNPM) --filter @aviation/shared-sdk run build
+	$(PNPM) exec node packages/shared-sdk/scripts/test-weight-balance-path.mjs packages/shared-sdk/dist/aviation/weight-balance-path.js
+	$(PNPM) exec node packages/shared-sdk/scripts/test-weight-balance-path.mjs packages/shared-sdk/dist-esm/aviation/weight-balance-path.js
 	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build
 	$(PNPM) --filter @aviation/keystore run build
@@ -317,6 +319,8 @@ test-sdk-python:
 	@echo "🧪 Running Python shared SDK tests..."
 	$(PNPM) install --frozen-lockfile --filter @aviation/ai-explainer...
 	$(PNPM) --filter @aviation/shared-sdk run build
+	$(PNPM) exec node packages/shared-sdk/scripts/test-weight-balance-path.mjs packages/shared-sdk/dist/aviation/weight-balance-path.js
+	$(PNPM) exec node packages/shared-sdk/scripts/test-weight-balance-path.mjs packages/shared-sdk/dist-esm/aviation/weight-balance-path.js
 	$(PNPM) --filter @aviation/keystore run build
 	$(PNPM) --filter @aviation/ai-explainer run build
 	@set -e; \
@@ -669,3 +673,163 @@ test-flightschool-admin-bookings-browser:
 .PHONY: test-flightschool-stream-completion
 test-flightschool-stream-completion:
 	TZ=UTC $(PNPM) exec node apps/flightschool/tests/stream_completion_control.mjs
+
+.PHONY: test-weight-balance-catalog
+test-weight-balance-catalog:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_catalog.py
+
+test-python: test-weight-balance-catalog
+
+.PHONY: test-weight-balance-domain
+test-weight-balance-domain:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_models.py
+
+test-python: test-weight-balance-domain
+
+.PHONY: test-weight-balance-path
+test-weight-balance-path:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B packages/shared-sdk/python/tests/test_weight_balance_path.py
+
+test-python: test-weight-balance-path
+
+.PHONY: test-weight-balance-cohorts
+test-weight-balance-cohorts:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_cohorts.py
+
+test-python: test-weight-balance-cohorts
+
+.PHONY: test-weight-balance-api
+test-weight-balance-api:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_api.py
+
+test-python: test-weight-balance-api
+
+.PHONY: test-weight-balance-gateway
+test-weight-balance-gateway:
+	@test -n "$$AVIATION_WEIGHT_BALANCE_TEST_PYTHON" -a -n "$$AVIATION_WEIGHT_BALANCE_RESULT_DIR"
+	$(PNPM) exec node --test apps/meta-app/weight-balance-gateway.mjs
+
+test-python: test-weight-balance-gateway
+
+.PHONY: test-weight-balance-browser
+test-weight-balance-browser:
+	@test -n "$$AVIATION_WEIGHT_BALANCE_TEST_PYTHON" -a -n "$$AVIATION_WEIGHT_BALANCE_RESULT_DIR" -a -n "$$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+	$(PNPM) exec node apps/flight-planner/frontend/e2e/wb-catalog-acceptance.mjs
+
+.PHONY: test-weight-balance-sources
+test-weight-balance-sources:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_sources.py
+
+test-python: test-weight-balance-sources
+
+.PHONY: test-weight-balance-loading
+test-weight-balance-loading:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_loading.py
+
+test-python: test-weight-balance-loading
+
+.PHONY: test-weight-balance-seating
+test-weight-balance-seating:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_seating.py
+
+test-python: test-weight-balance-seating
+
+.PHONY: test-weight-balance-seat-kernel
+test-weight-balance-seat-kernel:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B packages/shared-sdk/python/tests/test_weight_balance_seating.py
+
+test-python: test-weight-balance-seat-kernel
+
+.PHONY: test-weight-balance-payload test-weight-balance-baggage
+test-weight-balance-payload:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B packages/shared-sdk/python/tests/test_weight_balance_payload.py
+
+test-weight-balance-baggage:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_baggage.py
+
+test-python: test-weight-balance-payload test-weight-balance-baggage
+
+.PHONY: test-weight-balance-search
+test-weight-balance-search:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_search.py
+
+test-python: test-weight-balance-search
+
+.PHONY: test-weight-balance-fuel-paths test-weight-balance-fuel-search
+test-weight-balance-fuel-paths:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B packages/shared-sdk/python/tests/test_weight_balance_fuel_paths.py
+
+test-weight-balance-fuel-search:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_fuel_search.py
+
+test-python: test-weight-balance-fuel-paths test-weight-balance-fuel-search
+
+.PHONY: test-weight-balance-basis
+test-weight-balance-basis:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_basis.py
+
+test-python: test-weight-balance-basis
+
+.PHONY: test-weight-balance-context
+test-weight-balance-context:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_context.py
+
+test-python: test-weight-balance-context
+
+.PHONY: test-weight-balance-calculator-api
+test-weight-balance-calculator-api:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_calculator_api.py
+
+test-python: test-weight-balance-calculator-api
+
+.PHONY: test-weight-balance-reverse test-weight-balance-reverse-api
+test-weight-balance-reverse:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_reverse.py
+
+test-weight-balance-reverse-api:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_reverse_api.py
+
+test-python: test-weight-balance-reverse test-weight-balance-reverse-api
+
+.PHONY: test-weight-balance-discovery
+test-weight-balance-discovery:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_discovery.py
+
+test-python: test-weight-balance-discovery
+
+.PHONY: test-weight-balance-discovery-api
+test-weight-balance-discovery-api:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_discovery_api.py
+
+test-python: test-weight-balance-discovery-api
+
+.PHONY: test-weight-balance-candidates
+test-weight-balance-candidates:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_candidates.py
+
+test-python: test-weight-balance-candidates
+
+.PHONY: test-weight-balance-candidate-api
+test-weight-balance-candidate-api:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_candidate_api.py
+
+test-python: test-weight-balance-candidate-api
+
+.PHONY: test-weight-balance-reference-pack-browser
+test-weight-balance-reference-pack-browser:
+	@test -n "$$AVIATION_WEIGHT_BALANCE_TEST_PYTHON" -a -n "$$AVIATION_WEIGHT_BALANCE_RESULT_DIR" -a -n "$$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+	$(PNPM) exec node apps/flight-planner/frontend/e2e/wb-reference-pack-acceptance.mjs
+
+.PHONY: sync-weight-balance-reference-pack check-weight-balance-reference-pack
+sync-weight-balance-reference-pack:
+	$(PYTHON_AUDIT) -c "from pathlib import Path; import shutil; target=Path('apps/flight-planner/reference/wb-candidates.json'); target.parent.mkdir(exist_ok=True); shutil.copyfile('../specs/data/wb-reference-candidates.json', target)"
+
+check-weight-balance-reference-pack:
+	$(PYTHON_AUDIT) -c "from pathlib import Path; raise SystemExit(0 if Path('../specs/data/wb-reference-candidates.json').read_bytes() == Path('apps/flight-planner/reference/wb-candidates.json').read_bytes() else 1)"
+
+
+.PHONY: test-weight-balance-tail-sources
+test-weight-balance-tail-sources:
+	"$${AVIATION_WEIGHT_BALANCE_TEST_PYTHON:-python3}" -I -B apps/flight-planner/tests/test_weight_balance_tail_sources.py
+
+test-python: test-weight-balance-tail-sources

@@ -1,0 +1,653 @@
+{
+  "schema": "aviation/wb-cohort@1",
+  "model": {
+    "$defs": {
+      "CohortAlias": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "title": "CohortAlias",
+        "type": "object"
+      },
+      "CohortCondition": {
+        "additionalProperties": false,
+        "description": "Canonical empty condition: weight in lb, moment in lb-in, cg in signed inches.",
+        "properties": {
+          "weight": {
+            "exclusiveMinimum": 0,
+            "maximum": 1000000.0,
+            "title": "Weight",
+            "type": "number"
+          },
+          "moment": {
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
+            "title": "Moment",
+            "type": "number"
+          },
+          "cg": {
+            "title": "Cg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "weight",
+          "moment",
+          "cg"
+        ],
+        "title": "CohortCondition",
+        "type": "object"
+      },
+      "CohortContributor": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "observed_on": {
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Observed On",
+            "type": "string"
+          },
+          "source_id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "observed_on",
+          "source_id"
+        ],
+        "title": "CohortContributor",
+        "type": "object"
+      },
+      "CohortContributors": {
+        "additionalProperties": false,
+        "properties": {
+          "empty": {
+            "items": {
+              "$ref": "#/$defs/CohortContributor"
+            },
+            "maxItems": 4096,
+            "title": "Empty",
+            "type": "array"
+          },
+          "fuel": {
+            "items": {
+              "$ref": "#/$defs/CohortContributor"
+            },
+            "maxItems": 4096,
+            "title": "Fuel",
+            "type": "array"
+          }
+        },
+        "required": [
+          "empty",
+          "fuel"
+        ],
+        "title": "CohortContributors",
+        "type": "object"
+      },
+      "CohortDates": {
+        "additionalProperties": false,
+        "properties": {
+          "first": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last"
+          }
+        },
+        "required": [
+          "first",
+          "last"
+        ],
+        "title": "CohortDates",
+        "type": "object"
+      },
+      "CohortExclusion": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "field": {
+            "enum": [
+              "all",
+              "empty",
+              "fuel",
+              "reference"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "field",
+          "reason"
+        ],
+        "title": "CohortExclusion",
+        "type": "object"
+      },
+      "CohortObservationDates": {
+        "additionalProperties": false,
+        "properties": {
+          "empty": {
+            "$ref": "#/$defs/CohortDates"
+          },
+          "fuel": {
+            "$ref": "#/$defs/CohortDates"
+          }
+        },
+        "required": [
+          "empty",
+          "fuel"
+        ],
+        "title": "CohortObservationDates",
+        "type": "object"
+      },
+      "CohortRecordAdmission": {
+        "additionalProperties": false,
+        "properties": {
+          "record_id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Record Id",
+            "type": "string"
+          },
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "identity": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identity"
+          },
+          "reason": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "accepted",
+          "identity",
+          "reason"
+        ],
+        "title": "CohortRecordAdmission",
+        "type": "object"
+      },
+      "CohortReference": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "basis": {
+            "enum": [
+              "manual-assumption",
+              "published-typical",
+              "handbook-example"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CohortCondition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fuel_burn_gph": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 100000,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Burn Gph"
+          },
+          "fuel_phase": {
+            "enum": [
+              "cruise",
+              "climb",
+              "taxi",
+              "mixed",
+              "unspecified"
+            ],
+            "title": "Fuel Phase",
+            "type": "string"
+          },
+          "fuel_conditions": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuel Conditions"
+          },
+          "source_ids": {
+            "items": {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 4096,
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "aliases": {
+            "items": {
+              "$ref": "#/$defs/CohortAlias"
+            },
+            "maxItems": 4096,
+            "title": "Aliases",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "basis",
+          "condition",
+          "fuel_burn_gph",
+          "fuel_phase",
+          "fuel_conditions",
+          "source_ids",
+          "aliases"
+        ],
+        "title": "CohortReference",
+        "type": "object"
+      },
+      "CohortSourceAdmission": {
+        "additionalProperties": false,
+        "properties": {
+          "record_id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Record Id",
+            "type": "string"
+          },
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "identity": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Identity"
+          },
+          "reason": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "accepted",
+          "identity",
+          "reason",
+          "source_id"
+        ],
+        "title": "CohortSourceAdmission",
+        "type": "object"
+      },
+      "CohortStatistics": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "maximum": 4096,
+            "minimum": 0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "mean": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          },
+          "sample_stddev": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Stddev"
+          }
+        },
+        "required": [
+          "count",
+          "mean",
+          "minimum",
+          "maximum",
+          "sample_stddev"
+        ],
+        "title": "CohortStatistics",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "const": "aviation/wb-cohort@1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "configuration_id": {
+        "pattern": "^wb_[0-9a-f]{32}$",
+        "title": "Configuration Id",
+        "type": "string"
+      },
+      "configuration_revision": {
+        "maximum": 9223372036854775807,
+        "minimum": 1,
+        "title": "Configuration Revision",
+        "type": "integer"
+      },
+      "catalog_revision": {
+        "maximum": 9223372036854775807,
+        "minimum": 0,
+        "title": "Catalog Revision",
+        "type": "integer"
+      },
+      "planning_only": {
+        "const": true,
+        "title": "Planning Only",
+        "type": "boolean"
+      },
+      "status": {
+        "enum": [
+          "insufficient-data",
+          "references-available",
+          "empirical-mean",
+          "indeterminate"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "empirical_sample_count": {
+        "maximum": 4096,
+        "minimum": 0,
+        "title": "Empirical Sample Count",
+        "type": "integer"
+      },
+      "representative": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CohortCondition"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "empty_weight_lb": {
+        "$ref": "#/$defs/CohortStatistics"
+      },
+      "empty_moment_lb_in": {
+        "$ref": "#/$defs/CohortStatistics"
+      },
+      "paired_sample_covariance": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Paired Sample Covariance"
+      },
+      "fuel_burn_gph": {
+        "$ref": "#/$defs/CohortStatistics"
+      },
+      "fuel_phase": {
+        "enum": [
+          "cruise",
+          "climb",
+          "taxi",
+          "mixed",
+          "unspecified"
+        ],
+        "title": "Fuel Phase",
+        "type": "string"
+      },
+      "fuel_conditions": {
+        "anyOf": [
+          {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Fuel Conditions"
+      },
+      "contributors": {
+        "$ref": "#/$defs/CohortContributors"
+      },
+      "observation_dates": {
+        "$ref": "#/$defs/CohortObservationDates"
+      },
+      "references": {
+        "items": {
+          "$ref": "#/$defs/CohortReference"
+        },
+        "maxItems": 4096,
+        "title": "References",
+        "type": "array"
+      },
+      "exclusions": {
+        "items": {
+          "$ref": "#/$defs/CohortExclusion"
+        },
+        "maxItems": 16384,
+        "title": "Exclusions",
+        "type": "array"
+      },
+      "warnings": {
+        "items": {
+          "maxLength": 512,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Warnings",
+        "type": "array"
+      },
+      "source_admissions": {
+        "items": {
+          "$ref": "#/$defs/CohortSourceAdmission"
+        },
+        "maxItems": 4096,
+        "title": "Source Admissions",
+        "type": "array"
+      },
+      "record_admissions": {
+        "items": {
+          "$ref": "#/$defs/CohortRecordAdmission"
+        },
+        "maxItems": 4096,
+        "title": "Record Admissions",
+        "type": "array"
+      },
+      "fingerprint": {
+        "anyOf": [
+          {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Fingerprint"
+      }
+    },
+    "required": [
+      "schema_version",
+      "configuration_id",
+      "configuration_revision",
+      "catalog_revision",
+      "planning_only",
+      "status",
+      "empirical_sample_count",
+      "representative",
+      "empty_weight_lb",
+      "empty_moment_lb_in",
+      "paired_sample_covariance",
+      "fuel_burn_gph",
+      "fuel_phase",
+      "fuel_conditions",
+      "contributors",
+      "observation_dates",
+      "references",
+      "exclusions",
+      "warnings",
+      "source_admissions",
+      "record_admissions",
+      "fingerprint"
+    ],
+    "title": "CohortPreview",
+    "type": "object"
+  }
+}

@@ -24,3 +24,13 @@ def load_conformance_contract(name: str) -> dict[str, Any]:
                 f"packaged {name} conformance vectors differ from Component authority"
             )
     return packaged
+
+
+def assert_conformance_vector_copy(packaged_path: Path, authority_path: Path) -> None:
+    """Retain exact authoring bytes while permitting implementation-only copies."""
+    packaged = packaged_path.read_bytes()
+    json.loads(packaged)
+    if authority_path.parent.exists():
+        authority = authority_path.read_bytes()
+        if packaged != authority:
+            raise AssertionError("packaged conformance vector differs from Component authority")

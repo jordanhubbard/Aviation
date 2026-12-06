@@ -18,3 +18,19 @@ export function loadConformanceContract<T>(name: string): T {
   }
   return packaged;
 }
+
+
+/** Compare exact owned bytes when the Component tree accompanies the SDK.
+ * Retained implementation-only copies still require valid packaged JSON and
+ * execute the same numeric cases, without claiming an external authority check.
+ */
+export function assertConformanceVectorCopy(packagedPath: URL, authorityPath: URL): void {
+  const packaged = readFileSync(packagedPath, 'utf8');
+  JSON.parse(packaged);
+  if (existsSync(new URL('.', authorityPath))) {
+    const authority = readFileSync(authorityPath, 'utf8');
+    if (packaged !== authority) {
+      throw new Error('packaged conformance vector differs from Component authority');
+    }
+  }
+}

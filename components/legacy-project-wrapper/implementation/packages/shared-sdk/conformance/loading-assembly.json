@@ -1,0 +1,527 @@
+{
+  "units": {
+    "weight": "lb",
+    "arm": "in",
+    "moment": "lb-in",
+    "fuel": "USgal"
+  },
+  "cases": [
+    {
+      "name": "signed fixed loads and zero-arm luggage remain fixed through constant-arm burn",
+      "empty": {
+        "weight": 100,
+        "moment": -1000
+      },
+      "stations": [
+        {
+          "id": "front",
+          "weight": 100,
+          "arm": 0
+        },
+        {
+          "id": "luggage",
+          "weight": 0,
+          "arm": -25
+        }
+      ],
+      "tanks": [
+        {
+          "id": "main",
+          "capacity": 20,
+          "density": 5,
+          "arm": 10
+        }
+      ],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {
+            "main": 20
+          }
+        },
+        {
+          "progress": 0.5,
+          "fuel": {
+            "main": 10
+          }
+        },
+        {
+          "progress": 1,
+          "fuel": {
+            "main": 0
+          }
+        }
+      ],
+      "expected": {
+        "zeroFuel": {
+          "weight": 200,
+          "moment": -1000,
+          "cg": -5
+        },
+        "knots": [
+          {
+            "progress": 0,
+            "weight": 300,
+            "moment": 0
+          },
+          {
+            "progress": 0.5,
+            "weight": 250,
+            "moment": -500
+          },
+          {
+            "progress": 1,
+            "weight": 200,
+            "moment": -1000
+          }
+        ]
+      }
+    },
+    {
+      "name": "fuel curve exposes a CG failure between passing endpoints",
+      "empty": {
+        "weight": 100,
+        "moment": 0
+      },
+      "stations": [],
+      "tanks": [
+        {
+          "id": "main",
+          "capacity": 20,
+          "density": 1,
+          "curve": [
+            {
+              "gallons": 0,
+              "moment": 0
+            },
+            {
+              "gallons": 10,
+              "moment": 300
+            },
+            {
+              "gallons": 20,
+              "moment": 0
+            }
+          ]
+        }
+      ],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {
+            "main": 20
+          }
+        },
+        {
+          "progress": 1,
+          "fuel": {
+            "main": 0
+          }
+        }
+      ],
+      "expected": {
+        "zeroFuel": {
+          "weight": 100,
+          "moment": 0,
+          "cg": 0
+        },
+        "knots": [
+          {
+            "progress": 0,
+            "weight": 120,
+            "moment": 0
+          },
+          {
+            "progress": 0.5,
+            "weight": 110,
+            "moment": 300
+          },
+          {
+            "progress": 1,
+            "weight": 100,
+            "moment": 0
+          }
+        ]
+      },
+      "envelope": [
+        {
+          "weight": 100,
+          "forward": -1,
+          "aft": 1
+        },
+        {
+          "weight": 120,
+          "forward": -1,
+          "aft": 1
+        }
+      ],
+      "withinEnvelope": false,
+      "endpointPass": true
+    },
+    {
+      "name": "simultaneous burns insert each tank breakpoint and sort supplied curve rows",
+      "empty": {
+        "weight": 100,
+        "moment": 0
+      },
+      "stations": [],
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 8,
+          "density": 1,
+          "curve": [
+            {
+              "gallons": 8,
+              "moment": -4
+            },
+            {
+              "gallons": 0,
+              "moment": 0
+            },
+            {
+              "gallons": 2,
+              "moment": -4
+            }
+          ]
+        },
+        {
+          "id": "right",
+          "capacity": 8,
+          "density": 2,
+          "curve": [
+            {
+              "gallons": 0,
+              "moment": 0
+            },
+            {
+              "gallons": 6,
+              "moment": 12
+            },
+            {
+              "gallons": 8,
+              "moment": 40
+            }
+          ]
+        }
+      ],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {
+            "left": 8,
+            "right": 8
+          }
+        },
+        {
+          "progress": 1,
+          "fuel": {
+            "left": 0,
+            "right": 0
+          }
+        }
+      ],
+      "expected": {
+        "zeroFuel": {
+          "weight": 100,
+          "moment": 0,
+          "cg": 0
+        },
+        "knots": [
+          {
+            "progress": 0,
+            "weight": 124,
+            "moment": 36
+          },
+          {
+            "progress": 0.25,
+            "weight": 118,
+            "moment": 8
+          },
+          {
+            "progress": 0.75,
+            "weight": 106,
+            "moment": 0
+          },
+          {
+            "progress": 1,
+            "weight": 100,
+            "moment": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "explicit burn plateaus and shared state boundaries are retained once",
+      "empty": {
+        "weight": 1000,
+        "moment": 10000
+      },
+      "stations": [],
+      "tanks": [
+        {
+          "id": "main",
+          "capacity": 10,
+          "density": 6,
+          "arm": 0
+        }
+      ],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {
+            "main": 10
+          }
+        },
+        {
+          "progress": 0.25,
+          "fuel": {
+            "main": 10
+          }
+        },
+        {
+          "progress": 0.5,
+          "fuel": {
+            "main": 5
+          }
+        },
+        {
+          "progress": 1,
+          "fuel": {
+            "main": 0
+          }
+        }
+      ],
+      "expected": {
+        "zeroFuel": {
+          "weight": 1000,
+          "moment": 10000,
+          "cg": 10
+        },
+        "knots": [
+          {
+            "progress": 0,
+            "weight": 1060,
+            "moment": 10000
+          },
+          {
+            "progress": 0.25,
+            "weight": 1060,
+            "moment": 10000
+          },
+          {
+            "progress": 0.5,
+            "weight": 1030,
+            "moment": 10000
+          },
+          {
+            "progress": 1,
+            "weight": 1000,
+            "moment": 10000
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-fuel configuration still has an explicit constant loading path",
+      "empty": {
+        "weight": 100,
+        "moment": 0
+      },
+      "stations": [
+        {
+          "id": "occupant",
+          "weight": 100,
+          "arm": -2
+        }
+      ],
+      "tanks": [],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {}
+        },
+        {
+          "progress": 1,
+          "fuel": {}
+        }
+      ],
+      "expected": {
+        "zeroFuel": {
+          "weight": 200,
+          "moment": -200,
+          "cg": -1
+        },
+        "knots": [
+          {
+            "progress": 0,
+            "weight": 200,
+            "moment": -200
+          },
+          {
+            "progress": 1,
+            "weight": 200,
+            "moment": -200
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "nonzero station mass lost against empty mass",
+      "empty": {
+        "weight": 1000,
+        "moment": 10000
+      },
+      "stations": [
+        {
+          "id": "tiny",
+          "weight": 1e-300,
+          "arm": 0
+        }
+      ],
+      "tanks": [],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {}
+        },
+        {
+          "progress": 1,
+          "fuel": {}
+        }
+      ]
+    },
+    {
+      "name": "nonzero station moment lost against empty moment",
+      "empty": {
+        "weight": 1000,
+        "moment": 10000
+      },
+      "stations": [
+        {
+          "id": "tiny",
+          "weight": 1,
+          "arm": 1e-300
+        }
+      ],
+      "tanks": [],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {}
+        },
+        {
+          "progress": 1,
+          "fuel": {}
+        }
+      ]
+    },
+    {
+      "name": "nonzero station moment product underflows",
+      "empty": {
+        "weight": 1000,
+        "moment": 10000
+      },
+      "stations": [
+        {
+          "id": "tiny",
+          "weight": 1e-200,
+          "arm": 1e-200
+        }
+      ],
+      "tanks": [],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {}
+        },
+        {
+          "progress": 1,
+          "fuel": {}
+        }
+      ]
+    },
+    {
+      "name": "nonzero tank mass lost against fixed mass",
+      "empty": {
+        "weight": 1000,
+        "moment": 10000
+      },
+      "stations": [],
+      "tanks": [
+        {
+          "id": "tiny",
+          "capacity": 1,
+          "density": 1,
+          "arm": 0
+        }
+      ],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {
+            "tiny": 1e-300
+          }
+        },
+        {
+          "progress": 1,
+          "fuel": {
+            "tiny": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "whole ASCII identifier rejects 'a\\n'",
+      "empty": {
+        "weight": 1000,
+        "moment": 10000
+      },
+      "stations": [
+        {
+          "id": "a\n",
+          "weight": 10,
+          "arm": 0
+        }
+      ],
+      "tanks": [],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {}
+        },
+        {
+          "progress": 1,
+          "fuel": {}
+        }
+      ]
+    },
+    {
+      "name": "whole ASCII identifier rejects 'a\\u2028'",
+      "empty": {
+        "weight": 1000,
+        "moment": 10000
+      },
+      "stations": [
+        {
+          "id": "a\u2028",
+          "weight": 10,
+          "arm": 0
+        }
+      ],
+      "tanks": [],
+      "states": [
+        {
+          "progress": 0,
+          "fuel": {}
+        },
+        {
+          "progress": 1,
+          "fuel": {}
+        }
+      ]
+    }
+  ]
+}

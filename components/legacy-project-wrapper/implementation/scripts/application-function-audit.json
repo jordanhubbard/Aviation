@@ -815,9 +815,9 @@
             },
             {
               "path": "backend/app/routers/aircraft_library.py",
-              "sha256": "d085dd7c0be4f573b4c5d1c50f1d00e9838b6fe59fba4992893f250705ac1f04",
+              "sha256": "6c52ed6a57be698dd77e174129f4d99a79a79e90da91ee31839b1211086d7aae",
               "kind": "python",
-              "sourceBodies": 44
+              "sourceBodies": 46
             },
             {
               "path": "backend/app/routers/aircraft_performance.py",
@@ -962,6 +962,12 @@
               "sha256": "cf21c72890b8fd69267be569f3009e76a06cf5dab614b0cc186ec1fe3e8ad39a",
               "kind": "python",
               "sourceBodies": 5
+            },
+            {
+              "path": "backend/app/routers/weight_balance.py",
+              "sha256": "17c3958f45f588c53095561d71fb0f0de71f72ac436524f3492cb118c08be724",
+              "kind": "python",
+              "sourceBodies": 26
             },
             {
               "path": "backend/app/routes/__init__.py",
@@ -1115,9 +1121,15 @@
             },
             {
               "path": "backend/app/services/aircraft_library/discovery.py",
-              "sha256": "0e02e378f705fe811398ce02c361d057db7e742bfe2de298eb600aa71dfa8e0e",
+              "sha256": "4248c2db01b3d9a75075fd8b2b65b0f67a60cb419ea65fdc175fe8ddded0fa93",
               "kind": "python",
-              "sourceBodies": 13
+              "sourceBodies": 14
+            },
+            {
+              "path": "backend/app/services/aircraft_library/identity.py",
+              "sha256": "7c93268d88bf54e024ebfd289ef5bf4b368fe8ae3e1a28cc59921d17d0182960",
+              "kind": "python",
+              "sourceBodies": 2
             },
             {
               "path": "backend/app/services/aircraft_library/models.py",
@@ -1139,7 +1151,7 @@
             },
             {
               "path": "backend/app/services/aircraft_library/pdf.py",
-              "sha256": "5ad95fdfabe4901d5502e6936324bab75852f374fdbcdadb8757891086f6978e",
+              "sha256": "5939f6a08d4d86f64fa5c08548532e11f508d3ff7ffad9a2edcd7df4f06c06df",
               "kind": "python",
               "sourceBodies": 5
             },
@@ -1157,9 +1169,9 @@
             },
             {
               "path": "backend/app/services/aircraft_library/store.py",
-              "sha256": "8d511deaf6b457497938db6cb5ab7f691c5122f5116c8ef9f9a782d5c016c345",
+              "sha256": "a752ac6a7fd2ff7afb2ab4b42e99122277996efdc6a8788c7c40ff6907729d91",
               "kind": "python",
-              "sourceBodies": 40
+              "sourceBodies": 39
             },
             {
               "path": "backend/app/services/aircraft_library/transcriptions.py",
@@ -1168,8 +1180,152 @@
               "sourceBodies": 17
             },
             {
+              "path": "backend/app/services/aircraft_library/weight_balance_baggage.py",
+              "sha256": "40f01969a610a6ddb7847d0fd085682efff27a60cf6776a2eb0634816eb2026b",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_basis.py",
+              "sha256": "87807b25e8e9bb7b484e5f36a0f91bc1e03a05728ffe6a603a9349e53a611b13",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_calculation_models.py",
+              "sha256": "de8d3b9419be454a6823e8830b0dc0f73c5ab37bc755c03d7057eee6b3d1d8eb",
+              "kind": "python",
+              "sourceBodies": 5
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_calculator.py",
+              "sha256": "6414fc056d0bcdad9cdbae4740391d6d888c392bc92f367db7ead08d9c59a253",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_candidate_models.py",
+              "sha256": "8166d80f323a06e64a700d1cbd14a979802f208778889fc4cc1db172004d3d19",
+              "kind": "python",
+              "sourceBodies": 4
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_candidates.py",
+              "sha256": "de30fd7689bf3eb1c251ba77eb9c49d6de9de39f02e40da795dc4420d3f6b05b",
+              "kind": "python",
+              "sourceBodies": 9
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_catalog.py",
+              "sha256": "6a534436c2eb01c396c2a61ac50af1d7c3b85a4eab879280efe8cccf6732e2be",
+              "kind": "python",
+              "sourceBodies": 41
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_cohorts.py",
+              "sha256": "692739f17c0a39f279d107d9c7ed990217caaaeacc4fa721aacc74e7a74b872c",
+              "kind": "python",
+              "sourceBodies": 19
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_context.py",
+              "sha256": "99661361674a60c9a2c54669bbbce8893d06ebc387039c960857854c9914d828",
+              "kind": "python",
+              "sourceBodies": 7
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_discovery.py",
+              "sha256": "dcea6d1878313fc79bb5250dc264c73533a275a46e03288d387cebd9bf1e7415",
+              "kind": "python",
+              "sourceBodies": 15
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_discovery_jobs.py",
+              "sha256": "1f74d8789f656e94d2df6f09e405c9346644ae8650bed3deaf5a57c0f1d99fe4",
+              "kind": "python",
+              "sourceBodies": 11
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_discovery_models.py",
+              "sha256": "9c0810d70ff590684ef611601e163ae02c328369ce7b992e0103f895ba247689",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_fuel.py",
+              "sha256": "a2aa9993388ad9511a75e210475a97ef04b4b285d75ed9d67ae95723dd76a24d",
+              "kind": "python",
+              "sourceBodies": 4
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_fuel_search.py",
+              "sha256": "25d2f850194513fc565066dc603d9cba59963b686386f6853debe4588d64f60e",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_loading.py",
+              "sha256": "c8be2175caed4288550b80f6fbac2ba0bea37e581f5a70f28efa3b9f79354402",
+              "kind": "python",
+              "sourceBodies": 5
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_models.py",
+              "sha256": "2c1e4dce624150774560aecb6779577c8ac3ac9ac3ee93e59fc35d6426311c3a",
+              "kind": "python",
+              "sourceBodies": 23
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_pack.py",
+              "sha256": "134ec75212ff4e86ba9ff62fa28d1fc4adf74c97574364ebcbb65a28f9bc9f28",
+              "kind": "python",
+              "sourceBodies": 5
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_reverse.py",
+              "sha256": "7f7fc46dbd4833c9bd6a58540d0170bf3180a42004d4968392212883a202a794",
+              "kind": "python",
+              "sourceBodies": 7
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_reverse_models.py",
+              "sha256": "2fd30d47b70cd133a83f48b1a9eafc9e8f38a69e05c8cec4e4b4c63aa5d9c643",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_reviews.py",
+              "sha256": "729aa3823c520fef1d02bf07c61a3edeb15d21c82523e98cb7a44f414896db94",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_search.py",
+              "sha256": "980454171b5ee54e0cc90910f7c378160dfb8f9438a20541f500c4e5ca58428c",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_seating.py",
+              "sha256": "0588b5b02dbc9dca51c02d2633a85666067100359c01206dee6fefbd68b1ddbf",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_sources.py",
+              "sha256": "91f98354031cb1c799a2e22bbd7886da097025ab399d97fd2e51354f4b6f6206",
+              "kind": "python",
+              "sourceBodies": 20
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_tail_sources.py",
+              "sha256": "1ac39e81a6143f1701db61a9d504919560095244a88ea31ec96a00594625e56b",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
               "path": "backend/app/services/aircraft_library/worker.py",
-              "sha256": "784fb876620e6f79c17450d476bd15a9b5414d2af95185363ea5421769f09cd2",
+              "sha256": "7663dc122c837178cb50ae554b18316f2a5707b73e93f9bb3bf0d8d256d671c0",
               "kind": "python",
               "sourceBodies": 10
             },
@@ -1322,7 +1478,12 @@
               "sha256": "d8adffe64802bccbcd789873cf621dd8618111261442d969fd12d7fa4e45c77e",
               "kind": "python",
               "sourceBodies": 6
-            },
+            }
+          ]
+        },
+        {
+          "id": "source-2",
+          "files": [
             {
               "path": "backend/app/services/issue_reporter.py",
               "sha256": "e9e88ebe52ee356dc90e0139c1a22716f7de6dee76f6ab6c833f53327e3e677c",
@@ -1478,12 +1639,7 @@
               "sha256": "af59f0ffa180b069c9f6710114026a36ef10cb8e8ef52b6d6e795c01905bf0bc",
               "kind": "python",
               "sourceBodies": 1
-            }
-          ]
-        },
-        {
-          "id": "source-2",
-          "files": [
+            },
             {
               "path": "backend/app/telemetry_hub.py",
               "sha256": "7fcab0ff0828c94996487758ac1495948b6257985b0b3575a73d8901bf0aeab9",
@@ -1534,9 +1690,9 @@
             },
             {
               "path": "frontend/src/App.tsx",
-              "sha256": "4f28351bf9f7b7971b7010c184f5705ad166e423689995bd38a3ab41929c4bdd",
+              "sha256": "bcd92f5f63c46f64979362d32f90355c7769cbc94de25bdadc27edbe4117c94d",
               "kind": "script",
-              "sourceBodies": 26,
+              "sourceBodies": 27,
               "inlineBodies": 0
             },
             {
@@ -1680,6 +1836,13 @@
               "inlineBodies": 0
             },
             {
+              "path": "frontend/src/components/MissionFuelPreview.tsx",
+              "sha256": "fbe4c169529eb3c9b75393a5aa61839a950d769eb61df375223e535299c073be",
+              "kind": "script",
+              "sourceBodies": 12,
+              "inlineBodies": 0
+            },
+            {
               "path": "frontend/src/components/ModeSelector.test.tsx",
               "sha256": "c72e1210e00047559a818c0e3d6d1a98afc8a8050820c2f61cdb0b123807c367",
               "kind": "script",
@@ -1695,7 +1858,7 @@
             },
             {
               "path": "frontend/src/components/Navigation.tsx",
-              "sha256": "11b02741d5c04593cad14ca23ce108e04b99e7a80c14c5a5a1e687a9bb1a9b8b",
+              "sha256": "870a4b17c6f2ef60655812f8b545f649ba104ea901772e2e8aed3f5e2643e096",
               "kind": "script",
               "sourceBodies": 5,
               "inlineBodies": 0
@@ -1726,6 +1889,20 @@
               "sha256": "ad1c24c7012e98e3a7c5d5ae7ec39dfcc51068ee6ea80b4f563c618ef7f99610",
               "kind": "script",
               "sourceBodies": 13,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/RecordReviewPanel.test.tsx",
+              "sha256": "ef775cdc06d2b7fc5192da3a56b8fe2ead84603db9863905910b825e34fe097c",
+              "kind": "script",
+              "sourceBodies": 9,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/RecordReviewPanel.tsx",
+              "sha256": "6247c12f739a6596a70a6bec811bdb0ca9481ddfe13c0e76a5655c89e5f3ccbe",
+              "kind": "script",
+              "sourceBodies": 17,
               "inlineBodies": 0
             },
             {
@@ -1778,6 +1955,20 @@
               "inlineBodies": 0
             },
             {
+              "path": "frontend/src/components/SavedMissionCalculator.test.tsx",
+              "sha256": "7a1762f09db51a520df4e1c19b3f07214726b1845a7abcaa83550a671d9fcdb0",
+              "kind": "script",
+              "sourceBodies": 36,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/SavedMissionCalculator.tsx",
+              "sha256": "e59ee4e7d3417db9fb8d9f9692158bb4e67b848d4ebf1c6f3548aa8ce31a9c51",
+              "kind": "script",
+              "sourceBodies": 14,
+              "inlineBodies": 0
+            },
+            {
               "path": "frontend/src/components/SourcedPerformanceReference.tsx",
               "sha256": "a52bfd2316ce2a19857a9bd93d194d671592d71e737c46b66c7f7064301adfde",
               "kind": "script",
@@ -1817,6 +2008,97 @@
               "sha256": "f13e09b9237c668553cd8a8d800e4c9d6940de46983416e9243f7648b2caabf4",
               "kind": "script",
               "sourceBodies": 5,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceDiscovery.test.tsx",
+              "sha256": "25c2e6d2e1cc917671b5a05c6214b5744597a6d8f984f42a545c8e2e5e82988a",
+              "kind": "script",
+              "sourceBodies": 19,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceDiscovery.tsx",
+              "sha256": "9b6d582e7fe1adde5f582026e12ebc848347a03ca90c27eab5b593c6f073144f",
+              "kind": "script",
+              "sourceBodies": 48,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceFields.test.tsx",
+              "sha256": "ef9f0e4afee31d103ea0baf8d5bc75602438ae4a61179439b35db54c03b6e613",
+              "kind": "script",
+              "sourceBodies": 5,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceFields.tsx",
+              "sha256": "8917eebda8c69e63d8f55b8b9105cfac035466da47f0cf3ad8bd6268a4278935",
+              "kind": "script",
+              "sourceBodies": 60,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalancePlanner.test.tsx",
+              "sha256": "91fa8f90f1f61b77126809e89d072b49a0be113b7bc9af6abc749354057a825f",
+              "kind": "script",
+              "sourceBodies": 25,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalancePlanner.tsx",
+              "sha256": "2454fa418b6e963e32c19a53f11086c5779fdc89a609d85650b25504bef88667",
+              "kind": "script",
+              "sourceBodies": 50,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceReport.tsx",
+              "sha256": "860a1848f5e78f6b469eb1f646abcc6a9271408455ae305837c19de865fe787c",
+              "kind": "script",
+              "sourceBodies": 31,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceSourceReview.test.tsx",
+              "sha256": "d8fe49dae6fdae2f925e412a84ce2d178d4ab800db61196284d5c3a1bbec3688",
+              "kind": "script",
+              "sourceBodies": 18,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceSourceReview.tsx",
+              "sha256": "c1b2fd4f806b83425a60f5218df22745a275f4e7b1a91f455bef59230d03f0dc",
+              "kind": "script",
+              "sourceBodies": 64,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/__fixtures__/weightBalanceCandidates.ts",
+              "sha256": "e2b2ded3f4dd1e4a5792c4056eeea09b99929077343450cf43a060f916109679",
+              "kind": "script",
+              "sourceBodies": 0,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/__fixtures__/weightBalanceDiscovery.ts",
+              "sha256": "109acc5d604eebe248e9ec1f41c9cbb4321a8206f703e342c6a0073688960fe3",
+              "kind": "script",
+              "sourceBodies": 0,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/__fixtures__/weightBalanceFlightReports.ts",
+              "sha256": "cc282c315762c66533a82cd72ca74f6923c3a82fc4ea82c1d4cfad74205f5356",
+              "kind": "script",
+              "sourceBodies": 0,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/__fixtures__/weightBalanceReports.ts",
+              "sha256": "eb016e022b5a808eb2d9a1371b0e39de344913de193c30d7cc69fa71da855bc6",
+              "kind": "script",
+              "sourceBodies": 0,
               "inlineBodies": 0
             },
             {
@@ -2070,7 +2352,12 @@
               "kind": "script",
               "sourceBodies": 32,
               "inlineBodies": 0
-            },
+            }
+          ]
+        },
+        {
+          "id": "source-3",
+          "files": [
             {
               "path": "frontend/src/pages/AircraftLibraryPage.test.tsx",
               "sha256": "a4b1367888dd00b4295bf72fbef6043d973650495e0f7a78e8ec2d20c61ec1d2",
@@ -2191,6 +2478,26 @@
               "inlineBodies": 0
             },
             {
+              "path": "frontend/src/pages/WeightBalancePage.css",
+              "sha256": "4bdb715505d0cd3abf968f437fa6bf74c99d72b40c87cddd6be9e155c13a2734",
+              "kind": "opaque-asset",
+              "analysis": "not-analyzed"
+            },
+            {
+              "path": "frontend/src/pages/WeightBalancePage.test.tsx",
+              "sha256": "d2ce4ee910fad1f91cc47dbc5de7624c6c2b6fff40c813cb188bdde5a8eb1573",
+              "kind": "script",
+              "sourceBodies": 26,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/pages/WeightBalancePage.tsx",
+              "sha256": "0eef37773fdb53398185fdc7ba2294909d2873b1023567dde723c598223958fe",
+              "kind": "script",
+              "sourceBodies": 67,
+              "inlineBodies": 0
+            },
+            {
               "path": "frontend/src/pages/performanceTypes.ts",
               "sha256": "36a21d261441bfb3944cdb09aaf1144051ac71ea131b11390405bf826151f757",
               "kind": "script",
@@ -2272,6 +2579,62 @@
               "sha256": "97238c872a04ed8761b691fd540826b682f781c006abd0e2f9d6b7103badf051",
               "kind": "script",
               "sourceBodies": 5,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceCandidates.test.ts",
+              "sha256": "4ab2ba451c414d0fbfeac9f6ab7ca5265a550c44aad922a01371a4a63c7a78c8",
+              "kind": "script",
+              "sourceBodies": 9,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceCatalog.ts",
+              "sha256": "146bad9cce6e6486cde152a246942b63140072e271b2802d9452cf9b5c5ca814",
+              "kind": "script",
+              "sourceBodies": 41,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceDiscovery.test.ts",
+              "sha256": "a61d03a4b97394e3149f66f0e257aed586225ba74ffb4c1d622945a027bd7145",
+              "kind": "script",
+              "sourceBodies": 11,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceImport.test.ts",
+              "sha256": "a59e849276ae599aa19e40a0bc40a4a9f37c3bcaa766ce896903d59e9ada4d75",
+              "kind": "script",
+              "sourceBodies": 29,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceImport.ts",
+              "sha256": "96bbd736f525648ca4e35f71ab7cc5a6f5f1dd35a8f88195b7a8f2af558451f2",
+              "kind": "script",
+              "sourceBodies": 13,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalancePlanning.ts",
+              "sha256": "957f73e72c8dd2dcd9cdf402a63d7ef35c1f884c0d40c9eec6f5fb4e5b650d4d",
+              "kind": "script",
+              "sourceBodies": 7,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceReportSchemas.ts",
+              "sha256": "c843e544f605336901d67b069443f22c590b9bc1120b62ffe63950cedae43003",
+              "kind": "script",
+              "sourceBodies": 0,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceReports.ts",
+              "sha256": "c5595e6758ddef936996e28589d9e220451ac4deeecf9a1d680d840aaf821f47",
+              "kind": "script",
+              "sourceBodies": 60,
               "inlineBodies": 0
             },
             {
@@ -2378,12 +2741,7 @@
               "kind": "script",
               "sourceBodies": 9,
               "inlineBodies": 0
-            }
-          ]
-        },
-        {
-          "id": "source-3",
-          "files": [
+            },
             {
               "path": "frontend/src/utils/performanceProfiler.ts",
               "sha256": "f26dc109d35aeffd750603ac0f2685548142e4cf4c2ca5714b22684b01e339ed",

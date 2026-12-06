@@ -344,3 +344,11 @@ export function findLoadingProfile(
     profile => profile.profileId === query || profile.aircraftProfileId === query
   );
 }
+
+export * from './weight-balance-path.js';
+
+export * from './weight-balance-seating.js';
+
+export * from './weight-balance-payload.js';
+
+export * from './weight-balance-fuel-paths.js';

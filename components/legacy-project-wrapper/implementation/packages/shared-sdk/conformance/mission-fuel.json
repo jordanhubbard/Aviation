@@ -1,0 +1,105 @@
+{
+  "cases": [
+    {
+      "name": "separate taxi climb cruise and reserve rates",
+      "input": {
+        "mode": "duration",
+        "cruiseHours": 2,
+        "cruiseGPH": 10,
+        "taxiGallons": 1,
+        "climbGallons": 2,
+        "reserveMinutes": 45,
+        "reserveGPH": 8
+      },
+      "expected": {
+        "rampGallons": 29,
+        "takeoffGallons": 28,
+        "landingGallons": 6,
+        "totalBurnGallons": 23,
+        "taxiGallons": 1,
+        "climbGallons": 2,
+        "cruiseGallons": 20,
+        "reserveGallons": 6
+      }
+    },
+    {
+      "name": "zero reserve time does not invent a reserve rate",
+      "input": {
+        "mode": "duration",
+        "cruiseHours": 2,
+        "cruiseGPH": 10,
+        "taxiGallons": 0,
+        "climbGallons": 0,
+        "reserveMinutes": 0,
+        "reserveGPH": null
+      },
+      "expected": {
+        "rampGallons": 20,
+        "takeoffGallons": 20,
+        "landingGallons": 0,
+        "totalBurnGallons": 20,
+        "taxiGallons": 0,
+        "climbGallons": 0,
+        "cruiseGallons": 20,
+        "reserveGallons": 0
+      }
+    },
+    {
+      "name": "explicit carried gallons and inclusive total burn need no GPH",
+      "input": {
+        "mode": "explicit",
+        "rampGallons": 20,
+        "taxiGallons": 2,
+        "totalBurnGallons": 10
+      },
+      "expected": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 10,
+        "totalBurnGallons": 10,
+        "taxiGallons": 2,
+        "climbGallons": null,
+        "cruiseGallons": null,
+        "reserveGallons": null
+      }
+    },
+    {
+      "name": "unknown explicit trip burn preserves unknown landing fuel",
+      "input": {
+        "mode": "explicit",
+        "rampGallons": 20,
+        "taxiGallons": 2,
+        "totalBurnGallons": null
+      },
+      "expected": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": null,
+        "totalBurnGallons": null,
+        "taxiGallons": 2,
+        "climbGallons": null,
+        "cruiseGallons": null,
+        "reserveGallons": null
+      }
+    },
+    {
+      "name": "explicit empty tanks and zero burn remain exact known zero",
+      "input": {
+        "mode": "explicit",
+        "rampGallons": 0,
+        "taxiGallons": 0,
+        "totalBurnGallons": 0
+      },
+      "expected": {
+        "rampGallons": 0,
+        "takeoffGallons": 0,
+        "landingGallons": 0,
+        "totalBurnGallons": 0,
+        "taxiGallons": 0,
+        "climbGallons": null,
+        "cruiseGallons": null,
+        "reserveGallons": null
+      }
+    }
+  ]
+}

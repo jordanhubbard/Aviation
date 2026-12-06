@@ -37,6 +37,9 @@ specification_roots:
   - specs/flightschool-aircraft-administration.md
   - specs/flightschool-maintenance-records.md
   - specs/flightschool-admin-bookings.md
+  - specs/aircraft-weight-balance-planning.md
+  - specs/aircraft-weight-balance-boundaries.md
+  - specs/data/wb-reference-candidates.json
   - specs/flightschool-booking-time-authority.md
   - specs/flightschool-form-payload-policy.md
   - specs/gateway-request-body-framing.md
@@ -365,3 +368,7 @@ Flight Service request authentication is specified in the
 
 Chat context selection is specified in the
 [bounded context contract](specs/aviation-chat-context.md).
+
+Planner's public/private W&B boundaries are specified in
+`specs/aircraft-weight-balance-boundaries.md`; full behavior is in
+`specs/aircraft-weight-balance-planning.md`.

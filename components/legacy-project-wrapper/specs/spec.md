@@ -56,3 +56,6 @@ follow [dashboard cancellation](flightschool-dashboard-cancellation.md).
 
 Administrator booking admission, exact interval/history preservation and truthful
 schedule controls follow [administrator booking records](flightschool-admin-bookings.md).
+
+General-aviation tail records, compatible type estimates and reverse loading search
+follow [aircraft W&B planning](aircraft-weight-balance-planning.md).
