@@ -60,7 +60,7 @@ for endpoint in ['main.index','auth.account_settings','auth.documents','auth.fli
 if 'booking.recurring_booking_record' not in known:f.app.add_url_rule('/recurring-bookings/<recurring_id>',endpoint='booking.recurring_booking_record',build_only=True)
 # Resolve only unexecuted URL builders whose Blueprint/function owner is
 # statically declared. Never invent or stub any route exercised by this fixture.
-critical={'booking.create_booking','booking.dashboard','booking.recurring_bookings','booking.waitlist','bounded_forms.create_booking','bounded_forms.create_recurring','bounded_forms.join_waitlist','booking.cancel_booking','static'}
+critical={'booking.create_booking','booking.dashboard','booking.recurring_bookings','booking.waitlist','bounded_forms.create_booking','bounded_forms.create_recurring','bounded_forms.create_recurring_schedule','bounded_forms.join_waitlist','booking.cancel_booking','static'}
 assert all(any(rule.endpoint==endpoint and not rule.build_only for rule in f.app.url_map.iter_rules()) for endpoint in critical)
 declared=set()
 for source in sorted((a/'app/routes').glob('*.py')):

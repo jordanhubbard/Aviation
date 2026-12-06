@@ -5,6 +5,35 @@ kind: api
 ---
 # School form admission (#760)
 
+### Requirement: Add date-only recurring creation without changing compatibility
+
+POST /api/v2/forms/recurring-schedules SHALL compose the existing recurring
+creation handler behind the bounded v2 admission, signed session and CSRF policy.
+It SHALL admit start_date and a nonempty end_date only as valid exact YYYY-MM-DD
+dates, and start_time only as a valid exact HH:MM weekly clock. A missing or empty
+end_date remains optional. Unsupported temporal spellings SHALL refuse422 before
+the creation handler or database reads/writes, with the existing bounded no-store
+error behavior. Do not normalize a supplied timestamp into a different stored date.
+Other business/resource/date-range validation and saved/refused/unknown outcomes
+remain owned by the existing handler. This operation does not expand recurrences
+or call providers/calendars, and it adds no rate limiter or dispatch guarantee.
+
+The first-party recurring creation form SHALL select this additive operation.
+Existing v1 creation and POST /api/v2/forms/recurring SHALL retain their accepted
+inputs and behavior, including the explicit unsupported-stored-row editor refusal.
+Do not rewrite historical rows or advertise those compatibility operations as
+enforcing the new date shape. Register the new operation in school-forms-v2's
+OpenAPI, gateway HTTP, MCP resource/describe/request and existing generic clients.
+Preserve downstream cookie/session/CSRF authority separately from MCP transport
+authentication and preserve all existing body, ingress and MCP buffer limits.
+
+#### Scenario: New recurring dates agree with the existing editor
+- **WHEN** the new creation operation receives supported date-only fields and an HH:MM clock
+- **THEN** a saved schedule retains those temporal values and the shared editor can read them
+- **WHEN** it receives a date containing a non-midnight time, an impossible date or a noncanonical clock
+- **THEN** it refuses422 before creation, preserves the draft through the existing client and creates no schedule
+- **AND** compatibility operations and historical stored values retain their existing behavior
+
 ### Requirement: Preserve legacy compatibility through a distinct major namespace
 
 School SHALL add bounded booking, recurring-creation and waitlist form operations
@@ -22,7 +51,8 @@ ownership, namespaces, headers and credential/cookie boundaries SHALL be preserv
 
 ### Requirement: Bound parsing before CSRF form consumption
 
-For the three v2 POSTs only, School SHALL accept UTF8 URL-encoded forms with an
+For bounded booking, recurring-creation and waitlist forms, including the additive
+date-only recurring operation, School SHALL accept UTF8 URL-encoded forms with an
 absent or identity Content-Encoding, at most65536 encoded bytes,16 wire pairs,
 64 decoded UTF8 bytes per key and16384 per value. Unknown, duplicate, missing or
 malformed fields SHALL refuse with fixed bounded errors. File/multipart/unsupported

@@ -120,7 +120,7 @@ class Fixture:
         self.app.jinja_loader=ChoiceLoader([DictLoader({'base.html':'<!doctype html><html><head><title>{% block title %}{% endblock %}</title></head><body>{% block content %}{% endblock %}</body></html>'}),FileSystemLoader(str(APP/'app/templates'))])
         self.app.add_url_rule('/static/<path:filename>',endpoint='static',build_only=True)
         known={rule.endpoint for rule in self.app.url_map.iter_rules()}
-        for endpoint,path in [('bounded_forms.create_booking','/api/v2/forms/booking'),('bounded_forms.create_recurring','/api/v2/forms/recurring'),('bounded_forms.join_waitlist','/api/v2/forms/waitlist')]:
+        for endpoint,path in [('bounded_forms.create_booking','/api/v2/forms/booking'),('bounded_forms.create_recurring','/api/v2/forms/recurring'),('bounded_forms.create_recurring_schedule','/api/v2/forms/recurring-schedules'),('bounded_forms.join_waitlist','/api/v2/forms/waitlist')]:
             if endpoint not in known:self.app.add_url_rule(path,endpoint=endpoint,build_only=True)
         self.scope['render_template']=render_template
     def login(self,ident=1):

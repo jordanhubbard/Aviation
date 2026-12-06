@@ -35,6 +35,10 @@ _FORM_ENDPOINTS = {
         _COMMON | {'day_of_week', 'start_time', 'duration_hours', 'start_date', 'end_date'},
         frozenset({'aircraft_id', 'day_of_week', 'start_time', 'duration_hours', 'start_date'}),
         'booking.recurring_bookings'),
+    'bounded_forms.create_recurring_schedule': (
+        _COMMON | {'day_of_week', 'start_time', 'duration_hours', 'start_date', 'end_date'},
+        frozenset({'aircraft_id', 'day_of_week', 'start_time', 'duration_hours', 'start_date'}),
+        'booking.recurring_bookings'),
     'bounded_forms.join_waitlist': (
         _COMMON | {'requested_date', 'duration_hours', 'time_preference'},
         frozenset({'aircraft_id', 'requested_date', 'duration_hours', 'time_preference'}),
@@ -137,6 +141,20 @@ def bounded_form_request_admission():
                 datetime.strptime(start, '%Y-%m-%dT%H:%M')
             except ValueError:
                 raise FormAdmissionError(422, 'Choose a valid calendar start time.') from None
+
+        if request.endpoint == 'bounded_forms.create_recurring_schedule':
+            for name in ('start_date', 'end_date', 'start_time'):
+                value = form.get(name, '')
+                if name == 'end_date' and not value:
+                    continue
+                clock = name == 'start_time'
+                pattern = r'[0-9]{2}:[0-9]{2}' if clock else r'[0-9]{4}-[0-9]{2}-[0-9]{2}'
+                if not re.fullmatch(pattern, value):
+                    raise FormAdmissionError(422, 'Use valid YYYY-MM-DD dates and an HH:MM weekly clock.')
+                try:
+                    datetime.strptime(value, '%H:%M' if clock else '%Y-%m-%d')
+                except ValueError:
+                    raise FormAdmissionError(422, 'Use valid YYYY-MM-DD dates and an HH:MM weekly clock.') from None
 
         # Both cached properties are populated before CSRF/WTForms, so neither
         # can invoke the framework's multipart or URL-encoded parser afterward.

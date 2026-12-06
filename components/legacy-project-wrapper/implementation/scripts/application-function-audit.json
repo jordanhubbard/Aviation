@@ -2818,7 +2818,7 @@
             },
             {
               "path": "app/form_admission.py",
-              "sha256": "7fea6a6f7ec7da578bef25dc785298ce6fcbcf869310fa836153aa8ad75a65e7",
+              "sha256": "03f878f1d65d8598651c2468ab47fe639e837f9b80b3de9f8e922407b051c383",
               "kind": "python",
               "sourceBodies": 6
             },
@@ -2878,9 +2878,9 @@
             },
             {
               "path": "app/routes/bounded_forms.py",
-              "sha256": "2001f7e740686cf50dda535874c53b562ef02d594e09f1480f1880eccf51b9e1",
+              "sha256": "cbf97c00c0bc7ce315fe16e4a9120fdbbc7f7c597919965e9f84be1707f8fe9c",
               "kind": "python",
-              "sourceBodies": 21
+              "sourceBodies": 22
             },
             {
               "path": "app/routes/flight.py",
@@ -2926,7 +2926,7 @@
             },
             {
               "path": "app/static/bounded-forms.js",
-              "sha256": "83b3581eb3664b7e5250aad5021a33bb8c8949daa2ac8b4210adcc853bfc3957",
+              "sha256": "2fc4b798528ce49916672c25641996e311d66f27fef81d954a0dd370d60b2245",
               "kind": "script",
               "sourceBodies": 16,
               "inlineBodies": 0
@@ -3165,7 +3165,7 @@
             },
             {
               "path": "app/templates/_recurring_manager.html",
-              "sha256": "df361513ddb2cc3c7ff61a84fa1a97d33252212ec91f18eb2417f880628ab660",
+              "sha256": "37866d9a824f60e12d5a639f00f105b57ab0642768eb8f25cdd550a07071b153",
               "kind": "jinja-template",
               "templateForms": 51,
               "literalFragments": 63,

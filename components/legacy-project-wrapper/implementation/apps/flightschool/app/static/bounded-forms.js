@@ -106,7 +106,7 @@
           aircraft = aircraftPath.test(action.pathname);
           maintenance = maintenancePath.test(action.pathname);
           adminBooking = adminBookingPath.test(action.pathname);
-          if ((!/^\/api\/v2\/forms\/(booking|recurring|waitlist)$/.test(action.pathname) && !account && !aircraft && !maintenance && !adminBooking) || action.search) throw new Error('This form could not be verified. Reload it before submitting.');
+          if ((!/^\/api\/v2\/forms\/(booking|recurring|recurring-schedules|waitlist)$/.test(action.pathname) && !account && !aircraft && !maintenance && !adminBooking) || action.search) throw new Error('This form could not be verified. Reload it before submitting.');
           const method = event.submitter?.getAttribute('formmethod') || form.method;
           const mime = event.submitter?.getAttribute('formenctype') || form.enctype;
           multipart = aircraft && !action.pathname.endsWith('/delete') && mime === 'multipart/form-data';

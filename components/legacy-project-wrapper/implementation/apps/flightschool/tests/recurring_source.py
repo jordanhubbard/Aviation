@@ -37,7 +37,7 @@ class Fixture:
         nodes=ast.parse((APP/'app/__init__.py').read_text()).body;loader,=[n for n in nodes if isinstance(n,ast.FunctionDef) and n.name=='load_user'];exec(compile(ast.Module(body=[loader],type_ignores=[]),'<actual-user-loader>','exec'),scope);self.scope=scope
         self.app.add_url_rule('/',endpoint='main.index',view_func=lambda:'Owned fixture home');self.app.add_url_rule('/auth/login',endpoint='auth.login',view_func=lambda:'Owned fixture login');self.app.add_url_rule('/fixture-token',view_func=lambda:generate_csrf());self.app.add_url_rule('/_fixture_dashboard',endpoint='booking.dashboard',build_only=True);self.app.add_url_rule('/static/<path:filename>',endpoint='static',build_only=True)
         if (APP/'app/form_admission.py').exists():
-            for endpoint,path in [('bounded_forms.create_booking','/api/v2/forms/booking'),('bounded_forms.create_recurring','/api/v2/forms/recurring'),('bounded_forms.join_waitlist','/api/v2/forms/waitlist')]:
+            for endpoint,path in [('bounded_forms.create_booking','/api/v2/forms/booking'),('bounded_forms.create_recurring','/api/v2/forms/recurring'),('bounded_forms.create_recurring_schedule','/api/v2/forms/recurring-schedules'),('bounded_forms.join_waitlist','/api/v2/forms/waitlist')]:
                 self.app.add_url_rule(path,endpoint=endpoint,build_only=True)
         shell='<!doctype html><html><body>{% block content %}{% endblock %}{% block extra_js %}{% endblock %}</body></html>';self.app.jinja_loader=ChoiceLoader([DictLoader({'base.html':shell,'admin/base.html':shell}),FileSystemLoader(str(APP/'app/templates'))]);self.context=self.app.app_context();self.context.push();self.db.create_all()
         for ident,role in [(1,'student'),(2,'instructor'),(3,'admin'),(4,'student'),(5,'instructor')]:self.db.session.add(self.models.User(id=ident,email=str(ident)+'@example.invalid',first_name='Synthetic',last_name=str(ident),role=role,status='inactive' if ident==5 else 'active',is_admin=role=='admin',is_instructor=role=='instructor'))
@@ -152,6 +152,7 @@ class Recurring(unittest.TestCase):
             self.f.login(ident);response=self.f.call(path);body=response.get_data(as_text=True)
             with self.subTest(identity=ident,path=path):
                 self.assertEqual(response.status_code,200);self.assertIn('Wednesday 10:30',body);self.assertIn('No time zone is recorded',body);self.assertEqual(body.count('id="recurringEditModal"'),1);self.assertEqual(body.count('id="recurring-edit-form"'),1);self.assertEqual(body.count('id="createRecurringModal"'),1 if create else 0);self.assertNotIn('<img src=x',body);self.assertIn('&lt;img',body);self.assertNotIn('onclick=',body);self.assertNotIn('utc-datetime',body)
+                if create:self.assertIn('action="/api/v2/forms/recurring-schedules"',body)
     def test_revision_observes_every_current_model_column(self):
         self.assertEqual(set(self.f.scope['_COLUMNS']),{column.name for column in self.f.models.RecurringBooking.__table__.columns})
     def test_wrong_mimetype_is_refused_before_csrf_reads_a_form_body(self):

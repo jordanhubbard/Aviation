@@ -49,6 +49,11 @@ def create_recurring():
     return _invoke_legacy(legacy_booking.create_recurring_booking)
 
 
+@bounded_forms_bp.route('/recurring-schedules', methods=['POST'])
+def create_recurring_schedule():
+    return _invoke_legacy(legacy_booking.create_recurring_booking)
+
+
 @bounded_forms_bp.route('/waitlist', methods=['POST'])
 def join_waitlist():
     return _invoke_legacy(legacy_booking.join_waitlist)
@@ -117,7 +122,7 @@ def aircraft_image(name):
 @bounded_forms_bp.route('/health')
 def health():
     # Process/policy availability only, not database or dispatch readiness.
-    return _bounded_response(jsonify(status='ok', version='2.2.0'))
+    return _bounded_response(jsonify(status='ok', version='2.3.0'))
 
 
 @bounded_forms_bp.route('/openapi.json')

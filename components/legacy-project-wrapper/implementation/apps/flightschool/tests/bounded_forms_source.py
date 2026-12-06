@@ -39,13 +39,13 @@ class Fixture(legacy.Fixture):
         elif kind=='recurring':values.update(day_of_week='2',start_time='10:30',duration_hours='1',start_date=future.strftime('%Y-%m-%d'),end_date='')
         else:values.update(requested_date=future.strftime('%Y-%m-%d'),duration_hours='1',time_preference='morning')
         values.update(changes);return values
-    def post_v2(self,kind,*,raw=None,csrf=True,header_csrf=True,headers=None,content_type='application/x-www-form-urlencoded',**changes):
+    def post_v2(self,kind,*,raw=None,csrf=True,header_csrf=True,headers=None,content_type='application/x-www-form-urlencoded',path=None,**changes):
         values=self.body(kind,**changes);headers=dict(headers or {})
         if csrf:
             token=self.get('/fixture-token').get_data(as_text=True) if csrf is True else csrf
             if header_csrf:headers['X-CSRFToken']=token
             else:values['csrf_token']=token
-        return self.client.post(V2[kind],data=raw if raw is not None else urlencode(values).encode(),headers=headers,content_type=content_type)
+        return self.client.post(path or V2[kind],data=raw if raw is not None else urlencode(values).encode(),headers=headers,content_type=content_type)
 class BoundedForms(unittest.TestCase):
     def fixture(self,*args,**kwargs):
         f=Fixture(*args,**kwargs);self.addCleanup(f.close);return f
@@ -108,6 +108,56 @@ class BoundedForms(unittest.TestCase):
     def test_created_recurring_record_can_be_read_by_shared_page_helper(self):
         f=self.fixture();self.assertEqual(f.post_v2('recurring').status_code,201)
         self.assertEqual(f.get('/recurring').status_code,200)
+    def test_date_only_operation_creates_temporal_values_supported_by_the_editor(self):
+        for fields in [dict(start_date='2099-01-01'),dict(start_date='2096-02-29',end_date='2096-12-31',start_time='23:59')]:
+            with self.subTest(fields=fields):
+                f=self.fixture()
+                response=f.post_v2('recurring',path='/api/v2/forms/recurring-schedules',**fields)
+                self.assertEqual(response.status_code,201)
+                self.assertEqual(response.get_json()['outcome'],'saved')
+                row=f.models.RecurringBooking.query.one()
+                state,_=f.scope['_recurring_wire'](f.scope['_recurring_values'](row))
+                self.assertEqual(state['start_date'],fields['start_date'])
+                self.assertEqual(state['end_date'],fields.get('end_date'))
+                self.assertEqual(state['start_time'],fields.get('start_time','10:30'))
+                self.assertEqual(row.student_id,1)
+    def test_date_only_operation_refuses_unsupported_dates_and_clocks_without_writes(self):
+        cases=[('start_date','2099-01-01T12:34:56'),('end_date','2099-12-31T12:34:56'),
+               ('start_date','2099-01-01T00:00:00'),('start_date','2099-01-01Z'),
+               ('start_date','2099-1-01'),('start_date','2099-02-29'),('start_date',''),
+               ('end_date','2099-02-30'),('start_time','1:30'),('start_time','24:00'),
+               ('start_time','10:30:00'),('start_time','10:30Z')]
+        for name,value in cases:
+            with self.subTest(field=name,value=value):
+                f=self.fixture();before=f.snapshot()
+                response=f.post_v2('recurring',path='/api/v2/forms/recurring-schedules',**{name:value})
+                self.assertEqual(response.status_code,422)
+                self.assertEqual(response.headers['Cache-Control'],'no-store')
+                self.assertEqual(response.headers['X-Content-Type-Options'],'nosniff')
+                self.assertEqual(f.snapshot(),before)
+    def test_existing_recurring_creation_temporal_inputs_remain_compatible(self):
+        for legacy in [False,True]:
+            with self.subTest(legacy=legacy):
+                f=self.fixture();stamp='2099-01-01T12:34:56'
+                response=f.post('recurring',start_date=stamp) if legacy else f.post_v2('recurring',start_date=stamp)
+                self.assertEqual(response.status_code,302 if legacy else 201)
+                row=f.models.RecurringBooking.query.one()
+                self.assertEqual(row.start_date.isoformat(),stamp)
+                with self.assertRaises(f.scope['RecurringError']) as refused:
+                    f.scope['_recurring_wire'](f.scope['_recurring_values'](row))
+                self.assertEqual(refused.exception.status,409)
+    def test_date_only_operation_keeps_session_csrf_body_and_resource_admission(self):
+        for mode,status in [('guest',401),('csrf',400),('body',413),('mime',415),('aircraft',422)]:
+            with self.subTest(mode=mode):
+                f=self.fixture();before=f.snapshot();kwargs={}
+                if mode=='guest':f.login(0)
+                elif mode=='csrf':kwargs['csrf']=False
+                elif mode=='body':kwargs['raw']=b'x'*65537
+                elif mode=='mime':kwargs['content_type']='application/json'
+                else:kwargs['aircraft_id']='999'
+                response=f.post_v2('recurring',path='/api/v2/forms/recurring-schedules',**kwargs)
+                self.assertEqual(response.status_code,status)
+                self.assertEqual(f.snapshot(),before)
     def test_dashboard_keeps_near_future_stored_utc_on_auckland_server(self):
         from datetime import datetime, timedelta, timezone
         from unittest.mock import patch
@@ -199,7 +249,7 @@ class BoundedForms(unittest.TestCase):
                 for method in ['GET','HEAD','OPTIONS']:
                     response=f.client.open(path,method=method);self.assertEqual(response.status_code,200)
                     if method=='HEAD':self.assertEqual(response.data,b'')
-            schema=f.client.get('/api/v2/forms/openapi.json').get_json();self.assertEqual(schema['info']['version'],'2.2.0');self.assertEqual(set(schema['paths']),{'/booking','/recurring','/waitlist','/health','/openapi.json','/admin/users','/admin/users/{account_id}/edit','/admin/users/{account_id}/delete','/admin/aircraft','/admin/aircraft/{aircraft_id}/edit','/admin/aircraft/{aircraft_id}/delete','/aircraft-images/{name}','/admin/maintenance-records','/admin/maintenance-records/{record_id}/edit','/admin/maintenance-records/{record_id}/delete','/admin/bookings','/admin/bookings/{booking_id}/edit','/admin/bookings/{booking_id}/delete'})
+            schema=f.client.get('/api/v2/forms/openapi.json').get_json();self.assertEqual(schema['info']['version'],'2.3.0');self.assertEqual(set(schema['paths']),{'/booking','/recurring','/recurring-schedules','/waitlist','/health','/openapi.json','/admin/users','/admin/users/{account_id}/edit','/admin/users/{account_id}/delete','/admin/aircraft','/admin/aircraft/{aircraft_id}/edit','/admin/aircraft/{aircraft_id}/delete','/aircraft-images/{name}','/admin/maintenance-records','/admin/maintenance-records/{record_id}/edit','/admin/maintenance-records/{record_id}/delete','/admin/bookings','/admin/bookings/{booking_id}/edit','/admin/bookings/{booking_id}/delete'})
             for path in ['/booking','/recurring','/waitlist']:self.assertEqual(schema['paths'][path]['post']['x-application-maximum-request-body-bytes'],65536)
             self.assertEqual(queries,[])
         finally:event.remove(f.db.engine,'before_cursor_execute',observed)

@@ -139,7 +139,7 @@ Request body framing preserves exact buffered bytes, including DELETE and UTF-8,
 ## Bounded School forms, v2
 
 The existing `/api/v1/services` catalog and transport OpenAPI also advertise the
-new `school-forms-v2` service at `/api/v2/school-forms`. Its version2.2.0 boundary
+new `school-forms-v2` service at `/api/v2/school-forms`. Its version2.3.0 boundary
 maps operation paths such as `/booking` to provider `/api/v2/forms/booking` using
 a declared upstream base prefix. Do not repeat that prefix in request-tool paths.
 Discover `aviation://v2/school-forms/openapi` or `v2.school-forms.describe`, then
@@ -281,7 +281,7 @@ photos within School's 5 MiB image / 6 MiB multipart bounds.
 
 ### School maintenance record forms
 
-The same version2.2.0 `school-forms-v2` boundary owns POST
+The same version2.3.0 `school-forms-v2` boundary owns POST
 `/admin/maintenance-records`, `/admin/maintenance-records/{record_id}/edit` and
 `/admin/maintenance-records/{record_id}/delete`, relative to `/api/v2/forms`.
 Use the existing HTTP request adapter or `v2.school-forms.request`; full fields and
@@ -330,3 +330,24 @@ buffer and no streaming/WebSocket guarantee. Private synthetic four-transport
 fixtures qualify discovery and equivalent selected behavior; they do not qualify
 normal stores, real limiter/TLS, provider effects, native/deployed delivery or v1
 mutation retirement.
+
+
+### Recurring creation with date-only inputs
+
+School forms2.3.0 adds POST `/recurring-schedules` at the existing `school-forms-v2`
+service. Direct HTTP uses `/api/v2/forms/recurring-schedules`; gateway HTTP uses
+`/api/v2/school-forms/recurring-schedules`; `v2.school-forms.request` uses the
+service-relative path `/recurring-schedules`. The existing OpenAPI resource and
+`v2.school-forms.describe` describe the full operation. Generic TypeScript/Python
+request adapters remain applicable; the recurring form action selects this route.
+
+The new operation uses the existing64KiB/16-pair URL-encoded admission, downstream
+session/CSRF, resource/date-range checks and saved201/refused/unknown outcomes.
+Dates must be valid exact YYYY-MM-DD (end_date may be empty or omitted), and the
+weekly clock must be valid exact HH:MM. Unsupported temporal inputs refuse422
+before creation; no timestamp is silently normalized. Existing `/recurring` and
+v1 creation preserve their accepted inputs; historical unsupported rows retain
+an explicit editor409. No new rate limiter, provider/calendar effect, cookie
+transfer, streaming or WebSocket operation is introduced. MCP retains its4MiB
+buffer and separate transport authentication. Source and synthetic acceptance do
+not establish normal-account, native, deployed or protected delivery.

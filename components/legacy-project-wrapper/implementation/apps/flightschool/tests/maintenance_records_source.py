@@ -376,9 +376,9 @@ class MaintenanceRecords(unittest.TestCase):
         def observed(*args): calls.append('query')
         event.listen(f.db.engine, 'before_cursor_execute', observed)
         try:
-            self.assertEqual(f.get('/api/v2/forms/health').get_json()['version'], '2.2.0')
+            self.assertEqual(f.get('/api/v2/forms/health').get_json()['version'], '2.3.0')
             schema = f.get('/api/v2/forms/openapi.json')
-            try: self.assertEqual(schema.get_json()['info']['version'], '2.2.0')
+            try: self.assertEqual(schema.get_json()['info']['version'], '2.3.0')
             finally: schema.close()
             for path in ['/api/v2/forms/health', '/api/v2/forms/openapi.json']:
                 response = f.open(path, method='HEAD')

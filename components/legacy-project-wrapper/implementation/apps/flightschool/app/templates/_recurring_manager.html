@@ -27,7 +27,7 @@
 </div></div></div>
 {% if not recurring_admin %}
 <div class="modal fade" id="createRecurringModal" tabindex="-1" aria-labelledby="create-recurring-title" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 id="create-recurring-title" class="modal-title fs-5">Create recurring booking</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close creation form"></button></div>
-<form class="d-flex flex-column overflow-hidden" style="min-height:0" method="POST" action="{{ url_for('bounded_forms.create_recurring') }}" data-bounded-form="v2" accept-charset="UTF-8" data-bounded-review-url="{{ url_for('booking.recurring_bookings') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="modal-body">
+<form class="d-flex flex-column overflow-hidden" style="min-height:0" method="POST" action="{{ url_for('bounded_forms.create_recurring_schedule') }}" data-bounded-form="v2" accept-charset="UTF-8" data-bounded-review-url="{{ url_for('booking.recurring_bookings') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="modal-body">
 {% include '_bounded_form_status.html' %}
 
 <label class="form-label" for="create-aircraft">Aircraft</label><select class="form-select mb-3" id="create-aircraft" name="aircraft_id" required>{% for choice in aircraft_choices %}<option value="{{ choice.id }}">{{ choice.label }}</option>{% endfor %}</select>

@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:bb2d66f7481554dca0ea9d56a79af53033fff16485b35c9b548eb3dcc3feed5c -->
+<!-- literate-ai:authority-reviewed sha256:fb3415c71822e8e6707b91e3acecb999825c380107a2c19025426b13a8b3cdbb -->
 
 [Project guide](../README.md) → design traceability
 
@@ -796,3 +796,28 @@ its selected source identity. Product builds and synthetic consumer controls do
 not confer independent review, native Component approval, protected or deployed
 delivery, source promotion, cutover or release acceptance. Evidence and remaining
 gates stay on [issue #778](https://github.com/jordanhubbard/Aviation/issues/778).
+
+## Compatible recurring creation (#758)
+
+The retained School form payload contract in
+`components/legacy-project-wrapper/specs/flightschool-form-payload-policy.md`
+owns authenticated date-only creation at POST
+`/api/v2/forms/recurring-schedules`. Exact valid YYYY-MM-DD dates and an HH:MM
+weekly clock are admitted before the existing creation handler; an empty or
+omitted end date remains optional. The form action and bounded client's exact
+path allowlist select this operation. Refusals preserve an editable draft;
+successful creation retains the literal supported temporal values.
+
+School forms2.3.0 declares the operation through the existing service OpenAPI,
+`school-forms-v2` catalog entry, gateway HTTP and MCP resource/describe/request
+boundary. Its schema distinguishes early JSON/HTML admission refusals from
+business-outcome JSON. Existing generic request clients retain their namespace
+and path contract. The earlier creation operations retain their accepted inputs,
+and historical unsupported rows keep their explicit editor refusal.
+
+Owned source, SQLite/session/CSRF, direct/gateway HTTP/MCP and desktop/narrow
+browser evidence have distinct scopes. The initial missing client-path browser
+failure and later collector error remain retained. Current-source and lifecycle
+receipt admission, independent review, native qualification and protected or
+deployed delivery remain separate gates on
+[issue #758](https://github.com/jordanhubbard/Aviation/issues/758).
