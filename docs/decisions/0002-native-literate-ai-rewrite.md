@@ -1,7 +1,10 @@
 # ADR 0002: Rewrite Retained Implementation as Native
 # Literate AI Authority
 
-- Status: Proposed
+- Status: Accepted
+- Owner approval: [Project owner direction, recorded on #442](https://github.com/jordanhubbard/Aviation/issues/442#issuecomment-7452450379)
+- Approval scope: Architecture decision only; independent acceptance and native qualification remain required.
+- Engineering work: [#442](https://github.com/jordanhubbard/Aviation/issues/442)
 - Date: 2026-10-23
 - Decision owners: project maintainers
 - Phase 1.2 evidence: `sha256:c5ca4361ba010f6e8d81c93398468f9f4f8b8cc352504bc8535fa74b7c6e9990`
