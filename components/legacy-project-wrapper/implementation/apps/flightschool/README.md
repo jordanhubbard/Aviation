@@ -337,9 +337,9 @@ scroll region so narrow layouts keep details and actions reachable.
 The active maintenance list/add/edit screens use administrator/session/CSRF-protected
 v2 metadata mutations: POST `/api/v2/forms/admin/maintenance-records`,
 `/.../{record_id}/edit` and `/.../{record_id}/delete`. Discover the complete contract
-in `form-openapi-v2.json` (2.1.0), the existing gateway/MCP service description and
+in `form-openapi-v2.json` (2.2.0), the existing gateway/MCP service description and
 the owning `flightschool-maintenance-records.md` specification. Native HTML reads
-are also described in School `audit-openapi.json` (1.10.0). The existing generic
+are also described in School `audit-openapi.json` (1.11.0). The existing generic
 request adapter and `v2.school-forms.request` carry these operations; no additional
 SDK domain API or namespace is required.
 
@@ -359,3 +359,30 @@ unresolved alternative-field/endpoint assumptions; it is not an active detail AP
 Legacy v1 maintenance POST behavior remains unchanged and requires separate
 retirement acceptance. These changes and their synthetic qualifiers do not
 complete normal/native/deployed persistence, independent review or #652/#442.
+
+
+### Administrator booking records (#774)
+
+The active administrator list/create/edit and UTC30-day schedule use the owning
+`flightschool-admin-bookings.md` contract. First-party mutations are POST
+`/api/v2/forms/admin/bookings`, `/{booking_id}/edit` and `/{booking_id}/delete`
+(relative edit/delete paths follow `/admin/bookings`). The existing registered
+school-forms-v2 service, OpenAPI2.2.0 and bounded shared browser client own those
+native forms; School page OpenAPI1.11.0 describes GET/HEAD/OPTIONS discovery.
+Session/active-administrator/CSRF and64KiB/16-pair text admission remain required.
+
+Edit keeps exact stored identities/status/timestamps/notes by default. Replacement
+intervals are explicit UTC calendar minutes,30–480 minutes in15-minute steps;
+replacement notes are at most16KiB UTF8. Existing historical outliers remain
+preservable without re-submitting them. New reservations recheck current active
+roles, actual aircraft availability and half-open aircraft/person overlap. There
+is no force override or concurrency guarantee. Linked history and recorded
+in-progress/completed status permit notes-only edits; deletion requires explicit
+confirmation and refuses incoming references. Saving creates no flight history,
+clock/inspection change or calendar/provider effect.
+
+`make test-flightschool-admin-bookings` runs selected actual source and four-
+transport fixtures; `make test-flightschool-admin-bookings-browser` uses the
+owned browser and full-base synthetic renderer. Normal testing-factory tests are
+separate. Raw v1 POST compatibility/retirement, independent/native qualification,
+protected delivery and release remain distinct acceptance gates.

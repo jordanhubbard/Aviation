@@ -51,7 +51,7 @@ for(const transport of ['direct','http','mcp','hostname']){
    }));
    const response=await fetch(edge+(transport==='http'?pagesService.http:'')+path,{method,headers,redirect:'manual'});return {status:response.status,body:Buffer.from(await response.arrayBuffer()),headers:Object.fromEntries(response.headers)};
   }
-  const pageSchema=JSON.parse((await requestPage('/admin/audit-openapi.json',{auth:false})).body);assert.equal(pageSchema.info.version,'1.10.0');
+  const pageSchema=JSON.parse((await requestPage('/admin/audit-openapi.json',{auth:false})).body);assert.equal(pageSchema.info.version,'1.11.0');
   const pagePairs=[['/admin/users','/admin/users'],['/admin/instructors','/admin/instructors'],['/admin/user/create','/admin/user/create?type=instructor'],['/admin/user/{id}/edit','/admin/user/1/edit']];
   for(const [pattern]of pagePairs){const op=pageSchema.paths[pattern];assert(op.get&&op.head&&op.options);assert.equal(op.get['x-read-only'],true);assert.equal(op.get['x-maximum-database-rows'],null);assert.deepEqual(op.get.security,[{schoolSession:[]}]);}
   if(client){assert((await client.listTools()).tools.some(t=>t.name===pagesService.mcpTool));assert((await client.listResources()).resources.some(r=>r.uri===pagesService.openapi.resource));assert.deepEqual(JSON.parse((await client.readResource({uri:pagesService.openapi.resource})).contents[0].text),pageSchema);assert.deepEqual(JSON.parse((await client.callTool({name:pagesService.openapi.describeTool,arguments:{}})).content[0].text),pageSchema);}

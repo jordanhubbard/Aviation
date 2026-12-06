@@ -142,7 +142,7 @@
       "namespace": "school-forms-v2",
       "app": "flightschool",
       "apiVersion": "v2",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "nativeHost": false,
       "http": "/api/v2/school-forms",
       "mcpTool": "v2.school-forms.request",

@@ -67,6 +67,7 @@
       try { if (!complete) await reader.cancel(); } finally { reader.releaseLock(); }
     }
   }
+  const adminBookingPath = /^\/api\/v2\/forms\/admin\/bookings(?:\/[1-9][0-9]{0,18}\/(?:edit|delete))?$/;
   function initialize() {
     document.querySelectorAll('form[data-bounded-form]').forEach(form => {
       if (form.dataset.boundedReady) return;
@@ -97,14 +98,15 @@
         if (event.target !== form || event.defaultPrevented) return;
         event.preventDefault();
         if (state.pending || state.locked) return;
-        let action, destination, body, account = false, aircraft = false, maintenance = false, multipart = false;
+        let action, destination, body, account = false, aircraft = false, maintenance = false, adminBooking = false, multipart = false;
         try {
           if (!form.reportValidity()) return;
           action = internalUrl(event.submitter?.getAttribute('formaction') || form.action);
           account = accountPath.test(action.pathname);
           aircraft = aircraftPath.test(action.pathname);
           maintenance = maintenancePath.test(action.pathname);
-          if ((!/^\/api\/v2\/forms\/(booking|recurring|waitlist)$/.test(action.pathname) && !account && !aircraft && !maintenance) || action.search) throw new Error('This form could not be verified. Reload it before submitting.');
+          adminBooking = adminBookingPath.test(action.pathname);
+          if ((!/^\/api\/v2\/forms\/(booking|recurring|waitlist)$/.test(action.pathname) && !account && !aircraft && !maintenance && !adminBooking) || action.search) throw new Error('This form could not be verified. Reload it before submitting.');
           const method = event.submitter?.getAttribute('formmethod') || form.method;
           const mime = event.submitter?.getAttribute('formenctype') || form.enctype;
           multipart = aircraft && !action.pathname.endsWith('/delete') && mime === 'multipart/form-data';
@@ -113,7 +115,7 @@
           review.href = destination.href;
           body = multipart ? encodeAircraft(form, event.submitter) : encode(form, event.submitter);
         } catch (error) { tell(error instanceof Error ? error.message : 'This form could not be verified.'); return; }
-        const refused = status => knownRefusals.has(status) || ((account || aircraft || maintenance) && [403, 404, 409].includes(status));
+        const refused = status => knownRefusals.has(status) || ((account || aircraft || maintenance || adminBooking) && [403, 404, 409].includes(status));
         state.pending = true; message.hidden = false; message.textContent = 'Submitting…'; review.hidden = true; busy();
         const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 15000);
         try {

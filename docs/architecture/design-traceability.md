@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:604f36b4fffd97148788f8fa8eee882a80439dd90237f3e5e339d4e8249b6032 -->
+<!-- literate-ai:authority-reviewed sha256:161e33c77ac73d1e178d03fbac92baeac335c7f43bfd148803b7291e0d5c64fc -->
 
 [Project guide](../README.md) → design traceability
 
@@ -560,8 +560,8 @@ dispatch, regulatory compliance or physical maintenance acceptance.
 The active list removes unsupported filter/pagination controls and uses required
 native confirmation with CSRF and bounded v2 mutations. Forms show literal stored
 values, explicit clear/preserve and unconfirmed-outcome/manual-review guidance.
-The existing school-forms-v2 service advances additively to2.1.0; page read schema
-is1.10.0. Existing HTTP/MCP discovery, session/CSRF, error/bound policies, native
+The existing school-forms-v2 service advances additively to2.2.0; page read schema
+is1.11.0. Existing HTTP/MCP discovery, session/CSRF, error/bound policies, native
 host ownership and origins remain the registered boundary. Common Aircraft and
 reference profiles are unchanged; legacy v1 mutation retirement remains separate.
 
@@ -583,7 +583,7 @@ navigation/body-read lifetime and an incorrect performer-column assertion. Initi
 factory failures were an old unused seed fixture missing creator ID and an
 incorrect422 expectation for an admission-level missing-confirmation400. Their
 retained failures were corrected in qualifiers, without loosening application
-validation. Current metadata fixes keep health-version2.1.0 consistent in OpenAPI
+validation. Current metadata fixes keep health-version2.2.0 consistent in OpenAPI
 and acknowledge documented pre-dispatch HTML refusals for native forms.
 
 All ten focused state/harness/gateway and maintenance/account/aircraft/cancellation/
@@ -735,3 +735,17 @@ carrier members remain unchanged; owned browser/server exits are normal. This
 remains an inconclusive diagnostic, not School handler/session/CSRF/database or
 hosted/native/deployed acceptance. A five-minute, separately archived hosted
 control will compare the same modes without weakening the actual browser guard.
+
+
+School administrator booking admission is owned by
+`components/legacy-project-wrapper/specs/flightschool-admin-bookings.md` (#774).
+The retained booking-management adapter preserves exact stored resource/status/
+interval/notes intent, refuses new unavailable/conflicting reservations, protects
+linked flight history and reports uncertain commits without replay. Native forms
+use the existing bounded client and additive School forms2.2.0 API; registered
+page schema1.11.0 owns read-only list/create/edit/UTC30-day schedule behavior.
+Actual mounted/model/admission, synthetic direct/HTTP/MCP/native-host, full-base
+browser and disposable normal testing-factory checks retain distinct scopes.
+Unpaginated tables scroll locally with readable columns, not one-character
+collapse. Raw v1 mutation retirement, independent review, native generation,
+protected/deployed delivery and broader #652/#442 remain separate gates.

@@ -117,7 +117,7 @@ def aircraft_image(name):
 @bounded_forms_bp.route('/health')
 def health():
     # Process/policy availability only, not database or dispatch readiness.
-    return _bounded_response(jsonify(status='ok', version='2.1.0'))
+    return _bounded_response(jsonify(status='ok', version='2.2.0'))
 
 
 @bounded_forms_bp.route('/openapi.json')
@@ -126,3 +126,21 @@ def openapi():
         return _bounded_response(send_file(_SCHEMA_PATH, mimetype='application/json', conditional=False, etag=False, max_age=0))
     except OSError:
         return _bounded_response((jsonify(status='error', message='The form API schema is unavailable.'), 503))
+
+
+@bounded_forms_bp.route('/admin/bookings', methods=['POST'])
+def admin_booking_create():
+    from app.booking_management import booking_operation
+    return booking_operation('create')
+
+
+@bounded_forms_bp.route('/admin/bookings/<booking_id>/edit', methods=['POST'])
+def admin_booking_edit(booking_id):
+    from app.booking_management import booking_operation
+    return booking_operation('edit', booking_id)
+
+
+@bounded_forms_bp.route('/admin/bookings/<booking_id>/delete', methods=['POST'])
+def admin_booking_delete(booking_id):
+    from app.booking_management import booking_operation
+    return booking_operation('delete', booking_id)

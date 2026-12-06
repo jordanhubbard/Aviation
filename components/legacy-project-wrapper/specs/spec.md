@@ -53,3 +53,6 @@ Owner stored-log reads and exports (#764) are specified in [owner flight logs](f
 
 The existing dashboard cancellation POST and its compatible School registration
 follow [dashboard cancellation](flightschool-dashboard-cancellation.md).
+
+Administrator booking admission, exact interval/history preservation and truthful
+schedule controls follow [administrator booking records](flightschool-admin-bookings.md).

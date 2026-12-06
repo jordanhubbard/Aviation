@@ -24,9 +24,9 @@ test('v2 form discovery preserves the original native School owner and registers
   assert.equal(service.upstreamBasePath,'/api/v2/forms');assert.equal(service.nativeHost,false);
   assert.equal(service.mcpTool,'v2.school-forms.request');assert.equal(service.pageNamespace,'school');
   assert.equal(contract.services.filter(value=>value.nativeHost!==false).length,11);
-  assert.equal(schema.info.version,'2.1.0');
+  assert.equal(schema.info.version,'2.2.0');
   assert.equal(schema.paths['/health'].get.responses['200'].content['application/json'].schema.properties.version.const,schema.info.version);
-  assert.deepEqual(Object.keys(schema.paths).sort(),["/admin/aircraft","/admin/aircraft/{aircraft_id}/delete","/admin/aircraft/{aircraft_id}/edit","/admin/maintenance-records","/admin/maintenance-records/{record_id}/delete","/admin/maintenance-records/{record_id}/edit","/admin/users","/admin/users/{account_id}/delete","/admin/users/{account_id}/edit","/aircraft-images/{name}","/booking","/health","/openapi.json","/recurring","/waitlist"]);
+  assert.deepEqual(Object.keys(schema.paths).sort(),["/admin/bookings","/admin/bookings/{booking_id}/delete","/admin/bookings/{booking_id}/edit","/admin/aircraft","/admin/aircraft/{aircraft_id}/delete","/admin/aircraft/{aircraft_id}/edit","/admin/maintenance-records","/admin/maintenance-records/{record_id}/delete","/admin/maintenance-records/{record_id}/edit","/admin/users","/admin/users/{account_id}/delete","/admin/users/{account_id}/edit","/aircraft-images/{name}","/booking","/health","/openapi.json","/recurring","/waitlist"].sort());
   for(const path of ['/booking','/recurring','/waitlist']){
     const post=schema.paths[path].post;
     assert.deepEqual(post.security,[{schoolSession:[]}]);assert.equal(post['x-csrf-required'],true);
@@ -63,6 +63,15 @@ test('v2 form discovery preserves the original native School owner and registers
     for(const status of ['201','400','401','403','404','409','411','413','415','422','429','503'])assert(post.responses[status]);
     if(!deletion)assert.deepEqual(fields.properties.status['x-known-values'],['pending','in_progress','completed','due']);
     else assert.deepEqual(fields.properties.confirm.enum,['delete']);
+  }
+  for(const path of ['/admin/bookings','/admin/bookings/{booking_id}/edit','/admin/bookings/{booking_id}/delete']){
+    const {post,options}=schema.paths[path],deletion=path.endsWith('/delete'),editing=path.endsWith('/edit');
+    assert.deepEqual(post.security,[{schoolSession:[]}]);assert.deepEqual(options.security,[]);assert.equal(post['x-csrf-required'],true);
+    assert.equal(post['x-application-maximum-request-body-bytes'],65536);assert.equal(post['x-application-maximum-form-pairs'],16);assert.equal(post['x-file-parts-accepted'],0);assert.equal(post['x-application-maximum-json-response-utf8-bytes'],8192);
+    const fields=post.requestBody.content['application/x-www-form-urlencoded'].schema;
+    assert.equal(fields.additionalProperties,false);assert.deepEqual(fields.required,deletion?['confirm']:editing?[]:['student_id','aircraft_id','schedule_action','start_time','duration']);
+    if(!deletion){assert.equal(fields.properties.student_id.anyOf[0].$ref,'#/components/schemas/BookingRecordId');assert.deepEqual(fields.properties.schedule_action.enum,editing?['keep','replace']:['replace']);assert.deepEqual(fields.properties.notes_action.enum,editing?['keep','replace']:['replace']);if(editing){assert.equal(fields.allOf.length,2);assert.deepEqual(fields.allOf[0].then.required,['start_time','duration']);}else assert.deepEqual(fields.properties.status.enum,['confirmed']);}
+    for(const status of ['201','400','401','403','404','409','411','413','415','422','429','503'])assert(post.responses[status]);
   }
   const photos=schema.paths['/aircraft-images/{name}'];assert.deepEqual(Object.keys(photos).sort(),['get','head','options']);
   for(const method of ['get','head']){assert.deepEqual(photos[method].security,[]);assert.equal(photos[method]['x-maximum-response-bytes'],method==='get'?5242880:0);for(const status of ['200','404','503']){assert(photos[method].responses[status]);if(method==='head')assert.equal(photos.head.responses[status].content,undefined);}}

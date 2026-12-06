@@ -261,7 +261,7 @@ class Accounts(unittest.TestCase):
         f=self.fixture();row=f.db.session.get(f.models.User,1);row.status='pending';f.db.session.commit();html=f.get('/admin/user/1/edit').get_data(as_text=True);self.assertIn('value="pending" selected',html);self.assertNotIn('value="active" selected',html)
         row.status='legacy-review';f.db.session.commit();html=f.get('/admin/user/1/edit').get_data(as_text=True);self.assertIn('value="" selected disabled',html);self.assertIn('Current status: legacy-review',html);self.assertNotIn('value="active" selected',html);self.assert_refused(f,422,kind='edit',status='legacy-review')
     def test_changed_admin_page_reads_are_registered_and_preserve_authorization(self):
-        f=self.fixture();schema=f.get('/admin/audit-openapi.json').get_json();self.assertEqual(schema['info']['version'],'1.10.0')
+        f=self.fixture();schema=f.get('/admin/audit-openapi.json').get_json();self.assertEqual(schema['info']['version'],'1.11.0')
         pairs=[('/admin/users','/admin/users'),('/admin/instructors','/admin/instructors'),('/admin/user/create','/admin/user/create?type=instructor'),('/admin/user/{id}/edit','/admin/user/1/edit')]
         before=f.users()
         for pattern,path in pairs:

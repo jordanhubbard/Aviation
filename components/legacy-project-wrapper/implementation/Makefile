@@ -270,6 +270,7 @@ test-node:
 	$(MAKE) test-flightschool-admin-accounts
 	$(MAKE) test-flightschool-aircraft
 	$(MAKE) test-flightschool-maintenance
+	$(MAKE) test-flightschool-admin-bookings
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build
@@ -656,3 +657,11 @@ test-flightschool-maintenance:
 .PHONY: test-flightschool-maintenance-browser
 test-flightschool-maintenance-browser:
 	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/maintenance_records_browser.test.mjs
+
+.PHONY: test-flightschool-admin-bookings test-flightschool-admin-bookings-browser
+test-flightschool-admin-bookings:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/admin_bookings_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_bookings_wire.test.mjs
+
+test-flightschool-admin-bookings-browser:
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_bookings_browser.test.mjs

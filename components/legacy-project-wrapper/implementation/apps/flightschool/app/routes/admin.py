@@ -1,3 +1,4 @@
+from app.booking_management import booking_page
 from app.flight_log_views import flight_log_list, flight_log_detail
 from app.scheduling import recurring_operation, recurring_page
 from flask import Blueprint, render_template, flash, redirect, url_for, request, jsonify, make_response, current_app, send_file
@@ -103,14 +104,7 @@ def settings():
 @login_required
 @admin_required
 def schedule():
-    """Display master schedule."""
-    start_date = datetime.now()
-    end_date = start_date + timedelta(days=30)
-    bookings = Booking.query.filter(
-        Booking.start_time >= start_date,
-        Booking.start_time <= end_date
-    ).order_by(Booking.start_time).all()
-    return render_template('admin/schedule.html', bookings=bookings)
+    return booking_page('schedule')
 
 
 @admin_bp.route('/maintenance/records')
@@ -600,23 +594,15 @@ def manage_flight_log(log_id):
 @login_required
 @admin_required
 def bookings():
-    """Display booking management page."""
-    bookings = Booking.query.order_by(Booking.start_time.desc()).all()
-    students = User.query.filter_by(is_instructor=False, is_admin=False).all()
-    instructors = User.query.filter_by(is_instructor=True).all()
-    aircraft_list = Aircraft.query.all()
-    
-    return render_template('admin/bookings.html', 
-                          bookings=bookings,
-                          students=students,
-                          instructors=instructors,
-                          aircraft_list=aircraft_list)
+    return booking_page('list')
 
 
 @admin_bp.route('/booking/create', methods=['GET', 'POST'])
 @login_required
 @admin_required
 def create_booking():
+    if request.method in ('GET', 'HEAD'):
+        return booking_page('create')
     """Create a new booking as admin."""
     if request.method == 'POST':
         student_id = request.form.get('student_id')
@@ -682,6 +668,8 @@ def create_booking():
 @login_required
 @admin_required
 def edit_booking(id):
+    if request.method in ('GET', 'HEAD'):
+        return booking_page('edit', id)
     """Edit an existing booking."""
     booking = Booking.query.get_or_404(id)
     

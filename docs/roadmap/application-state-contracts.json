@@ -1241,7 +1241,7 @@
           "backup": "operator-managed database backup",
           "rollback": "database migration downgrade or snapshot restore",
           "classification": "application-private-runtime-state",
-          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability); make test-flightschool-cancellation checks actual cancellation access/CSRF/status assignment/updated_at/rollback and direct/gateway/MCP effects using only owned in-memory SQLite; current strict HTTPS Referer policy is exercised using owned secure WSGI contexts, without claiming TLS/proxy deployment acceptance; make test-flightschool-admin-accounts exercises actual v2 explicit-password account operations, selected existing LoginForm/login, mapped user-reference refusal and direct/gateway/real-MCP effects with owned SQLite, not normal factory/native/deployed or concurrent-writer acceptance; make test-flightschool-maintenance and its browser target qualify School-owned v2 maintenance metadata in selected-source loopback fixtures; tests/test_maintenance_factory.py separately witnesses actual testing-factory registration/login/CSRF and owned in-memory metadata changes, without native/deployed acceptance",
+          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability); make test-flightschool-cancellation checks actual cancellation access/CSRF/status assignment/updated_at/rollback and direct/gateway/MCP effects using only owned in-memory SQLite; current strict HTTPS Referer policy is exercised using owned secure WSGI contexts, without claiming TLS/proxy deployment acceptance; make test-flightschool-admin-accounts exercises actual v2 explicit-password account operations, selected existing LoginForm/login, mapped user-reference refusal and direct/gateway/real-MCP effects with owned SQLite, not normal factory/native/deployed or concurrent-writer acceptance; make test-flightschool-maintenance and its browser target qualify School-owned v2 maintenance metadata in selected-source loopback fixtures; tests/test_maintenance_factory.py separately witnesses actual testing-factory registration/login/CSRF and owned in-memory metadata changes, without native/deployed acceptance; make test-flightschool-admin-bookings and its browser target qualify explicit keep/replace history, current reservation admission and normal owned loopback behavior; tests/test_admin_booking_factory.py separately witnesses actual testing-factory login/CSRF, in-memory admission, exact history and reference protection. Neither scope is native/deployed or concurrent-writer acceptance",
           "evidence": [
             {
               "path": "apps/flightschool/config.py",
@@ -1382,6 +1382,55 @@
                 "def test_testing_factory_maintenance_metadata_and_admission(",
                 "assert effects == []"
               ]
+            },
+            {
+              "path": "apps/flightschool/app/booking_management.py",
+              "contains": [
+                "def booking_operation(",
+                "def booking_page(",
+                "def _admit_reservation(",
+                "def _referenced(",
+                "notes_action"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_bookings_source.py",
+              "contains": [
+                "class Fixture(",
+                "test_forbidden_factory_attempt_cannot_hide_behind_unconfirmed_outcome",
+                "test_omitted_and_explicit_keep_preserve_NULL_and_imported_status_notes"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_bookings_wire.test.mjs",
+              "contains": [
+                "['direct','http','mcp','hostname']",
+                "allSelectedTablesChecked:true",
+                "person-or-aircraft-overlap"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_bookings_wire_fixture.py",
+              "contains": [
+                "make_server('127.0.0.1', 0, owned_wsgi, threaded=False)",
+                "syntheticOnly=True",
+                "booking-only-empty"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_bookings_browser.test.mjs",
+              "contains": [
+                "for(const width of [1280,320])",
+                "Readable booking columns must not collapse",
+                "JavaScript-disabled-native-create-explicit-JSON-manual-review"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/test_admin_booking_factory.py",
+              "contains": [
+                "def test_testing_factory_admin_booking_admission_UTC_metadata_and_confirmed_delete(",
+                "assert effects == []"
+              ]
             }
           ]
         }
@@ -1511,7 +1560,8 @@
         "Cancellation selected-source, wire and full-base browser fixtures use owned synthetic SQLite/session/CSRF; they do not prove normal-factory/other-engine/deployed, whole-template/generated/domain acceptance or provider/calendar effects (#765/#763/#652).",
         "V2 admin account selected-source and wire fixtures do not retire legacy v1 default-password/deletion behavior, migrate stored accounts, revoke legacy application sessions, prove concurrent LWW safety, or establish normal-factory/browser/native/deployed acceptance (#770/#652/#442).",
         "The #770 maintained browser uses selected actual account/auth handlers, real base/static and synthetic loopback SQLite/session/CSRF/hosted assets; it does not admit normal factory, administrator-profile parity, v1 retirement, native/deployed, universal browser-history/Unicode or complete-template/generated acceptance.",
-        "Maintenance v2 metadata does not retire v1 handlers, derive fleet clocks/inspection/dispatch state, reconcile imported records, prove concurrent writers/other database engines or admit deployed/native and full semantic/generated acceptance (#775/#652/#442)."
+        "Maintenance v2 metadata does not retire v1 handlers, derive fleet clocks/inspection/dispatch state, reconcile imported records, prove concurrent writers/other database engines or admit deployed/native and full semantic/generated acceptance (#775/#652/#442).",
+        "Administrator booking v2 preserves exact historical interval/status/notes and protects references but does not retire legacy v1 mutations, prove serializable/concurrent reservations, real providers/calendars/dispatch/airworthiness, other engines or native/deployed/full semantic/generated acceptance (#774/#652/#442)."
       ]
     },
     {

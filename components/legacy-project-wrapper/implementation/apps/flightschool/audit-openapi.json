@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "FlightSchool application operations",
-    "version": "1.10.0",
-    "description": "Audit reads and affected checkout/scheduling forms; legacy school UI routing remains available through the unchanged v1 request API. Login session, operation-specific role/ownership and form CSRF are downstream authority. HTTP gateway uses aviation_school_ scoped cookies; MCP uses the explicit downstream Cookie header, independently of MCP transport authentication. GET has no supported request body. No per-operation application rate limiter is added; existing ingress/transport limits and upstream429 are preserved. MCP buffers at most4MiB and relays no streaming/WebSocket session; audit JSON is bounded to128KiB. Recurring record operations retain separate owner/admin boundaries, current-state If-Match, CSRF and bounded JSON; weekly clocks have no recorded timezone and are not UTC instants. Record changes never expand/cancel bookings or call providers. Recurring record IDs are decimal strings; replacement inputs also accept positive JSON integers only through9007199254740991. Full-range IDs require strings. Owner dashboard timestamps carry explicit UTC offsets and are presented in browser-local time; raw v1 input interpretation is unchanged. Dashboard caption/statistic correctness remains tracked separately (#763). Dashboard metrics count actual owner FlightLog rows and sum only supported PIC hours across complete stored history, without date/Booking-status filtering. Its all-upcoming owner list uses20-row signed cursor pages; the old14-day caption is removed. Inherited aircraft-choice/image paths retain separate resource/provider qualification limits. Owner flight-log list/detail/export reads and shared admin views use actual stored records. Owner URLs always enforce signed user_id, including admins; native login precedes data reads. Numeric PIC/SIC are hours, not extra pilot identities. Individual complete-filtered-history category sums do not imply combined flight time. CSV/PDF export full selected sets or refuse them without a partial download. Existing v1 namespace, downstream session roles, transport limits, no per-operation rate limiter and upstream429 preservation continue. The existing booking cancellation POST preserves student/assigned-instructor/admin authorization, native CSRF and cancelled status assignment; no provider/calendar effect is introduced. Active maintenance record list/create/edit HTML pages retain existing v1 GET/HEAD/OPTIONS, native session/admin and legacy integer-path behavior. Their first-party metadata mutations use the separately registered v2 namespace; v1 mutation behavior/retirement is unchanged."
+    "version": "1.11.0",
+    "description": "Audit reads and affected checkout/scheduling forms; legacy school UI routing remains available through the unchanged v1 request API. Login session, operation-specific role/ownership and form CSRF are downstream authority. HTTP gateway uses aviation_school_ scoped cookies; MCP uses the explicit downstream Cookie header, independently of MCP transport authentication. GET has no supported request body. No per-operation application rate limiter is added; existing ingress/transport limits and upstream429 are preserved. MCP buffers at most4MiB and relays no streaming/WebSocket session; audit JSON is bounded to128KiB. Recurring record operations retain separate owner/admin boundaries, current-state If-Match, CSRF and bounded JSON; weekly clocks have no recorded timezone and are not UTC instants. Record changes never expand/cancel bookings or call providers. Recurring record IDs are decimal strings; replacement inputs also accept positive JSON integers only through9007199254740991. Full-range IDs require strings. Owner dashboard timestamps carry explicit UTC offsets and are presented in browser-local time; raw v1 input interpretation is unchanged. Dashboard caption/statistic correctness remains tracked separately (#763). Dashboard metrics count actual owner FlightLog rows and sum only supported PIC hours across complete stored history, without date/Booking-status filtering. Its all-upcoming owner list uses20-row signed cursor pages; the old14-day caption is removed. Inherited aircraft-choice/image paths retain separate resource/provider qualification limits. Owner flight-log list/detail/export reads and shared admin views use actual stored records. Owner URLs always enforce signed user_id, including admins; native login precedes data reads. Numeric PIC/SIC are hours, not extra pilot identities. Individual complete-filtered-history category sums do not imply combined flight time. CSV/PDF export full selected sets or refuse them without a partial download. Existing v1 namespace, downstream session roles, transport limits, no per-operation rate limiter and upstream429 preservation continue. The existing booking cancellation POST preserves student/assigned-instructor/admin authorization, native CSRF and cancelled status assignment; no provider/calendar effect is introduced. Active maintenance record list/create/edit HTML pages retain existing v1 GET/HEAD/OPTIONS, native session/admin and legacy integer-path behavior. Their first-party metadata mutations use the separately registered v2 namespace; v1 mutation behavior/retirement is unchanged. Administrator booking list/create/edit and overlapping UTC30-day schedule are read-only registered HTML pages; their first-party writes use the additive school-forms-v2 boundary. Exact stored times, identities and historical notes are preserved through explicit keep intent; no calendar/dispatch effect or native acceptance follows."
   },
   "servers": [
     {
@@ -8322,6 +8322,796 @@
         "tags": [
           "Administrator maintenance pages"
         ]
+      }
+    },
+    "/admin/bookings": {
+      "get": {
+        "operationId": "schoolAdminBooking_listPage",
+        "summary": "GET administrator booking listPage",
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Stored booking HTML with explicit UTC/keep intent and v2/native manual-review guidance. No admitted row/body cap.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "Fixed unavailable response after selected data/render failure; no row mutation.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read-only native administrator booking HTML under inherited login/role302 redirects. Exact IDs/timestamps/status/notes displayed; no established row/body cap. First-party writes use registered v2 forms; raw v1 POST compatibility is separate. All-record list is unpaginated. Schedule selects start < nowUTC+30days and end > nowUTC, all statuses, stable start/id order, with UTC bounds displayed. No provider/calendar/dispatch effects. MCP buffers at most4MiB; no streaming or implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": null,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "head": {
+        "operationId": "schoolAdminBooking_listPage_head",
+        "summary": "HEAD administrator booking listPage",
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Stored booking HTML with explicit UTC/keep intent and v2/native manual-review guidance. No admitted row/body cap."
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal."
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation."
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session."
+          },
+          "503": {
+            "description": "Fixed unavailable response headers without a body."
+          }
+        },
+        "description": "Read-only native administrator booking HTML under inherited login/role302 redirects. Exact IDs/timestamps/status/notes displayed; no established row/body cap. First-party writes use registered v2 forms; raw v1 POST compatibility is separate. All-record list is unpaginated. Schedule selects start < nowUTC+30days and end > nowUTC, all statuses, stable start/id order, with UTC bounds displayed. No provider/calendar/dispatch effects. MCP buffers at most4MiB; no streaming or implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": 0,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "options": {
+        "operationId": "schoolAdminBooking_listPage_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic Allow response; native create/edit also retain separate legacy v1 POST. No controller/data access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "summary": "OPTIONS administrator booking listPage"
+      }
+    },
+    "/admin/booking/create": {
+      "get": {
+        "operationId": "schoolAdminBooking_createPage",
+        "summary": "GET administrator booking createPage",
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stored booking HTML with explicit UTC/keep intent and v2/native manual-review guidance. No admitted row/body cap.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "Fixed unavailable response after selected data/render failure; no row mutation.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read-only native administrator booking HTML under inherited login/role302 redirects. Exact IDs/timestamps/status/notes displayed; no established row/body cap. First-party writes use registered v2 forms; raw v1 POST compatibility is separate. All-record list is unpaginated. Schedule selects start < nowUTC+30days and end > nowUTC, all statuses, stable start/id order, with UTC bounds displayed. No provider/calendar/dispatch effects. MCP buffers at most4MiB; no streaming or implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": null,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "head": {
+        "operationId": "schoolAdminBooking_createPage_head",
+        "summary": "HEAD administrator booking createPage",
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stored booking HTML with explicit UTC/keep intent and v2/native manual-review guidance. No admitted row/body cap."
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal."
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation."
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session."
+          },
+          "503": {
+            "description": "Fixed unavailable response headers without a body."
+          }
+        },
+        "description": "Read-only native administrator booking HTML under inherited login/role302 redirects. Exact IDs/timestamps/status/notes displayed; no established row/body cap. First-party writes use registered v2 forms; raw v1 POST compatibility is separate. All-record list is unpaginated. Schedule selects start < nowUTC+30days and end > nowUTC, all statuses, stable start/id order, with UTC bounds displayed. No provider/calendar/dispatch effects. MCP buffers at most4MiB; no streaming or implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": 0,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "options": {
+        "operationId": "schoolAdminBooking_createPage_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic Allow response; native create/edit also retain separate legacy v1 POST. No controller/data access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "summary": "OPTIONS administrator booking createPage"
+      }
+    },
+    "/admin/booking/{id}/edit": {
+      "get": {
+        "operationId": "schoolAdminBooking_editPage",
+        "summary": "GET administrator booking editPage",
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Inherited native Flask integer-converter path; canonical signed64-bit stored target required by selected page helper. Missing/out-of-range target404. V2 mutations independently admit canonical string targets."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stored booking HTML with explicit UTC/keep intent and v2/native manual-review guidance. No admitted row/body cap.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "Fixed unavailable response after selected data/render failure; no row mutation.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read-only native administrator booking HTML under inherited login/role302 redirects. Exact IDs/timestamps/status/notes displayed; no established row/body cap. First-party writes use registered v2 forms; raw v1 POST compatibility is separate. All-record list is unpaginated. Schedule selects start < nowUTC+30days and end > nowUTC, all statuses, stable start/id order, with UTC bounds displayed. No provider/calendar/dispatch effects. MCP buffers at most4MiB; no streaming or implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": null,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "head": {
+        "operationId": "schoolAdminBooking_editPage_head",
+        "summary": "HEAD administrator booking editPage",
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Inherited native Flask integer-converter path; canonical signed64-bit stored target required by selected page helper. Missing/out-of-range target404. V2 mutations independently admit canonical string targets."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stored booking HTML with explicit UTC/keep intent and v2/native manual-review guidance. No admitted row/body cap."
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal."
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation."
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session."
+          },
+          "503": {
+            "description": "Fixed unavailable response headers without a body."
+          }
+        },
+        "description": "Read-only native administrator booking HTML under inherited login/role302 redirects. Exact IDs/timestamps/status/notes displayed; no established row/body cap. First-party writes use registered v2 forms; raw v1 POST compatibility is separate. All-record list is unpaginated. Schedule selects start < nowUTC+30days and end > nowUTC, all statuses, stable start/id order, with UTC bounds displayed. No provider/calendar/dispatch effects. MCP buffers at most4MiB; no streaming or implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": 0,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "options": {
+        "operationId": "schoolAdminBooking_editPage_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic Allow response; native create/edit also retain separate legacy v1 POST. No controller/data access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "summary": "OPTIONS administrator booking editPage"
+      }
+    },
+    "/admin/schedule": {
+      "get": {
+        "operationId": "schoolAdminBooking_schedulePage",
+        "summary": "GET administrator booking schedulePage",
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Stored booking HTML with explicit UTC/keep intent and v2/native manual-review guidance. No admitted row/body cap.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "Fixed unavailable response after selected data/render failure; no row mutation.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read-only native administrator booking HTML under inherited login/role302 redirects. Exact IDs/timestamps/status/notes displayed; no established row/body cap. First-party writes use registered v2 forms; raw v1 POST compatibility is separate. All-record list is unpaginated. Schedule selects start < nowUTC+30days and end > nowUTC, all statuses, stable start/id order, with UTC bounds displayed. No provider/calendar/dispatch effects. MCP buffers at most4MiB; no streaming or implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": null,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "head": {
+        "operationId": "schoolAdminBooking_schedulePage_head",
+        "summary": "HEAD administrator booking schedulePage",
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Stored booking HTML with explicit UTC/keep intent and v2/native manual-review guidance. No admitted row/body cap."
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal."
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation."
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session."
+          },
+          "503": {
+            "description": "Fixed unavailable response headers without a body."
+          }
+        },
+        "description": "Read-only native administrator booking HTML under inherited login/role302 redirects. Exact IDs/timestamps/status/notes displayed; no established row/body cap. First-party writes use registered v2 forms; raw v1 POST compatibility is separate. All-record list is unpaginated. Schedule selects start < nowUTC+30days and end > nowUTC, all statuses, stable start/id order, with UTC bounds displayed. No provider/calendar/dispatch effects. MCP buffers at most4MiB; no streaming or implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": 0,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "options": {
+        "operationId": "schoolAdminBooking_schedulePage_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic Allow response; native create/edit also retain separate legacy v1 POST. No controller/data access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Administrator booking pages"
+        ],
+        "summary": "OPTIONS administrator booking schedulePage"
       }
     }
   },
