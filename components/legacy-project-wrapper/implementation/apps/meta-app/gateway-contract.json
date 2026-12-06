@@ -87,7 +87,7 @@
       "http": "/api/v1/school",
       "mcpTool": "v1.school.request",
       "direct": "https://flightschool.jordanhubbard.net",
-      "description": "Flight school management and training APIs.",
+      "description": "Flight school management, training and owner/admin stored flight-log reads; complete bounded CSV/PDF owner exports. Downstream session/role/ownership enforcement remains authoritative. Existing authenticated booking cancellation POST retains native session/CSRF and ownership rules; no provider/calendar effect. Admin account HTML page reads are described in the existing v1 schema; their first-party mutations select school-forms-v2. Legacy v1 mutation retirement remains pending.",
       "healthPath": "/health",
       "openapi": {
         "path": "/admin/audit-openapi.json",
@@ -137,6 +137,26 @@
       "direct": "https://weather-briefing.jordanhubbard.net",
       "description": "Legacy weather briefings and station/list responses with METAR observations, TAF forecasts, UTC validity, source metadata and independent product availability.",
       "healthPath": "/health"
+    },
+    {
+      "namespace": "school-forms-v2",
+      "app": "flightschool",
+      "apiVersion": "v2",
+      "version": "2.0.0",
+      "nativeHost": false,
+      "http": "/api/v2/school-forms",
+      "mcpTool": "v2.school-forms.request",
+      "direct": "https://flightschool.jordanhubbard.net/api/v2/forms",
+      "upstreamBasePath": "/api/v2/forms",
+      "pageNamespace": "school",
+      "description": "Bounded UTF8 URL-encoded booking, recurring-creation and waitlist forms. Explicit downstream session and CSRF remain required. Legacy v1 and native School host ownership remain unchanged. Use operation paths such as /booking; the registered provider prefix is applied automatically. Additive administrator account create/edit/delete forms require downstream admin/session/CSRF and explicit-password/field/reference policy. Existing v1 account retirement debt remains under #770. Aircraft create/edit/delete operations have their own 32-field text/multipart policy (6 MiB multipart envelope,5 MiB static PNG/JPEG). Existing account/scheduling bounds stay unchanged. Opaque-name public aircraft image reads preserve public fleet-photo exposure; new files use separate owned storage, not the shared image cache. MCP body_base64 carries binary multipart within its independent4 MiB decoded request/response bounds; larger photos require HTTP.",
+      "healthPath": "/health",
+      "openapi": {
+        "path": "/openapi.json",
+        "http": "/api/v2/school-forms/openapi.json",
+        "resource": "aviation://v2/school-forms/openapi",
+        "describeTool": "v2.school-forms.describe"
+      }
     }
   ],
   "requestSchema": {
@@ -149,7 +169,7 @@
       "path": {
         "type": "string",
         "pattern": "^/",
-        "description": "Stable service-relative path, including its /api prefix when present. Query string may be included."
+        "description": "Service-relative operation path exactly as published by its OpenAPI. A registered provider base prefix is applied by the gateway; legacy paths include their documented native API prefix."
       },
       "method": {
         "type": "string",
@@ -173,7 +193,7 @@
       },
       "body": {
         "type": "string",
-        "description": "UTF-8 request body; set Content-Type explicitly."
+        "description": "UTF-8 request body; set Content-Type explicitly. Supplied UTF-8 bytes are forwarded with their exact byte length, including DELETE; the service validates whether a body is allowed."
       },
       "body_base64": {
         "type": "string",

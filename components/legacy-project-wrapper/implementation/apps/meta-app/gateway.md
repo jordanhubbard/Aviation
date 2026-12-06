@@ -132,3 +132,148 @@ and `GET /api/notams/detail` to the existing five-origin credential-free browser
 data scope. Origin, method and preflight-header validation and cookie/Authorization
 stripping apply identically; other NMS paths and private planning operations are
 not admitted by this addition. Error responses remain readable to admitted origins.
+
+Request body framing preserves exact buffered bytes, including DELETE and UTF-8, and streams unknown-length incoming framed bodies using upstream chunked encoding. Adapter replacements discard stale lengths. Empty unframed GET/HEAD requests retain that shape. Application body validation remains downstream.
+
+
+## Bounded School forms, v2
+
+The existing `/api/v1/services` catalog and transport OpenAPI also advertise the
+new `school-forms-v2` service at `/api/v2/school-forms`. Its version2.0.0 boundary
+maps operation paths such as `/booking` to provider `/api/v2/forms/booking` using
+a declared upstream base prefix. Do not repeat that prefix in request-tool paths.
+Discover `aviation://v2/school-forms/openapi` or `v2.school-forms.describe`, then
+call `v2.school-forms.request` with explicit School session/CSRF inputs.
+
+This additive service owns no native application hostname. The original School
+entry continues to own that host and all existing v1 behavior. Manifest-derived
+bindings retain the v2 provider prefix; arbitrary paths cannot bypass it to a
+legacy form. HTML redirects to owned application pages outside the provider prefix
+use the declared `pageNamespace` (School v1). URL rewriting never transfers
+cookies or credentials between namespace paths. HTTP callers must supply their
+own service credentials at each boundary; MCP transport identity is separate.
+
+V2 forms accept at most65536 URL-encoded UTF8 bytes,16 wire pairs,64 decoded UTF8
+bytes per key and16384 per value. Unknown/duplicate/missing fields and malformed
+encoding refuse400, unsupported input MIME/charset/compression/files415, unknown
+unterminated WSGI input411 and oversize413. Stricter inherited admission caps
+retain a one-byte refusal witness; no truncated form is admitted. Legacy business
+validation still owns records, roles, dates and availability. The v2 adapter
+reports bounded JSON outcomes at the real handler decision: saved201 after
+commit, refused422 before mutation and unknown503 when the outcome cannot be
+confirmed. A missing session refuses401. The browser retains drafts on refusal
+and locks submission on unknown outcomes without replay. Booking start_time
+is a valid UTC minute, YYYY-MM-DDTHH:mm; v1 local-input interpretation is
+preserved. Recurring weekly clocks remain literal wall-clock values.
+No new per-operation rate limiter or provider/calendar effect is introduced.
+The whole MCP JSON-RPC envelope has an independent4MiB limit, so its available
+body capacity is smaller by serialization/header overhead; no exact4MiB tool-body
+acceptance is promised. V1 form caps and retirement remain separately tracked.
+
+### School owner flight-log reads
+
+The existing v1 school service exposes GET /auth/flight-logs,
+/auth/flight-logs/{log_id} and /auth/flight-logs/export, plus protected admin
+/flight-logs and /flight-logs/{log_id} reads. Full operations live in the School
+OpenAPI resource/describe tool. Use /api/v1/school plus each service-relative path
+for gateway HTTP, or v1.school.request with the same path and an explicit downstream
+Cookie header. MCP transport authentication does not select a School user. Owner
+URLs always restrict FlightLog.user_id, including administrator sessions.
+
+Owner list filters date_from/date_to (inclusive stored-UTC YYYY-MM-DD) and
+id_from/id_to (inclusive canonical63-bit decimal strings) survive navigation.
+before limits only a20-row page, not complete-history summaries or exports.
+Export format=csv|pdf includes the full filtered set or refuses all of it:1000rows,
+8192UTF8bytes per field,512KiB selection/output,200PDFpages. The512KiB export bound
+is separate from the4MiB MCP buffer. CSV returns UTF8; PDF returns base64 in the
+MCP response. HTTP downloads use attachment Content-Disposition. CSV guard reversal
+and PDF font/glyph limits are declared in the owning operation schema. First-party
+School templates use these registered paths. The common v1 request transport is
+reused; no typed School SDK method is added or claimed by this repair.
+
+
+### School existing booking cancellation
+
+Discover POST /{booking_id}/cancel and public OPTIONS through the existing School
+OpenAPI resource/describe tool. Gateway HTTP uses
+/api/v1/school/{booking_id}/cancel; generic v1.school.request uses the same
+service-relative path, method POST, explicit downstream Cookie and valid
+X-CSRFToken, or an encoded csrf_token form string with its Content-Type.
+Transport authentication alone never grants School authority. Keep sessions and
+CSRF private; never use provider keys for this operation.
+
+The student owner, assigned instructor or administrator may assign cancelled
+from any existing status; the first-party dashboard advertises only pending own
+records. No linked recurrence/calendar/provider effect is promised. The model
+retains updated_at metadata. Native302 can mean success (/dashboard), foreign
+refusal (/list) or login; inspect the location and current state. Missing/invalid
+CSRF is400, missing record404 and uncommitted storage failure500 with rollback.
+A response can be lost after commit. Do not automatically replay; read current
+status before choosing to resubmit. Repeated assignment creates no extra record
+but has no new idempotency-key or concurrent-update guarantee.
+
+The dashboard uses native URL-encoded POST/CSRF and a confirmation/submission
+guard. The compatible v1 handler retains ignored extra-body fields and existing
+header CSRF, parser and ingress behavior; it does not acquire the v2 strict
+payload policy or an application URL-encoded body cap. MCP's4MiB buffer limit is
+separate. No streaming/WebSocket transport or typed School SDK method is added;
+existing generic request clients are reused. Browser, HTTP/MCP and normal/deployed
+acceptance require their own evidence.
+
+
+School's existing Flask-WTF strict-CSRF default also requires a matching
+HTTPS-origin Referer when the application sees HTTPS. A session and token alone
+are then insufficient. Native forms supply their browser referrer; generic
+HTTP/MCP requests must carry the required Referer for the effective application
+host. The gateway preserves that header and does not synthesize or weaken it.
+Owned WSGI-scheme tests qualify this conditional application rule; actual TLS,
+proxy/native host bindings and deployed acceptance remain separate.
+
+For School gateway HTTP/MCP the effective Host is the registry service's canonical
+public host, even with an isolated/private origin binding. Use the advertised
+School `direct` HTTPS origin for a required Referer; the binding's loopback origin
+is not that host. Direct requests instead match their actual application host.
+
+
+### School aircraft forms
+
+The existing `school-forms-v2` namespace also owns POST `/admin/aircraft`,
+`/admin/aircraft/{aircraft_id}/edit` and `/admin/aircraft/{aircraft_id}/delete`,
+relative to its registered `/api/v2/forms` provider prefix. Native first-party
+forms use the School host; namespace HTTP is `/api/v2/school-forms`. Existing
+account/scheduling limits remain unchanged. Aircraft create/edit accept strict
+UTF8 text up to64 KiB or multipart up to6 MiB,32 parts,64-byte keys,16 KiB text
+values and one5 MiB static PNG/JPEG. The service OpenAPI owns full field,
+validation, session/CSRF/admin, outcome and storage semantics.
+
+Use the existing request tool's `body_base64` for raw multipart bytes, not a
+second upload protocol. Existing MCP envelope and decoded4 MiB request/response
+limits remain in force; larger photos require HTTP. Responses never establish
+saved state before an admitted commit or authorize automatic uncertain replay.
+Native no-JavaScript forms receive the bounded outcome and require manual fleet
+review; their submissions do not acquire an idempotency key.
+
+GET/HEAD `/aircraft-images/{name}` is an explicitly public opaque-name image read,
+matching public fleet-photo exposure. It performs no database listing, provider
+acquisition or shared-cache cleanup. Canonical photo bytes use application-owned
+`AIRCRAFT_UPLOAD_ROOT` (default `instance/aircraft-images-v2`; container default
+`/data/aircraft-uploads-v2`) outside source/cache trees. Production requires a
+qualified persistent writable parent. Pending/unsafe/partial names are not public
+assets; fixed missing/unavailable outcomes remain separate. Replacing/removing a
+photo changes its stored reference and retains prior files. Storage quota,
+reconciliation, legacy cache acquisition, concurrent filesystem/database writers
+and protected/native/deployed persistence retain separate acceptance gates.
+
+The changed native admin fleet/create/edit HTML reads are described in School
+OpenAPI1.9.0. Their first-party mutations use v2; legacy v1 mutation retirement
+remains open under #771/#442. Generic namespace clients and the existing service
+origin/health/OpenAPI bindings are reused; no extra service or WebSocket origin is
+introduced. Qualify safe isolated HTTP/MCP binary behavior and deployment routing
+before claiming delivery. Companion plugins retain their own tracked acceptance.
+
+The MCP transport bounds the entire JSON request envelope to 4 MiB as well.
+For binary `body_base64`, encoding and tool/header metadata mean usable upload
+capacity is below 3 MiB, even though the request tool separately bounds decoded
+body bytes to 4 MiB. An oversized envelope returns transport HTTP413 before the
+request tool and School mutation execute. Use direct/gateway HTTP for larger
+photos within School's 5 MiB image / 6 MiB multipart bounds.

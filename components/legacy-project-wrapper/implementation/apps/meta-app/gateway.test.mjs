@@ -70,7 +70,8 @@ test('HTTP discovery owns versioned namespaces and structured API misses', async
   assert.deepEqual(await (await fetch(edge + '/api/v1/services')).json(), contract);
   const api = await (await fetch(edge + '/api/v1/openapi.json')).json();
   assert.deepEqual(api.components.schemas.ServiceRequest, contract.requestSchema);
-  assert.equal(Object.keys(api.paths).length, 11);
+  assert.equal(Object.keys(api.paths).length, contract.services.length);
+  assert.equal(contract.services.filter(service => service.nativeHost !== false).length, 11);
   for (const path of ['/api/v2/planning/api/plan', '/api/v1/missing/api/items']) {
     const response = await fetch(edge + path); assert.equal(response.status, 404); assert.match(response.headers.get('content-type'), /json/);
   }
@@ -230,7 +231,7 @@ test('every app host uses its own binding while preserving native sessions, path
   const bindings = Object.fromEntries(contract.services.map(service => [service.namespace, { origin: provider }]));
   const gateway = createGateway({ bindings, appHosts: true }); t.after(() => gateway.close());
   const edge = await listen(t, (req, res) => gateway.handle(req, res));
-  for (const service of contract.services) {
+  for (const service of contract.services.filter(service => service.nativeHost !== false)) {
     const result = await requestAs(edge, new URL(service.direct).host, '/account?tab=profile', {
       cookie: 'session=existing; csrf=token', 'x-forwarded-for': '203.0.113.99, 192.0.2.5', 'x-forwarded-host': 'evil.test', 'x-forwarded-proto': 'http',
     });
@@ -284,7 +285,7 @@ test('WebSocket uses shared bindings, preserves protocol and frames, and closes 
   provider.listen(0, '127.0.0.1'); await once(provider, 'listening');
   t.after(() => { for (const peer of connections) peer.destroy(); provider.close(); });
   const httpProvider = await listen(t, (_req, res) => { res.end('http-only'); });
-  const bindings = Object.fromEntries(contract.services.map(service => [service.namespace, { origin: httpProvider, websocketOrigin: `http://127.0.0.1:${provider.address().port}`, basePath: '/provider-v2' }]));
+  const bindings = Object.fromEntries(contract.services.map(service => [service.namespace, { origin: httpProvider, websocketOrigin: `http://127.0.0.1:${provider.address().port}`, basePath: service.upstreamBasePath || '/provider-v2' }]));
   const gateway = createGateway({ bindings, appHosts: true });
   t.after(() => gateway.close());
   const server = createServer((req, res) => gateway.handle(req, res));

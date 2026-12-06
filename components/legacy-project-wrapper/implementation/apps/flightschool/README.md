@@ -250,3 +250,83 @@ with `AVIATION_FLIGHTSCHOOL_TEST_PYTHON` and a fresh absolute output path with
 `AVIATION_AUDIT_LOG_FIXTURE`; producer and consumer bind all four current inputs.
 These controlled source tests do not establish full browser, deployment or
 generated/template/domain acceptance. Those remain separate qualification gates.
+
+
+## Versioned admin account forms (#770)
+
+Active native School user/instructor forms submit to the existing v2 form service:
+POST `/api/v2/forms/admin/users`, `/admin/users/{account_id}/edit` and
+`/admin/users/{account_id}/delete` relative to that provider prefix. Account
+creation requires an explicit password; role and visible field ownership are
+validated, edits retain role/privileges, and deletion requires confirmation and
+refuses administrator/self/referenced accounts. Current active administrator,
+signed session and CSRF authority remain required. Email syntax uses the same
+WTForms validator as the existing login form, without a DNS/mailbox lookup.
+Unexpected commit outcomes remain unconfirmed and are never retried automatically.
+The browser keeps non-secret entries on failure, clears attempted passwords and
+locks uncertain mutation submissions pending a fresh user-list review. Without
+JavaScript the same POST returns bounded JSON; read its outcome and navigate back
+manually instead of repeating an unconfirmed submission.
+
+Discover all account fields, limits, methods and errors in the existing
+`form-openapi-v2.json`, `/api/v2/forms/openapi.json`, gateway
+`/api/v2/school-forms/openapi.json`, `aviation://v2/school-forms/openapi` or
+`v2.school-forms.describe`. Call service-relative `/admin/users...` with
+`v2.school-forms.request` or gateway `/api/v2/school-forms/admin/users...`.
+The first-party UI is served by the native School host. Gateway cookies retain
+`aviation_school-forms-v2_` and their own scope; MCP requires explicit downstream
+service Cookie/CSRF independently of transport authentication. Native `next` GET
+pages belong to the existing School page namespace and never transfer cookies
+implicitly. MCP's4MiB envelope/response limits and lack of stream/WebSocket relay
+remain separate from the65536-byte form limit. No new account rate limiter,
+provider/calendar operation, account migration or normal credential provisioning
+is introduced.
+
+`make test-flightschool-admin-accounts` selects actual source/model/session/CSRF,
+the existing login validator/handler, owned in-memory SQLite and direct/gateway/
+real-MCP qualification with explicit `AVIATION_FLIGHTSCHOOL_TEST_PYTHON` built from
+the hashed audit requirements. The wire child uses127.0.0.1 port0 and stdin-only
+fault/observation controls. A controlled secure WSGI scheme is not TLS; synthetic
+upstream429 is not a real app limiter. Maintained source templates use a minimal
+base and do not establish full browser/normal factory/native/deployed acceptance.
+
+The retained alternatives `admin/student_list.html`, `admin/instructor_form.html`
+and `admin/user_create.html` have no literal render caller in the inspected route
+modules. They remain retained, unresolved source rather than accepted active
+controls; dynamic/external use and the broader #652 template review are unproven.
+The alternative aircraft template is separately tracked by #771.
+
+Legacy public v1 account POST/DELETE behavior is unchanged, including its known
+fallback-password/deletion debt. Switching first-party forms to v2 does not retire
+or repair v1. #770 remains open until explicit legacy retirement/cutover, independent
+review, current authority/receipt/CI, protected delivery and affected readback are
+admitted. Existing LWW edits and legacy session-revocation gaps remain explicit;
+no focused fixture completes #652/#442 or the broader roadmap.
+
+Account editing preserves stored fields owned by another role. Pending approval
+and unavailable are existing stored states, with sign-in limited to active. An
+unrecognized historical status is shown literally and requires an explicit known
+status selection; the browser never silently defaults it to active. Administrator
+profile management and unrecognized legacy identities remain explicit parity/
+retirement requirements before #770 can close; this v2 slice does not remove the
+existing v1 APIs or the signed-in account-settings route.
+
+The changed admin users/instructors/create/edit HTML pages are also registered
+in the existing v1 School schema (`audit-openapi.json`1.8.0), retaining legacy
+page login/admin redirects, unpaginated queries and GET/HEAD/public OPTIONS. Their
+HTML discovery does not imply legacy mutation retirement. Namespace consumers
+retain explicit service cookies and the independent MCP4MiB response boundary.
+
+
+`make test-flightschool-admin-accounts-browser` separately selects the real base,
+static assets and actual account/auth handlers via the private wire child's
+`AVIATION_ACCOUNT_FULL_BASE=1` renderer. It seeds only synthetic historical and
+long-text rows, uses local hosted-asset fixtures, refuses unexpected requests and
+retains desktop/narrow screenshots, accessibility structure and runtime diagnostics.
+Provide `AVIATION_FLIGHTSCHOOL_TEST_PYTHON`, a qualified
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` and an optional existing
+`AVIATION_BROWSER_ARTIFACT_ROOT`. The default source/wire fixtures still use their
+minimal base. This browser check does not prove normal factory/native/deployed
+acceptance. Qualification must preserve source/browser custody and normal owned
+process cleanup. Account tables expose a labeled keyboard-focusable horizontal
+scroll region so narrow layouts keep details and actions reachable.

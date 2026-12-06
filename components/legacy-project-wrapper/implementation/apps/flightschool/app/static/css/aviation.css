@@ -340,3 +340,12 @@ body {
 #flight-school-content .flight-summary-header .text-muted {
     color: inherit !important;
 }
+
+/* Keep an account confirmation and its outcome readable within a narrow table. */
+#flight-school-content .account-actions {
+    width: 16rem;
+    min-width: 15rem;
+    max-width: 16rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
