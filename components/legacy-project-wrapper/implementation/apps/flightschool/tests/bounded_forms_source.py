@@ -199,7 +199,7 @@ class BoundedForms(unittest.TestCase):
                 for method in ['GET','HEAD','OPTIONS']:
                     response=f.client.open(path,method=method);self.assertEqual(response.status_code,200)
                     if method=='HEAD':self.assertEqual(response.data,b'')
-            schema=f.client.get('/api/v2/forms/openapi.json').get_json();self.assertEqual(schema['info']['version'],'2.0.0');self.assertEqual(set(schema['paths']),{'/booking','/recurring','/waitlist','/health','/openapi.json','/admin/users','/admin/users/{account_id}/edit','/admin/users/{account_id}/delete','/admin/aircraft','/admin/aircraft/{aircraft_id}/edit','/admin/aircraft/{aircraft_id}/delete','/aircraft-images/{name}'})
+            schema=f.client.get('/api/v2/forms/openapi.json').get_json();self.assertEqual(schema['info']['version'],'2.1.0');self.assertEqual(set(schema['paths']),{'/booking','/recurring','/waitlist','/health','/openapi.json','/admin/users','/admin/users/{account_id}/edit','/admin/users/{account_id}/delete','/admin/aircraft','/admin/aircraft/{aircraft_id}/edit','/admin/aircraft/{aircraft_id}/delete','/aircraft-images/{name}','/admin/maintenance-records','/admin/maintenance-records/{record_id}/edit','/admin/maintenance-records/{record_id}/delete'})
             for path in ['/booking','/recurring','/waitlist']:self.assertEqual(schema['paths'][path]['post']['x-application-maximum-request-body-bytes'],65536)
             self.assertEqual(queries,[])
         finally:event.remove(f.db.engine,'before_cursor_execute',observed)

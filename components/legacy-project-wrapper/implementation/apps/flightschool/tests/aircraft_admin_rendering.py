@@ -1,10 +1,10 @@
-"""Full-base renderer for the private synthetic fleet fixture only.
+"""Private School template/static/navigation shell and synthetic fleet renderer.
 
-No listener, normal factory, provider, credential acquisition or network controls.
-Unexecuted navigation builders derive from actual route declarations.
+No normal factory/provider or HTTP controls. Critical exercised views are actual;
+unexecuted navigation builders derive from literal source declarations.
 """
 
-def configure(f, app_dir):
+def configure_shell(f, app_dir, critical, template_names):
     import ast
     from flask import send_from_directory
     from jinja2 import ChoiceLoader,FileSystemLoader
@@ -43,7 +43,6 @@ def configure(f, app_dir):
     if 'booking.recurring_booking_record' not in known:f.app.add_url_rule('/recurring-bookings/<recurring_id>',endpoint='booking.recurring_booking_record',build_only=True)
     # Resolve only unexecuted URL builders whose Blueprint/function owner is
     # statically declared. Never invent or stub any route exercised by this fixture.
-    critical={'admin.aircraft','admin.create_aircraft','admin.edit_aircraft','bounded_forms.admin_aircraft_create','bounded_forms.admin_aircraft_edit','bounded_forms.admin_aircraft_delete','fixture_static'}
     assert all(any(rule.endpoint==endpoint and not rule.build_only for rule in f.app.url_map.iter_rules()) for endpoint in critical)
     declared=set()
     for source in sorted((a/'app/routes').glob('*.py')):
@@ -60,7 +59,7 @@ def configure(f, app_dir):
          declared.add(blueprints[decorator.func.value.id]+'.'+endpoint)
     from jinja2 import Environment,nodes
     builders=[];known={rule.endpoint for rule in f.app.url_map.iter_rules()}
-    for name in ['base.html','admin/aircraft_form.html','admin/aircraft.html','_bounded_form_status.html','includes/decision-explanation.html']:
+    for name in template_names:
      path=a/'app/templates'/name
      if not path.exists():raise RuntimeError('Missing actual template '+name)
      template=Environment().parse(path.read_text())
@@ -71,6 +70,11 @@ def configure(f, app_dir):
         f.app.add_url_rule(actual_paths[endpoint],endpoint=endpoint,build_only=True);known.add(endpoint);builders.append(endpoint)
 
 
+    return dict(criticalRoutes=sorted(critical), staticEndpoint=static_endpoint, unexecutedBuilders=builders)
+
+
+def configure(f, app_dir):
+    configure_shell(f, app_dir, {'admin.aircraft','admin.create_aircraft','admin.edit_aircraft','bounded_forms.admin_aircraft_create','bounded_forms.admin_aircraft_edit','bounded_forms.admin_aircraft_delete','fixture_static'}, ['base.html','admin/aircraft_form.html','admin/aircraft.html','_bounded_form_status.html','includes/decision-explanation.html'])
     from datetime import datetime
     first=f.db.session.get(f.models.Aircraft,1)
     first.make='M'*50;first.model='L'*50;first.year=2099

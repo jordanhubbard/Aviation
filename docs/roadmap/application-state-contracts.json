@@ -1241,7 +1241,7 @@
           "backup": "operator-managed database backup",
           "rollback": "database migration downgrade or snapshot restore",
           "classification": "application-private-runtime-state",
-          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability); make test-flightschool-cancellation checks actual cancellation access/CSRF/status assignment/updated_at/rollback and direct/gateway/MCP effects using only owned in-memory SQLite; current strict HTTPS Referer policy is exercised using owned secure WSGI contexts, without claiming TLS/proxy deployment acceptance; make test-flightschool-admin-accounts exercises actual v2 explicit-password account operations, selected existing LoginForm/login, mapped user-reference refusal and direct/gateway/real-MCP effects with owned SQLite, not normal factory/native/deployed or concurrent-writer acceptance",
+          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability); make test-flightschool-cancellation checks actual cancellation access/CSRF/status assignment/updated_at/rollback and direct/gateway/MCP effects using only owned in-memory SQLite; current strict HTTPS Referer policy is exercised using owned secure WSGI contexts, without claiming TLS/proxy deployment acceptance; make test-flightschool-admin-accounts exercises actual v2 explicit-password account operations, selected existing LoginForm/login, mapped user-reference refusal and direct/gateway/real-MCP effects with owned SQLite, not normal factory/native/deployed or concurrent-writer acceptance; make test-flightschool-maintenance and its browser target qualify School-owned v2 maintenance metadata in selected-source loopback fixtures; tests/test_maintenance_factory.py separately witnesses actual testing-factory registration/login/CSRF and owned in-memory metadata changes, without native/deployed acceptance",
           "evidence": [
             {
               "path": "apps/flightschool/config.py",
@@ -1349,6 +1349,38 @@
                 "full-pasted-password-actual-LoginForm-login-accepted",
                 "native-no-JavaScript-explicit-password-json-outcome",
                 "postcommit"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/maintenance_management.py",
+              "contains": [
+                "def maintenance_operation(",
+                "def maintenance_form_context(",
+                "performed_by_id=current_user.id",
+                "def _referenced("
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/maintenance_records_wire_fixture.py",
+              "contains": [
+                "make_server('127.0.0.1', 0, owned_wsgi, threaded=False)",
+                "syntheticOnly=True",
+                "'maintenance-only-empty'"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/maintenance_records_browser.test.mjs",
+              "contains": [
+                "for(const width of [1280,320])",
+                "JavaScript-disabled-native-create-explicit-JSON-manual-review",
+                "unconfirmed-retains-draft-locks-no-replay"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/test_maintenance_factory.py",
+              "contains": [
+                "def test_testing_factory_maintenance_metadata_and_admission(",
+                "assert effects == []"
               ]
             }
           ]
@@ -1478,7 +1510,8 @@
         "Recurring selected-source and browser fixtures do not prove normal-factory/login, other engines, recurrence expansion, complete generated/template/domain or protected delivery acceptance (#758/#652).",
         "Cancellation selected-source, wire and full-base browser fixtures use owned synthetic SQLite/session/CSRF; they do not prove normal-factory/other-engine/deployed, whole-template/generated/domain acceptance or provider/calendar effects (#765/#763/#652).",
         "V2 admin account selected-source and wire fixtures do not retire legacy v1 default-password/deletion behavior, migrate stored accounts, revoke legacy application sessions, prove concurrent LWW safety, or establish normal-factory/browser/native/deployed acceptance (#770/#652/#442).",
-        "The #770 maintained browser uses selected actual account/auth handlers, real base/static and synthetic loopback SQLite/session/CSRF/hosted assets; it does not admit normal factory, administrator-profile parity, v1 retirement, native/deployed, universal browser-history/Unicode or complete-template/generated acceptance."
+        "The #770 maintained browser uses selected actual account/auth handlers, real base/static and synthetic loopback SQLite/session/CSRF/hosted assets; it does not admit normal factory, administrator-profile parity, v1 retirement, native/deployed, universal browser-history/Unicode or complete-template/generated acceptance.",
+        "Maintenance v2 metadata does not retire v1 handlers, derive fleet clocks/inspection/dispatch state, reconcile imported records, prove concurrent writers/other database engines or admit deployed/native and full semantic/generated acceptance (#775/#652/#442)."
       ]
     },
     {

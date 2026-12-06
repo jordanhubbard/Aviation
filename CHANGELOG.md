@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add bounded School maintenance-record forms with explicit field preservation, reference-aware deletion, retained refusal drafts, uncertain-save locking and HTTP/MCP discovery. Keep fleet clocks, inspection and dispatch state independent; legacy v1, review and delivery remain pending (#775).
+
 - Add versioned School aircraft forms with preserved maintenance fields, validated photos in separate storage, confirmed reference-aware deletion and accurate maintenance panels (#771).
 
 - Add explicit-password v2 School admin account forms, field-preserving student/instructor and administrator-profile edits, confirmed reference-aware deletion and HTTP/MCP discovery. Preserve pasted Unicode passwords and show native-response guidance; legacy v1 retirement, review and delivery remain pending (#770).

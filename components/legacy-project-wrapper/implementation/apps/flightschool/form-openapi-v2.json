@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "FlightSchool bounded v2 forms",
-    "version": "2.0.0",
-    "description": "Distinct major form admission; v1 keeps its established behavior. Session authorization and CSRF remain downstream. HTTP gateway cookies use aviation_school-forms-v2_ names scoped to /api/v2/school-forms; MCP requires explicit service Cookie/CSRF and never inherits transport identity. Application-page redirects can target the existing School page namespace, without transferring authentication cookies. No new per-operation rate limiter. No streaming/WebSocket relay through MCP. Input limits bound admission parsing, not whole-app queries, workers or database effects. MCP envelope and response limits remain separate. Operation paths are relative to the registered provider prefix; callers do not repeat /api/v2/forms. Additive administrator account forms require explicit passwords and preserve role/field ownership. Legacy v1 account mutation/retirement debt remains open under #770. First-party UI uses the native School host. Aircraft operations declare independent multipart/text limits, immutable owned photo storage and public opaque-name photo reads; existing scheduling/account admission is unchanged."
+    "version": "2.1.0",
+    "description": "Distinct major form admission; v1 keeps its established behavior. Session authorization and CSRF remain downstream. HTTP gateway cookies use aviation_school-forms-v2_ names scoped to /api/v2/school-forms; MCP requires explicit service Cookie/CSRF and never inherits transport identity. Application-page redirects can target the existing School page namespace, without transferring authentication cookies. No new per-operation rate limiter. No streaming/WebSocket relay through MCP. Input limits bound admission parsing, not whole-app queries, workers or database effects. MCP envelope and response limits remain separate. Operation paths are relative to the registered provider prefix; callers do not repeat /api/v2/forms. Additive administrator account forms require explicit passwords and preserve role/field ownership. Legacy v1 account mutation/retirement debt remains open under #770. First-party UI uses the native School host. Aircraft operations declare independent multipart/text limits, immutable owned photo storage and public opaque-name photo reads; existing scheduling/account admission is unchanged. Maintenance-record metadata create/edit/delete use the existing 64KiB/16-pair text form admission, current active administrator/session/CSRF and explicit field/reference/transaction policy. No fleet clock, inspection, dispatch or provider state is derived from a maintenance record; legacy v1 retirement remains separate."
   },
   "servers": [
     {
@@ -817,7 +817,7 @@
                       "const": "ok"
                     },
                     "version": {
-                      "const": "2.0.0"
+                      "const": "2.1.0"
                     }
                   },
                   "additionalProperties": false
@@ -3418,6 +3418,905 @@
           }
         }
       }
+    },
+    "/admin/maintenance-records": {
+      "post": {
+        "operationId": "schoolFormsV2_adminMaintenance_create",
+        "summary": "Versioned School maintenance record create",
+        "tags": [
+          "Administrator maintenance records"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated currently active School administrator; transport authentication and submitted fields never grant service authority",
+        "x-csrf-required": true,
+        "x-file-parts-accepted": 0,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "description": "School-owned maintenance metadata only. Existing aircraft/type references and equipment ownership are checked; edit preserves performer/equipment/tach/parts/labor/cost/next-due/created fields. No fleet clocks, last-maintenance/inspection fields, squawks, booking, provider or calendar effects. Delete requires explicit permanent confirmation and refuses incoming mapped references before ORM deletion. Fixed saved201 only after commit; precommit flush conflicts409 after rollback; any failure after entering commit is unconfirmed503, with no automatic replay. Legacy v1 compatibility and retirement remain separate; no new rate limiter, concurrency/idempotency or physical/native/deployed guarantee.",
+        "parameters": [
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative to csrf_token form field. Strict HTTPS native Referer remains required."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "aircraft_id",
+                  "maintenance_type_id",
+                  "performed_at"
+                ],
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "aircraft_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required canonical positive ASCII decimal signed64-bit ID of an existing owning School record; invalid/missing referenced values refuse422 at the provider."
+                  },
+                  "maintenance_type_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required canonical positive ASCII decimal signed64-bit ID of an existing owning School record; invalid/missing referenced values refuse422 at the provider."
+                  },
+                  "performed_at": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Required genuine zero-padded YYYY-MM-DD date, years1..9999. Record metadata, not a physical sign-off. New/changed dates store UTC calendar midnight; unchanged date preserves stored time."
+                  },
+                  "hobbs_hours": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Optional finite nonnegative decimal0..1e9 for new/changed hours; nonzero underflow refuses. Exact unchanged canonical imported representation may be preserved. Omitted edit preserves; empty clears NULL; zero is a value. Existing Float storage does not imply arbitrary precision."
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "At most16384 decoded UTF8 bytes. Tab/CR/LF allowed, other controls refused. Admitted whitespace retained; empty clears NULL, omitted edit preserves."
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed value is one of the known statuses, or exact unchanged imported stored value. Omitted create defaults completed; omitted edit preserves. This status changes no fleet/dispatch state.",
+                    "x-known-values": [
+                      "pending",
+                      "in_progress",
+                      "completed",
+                      "due"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Committed maintenance record change. No automatic replay or derived fleet/dispatch effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or inactive School identity. A signed cookie alone does not authenticate an inactive stored user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed active non-administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/noncanonical target record identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Equipment ownership, incoming reference or precommit flush/constraint conflict; rollback performed before refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Date, numeric, status, related ID, notes or confirmation policy refused before mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unconfirmed failure; commit may already have persisted. Review maintenance records before any manual retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or normal CSRF failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Unbounded unknown WSGI input length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body/field/count/inherited admission bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported MIME/charset/encoding/files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limiter, if applied. No new per-operation limiter. Preserve Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/transport failure. Never infer saved state or replay automatically.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-application-maximum-json-response-utf8-bytes": 8192
+      },
+      "options": {
+        "operationId": "schoolFormsV2_adminMaintenance_create_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic allowed methods; no maintenance controller or stored-row access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/maintenance-records/{record_id}/edit": {
+      "post": {
+        "operationId": "schoolFormsV2_adminMaintenance_edit",
+        "summary": "Versioned School maintenance record edit",
+        "tags": [
+          "Administrator maintenance records"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated currently active School administrator; transport authentication and submitted fields never grant service authority",
+        "x-csrf-required": true,
+        "x-file-parts-accepted": 0,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "description": "School-owned maintenance metadata only. Existing aircraft/type references and equipment ownership are checked; edit preserves performer/equipment/tach/parts/labor/cost/next-due/created fields. No fleet clocks, last-maintenance/inspection fields, squawks, booking, provider or calendar effects. Delete requires explicit permanent confirmation and refuses incoming mapped references before ORM deletion. Fixed saved201 only after commit; precommit flush conflicts409 after rollback; any failure after entering commit is unconfirmed503, with no automatic replay. Legacy v1 compatibility and retirement remain separate; no new rate limiter, concurrency/idempotency or physical/native/deployed guarantee.",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MaintenanceRecordId"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative to csrf_token form field. Strict HTTPS native Referer remains required."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "aircraft_id",
+                  "maintenance_type_id",
+                  "performed_at"
+                ],
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "aircraft_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required canonical positive ASCII decimal signed64-bit ID of an existing owning School record; invalid/missing referenced values refuse422 at the provider."
+                  },
+                  "maintenance_type_id": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "Required canonical positive ASCII decimal signed64-bit ID of an existing owning School record; invalid/missing referenced values refuse422 at the provider."
+                  },
+                  "performed_at": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Required genuine zero-padded YYYY-MM-DD date, years1..9999. Record metadata, not a physical sign-off. New/changed dates store UTC calendar midnight; unchanged date preserves stored time."
+                  },
+                  "hobbs_hours": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Optional finite nonnegative decimal0..1e9 for new/changed hours; nonzero underflow refuses. Exact unchanged canonical imported representation may be preserved. Omitted edit preserves; empty clears NULL; zero is a value. Existing Float storage does not imply arbitrary precision."
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "At most16384 decoded UTF8 bytes. Tab/CR/LF allowed, other controls refused. Admitted whitespace retained; empty clears NULL, omitted edit preserves."
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 16384,
+                    "description": "New/changed value is one of the known statuses, or exact unchanged imported stored value. Omitted create defaults completed; omitted edit preserves. This status changes no fleet/dispatch state.",
+                    "x-known-values": [
+                      "pending",
+                      "in_progress",
+                      "completed",
+                      "due"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Committed maintenance record change. No automatic replay or derived fleet/dispatch effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or inactive School identity. A signed cookie alone does not authenticate an inactive stored user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed active non-administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/noncanonical target record identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Equipment ownership, incoming reference or precommit flush/constraint conflict; rollback performed before refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Date, numeric, status, related ID, notes or confirmation policy refused before mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unconfirmed failure; commit may already have persisted. Review maintenance records before any manual retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or normal CSRF failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Unbounded unknown WSGI input length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body/field/count/inherited admission bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported MIME/charset/encoding/files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limiter, if applied. No new per-operation limiter. Preserve Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/transport failure. Never infer saved state or replay automatically.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-application-maximum-json-response-utf8-bytes": 8192
+      },
+      "options": {
+        "operationId": "schoolFormsV2_adminMaintenance_edit_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic allowed methods; no maintenance controller or stored-row access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/maintenance-records/{record_id}/delete": {
+      "post": {
+        "operationId": "schoolFormsV2_adminMaintenance_delete",
+        "summary": "Versioned School maintenance record delete",
+        "tags": [
+          "Administrator maintenance records"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "x-required-role": "authenticated currently active School administrator; transport authentication and submitted fields never grant service authority",
+        "x-csrf-required": true,
+        "x-file-parts-accepted": 0,
+        "x-application-maximum-request-body-bytes": 65536,
+        "x-application-maximum-form-pairs": 16,
+        "x-application-maximum-decoded-key-utf8-bytes": 64,
+        "x-application-maximum-decoded-value-utf8-bytes": 16384,
+        "description": "School-owned maintenance metadata only. Existing aircraft/type references and equipment ownership are checked; edit preserves performer/equipment/tach/parts/labor/cost/next-due/created fields. No fleet clocks, last-maintenance/inspection fields, squawks, booking, provider or calendar effects. Delete requires explicit permanent confirmation and refuses incoming mapped references before ORM deletion. Fixed saved201 only after commit; precommit flush conflicts409 after rollback; any failure after entering commit is unconfirmed503, with no automatic replay. Legacy v1 compatibility and retirement remain separate; no new rate limiter, concurrency/idempotency or physical/native/deployed guarantee.",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MaintenanceRecordId"
+            }
+          },
+          {
+            "name": "X-CSRFToken",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Alternative to csrf_token form field. Strict HTTPS native Referer remains required."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "confirm"
+                ],
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "confirm": {
+                    "type": "string",
+                    "enum": [
+                      "delete"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Committed maintenance record change. No automatic replay or derived fleet/dispatch effect.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or inactive School identity. A signed cookie alone does not authenticate an inactive stored user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Signed active non-administrator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Missing/noncanonical target record identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Equipment ownership, incoming reference or precommit flush/constraint conflict; rollback performed before refusal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Date, numeric, status, related ID, notes or confirmation policy refused before mutation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unconfirmed failure; commit may already have persisted. Review maintenance records before any manual retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed/duplicate/unknown/incomplete form or normal CSRF failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "411": {
+            "description": "Unbounded unknown WSGI input length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body/field/count/inherited admission bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported MIME/charset/encoding/files.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/FormAdmissionError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaintenanceRecordOutcome"
+                    }
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream limiter, if applied. No new per-operation limiter. Preserve Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/transport failure. Never infer saved state or replay automatically.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "x-application-maximum-json-response-utf8-bytes": 8192
+      },
+      "options": {
+        "operationId": "schoolFormsV2_adminMaintenance_delete_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public automatic allowed methods; no maintenance controller or stored-row access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3886,6 +4785,45 @@
             "maxLength": 256
           }
         }
+      },
+      "MaintenanceRecordOutcome": {
+        "type": "object",
+        "required": [
+          "status",
+          "outcome",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "success",
+              "error"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "saved",
+              "refused",
+              "unconfirmed"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "next": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Native application-relative admin.maintenance_records GET list, only for saved201. Gateway clients resolve the existing School page namespace separately; no implicit JSON URL rewrite or cookie transfer."
+          }
+        }
+      },
+      "MaintenanceRecordId": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]{0,17}|[1-8][0-9]{18}|9[0-1][0-9]{17}|92[0-1][0-9]{16}|922[0-2][0-9]{15}|9223[0-2][0-9]{14}|92233[0-6][0-9]{13}|922337[0-1][0-9]{12}|92233720[0-2][0-9]{10}|922337203[0-5][0-9]{9}|9223372036[0-7][0-9]{8}|92233720368[0-4][0-9]{7}|922337203685[0-3][0-9]{6}|9223372036854[0-6][0-9]{5}|92233720368547[0-6][0-9]{4}|922337203685477[0-4][0-9]{3}|9223372036854775[0-7][0-9]{2}|922337203685477580[0-6]|9223372036854775807)$",
+        "maxLength": 19,
+        "description": "Canonical positive ASCII decimal signed64-bit target/field identity. Keep URL identifiers as text without JavaScript Number conversion."
       }
     }
   }

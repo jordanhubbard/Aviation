@@ -14,7 +14,11 @@ MAX_FORM_KEY_BYTES = 64
 MAX_FORM_VALUE_BYTES = 16384
 _COMMON = frozenset({'csrf_token', 'submit', 'aircraft_id', 'instructor_id'})
 _ACCOUNT_FIELDS = frozenset({'csrf_token', 'role', 'email', 'first_name', 'last_name', 'phone', 'status', 'student_id', 'certificates', 'password'})
+_MAINTENANCE_FIELDS = frozenset({'csrf_token', 'aircraft_id', 'maintenance_type_id', 'performed_at', 'hobbs_hours', 'notes', 'status'})
 _FORM_ENDPOINTS = {
+    'bounded_forms.admin_maintenance_create': (_MAINTENANCE_FIELDS, frozenset({'aircraft_id', 'maintenance_type_id', 'performed_at'}), 'admin.maintenance_records'),
+    'bounded_forms.admin_maintenance_edit': (_MAINTENANCE_FIELDS, frozenset({'aircraft_id', 'maintenance_type_id', 'performed_at'}), 'admin.maintenance_records'),
+    'bounded_forms.admin_maintenance_delete': (frozenset({'csrf_token', 'confirm'}), frozenset({'confirm'}), 'admin.maintenance_records'),
     'bounded_forms.admin_aircraft_delete': (frozenset({'csrf_token', 'confirm'}), frozenset({'confirm'}), 'admin.aircraft'),
     'bounded_forms.admin_account_create': (_ACCOUNT_FIELDS, frozenset({'role', 'email', 'first_name', 'last_name', 'status', 'password'}), 'admin.users'),
     'bounded_forms.admin_account_edit': (_ACCOUNT_FIELDS, frozenset({'role', 'email', 'first_name', 'last_name', 'status'}), 'admin.users'),

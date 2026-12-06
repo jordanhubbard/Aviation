@@ -330,3 +330,32 @@ minimal base. This browser check does not prove normal factory/native/deployed
 acceptance. Qualification must preserve source/browser custody and normal owned
 process cleanup. Account tables expose a labeled keyboard-focusable horizontal
 scroll region so narrow layouts keep details and actions reachable.
+
+
+### Maintenance record forms
+
+The active maintenance list/add/edit screens use administrator/session/CSRF-protected
+v2 metadata mutations: POST `/api/v2/forms/admin/maintenance-records`,
+`/.../{record_id}/edit` and `/.../{record_id}/delete`. Discover the complete contract
+in `form-openapi-v2.json` (2.1.0), the existing gateway/MCP service description and
+the owning `flightschool-maintenance-records.md` specification. Native HTML reads
+are also described in School `audit-openapi.json` (1.10.0). The existing generic
+request adapter and `v2.school-forms.request` carry these operations; no additional
+SDK domain API or namespace is required.
+
+Record date, status and Hobbs hours are stored metadata, not a physical inspection
+or dispatch determination. Saving or deleting a row leaves fleet clocks, inspection
+fields, equipment, squawks and booking availability unchanged. Optional zero,
+empty/clear and omitted/preserve values remain distinct; admitted unchanged imported
+values are not silently migrated. Equipment ownership and incoming references are
+checked, and permanent deletion needs its own explicit confirmation. Unexpected
+transaction outcomes are fixed unconfirmed responses and must not be replayed
+automatically. Native forms explain JSON outcomes and manual list review.
+
+The list is honestly unpaginated, with a named keyboard-scrollable table instead
+of unsupported filter/page controls. The retained `admin/maintenance_view.html`
+has no literal tracked-Python render caller in the selected census and keeps its
+unresolved alternative-field/endpoint assumptions; it is not an active detail API.
+Legacy v1 maintenance POST behavior remains unchanged and requires separate
+retirement acceptance. These changes and their synthetic qualifiers do not
+complete normal/native/deployed persistence, independent review or #652/#442.

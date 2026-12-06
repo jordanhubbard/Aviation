@@ -805,10 +805,11 @@ def maintenance_add():
         except Exception as e:
             flash(f'Error adding maintenance record: {str(e)}', 'error')
     
+    from app.maintenance_management import maintenance_form_context
     return render_template('admin/maintenance_form.html', 
                           aircraft_list=aircraft_list,
                           maintenance_types=maintenance_types,
-                          record=None)
+                          record=None, **maintenance_form_context())
 
 
 @admin_bp.route('/maintenance/edit/<int:id>', methods=['GET', 'POST'])
@@ -848,10 +849,11 @@ def maintenance_edit(id):
         except Exception as e:
             flash(f'Error updating maintenance record: {str(e)}', 'error')
     
+    from app.maintenance_management import maintenance_form_context
     return render_template('admin/maintenance_form.html', 
                           aircraft_list=aircraft_list,
                           maintenance_types=maintenance_types,
-                          record=record)
+                          record=record, **maintenance_form_context(record))
 
 
 @admin_bp.route('/maintenance/delete/<int:id>', methods=['POST'])

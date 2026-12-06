@@ -2,11 +2,11 @@
 
 Status: partial. The owning issues are [#650](https://github.com/jordanhubbard/Aviation/issues/650) and [#442](https://github.com/jordanhubbard/Aviation/issues/442); the reader contracts also retain #639, #646, #648, #649 and #652. Artifact transport is tracked in #708.
 
-The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) admits the complete declared source unions of all twelve applications: 705 authored files and 5,062,122 bytes. This is current membership, byte identity and bounded syntax/reader evidence. A declared union is not a discovered whole-product dependency graph, and static counts are not semantic, domain, generated-code or runtime proof. Historical unpublished packets remain historical. The #771 refresh adds the two owned aircraft modules and updates nine existing School entries, preserving the accumulated account, scheduling, log and cancellation witnesses. The other eleven application entries remain unchanged from parent `947789996f210d4389d1cfc7529adcd28c3d985f`; #647 records the earlier Accident Tracker ownership and keyboard refresh.
+The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) admits the complete declared source unions of all twelve applications: 706 authored files and 5,067,484 bytes. This is current membership, byte identity and bounded syntax/reader evidence. A declared union is not a discovered whole-product dependency graph, and static counts are not semantic, domain, generated-code or runtime proof. Historical unpublished packets remain historical. The #775 refresh adds the owned maintenance metadata module and updates six existing School entries, preserving the accumulated aircraft, account, scheduling, log and cancellation witnesses. The other eleven application entries remain unchanged from parent `cbecc347356a52b24fb820d4007b1fde46696095`; #647 records the earlier Accident Tracker ownership and keyboard refresh.
 
-FlightSchool remains in `pendingTemplateApplications`: its 89 templates and 27 opaque image identities are included, but generated function/execution coverage remains unproved. Current template observations include 484 unparsed candidates and 3,325 unclassified fragments; these do not become zero executable coverage. All repository-wide, semantic, behavioral and generated-completeness flags remain false.
+FlightSchool remains in `pendingTemplateApplications`: its 89 templates and 27 opaque image identities are included, but generated function/execution coverage remains unproved. Current template observations include 479 unparsed candidates and 3,340 unclassified fragments; these do not become zero executable coverage. All repository-wide, semantic, behavioral and generated-completeness flags remain false.
 
-The packet records 5,864 ordinary source bodies, 63 literal inline bodies and 156 Clojure reader function forms as separate categories. Counts are syntax observations, not numbers of behaviors. Zero opaque cache observations describes the qualified checkout only; it does not establish that other checkouts contain no caches.
+The packet records 5,876 ordinary source bodies, 63 literal inline bodies and 156 Clojure reader function forms as separate categories. Counts are syntax observations, not numbers of behaviors. Zero opaque cache observations describes the qualified checkout only; it does not establish that other checkouts contain no caches.
 
 | Application | Authored files |
 | --- | ---: |
@@ -16,7 +16,7 @@ The packet records 5,864 ordinary source bodies, 63 literal inline bodies and 15
 | flight-planner | 263 |
 | flight-track-analyzer | 23 |
 | flight-tracker | 12 |
-| flightschool | 161 |
+| flightschool | 162 |
 | foreflight-dashboard | 27 |
 | g1000-simulator | 120 |
 | meta-app | 13 |
@@ -98,3 +98,24 @@ JPEG's separate owned read/decode witness does not qualify every opaque image or
 its provenance. All broad completeness flags remain false. Normal-factory,
 independent review, current receipt/CI, legacy v1 retirement, native/protected and
 deployed persistence evidence retain their distinct scope and gates.
+
+
+The #775 maintenance increment uses the unchanged maintained analyzer and exact
+selected production hashes against parent `cbecc347356a52b24fb820d4007b1fde46696095`.
+School adds `app/maintenance_management.py`, changes six existing admission,
+route/client/list/form entries, and removes none. The other eleven application
+entries, roots, parser versions, bounds and refusal controls are unchanged.
+Private qualifiers remain outside production selectors. The dormant maintenance
+detail alternative stays retained with its unresolved endpoints/field shapes and
+no literal render caller; the separately working read-only type list is unchanged.
+
+Selected maintenance source/wire/full-base browser witnesses and a separate actual
+testing-factory witness qualify metadata operations at their declared scopes.
+The current School normal testing suite passes 88 cases with 25 declared legacy
+skips. Browser carriers/fixtures have separate custody and normal cleanup evidence.
+These observations do not complete template function inventory, generated/context,
+semantic/domain or repository-wide behavioral coverage. Current source membership
+is 706 files, including 162 School files, 89 templates and 27 opaque images; all
+broad completeness flags remain false. Current receipt, independent review,
+exact-head hosted CI, protected/native/deployed delivery, v1 retirement and
+framework/cutover/release acceptance retain their separate gates.

@@ -431,6 +431,7 @@ jobs:
           make test-flightschool-cancellation
           make test-flightschool-admin-accounts
           make test-flightschool-aircraft
+          make test-flightschool-maintenance
 
       - name: Install pinned Chromium for isolated School administrative forms
         run: pnpm exec playwright install --with-deps chromium
@@ -455,12 +456,31 @@ jobs:
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(pnpm exec node -p "require('@playwright/test').chromium.executablePath()")"
           make test-flightschool-aircraft-browser
 
+      - name: Verify full-base School maintenance forms in desktop and narrow browsers
+        env:
+          AVIATION_FLIGHTSCHOOL_TEST_PYTHON: ${{ runner.temp }}/flightschool-audit-fixture/bin/python
+          AVIATION_BROWSER_ARTIFACT_ROOT: ${{ runner.temp }}/flightschool-maintenance-browser
+          NODE_DISABLE_COMPILE_CACHE: '1'
+        run: |
+          mkdir -p "$AVIATION_BROWSER_ARTIFACT_ROOT"
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(pnpm exec node -p "require('@playwright/test').chromium.executablePath()")"
+          make test-flightschool-maintenance-browser
+
       - name: Retain isolated School aircraft browser diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: flightschool-aircraft-browser
           path: ${{ runner.temp }}/flightschool-aircraft-browser
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Retain isolated School maintenance browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: flightschool-maintenance-browser
+          path: ${{ runner.temp }}/flightschool-maintenance-browser
           if-no-files-found: ignore
           retention-days: 7
 

@@ -51,7 +51,7 @@ for(const transport of ['direct','http','mcp','hostname']){
   const publicOp=schema.paths['/aircraft-images/{name}'];assert(publicOp.get&&publicOp.head&&publicOp.options);assert.deepEqual(publicOp.get.security,[]);
   if(client){assert((await client.listResources()).resources.some(r=>r.uri===service.openapi.resource));assert((await client.listTools()).tools.some(r=>r.name===service.mcpTool));assert.deepEqual(JSON.parse((await client.readResource({uri:service.openapi.resource})).contents[0].text),schema);assert.deepEqual(JSON.parse((await client.callTool({name:service.openapi.describeTool,arguments:{}})).content[0].text),schema);}
   results.push({transport,name:'catalog-schema-resource-tools-public-asset-security',qualified:true});
-  const pageSchema=JSON.parse((await request('/admin/audit-openapi.json',{page:true,auth:false})).body);assert.equal(pageSchema.info.version,'1.9.0');
+  const pageSchema=JSON.parse((await request('/admin/audit-openapi.json',{page:true,auth:false})).body);assert.equal(pageSchema.info.version,'1.10.0');
   const pagePairs=[['/admin/aircraft','/admin/aircraft'],['/admin/aircraft/create','/admin/aircraft/create'],['/admin/aircraft/{id}/edit','/admin/aircraft/1/edit']];
   for(const[pattern]of pagePairs){const op=pageSchema.paths[pattern];assert(op.get&&op.head&&op.options);assert.equal(op.get['x-read-only'],true);assert.deepEqual(op.get.security,[{schoolSession:[]}]);}
   if(client){assert.deepEqual(JSON.parse((await client.readResource({uri:pagesService.openapi.resource})).contents[0].text),pageSchema);assert.deepEqual(JSON.parse((await client.callTool({name:pagesService.openapi.describeTool,arguments:{}})).content[0].text),pageSchema);}

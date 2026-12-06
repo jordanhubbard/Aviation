@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "FlightSchool application operations",
-    "version": "1.9.0",
-    "description": "Audit reads and affected checkout/scheduling forms; legacy school UI routing remains available through the unchanged v1 request API. Login session, operation-specific role/ownership and form CSRF are downstream authority. HTTP gateway uses aviation_school_ scoped cookies; MCP uses the explicit downstream Cookie header, independently of MCP transport authentication. GET has no supported request body. No per-operation application rate limiter is added; existing ingress/transport limits and upstream429 are preserved. MCP buffers at most4MiB and relays no streaming/WebSocket session; audit JSON is bounded to128KiB. Recurring record operations retain separate owner/admin boundaries, current-state If-Match, CSRF and bounded JSON; weekly clocks have no recorded timezone and are not UTC instants. Record changes never expand/cancel bookings or call providers. Recurring record IDs are decimal strings; replacement inputs also accept positive JSON integers only through9007199254740991. Full-range IDs require strings. Owner dashboard timestamps carry explicit UTC offsets and are presented in browser-local time; raw v1 input interpretation is unchanged. Dashboard caption/statistic correctness remains tracked separately (#763). Dashboard metrics count actual owner FlightLog rows and sum only supported PIC hours across complete stored history, without date/Booking-status filtering. Its all-upcoming owner list uses20-row signed cursor pages; the old14-day caption is removed. Inherited aircraft-choice/image paths retain separate resource/provider qualification limits. Owner flight-log list/detail/export reads and shared admin views use actual stored records. Owner URLs always enforce signed user_id, including admins; native login precedes data reads. Numeric PIC/SIC are hours, not extra pilot identities. Individual complete-filtered-history category sums do not imply combined flight time. CSV/PDF export full selected sets or refuse them without a partial download. Existing v1 namespace, downstream session roles, transport limits, no per-operation rate limiter and upstream429 preservation continue. The existing booking cancellation POST preserves student/assigned-instructor/admin authorization, native CSRF and cancelled status assignment; no provider/calendar effect is introduced."
+    "version": "1.10.0",
+    "description": "Audit reads and affected checkout/scheduling forms; legacy school UI routing remains available through the unchanged v1 request API. Login session, operation-specific role/ownership and form CSRF are downstream authority. HTTP gateway uses aviation_school_ scoped cookies; MCP uses the explicit downstream Cookie header, independently of MCP transport authentication. GET has no supported request body. No per-operation application rate limiter is added; existing ingress/transport limits and upstream429 are preserved. MCP buffers at most4MiB and relays no streaming/WebSocket session; audit JSON is bounded to128KiB. Recurring record operations retain separate owner/admin boundaries, current-state If-Match, CSRF and bounded JSON; weekly clocks have no recorded timezone and are not UTC instants. Record changes never expand/cancel bookings or call providers. Recurring record IDs are decimal strings; replacement inputs also accept positive JSON integers only through9007199254740991. Full-range IDs require strings. Owner dashboard timestamps carry explicit UTC offsets and are presented in browser-local time; raw v1 input interpretation is unchanged. Dashboard caption/statistic correctness remains tracked separately (#763). Dashboard metrics count actual owner FlightLog rows and sum only supported PIC hours across complete stored history, without date/Booking-status filtering. Its all-upcoming owner list uses20-row signed cursor pages; the old14-day caption is removed. Inherited aircraft-choice/image paths retain separate resource/provider qualification limits. Owner flight-log list/detail/export reads and shared admin views use actual stored records. Owner URLs always enforce signed user_id, including admins; native login precedes data reads. Numeric PIC/SIC are hours, not extra pilot identities. Individual complete-filtered-history category sums do not imply combined flight time. CSV/PDF export full selected sets or refuse them without a partial download. Existing v1 namespace, downstream session roles, transport limits, no per-operation rate limiter and upstream429 preservation continue. The existing booking cancellation POST preserves student/assigned-instructor/admin authorization, native CSRF and cancelled status assignment; no provider/calendar effect is introduced. Active maintenance record list/create/edit HTML pages retain existing v1 GET/HEAD/OPTIONS, native session/admin and legacy integer-path behavior. Their first-party metadata mutations use the separately registered v2 namespace; v1 mutation behavior/retirement is unchanged."
   },
   "servers": [
     {
@@ -7767,6 +7767,561 @@
             }
           }
         }
+      }
+    },
+    "/admin/maintenance/records": {
+      "get": {
+        "operationId": "schoolAdminMaintenance_listPage",
+        "summary": "Read the active maintenance record list page",
+        "tags": [
+          "Administrator maintenance pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Existing maintenance HTML, no admitted row/body cap. Actual stored metadata and v2 form/manual-review guidance; no physical acceptance claim.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "description": "Existing native authenticated administrator page; automatic OPTIONS is public. List is unpaginated with no established row/body cap. Forms use v2 for first-party mutations; legacy v1 POST compatibility remains separate. Reading maintenance metadata establishes no inspection, fleet-state update or provider/calendar effect. MCP buffers at most4MiB; no implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": null,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "head": {
+        "operationId": "schoolAdminMaintenance_listPage_head",
+        "summary": "Headers for the active maintenance record list page",
+        "tags": [
+          "Administrator maintenance pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Existing maintenance HTML, no admitted row/body cap. Actual stored metadata and v2 form/manual-review guidance; no physical acceptance claim."
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal."
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation."
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session."
+          }
+        },
+        "description": "Existing native authenticated administrator page; automatic OPTIONS is public. List is unpaginated with no established row/body cap. Forms use v2 for first-party mutations; legacy v1 POST compatibility remains separate. Reading maintenance metadata establishes no inspection, fleet-state update or provider/calendar effect. MCP buffers at most4MiB; no implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": 0,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "options": {
+        "operationId": "schoolAdminMaintenance_listPage_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Existing public automatic Allow response; no maintenance controller access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Administrator maintenance pages"
+        ]
+      }
+    },
+    "/admin/maintenance/add": {
+      "get": {
+        "operationId": "schoolAdminMaintenance_createPage",
+        "summary": "Read the active maintenance record create page",
+        "tags": [
+          "Administrator maintenance pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Existing maintenance HTML, no admitted row/body cap. Actual stored metadata and v2 form/manual-review guidance; no physical acceptance claim.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "description": "Existing native authenticated administrator page; automatic OPTIONS is public. List is unpaginated with no established row/body cap. Forms use v2 for first-party mutations; legacy v1 POST compatibility remains separate. Reading maintenance metadata establishes no inspection, fleet-state update or provider/calendar effect. MCP buffers at most4MiB; no implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": null,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "head": {
+        "operationId": "schoolAdminMaintenance_createPage_head",
+        "summary": "Headers for the active maintenance record create page",
+        "tags": [
+          "Administrator maintenance pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Existing maintenance HTML, no admitted row/body cap. Actual stored metadata and v2 form/manual-review guidance; no physical acceptance claim."
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal."
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation."
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session."
+          }
+        },
+        "description": "Existing native authenticated administrator page; automatic OPTIONS is public. List is unpaginated with no established row/body cap. Forms use v2 for first-party mutations; legacy v1 POST compatibility remains separate. Reading maintenance metadata establishes no inspection, fleet-state update or provider/calendar effect. MCP buffers at most4MiB; no implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": 0,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "options": {
+        "operationId": "schoolAdminMaintenance_createPage_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Existing public automatic Allow response; no maintenance controller access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Administrator maintenance pages"
+        ]
+      }
+    },
+    "/admin/maintenance/edit/{id}": {
+      "get": {
+        "operationId": "schoolAdminMaintenance_editPage",
+        "summary": "Read the active maintenance record edit page",
+        "tags": [
+          "Administrator maintenance pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Existing Flask integer-converter path, not the new v2 canonical-ID admission. Missing records return404; overflow/storage/framework errors retain existing behavior."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Existing maintenance HTML, no admitted row/body cap. Actual stored metadata and v2 form/manual-review guidance; no physical acceptance claim.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        },
+        "description": "Existing native authenticated administrator page; automatic OPTIONS is public. List is unpaginated with no established row/body cap. Forms use v2 for first-party mutations; legacy v1 POST compatibility remains separate. Reading maintenance metadata establishes no inspection, fleet-state update or provider/calendar effect. MCP buffers at most4MiB; no implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": null,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "head": {
+        "operationId": "schoolAdminMaintenance_editPage_head",
+        "summary": "Headers for the active maintenance record edit page",
+        "tags": [
+          "Administrator maintenance pages"
+        ],
+        "security": [
+          {
+            "schoolSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Existing Flask integer-converter path, not the new v2 canonical-ID admission. Missing records return404; overflow/storage/framework errors retain existing behavior."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Existing maintenance HTML, no admitted row/body cap. Actual stored metadata and v2 form/manual-review guidance; no physical acceptance claim."
+          },
+          "302": {
+            "description": "Existing login redirect or non-admin redirect to main.index; not mutation success.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Relative service destinations are rewritten by namespace gateway/MCP; native-host paths remain native."
+              }
+            }
+          },
+          "404": {
+            "description": "Existing missing target/framework route refusal."
+          },
+          "500": {
+            "description": "Existing storage/conversion/framework error; no admitted maintenance mutation."
+          },
+          "429": {
+            "description": "Existing ingress/upstream refusal if applied; no new per-operation limiter.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unverified framework/ingress error. MCP separately buffers at most4MiB and relays no streaming/WebSocket session."
+          }
+        },
+        "description": "Existing native authenticated administrator page; automatic OPTIONS is public. List is unpaginated with no established row/body cap. Forms use v2 for first-party mutations; legacy v1 POST compatibility remains separate. Reading maintenance metadata establishes no inspection, fleet-state update or provider/calendar effect. MCP buffers at most4MiB; no implicit credential transfer.",
+        "x-required-role": "authenticated administrator under existing page decorators",
+        "x-read-only": true,
+        "x-application-rate-limit": null,
+        "x-maximum-database-rows": null,
+        "x-maximum-response-utf8-bytes": 0,
+        "x-first-party-mutation-namespace": "school-forms-v2"
+      },
+      "options": {
+        "operationId": "schoolAdminMaintenance_editPage_options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Existing public automatic Allow response; no maintenance controller access.",
+            "headers": {
+              "Allow": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Administrator maintenance pages"
+        ]
       }
     }
   },

@@ -262,7 +262,7 @@ class AircraftAdministration(unittest.TestCase):
         f.db.session.add(f.models.Aircraft(registration='N123AB',make='Owned',model='Fixture',status='maintenance',rate_per_hour=10,time_to_next_oil_change=0,time_to_next_100hr=-2,image_filename='v2:none'));f.db.session.commit();html=f.get('/admin/aircraft').get_data(as_text=True);self.assertIn('due now (0 hours)',html);self.assertIn('exceeded by 2.0 hours',html);self.assertNotIn('No aircraft currently marked in maintenance.',html);self.assertNotIn('No recorded oil-change or 100-hour interval below 10 hours.',html)
         f.models.Aircraft.query.delete();f.db.session.commit();html=f.get('/admin/aircraft').get_data(as_text=True);self.assertIn('No aircraft found.',html);self.assertIn('No aircraft currently marked in maintenance.',html);self.assertIn('No recorded oil-change or 100-hour interval below 10 hours.',html)
     def test_changed_page_reads_keep_legacy_auth_and_public_schema(self):
-        f=self.fixture();schema=f.get('/admin/audit-openapi.json').get_json();self.assertEqual(schema['info']['version'],'1.9.0')
+        f=self.fixture();schema=f.get('/admin/audit-openapi.json').get_json();self.assertEqual(schema['info']['version'],'1.10.0')
         for pattern,path in [('/admin/aircraft','/admin/aircraft'),('/admin/aircraft/create','/admin/aircraft/create'),('/admin/aircraft/{id}/edit','/admin/aircraft/1/edit')]:
             self.assertIn('get',schema['paths'][pattern]);self.assertIn('head',schema['paths'][pattern]);self.assertEqual(f.get(path).status_code,200);self.assertEqual(f.open(path,method='HEAD').status_code,200);self.assertEqual(f.open(path,method='OPTIONS').status_code,200)
         for actor in [0,1,2]:

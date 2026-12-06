@@ -90,6 +90,24 @@ def admin_aircraft_delete(aircraft_id):
     return aircraft_operation('delete', aircraft_id)
 
 
+@bounded_forms_bp.route('/admin/maintenance-records', methods=['POST'])
+def admin_maintenance_create():
+    from app.maintenance_management import maintenance_operation
+    return maintenance_operation('create')
+
+
+@bounded_forms_bp.route('/admin/maintenance-records/<record_id>/edit', methods=['POST'])
+def admin_maintenance_edit(record_id):
+    from app.maintenance_management import maintenance_operation
+    return maintenance_operation('edit', record_id)
+
+
+@bounded_forms_bp.route('/admin/maintenance-records/<record_id>/delete', methods=['POST'])
+def admin_maintenance_delete(record_id):
+    from app.maintenance_management import maintenance_operation
+    return maintenance_operation('delete', record_id)
+
+
 @bounded_forms_bp.route('/aircraft-images/<name>')
 def aircraft_image(name):
     from app.aircraft_management import image_response
@@ -99,7 +117,7 @@ def aircraft_image(name):
 @bounded_forms_bp.route('/health')
 def health():
     # Process/policy availability only, not database or dispatch readiness.
-    return _bounded_response(jsonify(status='ok', version='2.0.0'))
+    return _bounded_response(jsonify(status='ok', version='2.1.0'))
 
 
 @bounded_forms_bp.route('/openapi.json')

@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:e1ffae86ddcd9ee5a2d36924c4177fc0839ecb1f8a72a6cc6a2ac40a653454c0 -->
+<!-- literate-ai:authority-reviewed sha256:54b1688705dd014b058fd70bfcdf017dde04137f25e341a7c2e10ca2390c8528 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -544,3 +544,61 @@ skips. This is owned testing composition and regression evidence; normal stores,
 credentials/providers, native Component generation and deployed persistence are
 not exercised or admitted. The deployment render-only checks retain their separate
 scope and declared optional Docker-image skips.
+
+
+School maintenance-record metadata is owned by
+`components/legacy-project-wrapper/specs/flightschool-maintenance-records.md` and
+[#775](https://github.com/jordanhubbard/Aviation/issues/775), separately from
+[#771](https://github.com/jordanhubbard/Aviation/issues/771) aircraft profile fields.
+Create/edit/delete accept declared fields, preserve omitted optional and unowned
+columns, distinguish empty from numeric zero, and preserve literal imported
+outliers/statuses and unchanged calendar date-times. Existing equipment must
+match the selected aircraft. Confirmed deletion refuses mapped incoming references.
+These operations do not derive fleet clocks, inspections, squawks, availability,
+dispatch, regulatory compliance or physical maintenance acceptance.
+
+The active list removes unsupported filter/pagination controls and uses required
+native confirmation with CSRF and bounded v2 mutations. Forms show literal stored
+values, explicit clear/preserve and unconfirmed-outcome/manual-review guidance.
+The existing school-forms-v2 service advances additively to2.1.0; page read schema
+is1.10.0. Existing HTTP/MCP discovery, session/CSRF, error/bound policies, native
+host ownership and origins remain the registered boundary. Common Aircraft and
+reference profiles are unchanged; legacy v1 mutation retirement remains separate.
+
+Fresh current-source maintenance targets pass36 selected-source methods and424
+transport checks,106 each through direct, namespace HTTP, real MCP and native
+School hostname routing. Actual full-base/static browser flows pass34 cases at
+1280/320px, including imported values, native field/UTF8 limits, refusal drafts,
+keyboard scroll/confirmation, one pending POST, zero/year0001 creation, clears,
+pre/post-commit and lost-response uncertainty locks, script-disabled native CRUD
+and synthetic empty state. Controlled503 bodies must finish as bounded valid JSON;
+exactly one deliberate connection reset per viewport is allowed. Fixture controls
+remain stdin-only; no helper control HTTP API, actual TLS or limiter is inferred.
+
+A separate actual testing-factory witness uses real login/CSRF and an admission
+trap, compares all table columns around create/edit/HEAD/delete, and forbids legacy
+image-provider acquisition. The School suite passes88 tests with25 declared legacy
+skips; existing warnings remain visible. Initial browser qualifier failures were
+navigation/body-read lifetime and an incorrect performer-column assertion. Initial
+factory failures were an old unused seed fixture missing creator ID and an
+incorrect422 expectation for an admission-level missing-confirmation400. Their
+retained failures were corrected in qualifiers, without loosening application
+validation. Current metadata fixes keep health-version2.1.0 consistent in OpenAPI
+and acknowledge documented pre-dispatch HTML refusals for native forms.
+
+All ten focused state/harness/gateway and maintenance/account/aircraft/cancellation/
+admission/availability/recurring regression targets pass. These scoped results and
+the706-file current source census do not admit independent review, full semantic/
+generated coverage, concurrency, other engines, normal credentials/data, deployed
+persistence, native Component generation, protected delivery, framework source
+promotion, cutover or release. #652/#442 and their distinct acceptance gates remain
+open. Caller narrative review remains distinct from independent review.
+
+
+The first #775 full retained gate refused an older audit qualifier whose exact
+OpenAPI path set omitted the three newly registered maintenance read pages.
+The original refusal is retained with unchanged source, receipt and473-member
+browser carrier evidence. Only that expected schema membership is extended;
+parser/authentication/query/error assertions remain intact. The focused audit
+qualification passes; a fresh complete retained run remains required before
+receipt advancement or publication.

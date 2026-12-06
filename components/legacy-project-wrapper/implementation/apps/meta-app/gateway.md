@@ -139,7 +139,7 @@ Request body framing preserves exact buffered bytes, including DELETE and UTF-8,
 ## Bounded School forms, v2
 
 The existing `/api/v1/services` catalog and transport OpenAPI also advertise the
-new `school-forms-v2` service at `/api/v2/school-forms`. Its version2.0.0 boundary
+new `school-forms-v2` service at `/api/v2/school-forms`. Its version2.1.0 boundary
 maps operation paths such as `/booking` to provider `/api/v2/forms/booking` using
 a declared upstream base prefix. Do not repeat that prefix in request-tool paths.
 Discover `aviation://v2/school-forms/openapi` or `v2.school-forms.describe`, then
@@ -265,7 +265,7 @@ reconciliation, legacy cache acquisition, concurrent filesystem/database writers
 and protected/native/deployed persistence retain separate acceptance gates.
 
 The changed native admin fleet/create/edit HTML reads are described in School
-OpenAPI1.9.0. Their first-party mutations use v2; legacy v1 mutation retirement
+OpenAPI1.10.0. Their first-party mutations use v2; legacy v1 mutation retirement
 remains open under #771/#442. Generic namespace clients and the existing service
 origin/health/OpenAPI bindings are reused; no extra service or WebSocket origin is
 introduced. Qualify safe isolated HTTP/MCP binary behavior and deployment routing
@@ -277,3 +277,35 @@ capacity is below 3 MiB, even though the request tool separately bounds decoded
 body bytes to 4 MiB. An oversized envelope returns transport HTTP413 before the
 request tool and School mutation execute. Use direct/gateway HTTP for larger
 photos within School's 5 MiB image / 6 MiB multipart bounds.
+
+
+### School maintenance record forms
+
+The same version2.1.0 `school-forms-v2` boundary owns POST
+`/admin/maintenance-records`, `/admin/maintenance-records/{record_id}/edit` and
+`/admin/maintenance-records/{record_id}/delete`, relative to `/api/v2/forms`.
+Use the existing HTTP request adapter or `v2.school-forms.request`; full fields and
+errors are in the same OpenAPI document/resource/describe tool. The existing
+service origins, health/schema and native School ownership stay in place; no
+additional namespace, streaming transport, WebSocket origin or SDK domain model
+is introduced. Normal SDK/client request adapters remain generic; first-party
+forms use the native School host and explicit downstream session/admin/CSRF.
+
+These metadata operations use the existing65536-byte/16-pair UTF8 URL-encoded
+admission,64-byte keys,16384-byte decoded values and no files. Target IDs remain
+canonical signed64-bit decimal text. Required aircraft/type/date and optional
+hours/notes/status, exact imported preservation, equipment ownership, fixed
+saved/refused/unconfirmed outcomes, incoming reference checks and confirmed
+permanent deletion are specified in the owning maintenance contract and OpenAPI.
+No fleet clock, inspection, equipment, squawk, scheduling or provider state is
+derived from saving/deleting a record. MCP retains its separate4MiB envelope and
+response limits; normal transport credentials are not downstream authorization.
+
+The existing v1 School OpenAPI1.10.0 describes native maintenance list/create/edit
+GET/HEAD/OPTIONS. Lists remain explicitly unpaginated without a whole-query/body
+bound; MCP may refuse a large read. Legacy v1 POST mutation behavior and retirement
+remain separate. Native forms receive JSON and require manual review; uncertain
+mutations are never automatically repeated. Selected source/wire/browser fixtures,
+normal testing factory, native/deployed persistence and protected delivery retain
+their own acceptance scopes. The dormant maintenance detail alternative remains
+retained evidence, not a newly exposed endpoint.

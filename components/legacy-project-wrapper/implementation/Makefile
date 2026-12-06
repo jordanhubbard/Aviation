@@ -269,6 +269,7 @@ test-node:
 	$(MAKE) test-flightschool-cancellation
 	$(MAKE) test-flightschool-admin-accounts
 	$(MAKE) test-flightschool-aircraft
+	$(MAKE) test-flightschool-maintenance
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build
@@ -646,3 +647,12 @@ stop-all:
 	@cd apps/g1000-simulator && $(MAKE) stop 2>/dev/null || true
 	@echo ""
 	@echo "✅ All applications stopped!"
+
+.PHONY: test-flightschool-maintenance
+test-flightschool-maintenance:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/maintenance_records_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/maintenance_records_wire.test.mjs
+
+.PHONY: test-flightschool-maintenance-browser
+test-flightschool-maintenance-browser:
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/maintenance_records_browser.test.mjs
