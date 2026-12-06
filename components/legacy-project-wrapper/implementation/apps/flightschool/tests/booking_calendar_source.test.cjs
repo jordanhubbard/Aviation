@@ -38,10 +38,11 @@ function render(input, aircraft = '41', instructor = '72', runTemplate = false) 
     return e;
   };
   for (const id of ['calendar-widget', 'start_time', 'start-time-local', 'calendar-datetime-start',
-    'calendar-datetime-end', 'duration', 'duration-local', 'notes']) {
-    elements[id] = element(id === 'calendar-widget' ? 'div' : 'input');
+    'calendar-datetime-end', 'duration', 'duration-local', 'notes', 'booking-current-time']) {
+    elements[id] = element(id === 'calendar-widget' ? 'div' : id === 'booking-current-time' ? 'time' : 'input');
     elements[id].id = id; elements[id].value = '';
   }
+  elements['booking-current-time'].dateTime = '2026-11-23T10:00:00+00:00';
   Object.assign(elements, {aircraft_id: control(aircraft), instructor_id: control(instructor),
     'cal-prev': {}, 'cal-next': {}});
   Object.defineProperty(elements['calendar-widget'], 'innerHTML', {set(value) {
@@ -227,4 +228,10 @@ test('summary callback advances the complete date after offset-normalized midnig
   assert.equal(e.duration.value, 30);
   assert.equal(e['calendar-datetime-end'].value, '2026-11-28T23:30:00.000Z');
   assert.equal(e['duration-local'].textContent, 'Selected: 30 minutes (2026-11-28 23:30 UTC to 2026-11-29 00:00 UTC)');
+});
+
+test('actual template displays the explicit UTC current-time attribute', () => {
+  const h = render(blocks, '41', '72', true);
+  assert.equal(h.elements['booking-current-time'].textContent, '2026-11-23 10:00 UTC');
+  assert.equal(h.elements['booking-current-time'].dateTime, '2026-11-23T10:00:00+00:00');
 });

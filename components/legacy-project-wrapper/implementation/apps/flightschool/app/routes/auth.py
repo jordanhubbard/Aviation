@@ -1,3 +1,5 @@
+from app.flight_log_exports import flight_log_export
+from app.flight_log_views import flight_log_list, flight_log_detail
 from datetime import datetime
 from flask import Blueprint, current_app, render_template, flash, redirect, url_for, request, session
 from flask_login import login_required, login_user, logout_user, current_user
@@ -108,7 +110,7 @@ def documents():
 @login_required
 def flight_logs():
     """Display user flight logs."""
-    return render_template('auth/flight_logs.html')
+    return flight_log_list(owner_id=current_user.id)
 
 
 @auth_bp.route('/google-auth')
@@ -170,3 +172,15 @@ def google_callback():
         flash('Failed to connect to Google Calendar.', 'error')
     
     return redirect(url_for('auth.account_settings'))
+
+
+@auth_bp.route('/flight-logs/<log_id>')
+@login_required
+def view_flight_log(log_id):
+    return flight_log_detail(log_id, owner_id=current_user.id)
+
+
+@auth_bp.route('/flight-logs/export')
+@login_required
+def export_flight_logs():
+    return flight_log_export(owner_id=current_user.id)

@@ -48,6 +48,27 @@ aero_check = importlib.util.module_from_spec(aero_spec)
 aero_spec.loader.exec_module(aero_check)
 
 
+class AircraftStorageManifestTests(unittest.TestCase):
+    def test_school_immutable_photos_use_existing_persistent_data_volume(self):
+        _, apps = deployment.load_manifest()
+        school = next(app for app in apps if app['name'] == 'flightschool')
+        photo_root = '/data/aircraft-uploads-v2'
+        self.assertEqual(school['environment']['AIRCRAFT_UPLOAD_ROOT'], photo_root)
+        self.assertIn('data:/data', school['volumes'])
+        self.assertIn('uploads:/app/app/static/uploads', school['volumes'])
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp)
+            deployment.render(school, 'a' * 40, stage)
+            line = next(line.removeprefix('ExecStart=') for line in (stage / 'service.unit').read_text().splitlines() if line.startswith('ExecStart='))
+            argv = shlex.split(line)
+            environment = dict(argv[index + 1].split('=', 1) for index, value in enumerate(argv) if value == '--env')
+            self.assertEqual(environment['AIRCRAFT_UPLOAD_ROOT'], photo_root)
+            mounts = [argv[index + 1] for index, value in enumerate(argv) if value == '--mount']
+            self.assertIn('type=bind,src=/var/lib/aviation/flightschool/data,dst=/data', mounts)
+        # Rendering admits intended bindings only; no Docker, normal storage,
+        # credential, provider or deployed persistence operation is performed.
+
+
 class TrackingCredentialTests(unittest.TestCase):
     def test_deployment_account_file_is_checked_without_opening_it(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -313,6 +334,8 @@ class VerifyTests(unittest.TestCase):
                     self.assertEqual(env['AVIATION_GATEWAY_APP_HOSTS'], '1')
                     bindings = json.loads(env['AVIATION_GATEWAY_BINDINGS'])
                     self.assertEqual(bindings['tracking']['websocketOrigin'], 'http://127.0.0.1:18777')
+                    self.assertEqual(bindings['school-forms-v2']['basePath'], '/api/v2/forms')
+                    self.assertEqual(bindings['school-forms-v2']['origin'], bindings['school']['origin'])
                     self.assertEqual({binding['origin'] for binding in bindings.values()},
                                      {f"http://127.0.0.1:{item['port']}" for item in apps if item['name'] != 'meta-app'})
                 else:

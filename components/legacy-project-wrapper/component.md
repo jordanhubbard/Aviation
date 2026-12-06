@@ -29,6 +29,16 @@ source_dependencies: []
 specification_roots:
   - component.md
   - specs/spec.md
+  - specs/flightschool-owner-flight-logs.md
+  - specs/flightschool-admin-flight-logs.md
+  - specs/flightschool-dashboard-evidence.md
+  - specs/flightschool-dashboard-cancellation.md
+  - specs/flightschool-admin-accounts.md
+  - specs/flightschool-aircraft-administration.md
+  - specs/flightschool-maintenance-records.md
+  - specs/flightschool-booking-time-authority.md
+  - specs/flightschool-form-payload-policy.md
+  - specs/gateway-request-body-framing.md
   - specs/credential-interop.md
   - specs/aviation-chat-request.md
   - specs/filing-credentials.md
@@ -59,6 +69,9 @@ specification_roots:
   - specs/flight-tracker-view.md
   - specs/flight-tracker-backend.md
   - specs/configuration-panel-layout.md
+  - specs/flightschool-checkout-grounding.md
+  - specs/flightschool-booking-availability.md
+  - specs/flightschool-recurring-management.md
 ---
 # Legacy Project Pipeline Wrapper
 

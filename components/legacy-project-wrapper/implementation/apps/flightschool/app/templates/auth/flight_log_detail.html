@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-break">Flight Log {{ log.id }}</h1>
+<p>Stored flight record. Corrections and deletion are unavailable in this viewer.</p>
+<div class="card"><div class="card-body">
+<dl class="row">
+<dt class="col-sm-4">Booking ID</dt><dd class="col-sm-8 text-break">{{ log.booking_id }}</dd>
+{% for label, item in [('Aircraft', log.aircraft), ('Pilot', log.pilot), ('Route', log.route)] %}
+<dt class="col-sm-4">{{ label }}</dt><dd class="col-sm-8 text-break" style="white-space: pre-wrap">{{ item.value }}{% if item.limited %} <span class="badge text-bg-secondary">Truncated</span>{% endif %}</dd>
+{% endfor %}
+<dt class="col-sm-4">Stored date/time</dt><dd class="col-sm-8 text-break">{{ log.stored_date }}</dd>
+{% for field in log.fields %}<dt class="col-sm-4">{{ field.label }}</dt><dd class="col-sm-8 text-break" style="white-space: pre-wrap">{{ field.value }}{% if field.limited %} <span class="badge text-bg-secondary">Truncated</span>{% endif %}</dd>{% endfor %}
+</dl>
+<a class="btn btn-outline-primary" href="{{ url_for('auth.flight_logs',**filters) }}">Back to flight logs</a>
+</div></div>
+{% endblock %}
