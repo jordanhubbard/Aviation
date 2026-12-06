@@ -282,3 +282,34 @@ timing, never field values. It does not await readiness, prevent submission or
 change the native fallback. Script-disabled pages remain script-disabled. Bound
 pending Playwright completion observers to128 per page as well as the protocol
 request map; reject invalid diagnostic marker shape or observation overflow.
+
+
+`tests/account_network_control.mjs` is a separate private diagnostic command. It
+owns an ephemeral127.0.0.1 Node HTTP listener and a fresh browser context for each
+of two interleaved modes: broad Playwright route/continue and no request routing.
+Load the unchanged actual bounded-form client, then perform60 scripted saves per
+mode against fixed125-byte201 JSON/connection-close responses. Private GET /,
+/client.js, /done and /favicon.ico and POST /api/v2/forms/admin/users/1/edit belong
+only to this listener; the path deliberately resembles the real client contract
+but is not a School handler, session/CSRF/database endpoint or gateway service.
+Unknown paths/methods refuse404. The POST reads at most64KiB; responses contain
+only fixed synthetic data. CSP restricts resources/connect/form actions to self;
+no normal browser, account, credentials, provider or production service is used.
+
+AVIATION_ACCOUNT_NETWORK_CONTROL_ROOT selects a fresh absolute private output
+directory, not HTTP/browser input. Record runtime and actual engine version,
+client content identity, per-mode rounds, numeric content length/received-byte and
+completion/failure metadata, partial checkpoints and owned lifecycle/normal server
+closure. Bound protocol contexts/completion observers to128 and records to2048
+per mode; copy no bodies, raw headers, cookie/auth/CSRF/password values. Numeric
+Content-Length is explicitly selected non-secret transport metadata, never a raw
+header dump. Incomplete execution or forced cleanup cannot qualify normal exit.
+
+This command reports diagnosticOnly=true and applicationQualification=false.
+Exit zero means the diagnostic ran and closed normally, not that its requests
+qualified School or that any failure cause was reproduced/proven. Retain every
+observed failed request separately by mode; the maintained actual account browser
+continues refusing unexpected failures. CI may run this diagnostic after account
+step success or failure, never after cancellation, with a separate artifact and
+five-minute outer limit. It cannot replace the actual account/aircraft/maintenance
+cohorts, relax abort/503 guards or admit native/deployed acceptance.

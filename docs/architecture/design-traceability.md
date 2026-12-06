@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:c375becb846c11781fd7548755face6498e518741c9446b17af74f2bcbbfe1aa -->
+<!-- literate-ai:authority-reviewed sha256:604f36b4fffd97148788f8fa8eee882a80439dd90237f3e5e339d4e8249b6032 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -692,3 +692,46 @@ normal owned fixture/browser exits and unchanged source/carrier; neither counts
 as a successful application cohort. They qualify the guard, not the original
 hosted stall or account abort causes. The new exact-head hosted run remains
 required after full retained/current-receipt and caller-review qualification.
+
+
+At #775 diagnostic head3366fbfc793c78cc504cfa14c28e3c22ecc5d6e0, five hosted
+workflows pass but Monorepo refuses another desktop account request: historical
+status edit201 has125 received bytes, scripted ready/prevented trusted Fetch,
+then canceled ERR_ABORTED13ms after start and subsequent saved-list navigation.
+All15 desktop assertions complete before the strict final network guard refuses;
+no successful cohort or narrow execution follows. Both controlled503 bodies finish
+normally. Completion remains pending until normal context close, then rejects.
+The original ZIP/log and digest remain retained; the cause is still unproved.
+
+A local separate Node-loopback control uses the unchanged actual form client and
+fixed125-byte201/connection-close responses, interleaving60 broad-intercepted and
+60 direct saves. ARM Chromium147.0.7727.0 has no failed requests in either mode;
+server/browser exit normally and source/all473 carrier members remain unchanged.
+This inconclusive diagnostic is not actual School handler/session/CSRF/database
+or native/deployed acceptance. Installed Playwright1.59.1 source awaits a manual
+completion promise; requestFailed does not resolve it, whereas requestFinished
+resolves null. That supports bounding waits but proves neither abort nor stall
+cause and does not authorize a dependency patch or weaker network qualification.
+
+A maintained private control and separate hosted artifact now carry this same
+comparison to the actual CI runtime, with explicit self-only CSP and bounded
+metadata/checkpoints. This changes no application behavior, actual cohort network
+guard, request interception mode, navigation/readiness timing or timeout value.
+The diagnostic remains separate from qualification even if its process exits0.
+Existing account/maintenance source proofs and all706 production source identities
+remain unchanged. Current scope/locks/caller/receipt and exact new-head CI still
+require fresh admission; all earlier failures/independent/protected/native/
+deployed/legacy-retirement/framework-promotion/release gates remain distinct.
+
+
+The maintained transport control's initial local launch refuses a duplicate
+recorder/result binding at Node syntax parsing, before listener/browser startup;
+its source/473-member carrier snapshots remain unchanged. That operator helper
+failure is retained. Renaming the recorder changes no actual account guard or
+application code. The corrected maintained control runs60 interleaved saves per
+mode normally on ARM, with zero failed requests in either mode, actual unknown
+path/wrong-method404 refusals and a verified self-only CSP. Source and all473
+carrier members remain unchanged; owned browser/server exits are normal. This
+remains an inconclusive diagnostic, not School handler/session/CSRF/database or
+hosted/native/deployed acceptance. A five-minute, separately archived hosted
+control will compare the same modes without weakening the actual browser guard.

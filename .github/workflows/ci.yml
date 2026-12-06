@@ -437,6 +437,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Verify full-base School account forms in desktop and narrow browsers
+        id: school_account_browser
         env:
           AVIATION_FLIGHTSCHOOL_TEST_PYTHON: ${{ runner.temp }}/flightschool-audit-fixture/bin/python
           AVIATION_BROWSER_ARTIFACT_ROOT: ${{ runner.temp }}/flightschool-admin-browser
@@ -445,6 +446,25 @@ jobs:
           mkdir -p "$AVIATION_BROWSER_ARTIFACT_ROOT"
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(pnpm exec node -p "require('@playwright/test').chromium.executablePath()")"
           make test-flightschool-admin-accounts-browser
+
+      - name: Diagnose School client transport with and without interception
+        if: ${{ !cancelled() && (steps.school_account_browser.outcome == 'success' || steps.school_account_browser.outcome == 'failure') }}
+        timeout-minutes: 5
+        env:
+          AVIATION_ACCOUNT_NETWORK_CONTROL_ROOT: ${{ runner.temp }}/flightschool-account-network-control
+          NODE_DISABLE_COMPILE_CACHE: '1'
+        run: |
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(pnpm exec node -p "require('@playwright/test').chromium.executablePath()")"
+          node apps/flightschool/tests/account_network_control.mjs
+
+      - name: Retain School client transport diagnostic
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: flightschool-account-network-control
+          path: ${{ runner.temp }}/flightschool-account-network-control
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Verify full-base School aircraft forms in desktop and narrow browsers
         env:
