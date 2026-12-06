@@ -20,7 +20,8 @@ PNPM := $(shell command -v pnpm >/dev/null 2>&1 && echo pnpm || (command -v core
 
 APP ?= all
 
-# Default target
+# Default goal builds the complete graph; help remains explicit.
+.DEFAULT_GOAL := build
 help:
 	@echo "Aviation Monorepo - Available targets:"
 	@echo ""
@@ -72,9 +73,12 @@ help:
 
 all: build
 
-build: build-node build-python build-clojure build-go
-	@echo ""
-	@echo "✅ Build complete for all applications!"
+build:
+	python3 -I -B deploy/strict_build.py
+
+.PHONY: build-dev
+build-dev: build-node build-python build-clojure build-go
+	@echo "Developer build targets completed; see each target for skipped prerequisites"
 
 build-go:
 	@echo "📦 Building Go applications..."

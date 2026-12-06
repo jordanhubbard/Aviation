@@ -13,7 +13,7 @@ import { AccidentE2EManager } from './e2e/manager.js';
 
 const SERVICE_VERSION = '0.1.0';
 
-export function createApp(repository: EventRepository, e2e?: AccidentE2EManager) {
+export function createApp(repository: EventRepository, e2e?: AccidentE2EManager): express.Express {
   const app = express();
 
   // Middleware

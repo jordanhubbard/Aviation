@@ -474,6 +474,71 @@ class VerifyTests(unittest.TestCase):
         self.assertIn('REPO_URL=https://github.com/jordanhubbard/Aviation', argv)
 
 
+class ImageBuildCommandTests(unittest.TestCase):
+    """Private command planning, not proof of an actual image or deployment."""
+
+    def test_all_catalog_defaults_preserve_existing_exact_commands_without_execution(self):
+        apps = json.loads(deployment.MANIFEST.read_text())["apps"]
+        self.assertEqual(len(apps), 12)
+        for app in apps:
+            with self.subTest(app=app["name"]), patch.object(deployment.subprocess, "run") as execute:
+                extra = (["--build-arg", "GIT_SHA=" + 'a' * 40, "--build-arg",
+                          "REPO_URL=https://github.com/jordanhubbard/Aviation"]
+                         if app["name"] == "flight-planner" else [])
+                expected = ["docker", "build", "--platform", "linux/amd64", "--label",
+                            "org.opencontainers.image.revision=" + 'a' * 40, "-f",
+                            "apps/" + app["name"] + "/Dockerfile", *extra,
+                            "-t", "aviation/" + app["name"] + ':' + 'a' * 12, "."]
+                self.assertEqual(deployment.image_build_command(app, 'a' * 40), expected)
+                execute.assert_not_called()
+
+    def test_current_build_delegates_to_shared_command_and_preserves_return_value(self):
+        app = {"name": "flightschool"}
+        command = ["docker", "build", "--platform", "linux/amd64", "."]
+        with patch.object(deployment, "image_build_command", return_value=command) as plan, patch.object(deployment, "run") as run:
+            self.assertEqual(deployment.build(app, 'b' * 40), 'aviation/flightschool:' + 'b' * 12)
+        plan.assert_called_once_with(app, 'b' * 40)
+        run.assert_called_once_with(*command, cwd=deployment.IMPLEMENTATION)
+
+    def test_qualification_can_bind_its_own_tag_context_and_content_identity(self):
+        identity = 'sha256:' + 'f' * 64
+        image = 'aviation-qualification-abc/missions:source-123'
+        command = deployment.image_build_command({"name": "aviation-missions-app"}, 'c' * 40,
+                                               image=image, public_maven=Path('/owned/public-maven'),
+                                               source_identity=identity)
+        self.assertEqual(command[-3:], ['-t', image, '.'])
+        self.assertIn('public-maven=/owned/public-maven', command)
+        self.assertIn('io.aviation.build.source=' + identity, command)
+        self.assertEqual(command[:2], ['docker', 'build'])
+        self.assertFalse(set(command) & {'push', 'login', 'ssh', 'deploy', '--push'})
+
+    def test_bad_application_names_and_revisions_are_refused(self):
+        for name in ['../other', 'Aviation', '-option', 'app/other', None]:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                deployment.image_build_command({"name": name}, 'a' * 40)
+        for revision in ['', 'a' * 39, 'A' * 40, 'z' * 40, None]:
+            with self.subTest(revision=revision), self.assertRaises(ValueError):
+                deployment.image_build_command({"name": "flightschool"}, revision)
+
+    def test_bad_image_references_cannot_add_build_options(self):
+        for image in ['', '--push', 'name:bad tag', 'x;touch /tmp/state:tag', 'a' * 256 + ':tag',
+                      'a/../b:tag', 'a//b:tag', 'a/:tag']:
+            with self.subTest(image=image), self.assertRaises(ValueError):
+                deployment.image_build_command({"name": "flightschool"}, 'a' * 40, image=image)
+
+    def test_public_maven_requires_its_owner_and_absolute_unambiguous_path(self):
+        for name, path in [('flightschool', '/owned/maven'), ('aviation-missions-app', 'relative'),
+                           ('aviation-missions-app', '/owned/../normal'),
+                           ('aviation-missions-app', '/owned/maven\n--push')]:
+            with self.subTest(name=name, path=path), self.assertRaises(ValueError):
+                deployment.image_build_command({"name": name}, 'a' * 40, public_maven=Path(path))
+
+    def test_source_identity_requires_a_complete_digest(self):
+        for identity in ['', 'sha256:' + 'f' * 63, 'sha256:' + 'F' * 64, '--push', 3]:
+            with self.subTest(identity=identity), self.assertRaises(ValueError):
+                deployment.image_build_command({"name": "flightschool"}, 'a' * 40, source_identity=identity)
+
+
 @unittest.skipUnless(os.environ.get('AVIATION_E2E_LEASE_TEST_IMAGE'), 'requires the isolated Flight Tracker image')
 class LeaseIntegrationTests(unittest.TestCase):
     """Real Docker recovery; every fixture is test-owned and removed by immutable ID."""

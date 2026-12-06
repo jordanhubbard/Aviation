@@ -56,3 +56,5 @@ follow [dashboard cancellation](flightschool-dashboard-cancellation.md).
 
 Administrator booking admission, exact interval/history preservation and truthful
 schedule controls follow [administrator booking records](flightschool-admin-bookings.md).
+
+The retained lifecycle strict product build follows [retained build qualification](retained-build-qualification.md); current local help-only receipts and existing hosted image evidence retain separate scopes (#778).

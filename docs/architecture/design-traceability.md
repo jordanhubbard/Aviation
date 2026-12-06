@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:543e42b308fb83eb7bceb3dac896000cde0b8f19488964ef9acaf07b1f924f03 -->
+<!-- literate-ai:authority-reviewed sha256:bb2d66f7481554dca0ea9d56a79af53033fff16485b35c9b548eb3dcc3feed5c -->
 
 [Project guide](../README.md) → design traceability
 
@@ -768,3 +768,31 @@ registration. The application reader, no-store policy, byte/time bounds and
 unexpected-failure guards retain their authority. Separate actual School browser
 results and a current retained receipt are required; carrier checks alone prove
 no application, independent review, native/deployed, cutover or release acceptance.
+
+
+## Retained whole-workspace build (#778)
+
+The retained wrapper owns the private build graph and strict execution contract in
+`components/legacy-project-wrapper/specs/retained-build-qualification.md`.
+The default Make goal and make build use the existing deployment catalog and
+workspace manifests to build every declared product. The current graph contains
+12 images, 22 workspace packages, the separate native Analyzer build and root Go.
+Source-only Python and static distributions have packaged source witnesses;
+they do not acquire compilation claims. Explicit help and make build-dev retain
+their separate help and developer-convenience scopes.
+
+The driver uses separate image/compiler source copies, observed content hashes,
+actual output identities and task-owned persistent public dependency caches.
+Missing prerequisites, failed producers, absent outputs and observed source drift
+refuse whole-build success. Timeout handling preserves the launcher PID until the
+final owned process-group signal and cannot promote an exit0 launcher with a live
+child. Signal errors retain an incomplete result. Sequential source observations
+are not atomic or continuous custody. These local operator commands introduce no
+public service API, registry push, deployment or normal credential-store access.
+
+Historical help-only build receipts and parity evidence retain their original
+scopes. Current build/test/package receipts must qualify the repaired command at
+its selected source identity. Product builds and synthetic consumer controls do
+not confer independent review, native Component approval, protected or deployed
+delivery, source promotion, cutover or release acceptance. Evidence and remaining
+gates stay on [issue #778](https://github.com/jordanhubbard/Aviation/issues/778).

@@ -37,6 +37,7 @@ specification_roots:
   - specs/flightschool-aircraft-administration.md
   - specs/flightschool-maintenance-records.md
   - specs/flightschool-admin-bookings.md
+  - specs/retained-build-qualification.md
   - specs/flightschool-booking-time-authority.md
   - specs/flightschool-form-payload-policy.md
   - specs/gateway-request-body-framing.md

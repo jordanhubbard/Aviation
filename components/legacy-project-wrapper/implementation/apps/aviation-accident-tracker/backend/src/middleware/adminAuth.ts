@@ -39,4 +39,4 @@ export function createAdminAuth(read: AdminCredentialReader = readAdminToken): R
     next();
   };
 }
-export const adminAuth = createAdminAuth();
+export const adminAuth: RequestHandler = createAdminAuth();

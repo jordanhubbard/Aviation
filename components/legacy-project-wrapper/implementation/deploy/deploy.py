@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 IMPLEMENTATION = HERE.parent
 REPO = Path(__file__).resolve().parents[4]
 MANIFEST = HERE / "apps.json"
+IMAGE_PLATFORM = "linux/amd64"
 BROWSER_CONTRACT = REPO / "verification" / "deployed-browser.json"
 REMOTE_E2E_CONTRACT = REPO / "verification" / "remote-e2e.json"
 REMOTE_INSTALL = HERE / "install.sh"
@@ -39,33 +40,13 @@ def output(*argv: str, cwd: Path | None = None) -> str:
     return subprocess.check_output(argv, cwd=cwd, text=True).strip()
 
 
-def load_manifest() -> tuple[dict, list[dict]]:
-    config = json.loads(MANIFEST.read_text())
-    apps = config["apps"]
-    browser_contract = json.loads(BROWSER_CONTRACT.read_text())
-    if browser_contract.get("schema") != "aviation/deployed-browser-smoke@1" or set(browser_contract.get("apps", {})) != {app["name"] for app in apps}:
-        raise ValueError("browser acceptance contract must cover every application")
-    e2e_contract = json.loads(REMOTE_E2E_CONTRACT.read_text())
-    if e2e_contract.get("schema") != "aviation/remote-e2e-inventory@1" or set(e2e_contract.get("apps", {})) != {app["name"] for app in apps}:
-        raise ValueError("remote E2E inventory must cover every application")
-    for app_name, entry in e2e_contract["apps"].items():
-        if app_name == "flightschool":
-            if entry != {"kind": "dynamic-flask-routes", "minimum": 50, "sharedFeedback": True, "sharedExplanation": True}:
-                raise ValueError("Flight School must declare dynamic route coverage")
-        elif (entry.get("kind") not in {"screens", "endpoints"}
-              or not isinstance(entry.get("ids"), list) or not entry["ids"]
-              or not all(isinstance(item, str) and item for item in entry["ids"])
-              or len(entry["ids"]) != len(set(entry["ids"]))
-              or "explanation" not in entry["ids"]
-              or (entry["kind"] == "screens" and "feedback" not in entry["ids"])):
-            raise ValueError(f"invalid remote E2E inventory for {app_name}")
-        if app_name == "aviation-chat" and entry.get("sharedFeedback") is not True:
-            raise ValueError("Aviation Chat must exercise its shared feedback widget")
+def _validate_build_catalog(config: dict, implementation: Path) -> tuple[dict, list[dict]]:
+    apps = config['apps']
     names: set[str] = set()
     hostnames: set[str] = set()
     ports: set[int] = {18778}  # Reserved exclusively for the local credential service.
     images: set[str] = set()
-    folders = {p.name for p in (IMPLEMENTATION / "apps").iterdir() if p.is_dir()}
+    folders = {p.name for p in (implementation / "apps").iterdir() if p.is_dir()}
     if config["schema"] != 1 or folders != {app["name"] for app in apps}:
         raise ValueError("manifest must cover every app directory exactly once")
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", config["registry_owner"]):
@@ -91,7 +72,7 @@ def load_manifest() -> tuple[dict, list[dict]]:
             raise ValueError(f"duplicate name, hostname, port or registry image for {name}")
         if not 128 <= app["memory_mb"] <= 8192:
             raise ValueError(f"invalid memory limit for {name}")
-        if not (IMPLEMENTATION / "apps" / name / "Dockerfile").is_file():
+        if not (implementation / "apps" / name / "Dockerfile").is_file():
             raise ValueError(f"missing Dockerfile for {name}")
         volumes = app.get("volumes", []) + app.get("readonly_volumes", [])
         destinations = set()
@@ -113,7 +94,7 @@ def load_manifest() -> tuple[dict, list[dict]]:
         hostnames.add(hostname)
         ports.add(port)
         images.add(registry_image)
-    contract = json.loads((IMPLEMENTATION / 'apps/meta-app/gateway-contract.json').read_text())
+    contract = json.loads((implementation / 'apps/meta-app/gateway-contract.json').read_text())
     services = contract['services']
     native_services = [service for service in services if service.get('nativeHost', True)]
     if {service['app'] for service in native_services} != names - {'meta-app'} or len(native_services) != len(apps) - 1:
@@ -134,6 +115,37 @@ def load_manifest() -> tuple[dict, list[dict]]:
         if service['direct'] != f"https://{app.get('hostname', app['name'])}.{config['domain']}" + prefix:
             raise ValueError('gateway application host must match deployment manifest')
     return config, apps
+
+
+def load_build_catalog(implementation: Path) -> tuple[dict, list[dict]]:
+    """Read the existing build catalog without outer deployment acceptance IO."""
+    root = Path(implementation)
+    return _validate_build_catalog(json.loads((root / 'deploy/apps.json').read_text()), root)
+
+
+def load_manifest() -> tuple[dict, list[dict]]:
+    config = json.loads(MANIFEST.read_text())
+    apps = config["apps"]
+    browser_contract = json.loads(BROWSER_CONTRACT.read_text())
+    if browser_contract.get("schema") != "aviation/deployed-browser-smoke@1" or set(browser_contract.get("apps", {})) != {app["name"] for app in apps}:
+        raise ValueError("browser acceptance contract must cover every application")
+    e2e_contract = json.loads(REMOTE_E2E_CONTRACT.read_text())
+    if e2e_contract.get("schema") != "aviation/remote-e2e-inventory@1" or set(e2e_contract.get("apps", {})) != {app["name"] for app in apps}:
+        raise ValueError("remote E2E inventory must cover every application")
+    for app_name, entry in e2e_contract["apps"].items():
+        if app_name == "flightschool":
+            if entry != {"kind": "dynamic-flask-routes", "minimum": 50, "sharedFeedback": True, "sharedExplanation": True}:
+                raise ValueError("Flight School must declare dynamic route coverage")
+        elif (entry.get("kind") not in {"screens", "endpoints"}
+              or not isinstance(entry.get("ids"), list) or not entry["ids"]
+              or not all(isinstance(item, str) and item for item in entry["ids"])
+              or len(entry["ids"]) != len(set(entry["ids"]))
+              or "explanation" not in entry["ids"]
+              or (entry["kind"] == "screens" and "feedback" not in entry["ids"])):
+            raise ValueError(f"invalid remote E2E inventory for {app_name}")
+        if app_name == "aviation-chat" and entry.get("sharedFeedback") is not True:
+            raise ValueError("Aviation Chat must exercise its shared feedback widget")
+    return _validate_build_catalog(config, IMPLEMENTATION)
 
 
 def selected(apps: list[dict], name: str) -> list[dict]:
@@ -160,17 +172,51 @@ def registry_image_name(config: dict, app: dict, revision: str) -> str:
     return f"ghcr.io/{config['registry_owner']}/{registry_image}:sha-{revision}"
 
 
+def image_build_command(app: dict, revision: str, *, image: str | None = None,
+                        public_maven: Path | None = None,
+                        source_identity: str | None = None) -> list[str]:
+    """Describe a local image build; never execute, authenticate, push or deploy.
+
+    Qualification callers own source/output admission and the isolated Docker
+    environment. Defaults preserve the existing deployment build invocation.
+    """
+    name = app.get("name") if isinstance(app, dict) else None
+    if not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,62}", name):
+        raise ValueError("invalid image application name")
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("invalid image source revision")
+    if image is None:
+        image = image_name(app, revision)
+    if (not isinstance(image, str) or len(image) > 255 or
+            not re.fullmatch(r"[a-z0-9][a-z0-9._/-]*:[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}", image)):
+        raise ValueError("invalid local image reference")
+    repository = image.rsplit(':', 1)[0]
+    if any(not re.fullmatch(r"[a-z0-9]+(?:(?:[._]|__|[-]+)[a-z0-9]+)*", part)
+           for part in repository.split('/')):
+        raise ValueError("invalid local image repository")
+    build_args = (["--build-arg", f"GIT_SHA={revision}", "--build-arg",
+                   "REPO_URL=https://github.com/jordanhubbard/Aviation"]
+                  if name == 'flight-planner' else [])
+    command = ["docker", "build", "--platform", IMAGE_PLATFORM, "--label",
+               f"org.opencontainers.image.revision={revision}", "-f",
+               f"apps/{name}/Dockerfile", *build_args]
+    if public_maven is not None:
+        path = Path(public_maven)
+        if (name != 'aviation-missions-app' or not path.is_absolute() or '..' in path.parts
+                or any(ord(char) < 32 or ord(char) == 127 for char in str(path))):
+            raise ValueError("invalid public Maven build context")
+        command.extend(["--build-context", f"public-maven={path}"])
+    if source_identity is not None:
+        if not isinstance(source_identity, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", source_identity):
+            raise ValueError("invalid build source identity")
+        command.extend(["--label", f"io.aviation.build.source={source_identity}"])
+    return [*command, "-t", image, "."]
+
+
 def build(app: dict, revision: str) -> str:
     image = image_name(app, revision)
     print(f"Building {app['name']} from {revision}", flush=True)
-    build_args = (["--build-arg", f"GIT_SHA={revision}", "--build-arg",
-                   "REPO_URL=https://github.com/jordanhubbard/Aviation"]
-                  if app['name'] == 'flight-planner' else [])
-    run(
-        "docker", "build", "--platform", "linux/amd64", "--label",
-        f"org.opencontainers.image.revision={revision}", "-f",
-        f"apps/{app['name']}/Dockerfile", *build_args, "-t", image, ".", cwd=IMPLEMENTATION,
-    )
+    run(*image_build_command(app, revision), cwd=IMPLEMENTATION)
     return image
 
 
