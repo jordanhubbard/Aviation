@@ -12,11 +12,12 @@ afterEach(cleanup)
 function fill(label:string,value:string){fireEvent.change(screen.getByLabelText(label,{exact:true}),{target:{value}})}
 function load(){fill('Load name','Owned planner load');fill('Total occupants — pilot and crew included','2');fill('Total baggage (lb)','20');fill('Fuel to carry (US gal)','20')}
 function setup(extra?:(path:string,options:RequestInit)=>unknown|Promise<unknown>){
- const calls:{path:string;options:RequestInit;body:any}[]=[]
+ type RequestBody=Record<string,unknown>&{data?:Record<string,unknown>}
+ const calls:{path:string;options:RequestInit;body:RequestBody|undefined}[]=[]
  const transport=vi.fn(async(path:string,options:RequestInit={})=>{
-   const body=options.body?JSON.parse(String(options.body)):undefined;calls.push({path,options,body})
+   const body:RequestBody|undefined=options.body?JSON.parse(String(options.body)):undefined;calls.push({path,options,body})
    if(extra){const result=await extra(path,options);if(result!==undefined)return result}
-   if(path.endsWith('/records')&&options.method==='POST')return {...saved,data:{...saved.data,...body.data}}
+   if(path.endsWith('/records')&&options.method==='POST')return {...saved,data:{...saved.data,...body?.data}}
    if(path.endsWith('/search'))return fixtures.plannerSearch
    if(path.endsWith('/calculate'))return fixtures.plannerActual
    if(path.includes('kind=type'))return {items:[fixtures.plannerType],next_offset:null,catalog_revision:1}
@@ -61,13 +62,13 @@ describe('planning load parsing and isolation',()=>{
 describe('dedicated maintained planning workspace',()=>{
  it('saves explicitly, searches once and preserves unknown candidates without hidden writes',async()=>{
    const {calls}=setup();expect(calls).toHaveLength(0);load();await saveLoad()
-   expect(calls).toHaveLength(1);expect(calls[0].body.data.tail_id).toBeNull()
+   expect(calls).toHaveLength(1);expect(calls[0].body?.data?.tail_id).toBeNull()
    expect(screen.getByRole('button',{name:'Save load changes'})).toBeDisabled()
    fireEvent.click(screen.getByRole('button',{name:'Find matching aircraft',exact:true}))
    const candidates=await screen.findByRole('region',{name:'Aircraft candidates'})
    expect(candidates).toHaveTextContent('Unknown and incomplete candidates stay visible')
    expect(candidates).toHaveTextContent('insufficient data')
-   expect(calls).toHaveLength(2);expect(calls[1].body.mode).toBe('static-carried')
+   expect(calls).toHaveLength(2);expect(calls[1].body?.mode).toBe('static-carried')
    fireEvent.click(within(candidates).getAllByRole('button',{name:'Inspect loading'})[0])
    await screen.findByRole('heading',{name:'Within supplied limits'})
    expect(calls).toHaveLength(2)
@@ -127,6 +128,6 @@ describe('dedicated maintained planning workspace',()=>{
    expect(screen.getByLabelText('Fuel to carry (US gal)')).toHaveValue(21)
    fireEvent.click(screen.getByRole('button',{name:'Save load changes'}))
    await screen.findByText('Saved revision 3 · ready to assess')
-   expect(calls.at(-1)?.body.expected_revision).toBe(2);expect(calls.at(-1)?.body.data.fuel_gallons).toBe(21)
+   expect(calls.at(-1)?.body?.expected_revision).toBe(2);expect(calls.at(-1)?.body?.data?.fuel_gallons).toBe(21)
  })
 })

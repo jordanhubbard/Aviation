@@ -9,7 +9,7 @@ describe('complete maintained numeric candidate transport',()=>{
   for(const value of Object.values(fixture))expect(isCandidatePreview(value)).toBe(true)
  })
  it('refuses missing nested evidence, altered exact ratios, wrong page binding and promoted facts',()=>{
-  const missing=structuredClone(fixture.complete) as any;delete missing.facts[0].context
+  const missing=structuredClone(fixture.complete);Reflect.deleteProperty(missing.facts[0],'context')
   expect(isCandidatePreview(missing)).toBe(false)
   const wrong=structuredClone(fixture.complete);wrong.facts[0].canonical.numerator='9999'
   expect(isCandidatePreview(wrong)).toBe(false)

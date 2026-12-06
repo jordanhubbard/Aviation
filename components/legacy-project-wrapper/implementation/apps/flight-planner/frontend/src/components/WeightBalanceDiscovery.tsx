@@ -59,7 +59,7 @@ export default function WeightBalanceDiscovery({client,onManage,onPrepare}:{clie
   await perform('preview',async version=>{
    const count=Number(maximum)
    if(!Number.isSafeInteger(count)||count<1||count>5)throw new Error('Choose 1 to 5 originals.')
-   if(/[\x00-\x1f\x7f]/.test(variant)||Array.from(variant).length>80)throw new Error('Use a variant of at most 80 characters without control characters.')
+   if(Array.from(variant).some(char=>{const code=char.charCodeAt(0);return code<=31||code===127})||Array.from(variant).length>80)throw new Error('Use a variant of at most 80 characters without control characters.')
    const found=await client.discoveryPlan({type_id:target.id,expected_revision:target.revision,variant:variant.trim(),maximum:count})
    if(version===epoch.current)setPlan(found)
   })

@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:231a4b9ff1c5a57d71ad62ffa6aff7317ce7e8b33b0a58902b162246db859b37 -->
+<!-- literate-ai:authority-reviewed sha256:9dd5da4e7f0f519df2672a0c88e4c4bf6ed22113f8a5fd874d01e4cad22ca5ca -->
 
 [Project guide](../README.md) → design traceability
 
@@ -791,7 +791,7 @@ The #780 browser schema projection and owned response fixtures now use TypeScrip
 data modules whose JSON-compatible values match the prior captures exactly.
 Their notes live with test documentation. The maintained parser census retains
 all existing application roots, formats, versions and bounds: 763 authored
-files/5962612bytes, with 55 added Planner modules and seven changed existing files.
+files/5963435bytes, with 55 added Planner modules and seven changed existing files.
 Every other application's packet entries remain unchanged. This is a static
 source/identity census; it establishes no repository-wide semantic/runtime review,
 template execution coverage, image validity or cache derivation. Full retained

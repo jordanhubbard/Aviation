@@ -5,9 +5,27 @@ import argparse
 import hashlib
 import importlib
 import json
+import re
 from pathlib import Path
 import sys
 import types
+
+
+
+def typescript_json(value):
+    """Preserve JSON.parse's binary64 conversion explicitly for large integer bounds."""
+    text = json.dumps(value, indent=2, allow_nan=False)
+    token = re.compile(r'"(?:\\.|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?')
+
+    def render_token(match):
+        literal = match.group(0)
+        if literal.startswith('"') or any(char in literal for char in '.eE'):
+            return literal
+        if abs(int(literal)) > 9007199254740991:
+            return 'Number(' + json.dumps(literal) + ')'
+        return literal
+
+    return token.sub(render_token, text)
 
 
 def render():
@@ -132,7 +150,7 @@ from typing import Literal, NotRequired, TypedDict
     python_text+="__all__=['WBCalculationRequest','WBCalculationReport','WBMissionSearchRequest','WBMissionSearchPage','WBSourceDiscoveryInput','WBSourceDiscoveryJobRequest','WBSourceDiscoveryPlan','WBSourceDiscoveryJob','WBSourceDiscoveryJobPage','WBCandidatePreviewRequest','WBCandidatePreview']\n"
 
     sdk=implementation/'packages/shared-sdk'
-    return {implementation/'apps/flight-planner/frontend/src/services/weightBalanceReportSchemas.ts':'/** Derived JSON-compatible data; preserve its owning schema or captured HTTP fixture. */\nconst schemas: Record<string, unknown> = '+json.dumps(dict(numericCandidates=candidates.CandidatePreview.model_json_schema(),calculation=calculation.CalculationReport.model_json_schema(),search=reverse.MissionSearchPage.model_json_schema(),discoveryPlan=discovery.SourceDiscoveryPlan.model_json_schema(),discoveryJob=discovery.SourceDiscoveryJob.model_json_schema(),discoveryPage=discovery.SourceDiscoveryJobPage.model_json_schema()),indent=2)+';\nexport default schemas;\n',
+    return {implementation/'apps/flight-planner/frontend/src/services/weightBalanceReportSchemas.ts':'/** Derived JSON-compatible data; preserve its owning schema or captured HTTP fixture. */\nconst schemas: Record<string, unknown> = '+typescript_json(dict(numericCandidates=candidates.CandidatePreview.model_json_schema(),calculation=calculation.CalculationReport.model_json_schema(),search=reverse.MissionSearchPage.model_json_schema(),discoveryPlan=discovery.SourceDiscoveryPlan.model_json_schema(),discoveryJob=discovery.SourceDiscoveryJob.model_json_schema(),discoveryPage=discovery.SourceDiscoveryJobPage.model_json_schema()))+';\nexport default schemas;\n',
             sdk/'python/aviation/weight_balance_calculation.py':python_text,
             sdk/'src/aviation/weight-balance-records.ts':text,
             sdk/'conformance/weight-balance-records.json':json.dumps(dict(schema='aviation/wb-records@1',sha256=digest,schemas=schemas),indent=2)+'\n',

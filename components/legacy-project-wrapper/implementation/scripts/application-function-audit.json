@@ -1956,7 +1956,7 @@
             },
             {
               "path": "frontend/src/components/SavedMissionCalculator.test.tsx",
-              "sha256": "7a1762f09db51a520df4e1c19b3f07214726b1845a7abcaa83550a671d9fcdb0",
+              "sha256": "a490c90439ab8e5f2f694f28b1966e9251f250cc0c81e9b2349f4832b69e60b8",
               "kind": "script",
               "sourceBodies": 36,
               "inlineBodies": 0
@@ -2019,9 +2019,9 @@
             },
             {
               "path": "frontend/src/components/WeightBalanceDiscovery.tsx",
-              "sha256": "9b6d582e7fe1adde5f582026e12ebc848347a03ca90c27eab5b593c6f073144f",
+              "sha256": "e266cf0d840e2bc7f01091dd1291e549db3ff74ca136671a72814a59c71740e8",
               "kind": "script",
-              "sourceBodies": 48,
+              "sourceBodies": 49,
               "inlineBodies": 0
             },
             {
@@ -2040,7 +2040,7 @@
             },
             {
               "path": "frontend/src/components/WeightBalancePlanner.test.tsx",
-              "sha256": "91fa8f90f1f61b77126809e89d072b49a0be113b7bc9af6abc749354057a825f",
+              "sha256": "5acbd60c4806ec240c7a2508c55071b65d891ad8f51de51c58ee1350c2f5b807",
               "kind": "script",
               "sourceBodies": 25,
               "inlineBodies": 0
@@ -2492,9 +2492,9 @@
             },
             {
               "path": "frontend/src/pages/WeightBalancePage.tsx",
-              "sha256": "0eef37773fdb53398185fdc7ba2294909d2873b1023567dde723c598223958fe",
+              "sha256": "1371801b0a32b490235f3c1116eded7cf7120a66e7f5ffd171ed9574cc694431",
               "kind": "script",
-              "sourceBodies": 67,
+              "sourceBodies": 68,
               "inlineBodies": 0
             },
             {
@@ -2583,7 +2583,7 @@
             },
             {
               "path": "frontend/src/services/weightBalanceCandidates.test.ts",
-              "sha256": "4ab2ba451c414d0fbfeac9f6ab7ca5265a550c44aad922a01371a4a63c7a78c8",
+              "sha256": "77d88f8ecfd58145261c5dd37c4f43dde7dec65eff88150dcdc88a5ee63ef508",
               "kind": "script",
               "sourceBodies": 9,
               "inlineBodies": 0
@@ -2597,7 +2597,7 @@
             },
             {
               "path": "frontend/src/services/weightBalanceDiscovery.test.ts",
-              "sha256": "a61d03a4b97394e3149f66f0e257aed586225ba74ffb4c1d622945a027bd7145",
+              "sha256": "5aae6d87409eed8046e66d5cbfc4e8bc01dea1baf91178e80ebe89ac58625949",
               "kind": "script",
               "sourceBodies": 11,
               "inlineBodies": 0
@@ -2625,7 +2625,7 @@
             },
             {
               "path": "frontend/src/services/weightBalanceReportSchemas.ts",
-              "sha256": "c843e544f605336901d67b069443f22c590b9bc1120b62ffe63950cedae43003",
+              "sha256": "34d706ad2dc1634b63185967985a76ab323b3bfd446da34d40912d1a6a0bea7b",
               "kind": "script",
               "sourceBodies": 0,
               "inlineBodies": 0

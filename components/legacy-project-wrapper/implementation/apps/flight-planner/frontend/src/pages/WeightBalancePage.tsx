@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Box, Typography, useTheme } from '@mui/material'
 import type { WBCurrentRecord, WBDataByKind, WBKind, WBStoredRecord, WBRecordReviewRequest } from '@aviation/shared-sdk/aviation/aircraft-library'
@@ -36,7 +36,9 @@ export default function WeightBalancePage() {
   const editor=useRef<HTMLHeadingElement>(null)
   const current=drafts[selected];const schema=current?schemas[current.kind]:undefined
   const referenceVersion=JSON.stringify(current?.record?.review_candidate?.references||[])
-  const readReference=useCallback((id:string)=>{if(!session)return Promise.reject(new Error('Library disconnected'));return session.client.get(id)},[session,referenceVersion])
+  // Changing current reference bindings invalidates the field readers.
+  const referenceContext=useMemo(()=>({session,version:referenceVersion}),[session,referenceVersion])
+  const readReference=useCallback((id:string)=>{if(!referenceContext.session)return Promise.reject(new Error('Library disconnected'));return referenceContext.session.client.get(id)},[referenceContext])
   const descriptor=recordKinds.find(item=>item.kind===kind)!
   useEffect(()=>()=>{epoch.current++;active.current?.close()},[])
 

@@ -9,7 +9,6 @@ import WeightBalanceReport from './WeightBalanceReport'
 import { isCalculationReport,isMissionSearchPage } from '../services/weightBalanceReports'
 import { catalogSession } from '../services/weightBalanceCatalog'
 const record=fixtures.record as WBCurrentRecord
-const report=fixtures.actual as WBCalculationReport
 afterEach(()=>{cleanup();vi.unstubAllGlobals()})
 const json=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status,headers:{'content-type':'application/json'}})
 const clone=<T,>(v:T):T=>structuredClone(v)
@@ -25,7 +24,7 @@ describe('real owned HTTP report fixtures in the maintained browser boundary',()
      expect(isCalculationReport(v),key).toBe(false)
    }
    const bad=clone(fixtures.actual);bad.result!.phaseConditions[0].cg=Infinity;expect(isCalculationReport(bad)).toBe(false)
-   const missing=clone(fixtures.actual) as any;delete missing.result.knots[0].moment;expect(isCalculationReport(missing)).toBe(false)
+   const missing=clone(fixtures.actual);Reflect.deleteProperty(missing.result!.knots[0],'moment');expect(isCalculationReport(missing)).toBe(false)
    const unbound=clone(fixtures.actual);unbound.result_role='example-failure';expect(isCalculationReport(unbound)).toBe(false)
    const extra={...fixtures.actual,flight_approved:true};expect(isCalculationReport(extra)).toBe(false)
    const page=clone(fixtures.search);page.items[0].report!.mission.revision++;expect(isMissionSearchPage(page)).toBe(false)
@@ -118,8 +117,8 @@ describe('saved mission calculator and truthful numeric presentation',()=>{
 describe('actual-tail source qualification in flight reports',()=>{
  it('admits complete and refused actual HTTP reports while rejecting forged eligibility and bindings',()=>{
    for(const report of Object.values(flightFixtures))expect(isCalculationReport(report)).toBe(true)
-   const changes:Array<(report:any)=>void>=[
-     r=>{delete r.tail_source_qualification},
+   const changes:Array<(report:typeof flightFixtures.admitted)=>void>=[
+     r=>{Reflect.deleteProperty(r,'tail_source_qualification')},
      r=>{r.tail_source_qualification.flight_approval=true},
      r=>{r.tail_source_qualification.independent_value_verification=true},
      r=>{r.tail_source_qualification.records[0].revision++},
@@ -130,7 +129,7 @@ describe('actual-tail source qualification in flight reports',()=>{
      r=>{r.allocation.origin='proposed-not-saved'},
    ]
    for(const change of changes){const report=clone(flightFixtures.admitted);change(report);expect(isCalculationReport(report)).toBe(false)}
-   const refused=clone(flightFixtures.refused) as any
+   const refused=clone(flightFixtures.refused)
    refused.flight_eligibility='eligible-tail-data';expect(isCalculationReport(refused)).toBe(false)
    const planning={...fixtures.actual,tail_source_qualification:flightFixtures.admitted.tail_source_qualification}
    expect(isCalculationReport(planning)).toBe(false)

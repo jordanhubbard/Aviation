@@ -11,7 +11,7 @@ describe('maintained discovery transport and complete owned API fixtures',()=>{
   expect(isDiscoveryJobPage(fixtures.page)).toBe(true)
  })
  it('refuses missing nested schema fields, invalid UTC dates, numeric promotion or mismatched identity',()=>{
-  const bad=structuredClone(fixtures.completed) as any;delete bad.result.coverage
+  const bad=structuredClone(fixtures.completed);Reflect.deleteProperty(bad.result!,'coverage')
   expect(isDiscoveryJob(bad)).toBe(false)
   expect(isDiscoveryJob({...fixtures.completed,created_at:'2026-02-30T00:00:00+00:00'})).toBe(false)
   const promoted=structuredClone(fixtures.completed);promoted.result!.numeric_records_created=1

@@ -279,7 +279,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "expected_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Expected Revision",
             "type": "integer"
@@ -472,7 +472,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -739,7 +739,7 @@ const schemas: Record<string, unknown> = {
           "configuration_revision": {
             "anyOf": [
               {
-                "maximum": 9223372036854775807,
+                "maximum": Number("9223372036854775807"),
                 "minimum": 1,
                 "type": "integer"
               },
@@ -865,7 +865,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -1626,7 +1626,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -1677,7 +1677,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -1749,7 +1749,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -2077,7 +2077,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -2192,7 +2192,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -2304,13 +2304,13 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "configuration_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Configuration Revision",
             "type": "integer"
           },
           "catalog_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 0,
             "title": "Catalog Revision",
             "type": "integer"
@@ -2419,7 +2419,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "catalog_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 0,
             "title": "Catalog Revision",
             "type": "integer"
@@ -2648,13 +2648,13 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "configuration_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Configuration Revision",
             "type": "integer"
           },
           "catalog_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 0,
             "title": "Catalog Revision",
             "type": "integer"
@@ -2757,7 +2757,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "source_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Source Revision",
             "type": "integer"
@@ -2869,7 +2869,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -2912,7 +2912,7 @@ const schemas: Record<string, unknown> = {
         "type": "array"
       },
       "catalog_revision": {
-        "maximum": 9223372036854775807,
+        "maximum": Number("9223372036854775807"),
         "minimum": 0,
         "title": "Catalog Revision",
         "type": "integer"
@@ -3244,7 +3244,7 @@ const schemas: Record<string, unknown> = {
           "configuration_revision": {
             "anyOf": [
               {
-                "maximum": 9223372036854775807,
+                "maximum": Number("9223372036854775807"),
                 "minimum": 1,
                 "type": "integer"
               },
@@ -3370,7 +3370,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -3992,7 +3992,7 @@ const schemas: Record<string, unknown> = {
             "type": "array"
           },
           "catalog_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 0,
             "title": "Catalog Revision",
             "type": "integer"
@@ -4442,7 +4442,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -4493,7 +4493,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -4565,7 +4565,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -4893,7 +4893,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -5008,7 +5008,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -5120,13 +5120,13 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "configuration_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Configuration Revision",
             "type": "integer"
           },
           "catalog_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 0,
             "title": "Catalog Revision",
             "type": "integer"
@@ -5235,7 +5235,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "catalog_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 0,
             "title": "Catalog Revision",
             "type": "integer"
@@ -5525,7 +5525,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "catalog_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 0,
             "title": "Catalog Revision",
             "type": "integer"
@@ -5700,7 +5700,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -5821,13 +5821,13 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "configuration_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Configuration Revision",
             "type": "integer"
           },
           "catalog_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 0,
             "title": "Catalog Revision",
             "type": "integer"
@@ -5930,7 +5930,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "source_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Source Revision",
             "type": "integer"
@@ -6042,7 +6042,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -6079,7 +6079,7 @@ const schemas: Record<string, unknown> = {
         "$ref": "#/$defs/CalculationBinding"
       },
       "catalog_revision": {
-        "maximum": 9223372036854775807,
+        "maximum": Number("9223372036854775807"),
         "minimum": 0,
         "title": "Catalog Revision",
         "type": "integer"
@@ -6238,7 +6238,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "expected_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Expected Revision",
             "type": "integer"
@@ -6365,7 +6365,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -6644,7 +6644,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "expected_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Expected Revision",
             "type": "integer"
@@ -6914,7 +6914,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
@@ -7300,7 +7300,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "expected_revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Expected Revision",
             "type": "integer"
@@ -7420,7 +7420,7 @@ const schemas: Record<string, unknown> = {
             "type": "string"
           },
           "revision": {
-            "maximum": 9223372036854775807,
+            "maximum": Number("9223372036854775807"),
             "minimum": 1,
             "title": "Revision",
             "type": "integer"
