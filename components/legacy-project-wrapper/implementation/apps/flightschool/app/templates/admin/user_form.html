@@ -1,87 +1,56 @@
 {% extends "base.html" %}
-
+{% block title %}{{ 'Edit' if user else 'Add' }} {{ user_type|title }}{% endblock %}
 {% block content %}
 <div class="container mt-4">
-    <div class="row">
-        <div class="col-md-8 offset-md-2">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">{{ title }}</h5>
-                </div>
-                <div class="card-body">
-                    <form method="POST" action="{{ url_for('admin.create_user') if not user else url_for('admin.edit_user', id=user.id) }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        {% if user %}
-                        <input type="hidden" name="id" value="{{ user.id }}">
-                        {% endif %}
-                        <input type="hidden" name="role" value="{{ user_type }}">
-
-                        <div class="mb-3">
-                            <label for="first_name" class="form-label">First Name</label>
-                            <input type="text" class="form-control" id="first_name" name="first_name" 
-                                   value="{{ user.first_name if user else '' }}" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="last_name" class="form-label">Last Name</label>
-                            <input type="text" class="form-control" id="last_name" name="last_name" 
-                                   value="{{ user.last_name if user else '' }}" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" class="form-control" id="email" name="email" 
-                                   value="{{ user.email if user else '' }}" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="phone" class="form-label">Phone</label>
-                            <input type="tel" class="form-control" id="phone" name="phone" 
-                                   value="{{ user.phone if user else '' }}">
-                        </div>
-
-                        {% if user_type == 'instructor' %}
-                        <div class="mb-3">
-                            <label for="certificates" class="form-label">Certificates</label>
-                            <input type="text" class="form-control" id="certificates" name="certificates" 
-                                   value="{{ user.certificates if user else '' }}" 
-                                   placeholder="e.g. CFI, CFII, MEI">
-                            <div class="form-text">Separate multiple certificates with commas</div>
-                        </div>
-                        {% endif %}
-
-                        {% if user_type == 'student' %}
-                        <div class="mb-3">
-                            <label for="student_id" class="form-label">Student ID</label>
-                            <input type="text" class="form-control" id="student_id" name="student_id" 
-                                   value="{{ user.student_id if user else '' }}">
-                        </div>
-                        {% endif %}
-
-                        <div class="mb-3">
-                            <label for="status" class="form-label">Status</label>
-                            <select class="form-select" id="status" name="status" required>
-                                <option value="active" {% if user and user.status == 'active' %}selected{% endif %}>Active</option>
-                                <option value="inactive" {% if user and user.status == 'inactive' %}selected{% endif %}>Inactive</option>
-                                <option value="on_leave" {% if user and user.status == 'on_leave' %}selected{% endif %}>On Leave</option>
-                            </select>
-                        </div>
-
-                        {% if not user %}
-                        <div class="alert alert-info">
-                            <i class="fas fa-info-circle"></i>
-                            The default password for new users is "changeme". Please inform the user to change it upon first login.
-                        </div>
-                        {% endif %}
-
-                        <div class="d-flex justify-content-between">
-                            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-primary">Save</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+  <div class="row"><div class="col-lg-8 offset-lg-2">
+    <h2>{{ 'Edit' if user else 'Add' }} {{ user_type|title }}</h2>
+    <p>Only explicitly submitted account details are saved. Roles cannot be changed here.</p>
+    {% if error_message %}<p class="alert alert-danger" role="alert">The legacy submission failed. Review your entries before submitting the versioned form.</p>{% endif %}
+    <form method="post" action="{{ url_for('bounded_forms.admin_account_edit', account_id=user.id) if user else url_for('bounded_forms.admin_account_create') }}"
+          data-bounded-form data-bounded-review-url="{{ url_for('admin.users') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="role" value="{{ user.role if user else user_type }}">
+      {% for name, label, maximum, kind in [('first_name','First name',64,'text'),('last_name','Last name',64,'text'),('email','Email',120,'email'),('phone','Phone',20,'tel')] %}
+      <div class="mb-3">
+        <label for="{{ name }}" class="form-label">{{ label }}</label>
+        <input class="form-control" type="{{ kind }}" id="{{ name }}" name="{{ name }}" maxlength="{{ maximum }}"
+               value="{{ (user|attr(name) or '') if user else '' }}" {% if name != 'phone' %}required{% endif %}>
+      </div>
+      {% endfor %}
+      {% if user_type == 'instructor' %}
+      <div class="mb-3"><label for="certificates" class="form-label">Certificates</label>
+        <input class="form-control" id="certificates" name="certificates" maxlength="200" value="{{ user.certificates or '' if user else '' }}">
+      </div>
+      {% elif user_type == 'student' %}
+      <div class="mb-3"><label for="student_id" class="form-label">Student ID</label>
+        <input class="form-control" id="student_id" name="student_id" maxlength="20" value="{{ user.student_id or '' if user else '' }}">
+      </div>
+      {% endif %}
+      {% if user_type == 'administrator' %}
+      <p>Administrator profile: roles, privileges, student ID and certificates are preserved. Administrator creation and deletion are unavailable here. Making your signed-in profile inactive prevents further authenticated changes.</p>
+      {% endif %}
+      <div class="mb-3"><label for="status" class="form-label">Status</label>
+        <select class="form-select" id="status" name="status" required>
+          {% if user and user.status not in ['active','inactive','on_leave','pending','unavailable'] %}
+          <option value="" selected disabled>Current status: {{ user.status }} — choose a status</option>
+          {% endif %}
+          {% for value,label in [('active','Active'),('inactive','Inactive'),('on_leave','On leave'),('pending','Pending approval'),('unavailable','Unavailable')] %}
+          <option value="{{ value }}" {% if (user.status if user else 'active') == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3"><label for="password" class="form-label">{{ 'New password (optional)' if user else 'Initial password (required)' }}</label>
+        <input class="form-control" type="password" id="password" name="password" pattern="[^\x00]{12,128}" title="Use 12–128 Unicode characters without NUL." autocomplete="new-password"
+               aria-describedby="password-policy" {% if not user %}required{% endif %}>
+        <p id="password-policy" class="form-text">Use 12–128 characters. There is no shared default. {{ 'Leave empty to keep the existing password.' if user else 'Communicate the password using your existing approved process.' }} With JavaScript enabled, passwords clear after an attempted submission.</p>
+      </div>
+      {% with bounded_review_label='Review users' %}{% include '_bounded_form_status.html' %}{% endwith %}
+      <p class="form-text">If saving opens a JSON response, read its outcome and open the user list manually. Browser history may retain your password field; close this form after reviewing the outcome. Do not repeat an unconfirmed submission.</p>
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <button class="btn btn-primary" type="submit">Save account</button>
+        <a class="btn btn-secondary" href="{{ url_for('admin.users') }}">Review users</a>
+      </div>
+    </form>
+  </div></div>
 </div>
-{% endblock %} 
+{% endblock %}

@@ -18,7 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libstdc++6 liba
 COPY --from=explanation-build /usr/local/bin/node /usr/local/bin/node
 COPY --from=explanation-build /runtime/explanation /opt/aviation/explanation
 ENV AVIATION_KEYSTORE_BRIDGE=/opt/aviation/explanation/node_modules/@aviation/keystore/dist/bridge.js \
-    KEYSTORE_PATH=/data/.keystore
+    KEYSTORE_PATH=/data/.keystore \
+    AIRCRAFT_UPLOAD_ROOT=/data/aircraft-uploads-v2
 ENTRYPOINT ["node", "/opt/aviation/explanation/dist/run.js", "--app", "flightschool", "--"]
 
 COPY apps/flightschool/requirements.txt ./

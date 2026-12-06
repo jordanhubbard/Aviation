@@ -1,101 +1,29 @@
-{% extends "base.html" %}
-
-{% block title %}{% if record %}Edit Maintenance Record{% else %}Add Maintenance Record{% endif %}{% endblock %}
-
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if record else 'Add' }} Maintenance Record{% endblock %}
 {% block content %}
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>{% if record %}Edit Maintenance Record{% else %}Add Maintenance Record{% endif %}</h2>
-        <a href="{{ url_for('admin.maintenance_records') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Back to Maintenance Records
-        </a>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4"><h1>{{ 'Edit' if record else 'Add' }} Maintenance Record</h1><a class="btn btn-secondary" href="{{ url_for('admin.maintenance_records') }}">Back to Maintenance Records</a></div>
+  {% include 'includes/flash_messages.html' %}
+  <p>Editing this record leaves fleet clocks, inspection fields, equipment, squawks and booking availability unchanged.</p>
+  {% if record and record.equipment_id is not none %}<p>This record retains its existing equipment link. Its aircraft must match that equipment; this form cannot reassign the equipment.</p>{% endif %}
+  <form method="post" action="{{ url_for('bounded_forms.admin_maintenance_edit', record_id=record.id) if record else url_for('bounded_forms.admin_maintenance_create') }}" data-bounded-form data-bounded-review-url="{{ url_for('admin.maintenance_records') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row mb-3">
+      <div class="col-md-6"><label for="aircraft_id" class="form-label">Aircraft</label><select class="form-select" id="aircraft_id" name="aircraft_id" required><option value="">Select an aircraft</option>{% for aircraft in aircraft_list %}<option value="{{ aircraft.id }}" {% if record and record.aircraft_id == aircraft.id %}selected{% endif %}>{{ aircraft.registration }} ({{ aircraft.make }} {{ aircraft.model }})</option>{% endfor %}</select></div>
+      <div class="col-md-6"><label for="maintenance_type_id" class="form-label">Maintenance Type</label><select class="form-select" id="maintenance_type_id" name="maintenance_type_id" required><option value="">Select maintenance type</option>{% for item in maintenance_types %}<option value="{{ item.id }}" {% if record and record.maintenance_type_id == item.id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}</select>{% if not maintenance_types %}<p>No maintenance types are recorded. A stored type is required before adding a record.</p>{% endif %}</div>
     </div>
-
-    {% include 'includes/flash_messages.html' %}
-
-    <div class="card">
-        <div class="card-body">
-            <form method="POST" action="{% if record %}{{ url_for('admin.maintenance_edit', id=record.id) }}{% else %}{{ url_for('admin.maintenance_add') }}{% endif %}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="aircraft_id" class="form-label">Aircraft</label>
-                        <select class="form-select" id="aircraft_id" name="aircraft_id" required>
-                            <option value="">Select an aircraft</option>
-                            {% for aircraft in aircraft_list %}
-                            <option value="{{ aircraft.id }}" {% if record and record.aircraft_id == aircraft.id %}selected{% endif %}>
-                                {{ aircraft.registration }} ({{ aircraft.make }} {{ aircraft.model }})
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label for="maintenance_type_id" class="form-label">Maintenance Type</label>
-                        <select class="form-select" id="maintenance_type_id" name="maintenance_type_id" required>
-                            <option value="">Select maintenance type</option>
-                            {% for type in maintenance_types %}
-                            <option value="{{ type.id }}" {% if record and record.maintenance_type_id == type.id %}selected{% endif %}>
-                                {{ type.name }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="performed_at" class="form-label">Date Performed</label>
-                        <input type="date" class="form-control" id="performed_at" name="performed_at" 
-                               value="{% if record %}{{ record.performed_at.strftime('%Y-%m-%d') }}{% endif %}" required>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label for="hobbs_hours" class="form-label">Hobbs Hours</label>
-                        <input type="number" class="form-control" id="hobbs_hours" name="hobbs_hours" 
-                               value="{% if record %}{{ record.hobbs_hours }}{% endif %}" step="0.1" required>
-                    </div>
-                </div>
-                
-                {% if record %}
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="status" class="form-label">Status</label>
-                        <select class="form-select" id="status" name="status" required>
-                            <option value="pending" {% if record.status == 'pending' %}selected{% endif %}>Pending</option>
-                            <option value="in_progress" {% if record.status == 'in_progress' %}selected{% endif %}>In Progress</option>
-                            <option value="completed" {% if record.status == 'completed' %}selected{% endif %}>Completed</option>
-                            <option value="due" {% if record.status == 'due' %}selected{% endif %}>Due</option>
-                        </select>
-                    </div>
-                </div>
-                {% endif %}
-                
-                <div class="mb-3">
-                    <label for="notes" class="form-label">Notes</label>
-                    <textarea class="form-control" id="notes" name="notes" rows="3">{% if record %}{{ record.notes }}{% endif %}</textarea>
-                </div>
-                
-                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <a href="{{ url_for('admin.maintenance_records') }}" class="btn btn-secondary me-md-2">Cancel</a>
-                    <button type="submit" class="btn btn-primary">
-                        {% if record %}Update{% else %}Create{% endif %} Maintenance Record
-                    </button>
-                </div>
-            </form>
-        </div>
+    <div class="row mb-3">
+      <div class="col-md-6"><label for="performed_at" class="form-label">Record date</label><input class="form-control" type="date" id="performed_at" name="performed_at" value="{{ maintenance_date_value }}" required><p class="form-text">A UTC calendar date for this record. A pending or due entry does not record completed work.</p></div>
+      <div class="col-md-6"><label for="hobbs_hours" class="form-label">Hobbs hours (optional)</label><input class="form-control" id="hobbs_hours" name="hobbs_hours" type="{{ 'text' if maintenance_hours_outlier else 'number' }}" inputmode="decimal" value="{{ maintenance_hours_value }}" {% if maintenance_hours_outlier %}maxlength="64"{% else %}min="0" max="1000000000" step="any"{% endif %}>{% if maintenance_hours_outlier %}<p class="form-text">This imported value is outside the new-value policy. Leave its exact text unchanged to preserve it, or explicitly replace or clear it.</p>{% endif %}<p class="form-text">New values must be finite nonnegative decimal hours up to 1,000,000,000. Zero is a value; an empty field clears the stored reading. This does not update the aircraft clock.</p></div>
     </div>
+    <div class="mb-3"><label for="status" class="form-label">Stored status</label><select class="form-select" id="status" name="status" {% if not record %}required{% endif %}>
+      {% if record and record.status not in maintenance_statuses %}<option value="{{ record.status if record.status is not none else '' }}" selected>Stored status: {{ record.status if record.status is not none else 'not recorded' }} — unchanged</option>{% endif %}
+      {% for value in maintenance_statuses %}<option value="{{ value }}" {% if (record and record.status == value) or (not record and value == 'completed') %}selected{% endif %}>{{ value|replace('_',' ')|title }}</option>{% endfor %}
+    </select><p class="form-text">A stored metadata status. Pending, due or completed does not determine aircraft availability.</p></div>
+    <div class="mb-3"><label for="notes" class="form-label">Notes</label><textarea class="form-control" id="notes" name="notes" rows="4">{{ record.notes if record and record.notes is not none else '' }}</textarea><p class="form-text">Up to 16 KiB of UTF8 text, including line breaks. Empty clears notes.</p></div>
+    {% with bounded_review_label='Review maintenance records' %}{% include '_bounded_form_status.html' %}{% endwith %}
+    <p>If saving opens a JSON response, read its outcome and open the maintenance record list manually. Do not repeat an unconfirmed submission. JavaScript prevents in-flight duplicates; native forms do not gain an idempotency key or submission lock.</p>
+    <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">Save maintenance record</button><a class="btn btn-secondary" href="{{ url_for('admin.maintenance_records') }}">Review maintenance records</a></div>
+  </form>
 </div>
-
-<script>
-    // Show aircraft image when an aircraft is selected
-    document.getElementById('aircraft_id').addEventListener('change', function() {
-        const aircraftId = this.value;
-        if (aircraftId) {
-            // You could add code here to display the aircraft image using the fallback system
-            // This would involve an AJAX call to get the aircraft details including the image path
-        }
-    });
-</script>
 {% endblock %}

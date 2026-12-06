@@ -142,6 +142,7 @@
             return aviationNativeFetch(url, options);
         };
     </script>
+    <script defer src="{{ url_for('static', filename='bounded-forms.js') }}"></script>
     {% block extra_js %}{% endblock %}
 {% include 'includes/decision-explanation.html' %}
 <script defer data-aviation-app="flightschool" src="https://meta-app.jordanhubbard.net/feedback-widget.js"></script>
