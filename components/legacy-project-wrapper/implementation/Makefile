@@ -665,3 +665,7 @@ test-flightschool-admin-bookings:
 
 test-flightschool-admin-bookings-browser:
 	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_bookings_browser.test.mjs
+
+.PHONY: test-flightschool-stream-completion
+test-flightschool-stream-completion:
+	TZ=UTC $(PNPM) exec node apps/flightschool/tests/stream_completion_control.mjs

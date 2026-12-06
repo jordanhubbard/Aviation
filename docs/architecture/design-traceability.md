@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:161e33c77ac73d1e178d03fbac92baeac335c7f43bfd148803b7291e0d5c64fc -->
+<!-- literate-ai:authority-reviewed sha256:543e42b308fb83eb7bceb3dac896000cde0b8f19488964ef9acaf07b1f924f03 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -749,3 +749,22 @@ browser and disposable normal testing-factory checks retain distinct scopes.
 Unpaginated tables scroll locally with readable columns, not one-character
 collapse. Raw v1 mutation retirement, independent review, native generation,
 protected/deployed delivery and broader #652/#442 remain separate gates.
+
+
+## Streamed browser carrier qualification (#774)
+
+PR779's original Chromium147 booking-browser failure remains a failed transport
+result. A controlled old/fixed browser comparison reproduced complete page EOF
+with native abort on147 and normal completion on157, retaining genuine truncation
+and oversize failures; this is consistent with the linked upstream Chromium fix,
+not retroactive proof of every earlier application abort's cause. See the
+[tracked evidence and limits](https://github.com/jordanhubbard/Aviation/issues/774#issuecomment-7453230050).
+
+The retained workspace now pins Playwright1.65.2 with bundled Chromium159 using
+its existing package manager and frozen lock. The change preserves SDK workspace
+links and unrelated dependency resolutions. The private streamed-response carrier
+control belongs to the administrator-booking contract and has no public service
+registration. The application reader, no-store policy, byte/time bounds and
+unexpected-failure guards retain their authority. Separate actual School browser
+results and a current retained receipt are required; carrier checks alone prove
+no application, independent review, native/deployed, cutover or release acceptance.

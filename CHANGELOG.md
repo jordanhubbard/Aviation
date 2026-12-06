@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Refresh the locked Playwright browser carrier for no-store streamed responses and add gated completion, truncation, size-limit and explicit-abort controls. Preserve the bounded form client and strict School browser checks; hosted qualification, review and delivery remain pending (#774).
 - Repair School administrator booking forms with exact stored-value preservation, explicit UTC/notes replacement, current availability and reservation conflicts, history-aware confirmed deletion, retained drafts and discoverable v2 operations. Show an honest UTC30-day schedule with readable narrow tables; v1 retirement, independent/native review and delivery remain pending (#774).
 
 - Add bounded School maintenance-record forms with explicit field preservation, reference-aware deletion, retained refusal drafts, uncertain-save locking and HTTP/MCP discovery. Keep fleet clocks, inspection and dispatch state independent; legacy v1, review and delivery remain pending (#775).

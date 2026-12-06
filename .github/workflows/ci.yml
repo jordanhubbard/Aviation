@@ -437,6 +437,24 @@ jobs:
       - name: Install pinned Chromium for isolated School administrative forms
         run: pnpm exec playwright install --with-deps chromium
 
+      - name: Verify no-store streamed browser response completion
+        timeout-minutes: 5
+        env:
+          AVIATION_STREAM_COMPLETION_CONTROL_ROOT: ${{ runner.temp }}/flightschool-stream-completion-control
+          NODE_DISABLE_COMPILE_CACHE: '1'
+        run: |
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(pnpm exec node -p "require('@playwright/test').chromium.executablePath()")"
+          make test-flightschool-stream-completion
+
+      - name: Retain streamed browser response completion control
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: flightschool-stream-completion-control
+          path: ${{ runner.temp }}/flightschool-stream-completion-control
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Verify full-base School account forms in desktop and narrow browsers
         id: school_account_browser
         env:

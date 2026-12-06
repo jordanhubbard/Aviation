@@ -293,3 +293,36 @@ exact-head hosted CI and protected delivery retain their separate acceptance sco
 - **GIVEN** the owned private synthetic loopback child and stdin-only controls
 - **WHEN** fixture-token/encoded aliases or a forbidden factory/provider attempt is exercised
 - **THEN** refuse HTTP controls before dispatch and fail qualification for caught forbidden effects; require bounded valid completed503 and normal cleanup without unexpected failures.
+
+### Requirement: Qualify streamed browser response completion without weakening bounds
+
+The shared locked browser carrier SHALL report normal native and Playwright
+completion when a no-store byte-counted response reaches genuine EOF. Retain
+strict original-request terminal checks; page-side JSON/EOF alone cannot excuse
+an aborted request. Keep the application reader bounded and retain no-store.
+When refreshing that carrier, qualify all four School administrative browser
+suites separately; a synthetic carrier control is not application acceptance.
+Preserve all earlier failed-carrier and application results as failures.
+
+`tests/stream_completion_control.mjs` owns a private synthetic loopback Node HTTP
+server, fresh managed browser contexts and fixed synthetic response bytes only.
+It opens no School factory/database/account/store/provider. Its only listening
+routes are GET / (synthetic shell), GET /favicon.ico and GET /data. Unknown
+paths, query strings and other methods return404. A same-page Playwright binding
+releases the final bytes after the first6 bytes have been read; release is not
+an HTTP operation and grants no application control. Keep this interface isolated
+at this private contract, without public gateway/service registration.
+
+Run two fresh contexts per stream, native-JSON reference, truncation, oversize and
+explicit-abort case. Require agreement of original-request CDP and Playwright
+terminal events, complete readable11-byte positive bodies, failure before EOF for
+real length mismatch/abort and rejection of8193 bytes before retaining the second
+chunk beyond the8192-byte limit. The native JSON arm is deliberately unbounded
+and exists only as a tiny fixed diagnostic reference, never application policy.
+Bound every operation by15 seconds and preserve normal owned shutdown and source/
+carrier custody. A carrier diagnostic alone cannot admit native/deployed work.
+
+#### Scenario: A browser refresh preserves genuine transport refusals
+- **GIVEN** gated no-store positive, truncated, oversized and explicitly aborted synthetic responses
+- **WHEN** the locked carrier runs the private control before the actual School browser suites
+- **THEN** require genuine completed positive responses and preserved negative failures, with404 isolation and no weakened application reader or network guard.
