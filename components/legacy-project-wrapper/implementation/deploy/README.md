@@ -138,6 +138,15 @@ Browser traces are retained on failure. These are
 diagnostic captures; they do not establish full acceptance without reviewing the
 visible behavior and completing the deployment gate.
 
+The School isolated seed supplies real synthetic flight-log and recurring records
+for its dynamic GET inventory. It stores its generated PNG beneath the validated
+run's `/tmp/aviation-e2e` directory; normal photo storage is not mounted or used.
+The browser adapter checks JSON/image responses as such and follows the actual
+owner CSV/PDF export links, retaining attachment and byte-bound checks. No route
+is omitted because its response is not HTML. Optional full-page capture of large
+JSON documents can exceed Chromium's screenshot deadline; preserve that diagnostic
+failure separately from the default functional sweep.
+
 For a persistent-app cleanup check, set `AVIATION_E2E_FAIL_AFTER_SCREEN` to a
 name in its declared inventory while using the isolated runner. It raises a
 controlled failure after that screen's verification, then runs registered SDK
