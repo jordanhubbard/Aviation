@@ -51,7 +51,8 @@ def _export_text(value):
 
 
 def _export_query(predicates):
-    def bounded(column): return func.substr(cast(column,LargeBinary),1,EXPORT_FIELD_BYTES+1)
+    # SQLite substr of an empty BLOB is NULL; preserve stored empty text separately.
+    def bounded(column): return case((column.is_(None),None),else_=func.coalesce(func.substr(cast(column,LargeBinary),1,EXPORT_FIELD_BYTES+1),b''))
     columns=[]
     numeric={name for name,_ in HOUR_FIELDS+COUNT_FIELDS}
     integers={name for name,_ in COUNT_FIELDS}|{'id','booking_id','user_id','aircraft_id'}
@@ -110,7 +111,7 @@ def _csv_bytes(predicates,filters,stamp):
         guarded=[];values=[]
         for name in keys:
             value=record[name]
-            if value.startswith(("'",' ','\t','\r','\n')) or value.lstrip().startswith(('=','+','-','@')):
+            if value.startswith("'") or value[:1].isspace() or value.lstrip().startswith(('=','+','-','@')):
                 value="'"+value;guarded.append(name)
             values.append(value)
         append([stamp,metadata,json.dumps(unknown),json.dumps(unavailable),json.dumps(guarded)]+values);count+=1

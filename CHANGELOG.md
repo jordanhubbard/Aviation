@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Flight School: reversibly guard supported Unicode leading whitespace in CSV exports and name the affected columns in export metadata. Preserve empty stored text separately from missing values in bounded exports.
+
 - Architecture: record owner approval of ADRs 0002 and 0003 while preserving independent, human-review, native and delivery acceptance gates.
 
 - Add a date-only School recurring-creation operation and route the existing form through it, with visible refusals and preserved drafts. Preserve prior creation API inputs and historical records; review and delivery remain pending (#758).

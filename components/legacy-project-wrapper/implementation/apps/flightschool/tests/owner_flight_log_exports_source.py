@@ -18,14 +18,18 @@ class Exports(unittest.TestCase):
   p=subprocess.run(['pdftotext','-layout',str(q/'unicode-sample-r2.pdf'),'-'],capture_output=True,text=True,check=True)
   self.assertIn('Café',p.stdout);self.assertIn('飛行',p.stdout);self.assertIn('<script>literal</script>',p.stdout);(q/'unicode-sample-r2.txt').write_text(p.stdout)
  def test_spreadsheet_sensitive_fields_are_reversibly_guarded(self):
-  values=['=1+1','+SUM(A1)','-2','@formula',"'existing",' leading','\t=1','multi,\n"quoted"']
-  for value in values:
+  values=[('=1+1',True),('+SUM(A1)',True),('-2',True),('@formula',True),("'existing",True),(' leading',True),('\t=1',True),('\u00a0Synthetic',True),('\u2003Synthetic',True),('\u00a0=1',True),('multi,\n"quoted"',False),('trailing ',False),('',False)]
+  for value,expected_guard in values:
    with self.subTest(value=value):
-    self.f.mutate('UPDATE flight_log SET remarks=:value WHERE id=1',value=value);_,rows=self.csv();record=rows[0];guarded=json.loads(record['guarded_fields']);decoded=record['remarks'][1:] if 'remarks' in guarded else record['remarks'];self.assertEqual(decoded,value)
+    self.f.mutate('UPDATE flight_log SET remarks=:value WHERE id=1',value=value);_,rows=self.csv();record=rows[0];guarded=json.loads(record['guarded_fields']);self.assertEqual('remarks' in guarded,expected_guard);self.assertEqual(record['remarks'],("'" if expected_guard else '')+value);decoded=record['remarks'][1:] if 'remarks' in guarded else record['remarks'];self.assertEqual(decoded,value)
  def test_complete_export_ignores_visible_cursor_and_respects_filters(self):
   self.f.seed(0)
   self.f.db.session.add_all([self.f.models.FlightLog(id=i,booking_id=1,aircraft_id=1,user_id=1,flight_date=__import__('datetime').datetime(2026,1,1),route='Added '+str(i)) for i in range(2,26)]);self.f.db.session.commit()
   _,rows=self.csv('&before=10&id_from=3&id_to=24');self.assertEqual([r['id'] for r in rows],[str(i) for i in range(24,2,-1)])
+ def test_empty_text_and_missing_text_remain_distinct(self):
+  for value in ['',None]:
+   with self.subTest(value=value):
+    self.f.mutate('UPDATE flight_log SET remarks=:value WHERE id=1',value=value);_,rows=self.csv();record=rows[0];self.assertEqual(record['remarks'],'Unknown' if value is None else '');self.assertEqual('remarks' in json.loads(record['unknown_fields']),value is None);self.assertNotIn('remarks',json.loads(record['guarded_fields']))
  def test_other_owner_and_admin_owner_export_scope(self):
   self.f.mutate('UPDATE flight_log SET user_id=2');_,rows=self.csv('&owner_id=2');self.assertEqual(rows,[]);self.f.login(3);_,rows=self.csv();self.assertEqual(rows,[]);self.f.login(2);_,rows=self.csv();self.assertEqual(len(rows),1)
  def test_login_methods_and_cache_apply_to_actual_export(self):

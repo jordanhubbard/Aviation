@@ -10,10 +10,12 @@ async function listen(t,handler){const server=createServer(handler);server.liste
 test('school flight-log discovery and v1 attachment/error parity preserve downstream authority',async t=>{
  const paths=['/auth/flight-logs','/auth/flight-logs/{log_id}','/auth/flight-logs/export','/admin/flight-logs','/admin/flight-logs/{log_id}'];
  for(const path of paths)assert(schema.paths[path]?.get,'Missing published operation '+path);
+ assert(schema.paths['/auth/flight-logs/export'].get['x-csv-policy'].includes('Unicode whitespace'));
  const values=[
   {id:'owner-list',path:'/auth/flight-logs?before=12',body:'<html>Owned record page</html>'},
   {id:'owner-detail',path:'/auth/flight-logs/9223372036854775807',body:'<html>Stored PIC hours</html>'},
   {id:'csv',path:'/auth/flight-logs/export?format=csv&id_from=1&id_to=2',type:'text/csv; charset=utf-8',body:'id,remarks\r\n2,"Café 飛行"\r\n1,"literal <script>"\r\n',attachment:'attachment; filename="flight-logs.csv"'},
+  {id:'csv-unicode-guard',path:'/auth/flight-logs/export?format=csv',type:'text/csv; charset=utf-8',body:'id,guarded_fields,remarks\r\n1,"[""remarks""]",\'\u00a0Synthetic\r\n2,"[""remarks""]",\'\u2003Synthetic\r\n',attachment:'attachment; filename="flight-logs.csv"'},
   {id:'pdf',path:'/auth/flight-logs/export?format=pdf',type:'application/pdf',body:Buffer.from('%PDF-1.4\n%'+String.fromCharCode(0xff,0xfe)+'\nowned-binary'),attachment:'attachment; filename="flight-logs.pdf"'},
   {id:'guest',path:'/auth/flight-logs',status:302,actor:null,body:'Login required',location:'/auth/login?next=/auth/flight-logs'},
   {id:'foreign',path:'/auth/flight-logs/1',status:404,body:'Flight log not found.'},

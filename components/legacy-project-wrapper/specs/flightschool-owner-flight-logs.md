@@ -156,8 +156,13 @@ UTC time and active filters. CSV has fixed metadata columns unknown_fields,
 unavailable_fields and guarded_fields. Prefix spreadsheet-sensitive text (leading
 apostrophe, whitespace/control or =,+,-,@ after leading whitespace) with one ASCII
 apostrophe; guarded_fields names exactly the affected columns, so removing that one
-prefix from those columns recovers their original text. Missing/unsupported numeric
-cells use Unknown/Unavailable with explicit metadata; no partial category sum or
+prefix from those columns recovers their original text. Leading whitespace includes
+supported Unicode spaces, including U+00A0 and U+2003,
+even before ordinary text. Guarding and formula-prefix detection SHALL use the same
+Unicode whitespace classification; the empty string SHALL remain unguarded.
+Admitted stored empty text SHALL remain empty and absent from unknown_fields;
+only SQL NULL is Unknown. A database substring result SHALL not collapse these states.
+Missing/unsupported numeric cells use Unknown/Unavailable with explicit metadata; no partial category sum or
 field truncation is exported. CSV delimiters, quotes and line breaks use standard
 quoted fields. Owner IDs, foreign keys and supported integer counts remain decimal
 strings, without browser-number conversion. PDF text is a readable report, not a

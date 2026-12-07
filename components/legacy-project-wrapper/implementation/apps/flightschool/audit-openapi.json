@@ -6083,7 +6083,7 @@
           "pdfPages": 200,
           "queryBatchRows": 20
         },
-        "x-csv-policy": "UTF8 RFC quoted fields. Fixed columns include export UTC/filter metadata and unknown_fields/unavailable_fields/guarded_fields JSON arrays. Spreadsheet-sensitive text is prefixed with one apostrophe; remove that single prefix only for columns named by guarded_fields to recover the original. Individual IDs/counts are full-range decimal strings. No viewer truncation prefixes.",
+        "x-csv-policy": "UTF8 RFC quoted fields. Fixed columns include export UTC/filter metadata and unknown_fields/unavailable_fields/guarded_fields JSON arrays. Text with a leading apostrophe or Unicode whitespace, or =,+,-,@ after leading Unicode whitespace, is prefixed with one apostrophe; remove that single prefix only for columns named by guarded_fields to recover the original. Admitted stored empty text remains empty; only SQL NULL is Unknown and listed in unknown_fields. Individual IDs/counts are full-range decimal strings. No viewer truncation prefixes.",
         "x-pdf-policy": "ReportLab5.1.3; bundled hash-identified licensed DejaVuSans/AR PL UMing embedded subsets. Literal horizontal LTR Latin/Greek/Cyrillic/Han/Kana with glyph coverage checks; combining/bidi/complex shaping/missing glyph refuses422. Wrapped paginated report; CRLF/CR line breaks and four-space tabs. Arbitrary Unicode shaping is unqualified.",
         "x-mcp-policy": "v1.school.request buffers at most4MiB independently of export512KiB limit. CSV is UTF8; PDF uses bodyEncoding=base64. Explicit downstream Cookie required independently of MCP transport auth. HTTP/gateway attachments retain native session enforcement. No streaming or WebSocket relay."
       }

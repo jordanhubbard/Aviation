@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:66199cfcae85bda3e08795f20a1562dd742a446284db55dc39398681e0a0b4ac -->
+<!-- literate-ai:authority-reviewed sha256:485166f10c5b6d9c78ac4c776c8d000e691d72b4d2263f9a13742477b2a728f1 -->
 
 [Project guide](../README.md) → design traceability
 
@@ -335,7 +335,10 @@ selection/output,8192UTF8 bytes per field, and200PDF pages; a witness or unsuppo
 value refuses the whole download instead of exporting a silent sample. SQL projects
 bounded raw bytes before UTF8 decoding so embedded NUL cannot silently cut a field.
 CSV preserves full admitted values with explicit unknown/unavailable metadata and
-a declared reversible apostrophe guard for spreadsheet-sensitive cells. PDF uses
+a declared reversible apostrophe guard for spreadsheet-sensitive cells. Supported
+Unicode leading whitespace is guarded even before ordinary text, with each affected
+column disclosed in guarded_fields; removing exactly one prefix restores its text.
+Stored empty text remains distinct from SQL NULL and Unknown. PDF uses
 ReportLab5.1.3 and unchanged bundled hash-identified licensed fonts in the owning
 vendor boundary. It embeds qualified subsets, checks glyphs, wraps text literally,
 keeps records together when they fit and repeats identity on continuation pages.
