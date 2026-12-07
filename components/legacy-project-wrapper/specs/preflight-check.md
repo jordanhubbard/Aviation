@@ -89,7 +89,15 @@ static explanation server. Bind its owned listener to loopback port zero; use
 only fresh browser contexts and synthetic v1 records. A trusted operator-only
 AVIATION_PREFLIGHT_BROWSER_SOURCE_ROOT may select a bounded fixed-file preimage
 root; browser/request input cannot select filesystem paths. The normal source
-root remains the owning application's public directory.
+root remains the owning application's public directory. The Preflight image must ship
+the complete browser ESM dependency closure of its shared weight-and-balance entry
+point, including re-exported loading-path, seating, payload, fuel-path and exact
+arithmetic modules. Do not expose the remainder of the SDK as an unrelated static
+root. The browser fixture must load every closure member through the static server
+with JavaScript MIME and preserve its bounded request allowlist. If an operator
+selects an extracted packaged public root containing aviation-sdk, use that actual
+packaged closure without substituting workspace SDK modules. Missing packaged
+modules must refuse qualification rather than be silently supplied by the fixture.
 
 Qualify desktop1280x900, mobile390x844 and narrow320x740: valid legacy restore,
 invalid JSON and nonboolean risk flags, storage getter/read failure, explicit

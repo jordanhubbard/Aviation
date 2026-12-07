@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:a76a68de54e6383a5eee67ce2f1d8183ea29f3a7075cac60546bb97054d523cb -->
+<!-- literate-ai:authority-reviewed sha256:eeb8c3df4d5701c1c1cfe1824b99ea3735a4ad53dece15d07405cb0885fa9393 -->
 
 [Project guide](../README.md) → design traceability
 

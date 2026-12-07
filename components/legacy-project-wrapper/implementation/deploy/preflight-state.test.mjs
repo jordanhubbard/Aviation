@@ -14,6 +14,11 @@ const output = process.env.AVIATION_PREFLIGHT_BROWSER_OUTPUT;
 if (output) mkdirSync(output, { recursive: false, mode: 0o700 });
 const source = resolve(process.env.AVIATION_PREFLIGHT_BROWSER_SOURCE_ROOT || new URL('../apps/preflight-check/public/', import.meta.url).pathname);
 const directory = mkdtempSync(join(tmpdir(), 'aviation-preflight-state-'));
+const sdkFiles = ['weight-balance.js', 'aircraft.js', 'weight-balance-path.js', 'weight-balance-seating.js',
+  'weight-balance-payload.js', 'weight-balance-fuel-paths.js', 'weight-balance-exact.js'];
+const sdkSource = existsSync(join(source, 'aviation-sdk')) ? join(source, 'aviation-sdk')
+  : new URL('../packages/shared-sdk/dist-esm/aviation/', import.meta.url).pathname;
+const sdkPaths = new Set(sdkFiles.map(name => '/aviation-sdk/' + name));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sources = {}, lifecycle = [], results = [], failures = [];
 let browser, server, providerCalls = 0, serverClosed = false;
@@ -48,7 +53,7 @@ try {
     copy(join(source, name), join(directory, name));
   }
   mkdirSync(join(directory, 'aviation-sdk'));
-  for (const name of ['weight-balance.js', 'aircraft.js']) copy(new URL('../packages/shared-sdk/dist-esm/aviation/' + name, import.meta.url).pathname, join(directory, 'aviation-sdk', name));
+  for (const name of sdkFiles) copy(join(sdkSource, name), join(directory, 'aviation-sdk', name));
   const client = new ExplainerClient({ appId: 'preflight-check', brainUrl: 'http://127.0.0.1:1', publicBaseUrl: 'http://127.0.0.1',
     fetch: async () => { providerCalls++; throw new Error('Provider invocation is prohibited by this fixture'); } });
   server = await startExplanationServer(client, { host: '127.0.0.1', port: 0, staticRoot: directory });
@@ -67,13 +72,13 @@ try {
         page.on('framenavigated', frame => { if (frame === page.mainFrame()) navigations++; });
         page.on('response', response => {
           if (response.status() >= 400) errors.push('HTTP ' + response.status() + ' ' + response.url());
-          if (response.url() === server.url + '/browser-state.mjs') mime.push(response.headers()['content-type']);
+          if (response.url() === server.url + '/browser-state.mjs' || sdkPaths.has(new URL(response.url()).pathname)) mime.push(response.headers()['content-type']);
         });
         await page.route('**/*', async route => {
           const request = route.request(), url = new URL(request.url());
           requests.push({ method: request.method(), url: request.url() });
           if (request.method() === 'GET' && assets.has(request.url())) return route.fulfill({ contentType: 'application/javascript', body: assets.get(request.url()) });
-          if (url.origin === server.url && request.method() === 'GET' && ['/', '/app.js', '/calculations.js', '/browser-state.mjs', '/style.css', '/aviation-sdk/weight-balance.js', '/aviation-sdk/aircraft.js', '/api/explain/widget.js', '/api/explain/status'].includes(url.pathname)) return route.continue();
+          if (url.origin === server.url && request.method() === 'GET' && (['/', '/app.js', '/calculations.js', '/browser-state.mjs', '/style.css', '/api/explain/widget.js', '/api/explain/status'].includes(url.pathname) || sdkPaths.has(url.pathname))) return route.continue();
           unexpected.push({ method: request.method(), url: request.url() }); return route.abort();
         });
         await page.addInitScript(({ profile, risk, profileKey, riskKey, mode }) => {
@@ -178,7 +183,8 @@ try {
           }
         }
         assert.deepEqual(errors, []); assert.deepEqual(unexpected, []); assert.equal(providerCalls, 0);
-        assert(mime.length && mime.every(value => /javascript/.test(value)), 'Real static server must serve mjs as JavaScript');
+        for (const path of sdkPaths) assert(requests.some(request => request.url === server.url + path), 'Browser must load SDK closure member ' + path);
+        assert(mime.length >= sdkFiles.length + 1 && mime.every(value => /javascript/.test(value)), 'Real static server must serve application and SDK modules as JavaScript');
         assert(!/PRIVATE_STORAGE_/.test(await page.locator('body').innerText()));
         const geometry = await page.evaluate(() => ({ viewportWidth: innerWidth, documentWidth: document.documentElement.scrollWidth }));
         record.geometry = geometry; assert(geometry.documentWidth <= geometry.viewportWidth + 1, 'Unexpected document overflow');
