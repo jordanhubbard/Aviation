@@ -252,6 +252,9 @@ test-flightschool-flight-logs:
 	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/admin_flight_logs_source.py
 	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/owner_flight_logs_source.py
 	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/owner_flight_log_exports_source.py
+.PHONY: test-preflight
+test-preflight:
+	$(PNPM) exec node --test apps/preflight-check/calculations.test.mjs apps/preflight-check/state.test.mjs apps/preflight-check/state-ui.test.mjs
 
 .PHONY: test-node-syntax
 test-node-syntax:
@@ -278,6 +281,7 @@ test-node:
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) exec node packages/shared-sdk/scripts/test-weight-balance-path.mjs packages/shared-sdk/dist/aviation/weight-balance-path.js
 	$(PNPM) exec node packages/shared-sdk/scripts/test-weight-balance-path.mjs packages/shared-sdk/dist-esm/aviation/weight-balance-path.js
+	$(MAKE) test-preflight
 	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build
 	$(PNPM) --filter @aviation/keystore run build

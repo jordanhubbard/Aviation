@@ -30,6 +30,7 @@
 
 - Restore recurring owner/admin management with literal weekly clocks, conditional record writes, CSRF, full-range string IDs and existing School API discovery (#758); include unlanded School grounding/admission dependency sources without applying their pending approvals.
 - Missions isolated browser checks wait for the seeded mission and visible filters after reload before testing layout or opening creation. Failed or pending loads still fail within the existing deadline (#755).
+- Preflight Check preserves unreadable saved profiles/reviews, shows storage failures beside editable inputs and requires explicit loading values. Aircraft/loading changes revoke stale results until Calculate is used again (#637/#638).
 
 - Settings: keep complete service status, field labels and environment hints readable at 320px, with keyboard card expansion and preserved masked saves (#753).
 

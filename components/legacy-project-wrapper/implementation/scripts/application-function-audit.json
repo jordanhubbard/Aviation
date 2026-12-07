@@ -6388,9 +6388,16 @@
           "files": [
             {
               "path": "public/app.js",
-              "sha256": "dbec75cae52bc3fb2afa62ec8c93d92126f191dbb1a1057b4af467de87fb91bf",
+              "sha256": "94e926c005fcbcc35e2e3b23551cc156db865377803e46b90bf71e86b6e601ae",
               "kind": "script",
-              "sourceBodies": 39,
+              "sourceBodies": 54,
+              "inlineBodies": 0
+            },
+            {
+              "path": "public/browser-state.mjs",
+              "sha256": "b38a47a85415be41565dce0e4d392118b990fe61232aa6eed437a130e9b2b004",
+              "kind": "script",
+              "sourceBodies": 15,
               "inlineBodies": 0
             },
             {
@@ -6402,7 +6409,7 @@
             },
             {
               "path": "public/index.html",
-              "sha256": "d0fcd04345d6264f65785faf55b8b777f2ebaa8df250c07e462a8d9b22139318",
+              "sha256": "54b520015b190297dde09a56f4b2501bb724ead662051a96fcac6fe84124f94e",
               "kind": "html",
               "inlineBodies": 0,
               "inlineScripts": 0,

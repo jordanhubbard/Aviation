@@ -1888,12 +1888,12 @@
           "id": "profile-and-risk-review",
           "medium": "browser-local-storage",
           "location": "aviation-preflight-profile-v1 and aviation-preflight-risk-v1",
-          "schema": "versioned key names with JSON payloads",
-          "migration": "invalid JSON is cleared",
+          "schema": "v1 key names; bounded exact JSON shapes, finite profile numbers and strict boolean risk flags",
+          "migration": "valid legacy values retained; unreadable/invalid records remain untouched and are not restored",
           "backup": "browser-managed",
-          "rollback": "clear the affected keys",
+          "rollback": "explicit valid save/review edit or profile Clear only; an older client may still clear invalid records",
           "classification": "application-private-runtime-state",
-          "testOracle": "browser application tests",
+          "testOracle": "37 Node admission/app-module controls with real SDK; 24 isolated actual-browser storage/publication cases at desktop, mobile and narrow widths",
           "evidence": [
             {
               "path": "apps/preflight-check/public/app.js",
@@ -1901,6 +1901,16 @@
                 "aviation-preflight-profile-v1",
                 "aviation-preflight-risk-v1",
                 "localStorage"
+              ]
+            },
+            {
+              "path": "apps/preflight-check/public/browser-state.mjs",
+              "contains": [
+                "decodeProfile",
+                "decodeRisk",
+                "readSaved",
+                "writeSaved",
+                "clearSaved"
               ]
             }
           ]
@@ -1928,7 +1938,11 @@
         }
       ],
       "credentials": [],
-      "gaps": []
+      "gaps": [
+        "Cross-tab writes remain last-writer-wins",
+        "Independent state/security review, full retained/current receipt, hosted CI and exact packaged/deployed evidence require separate admission; focused source controls do not establish those gates.",
+        "Isolated Linux browser cases do not establish native Mac/phone, real provider/account or cross-window performance-reference acceptance"
+      ]
     },
     {
       "id": "weather-briefing",

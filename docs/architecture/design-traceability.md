@@ -887,3 +887,23 @@ Independent review and exact packaged local/native Missions qualification remain
 open, as do #726/#717/#752 and broader #442/#462. No old human review is applied
 to this graph; the installed documentation contract permits an explicit current
 caller/agent review, which does not substitute for independent code review.
+### Preflight persistence and loading publication (#637/#638)
+
+The owning `components/legacy-project-wrapper/specs/preflight-check.md` contract
+requires bounded exact v1 profile/review admission, non-destructive restoration,
+strict review booleans and visible explicit save/clear failures. It retains the
+browser keys and cross-tab last-writer-wins behavior. Aircraft/loading edits revoke
+published results, blank loads remain unknown, and only Calculate publishes a
+current input snapshot. Profile validation delegates to the unchanged shared SDK;
+it neither duplicates loading mathematics nor publishes a zero-load flight.
+The [project map](../user/project-layout.md) describes the owning wrapper boundary.
+
+The private browser-state module and fixed-file isolated browser fixture introduce
+no new service operation. Synthetic storage faults target only the two declared
+keys/accessor, and provider/explanation submissions are refused before routing.
+The preserved predecessor has37 source controls and24 isolated browser cases;
+this fresh graph requires its own source, mixed-asset census, browser/custody,
+caller narrative, retained receipt and hosted CI admission. Earlier refused
+packets and failed controls remain retained. No old review is applied here.
+Independent state/security review, packaged/native/deployed acceptance and broader
+semantic/generated/whole-application requirements remain open under #442/#462.
