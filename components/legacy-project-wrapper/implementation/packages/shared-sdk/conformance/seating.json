@@ -1,0 +1,566 @@
+{
+  "schema": "aviation/wb-seating@1",
+  "cases": [
+    {
+      "name": "one occupant seats are stable sorted",
+      "input": {
+        "seatIds": [
+          "b",
+          "a"
+        ],
+        "occupantWeights": [
+          150
+        ],
+        "crewSeatIds": [],
+        "minimumCrew": 0,
+        "requiredSeatIds": [],
+        "maxAssignments": 4096,
+        "maxNodes": 200000
+      },
+      "assignments": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ]
+      ],
+      "complete": true
+    },
+    {
+      "name": "equal weights collapse only interchangeable permutations",
+      "input": {
+        "seatIds": [
+          "c",
+          "a",
+          "b"
+        ],
+        "occupantWeights": [
+          180,
+          180
+        ],
+        "crewSeatIds": [],
+        "minimumCrew": 0,
+        "requiredSeatIds": [],
+        "maxAssignments": 4096,
+        "maxNodes": 200000
+      },
+      "assignments": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "a",
+          "c"
+        ],
+        [
+          "b",
+          "c"
+        ]
+      ],
+      "complete": true
+    },
+    {
+      "name": "unequal weights retain both assignments",
+      "input": {
+        "seatIds": [
+          "b",
+          "a"
+        ],
+        "occupantWeights": [
+          200,
+          100
+        ],
+        "crewSeatIds": [],
+        "minimumCrew": 0,
+        "requiredSeatIds": [],
+        "maxAssignments": 4096,
+        "maxNodes": 200000
+      },
+      "assignments": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "b",
+          "a"
+        ]
+      ],
+      "complete": true
+    },
+    {
+      "name": "required crew position is occupied once",
+      "input": {
+        "seatIds": [
+          "pilot",
+          "rear",
+          "copilot"
+        ],
+        "occupantWeights": [
+          180,
+          180
+        ],
+        "crewSeatIds": [
+          "pilot"
+        ],
+        "minimumCrew": 1,
+        "requiredSeatIds": [
+          "pilot"
+        ],
+        "maxAssignments": 4096,
+        "maxNodes": 200000
+      },
+      "assignments": [
+        [
+          "copilot",
+          "pilot"
+        ],
+        [
+          "pilot",
+          "rear"
+        ]
+      ],
+      "complete": true
+    },
+    {
+      "name": "crew minimum exceeds people",
+      "input": {
+        "seatIds": [
+          "b",
+          "a"
+        ],
+        "occupantWeights": [
+          150
+        ],
+        "crewSeatIds": [
+          "a",
+          "b"
+        ],
+        "minimumCrew": 2,
+        "requiredSeatIds": [],
+        "maxAssignments": 4096,
+        "maxNodes": 200000
+      },
+      "assignments": [],
+      "complete": true
+    },
+    {
+      "name": "occupants exceed installed positions",
+      "input": {
+        "seatIds": [
+          "b",
+          "a"
+        ],
+        "occupantWeights": [
+          100,
+          120,
+          140
+        ],
+        "crewSeatIds": [],
+        "minimumCrew": 0,
+        "requiredSeatIds": [],
+        "maxAssignments": 4096,
+        "maxNodes": 200000
+      },
+      "assignments": [],
+      "complete": true
+    },
+    {
+      "name": "required positions exceed occupants",
+      "input": {
+        "seatIds": [
+          "b",
+          "a"
+        ],
+        "occupantWeights": [
+          150
+        ],
+        "crewSeatIds": [],
+        "minimumCrew": 0,
+        "requiredSeatIds": [
+          "a",
+          "b"
+        ],
+        "maxAssignments": 4096,
+        "maxNodes": 200000
+      },
+      "assignments": [],
+      "complete": true
+    },
+    {
+      "name": "assignment budget preserves prefix without completeness",
+      "input": {
+        "seatIds": [
+          "b",
+          "a"
+        ],
+        "occupantWeights": [
+          200,
+          100
+        ],
+        "crewSeatIds": [],
+        "minimumCrew": 0,
+        "requiredSeatIds": [],
+        "maxAssignments": 1,
+        "maxNodes": 200000
+      },
+      "assignments": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "complete": false
+    },
+    {
+      "name": "node budget refuses an unsearched empty result",
+      "input": {
+        "seatIds": [
+          "b",
+          "a"
+        ],
+        "occupantWeights": [
+          150
+        ],
+        "crewSeatIds": [],
+        "minimumCrew": 0,
+        "requiredSeatIds": [],
+        "maxAssignments": 4096,
+        "maxNodes": 1
+      },
+      "assignments": [],
+      "complete": false
+    },
+    {
+      "name": "exact assignment budget may cover whole symmetric space",
+      "input": {
+        "seatIds": [
+          "b",
+          "a"
+        ],
+        "occupantWeights": [
+          180,
+          180
+        ],
+        "crewSeatIds": [],
+        "minimumCrew": 0,
+        "requiredSeatIds": [],
+        "maxAssignments": 1,
+        "maxNodes": 200000
+      },
+      "assignments": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "complete": true
+    },
+    {
+      "name": "eight equal occupants have one numeric seat loading",
+      "input": {
+        "seatIds": [
+          "h",
+          "g",
+          "f",
+          "e",
+          "d",
+          "c",
+          "b",
+          "a"
+        ],
+        "occupantWeights": [
+          180,
+          180,
+          180,
+          180,
+          180,
+          180,
+          180,
+          180
+        ],
+        "crewSeatIds": [],
+        "minimumCrew": 0,
+        "requiredSeatIds": [],
+        "maxAssignments": 1,
+        "maxNodes": 200000
+      },
+      "assignments": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h"
+        ]
+      ],
+      "complete": true
+    }
+  ],
+  "invalid": [
+    {
+      "seatIds": [
+        "a",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        0
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        true
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        "180"
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [
+        "unknown"
+      ],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [
+        "unknown"
+      ],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 0,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4097,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 0
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200001
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 1.5,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": true,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "../a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "b",
+        "a"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000,
+      "extra": true
+    },
+    {
+      "seatIds": [
+        "a\n"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    },
+    {
+      "seatIds": [
+        "a\u2028"
+      ],
+      "occupantWeights": [
+        150
+      ],
+      "crewSeatIds": [],
+      "minimumCrew": 0,
+      "requiredSeatIds": [],
+      "maxAssignments": 4096,
+      "maxNodes": 200000
+    }
+  ]
+}

@@ -15,26 +15,13 @@ import threading
 import uuid
 
 from . import pdf
+from .identity import icao, tail
 
 _UNSET = object()
 
 
 def now():
     return datetime.now(timezone.utc).isoformat()
-
-
-def icao(value: str):
-    value = value.strip().upper()
-    if not re.fullmatch(r"[A-Z0-9]{2,4}", value):
-        raise ValueError("ICAO type designator must contain 2 to 4 letters/digits")
-    return value
-
-
-def tail(value: str):
-    value = value.strip().upper()
-    if not re.fullmatch(r"[A-Z0-9][A-Z0-9-]{0,11}", value):
-        raise ValueError("Invalid aircraft registration")
-    return value
 
 
 def metadata(value: dict) -> dict:
@@ -148,6 +135,12 @@ class Store:
                     request TEXT NOT NULL, result TEXT, error TEXT,
                     created_at TEXT NOT NULL, updated_at TEXT NOT NULL, worker TEXT
                 );
+                CREATE INDEX IF NOT EXISTS wb_discovery_jobs_type ON jobs(
+                    json_extract(request,'$.input.type_id'),created_at DESC,id)
+                    WHERE kind='wb_discover';
+                CREATE INDEX IF NOT EXISTS wb_discovery_jobs_plan ON jobs(
+                    json_extract(request,'$.input.expected_plan_sha256'),created_at DESC,id)
+                    WHERE kind='wb_discover';
                 CREATE TABLE IF NOT EXISTS job_checkpoints (
                     job_id TEXT PRIMARY KEY REFERENCES jobs(id), value TEXT NOT NULL
                 );
@@ -789,7 +782,7 @@ class Store:
         ).fetchone():
             raise OCRConflict("Document has queued or running OCR work")
 
-    def create_job(self, kind: str, request: dict):
+    def _insert_job(self, connection, kind: str, request: dict):
         if kind in {
             "ocr_preview",
             "ocr_apply",
@@ -800,24 +793,27 @@ class Store:
         }:
             raise ValueError("OCR jobs require the source-pinned review operation")
         identifier = "job_" + uuid.uuid4().hex
+        if request.get("document_id"):
+            self._assert_no_ocr_job(connection, request["document_id"])
+        existing = None
+        if kind in {"index", "embed", "distill"} and set(request) == {"document_id"}:
+            existing = connection.execute(
+                "SELECT id FROM jobs WHERE kind=? AND state IN ('queued','running') "
+                "AND json_extract(request,'$.document_id')=? ORDER BY created_at LIMIT 1",
+                (kind, request["document_id"]),
+            ).fetchone()
+        if existing:
+            return existing["id"]
+        connection.execute(
+            "INSERT INTO jobs VALUES (?,?,'queued',?,NULL,NULL,?,?,NULL)",
+            (identifier, kind, json.dumps(request), now(), now()),
+        )
+        return identifier
+
+    def create_job(self, kind: str, request: dict):
         with self.connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
-            if request.get("document_id"):
-                self._assert_no_ocr_job(connection, request["document_id"])
-            existing = None
-            if kind in {"index", "embed", "distill"} and set(request) == {"document_id"}:
-                existing = connection.execute(
-                    "SELECT id FROM jobs WHERE kind=? AND state IN ('queued','running') "
-                    "AND json_extract(request,'$.document_id')=? ORDER BY created_at LIMIT 1",
-                    (kind, request["document_id"]),
-                ).fetchone()
-            if existing:
-                identifier = existing["id"]
-            else:
-                connection.execute(
-                    "INSERT INTO jobs VALUES (?,?,'queued',?,NULL,NULL,?,?,NULL)",
-                    (identifier, kind, json.dumps(request), now(), now()),
-                )
+            identifier = self._insert_job(connection,kind,request)
         return self.job(identifier)
 
     @staticmethod

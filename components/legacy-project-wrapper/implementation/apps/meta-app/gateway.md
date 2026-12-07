@@ -351,3 +351,81 @@ an explicit editor409. No new rate limiter, provider/calendar effect, cookie
 transfer, streaming or WebSocket operation is introduced. MCP retains its4MiB
 buffer and separate transport authentication. Source and synthetic acceptance do
 not establish normal-account, native, deployed or protected delivery.
+The planning service registers saved-mission W&B calculation at
+POST /api/aircraft-library/weight-balance/missions/{mission_id}/calculate,
+reachable at the same service-relative path through /api/v1/planning and
+v1.planning.request. The full closed request/report schemas remain in planning
+OpenAPI, its MCP resource and describe tool. weightBalanceCalculationLimits
+publishes the fixed bounded search; retained-source verification reuses
+weightBalanceCohortVerificationLimits. This read-only POST consumes the existing
+non-GET60 request window, preserves downstream Bearer/no-store/nosniff and
+one-MB request/two-MiB complete-response bounds, and adds no origin, stream or
+WebSocket binding. Results do not promote source/flight qualification or claim
+catalog-wide search coverage.
+
+Planning additionally registers aggregate saved-mission matching at
+POST /api/aircraft-library/weight-balance/missions/{mission_id}/search through
+the same gateway HTTP and v1.planning.request/resource/describe surfaces.
+weightBalanceSearchLimits declares at most four real candidates per page and
+per-candidate/aggregate ceilings; retained-library verification is cumulative
+over the page. The closed aviation/wb-mission-search@1 schema declares explicit
+reference/rate policy, revision-bound cursors, returned-page ranking and unknown/
+partial outcomes. This planning-only read-only POST shares non-GET60 admission
+and existing downstream auth/request/response policies. It creates no saved
+mission or aircraft, source approval, provider job or deployment origin.
+
+### Targeted W&B source-discovery jobs
+
+Planning registers POST `/api/aircraft-library/weight-balance/discovery/plan`,
+POST/GET `/api/aircraft-library/weight-balance/discovery/jobs` and GET
+`/api/aircraft-library/weight-balance/discovery/jobs/{job_id}`.
+Their operation IDs are `weight_balance_discovery_plan`,
+`weight_balance_create_discovery_job`, `weight_balance_list_discovery_jobs` and
+`weight_balance_get_discovery_job`. Full closed bodies/results/security remain
+in Planner OpenAPI and its existing MCP resource/describe/request surfaces.
+`weightBalanceDiscoveryLimits` publishes the fixed query/download/work profile.
+
+Preview binds a real type revision and exact source plan without provider effects;
+explicit queue creation requires that plan digest. Downstream private Bearer,
+no-store/nosniff, 1 MB request / 2 MiB response and 240-read/60-non-GET windows remain.
+`discovery-unavailable` is a known prequeue 503 with no write; `write-unconfirmed`
+requires explicit filtered job readback and no automatic retry. Each SDK call reads
+one page/job only. Source URLs/PDF bytes use the existing separate document-library
+HTTP review paths; MCP job/status responses contain bounded JSON rather than PDF
+or streaming data. Queue restart can resume saved native work but cannot repeat
+an interrupted provider acquisition. No credentials, automatic models, numeric
+promotion or flight/source approval are introduced.
+
+
+The registered planning W&B operation POST
+/api/aircraft-library/weight-balance/sources/candidates
+(weight_balance_preview_source_candidates) is a read-only numeric source preview.
+Use /api/v1/planning plus that service-relative path, or
+v1.planning.request with the same path/method/JSON body and explicit downstream
+Bearer header. Complete schemas are in the planning OpenAPI resource/describe
+tool. weightBalanceCandidateLimits and weightBalanceCandidateVerificationLimits
+publish the fixed ten-page/128-fact/text/SQLite/original ceilings; public inputs
+cannot raise them. The operation uses the existing non-GET60 window despite
+performing no write. Request/response bounds remain1MB/2MiB; MCP's independent4MiB
+buffering is not a streaming or PDF/image relay.
+
+Supply type ID/revision, document ID, exact original/index digests, and either
+1..10 unique pages or after_page. A complete preview echoes those pins/selectors
+and contains source quotes/offsets, exact normalized ratios, limitations and a
+public fingerprint; exhaustion returns indeterminate without facts/fingerprint.
+Stale pins409, invalid input422, overlarge complete response413, rate429 and known
+read-unavailability503 do not authorize numeric promotion and must not trigger
+automatic retry or pagination. Retained originals remain accessible through their
+existing authorized library HTTP surface; no model/provider/OCR job is started.
+
+
+Saved flight-mode W&B calculation through the existing planning calculate
+operation now requires fresh retained actual-tail source qualification before
+arithmetic. Its closed response includes tail_source_qualification with exact
+record/source bindings and no partial admission on exhaustion/refusal. Only an
+admitted source check plus complete entered individual loading can report
+eligible-tail-data; this is not operational flight approval. Planning numeric/
+estimate calculations retain their earlier semantics. The existing downstream
+Bearer, non-GET rate window, 1 MB request/2 MiB response, read bounds, no-store/
+nosniff and MCP 4 MiB transport bounds remain unchanged. No new origin, listener
+or public operation is introduced.

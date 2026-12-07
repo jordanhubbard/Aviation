@@ -1,0 +1,1379 @@
+{
+  "SourceDiscoveryInput": {
+    "additionalProperties": false,
+    "properties": {
+      "type_id": {
+        "pattern": "^wb_[0-9a-f]{32}$",
+        "title": "Type Id",
+        "type": "string"
+      },
+      "expected_revision": {
+        "maximum": 9223372036854775807,
+        "minimum": 1,
+        "title": "Expected Revision",
+        "type": "integer"
+      },
+      "variant": {
+        "default": "",
+        "maxLength": 80,
+        "title": "Variant",
+        "type": "string"
+      },
+      "maximum": {
+        "default": 5,
+        "maximum": 5,
+        "minimum": 1,
+        "title": "Maximum",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "type_id",
+      "expected_revision"
+    ],
+    "title": "SourceDiscoveryInput",
+    "type": "object"
+  },
+  "SourceDiscoveryJobRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "type_id": {
+        "pattern": "^wb_[0-9a-f]{32}$",
+        "title": "Type Id",
+        "type": "string"
+      },
+      "expected_revision": {
+        "maximum": 9223372036854775807,
+        "minimum": 1,
+        "title": "Expected Revision",
+        "type": "integer"
+      },
+      "variant": {
+        "default": "",
+        "maxLength": 80,
+        "title": "Variant",
+        "type": "string"
+      },
+      "maximum": {
+        "default": 5,
+        "maximum": 5,
+        "minimum": 1,
+        "title": "Maximum",
+        "type": "integer"
+      },
+      "expected_plan_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Expected Plan Sha256",
+        "type": "string"
+      }
+    },
+    "required": [
+      "type_id",
+      "expected_revision",
+      "expected_plan_sha256"
+    ],
+    "title": "SourceDiscoveryJobRequest",
+    "type": "object"
+  },
+  "SourceDiscoveryPlan": {
+    "$defs": {
+      "SourceDiscoveryCapability": {
+        "additionalProperties": false,
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "status": {
+            "enum": [
+              "configured",
+              "unconfigured",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "configured",
+          "provider",
+          "status"
+        ],
+        "title": "SourceDiscoveryCapability",
+        "type": "object"
+      },
+      "SourceDiscoveryInput": {
+        "additionalProperties": false,
+        "properties": {
+          "type_id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Type Id",
+            "type": "string"
+          },
+          "expected_revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "variant": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Variant",
+            "type": "string"
+          },
+          "maximum": {
+            "default": 5,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Maximum",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type_id",
+          "expected_revision"
+        ],
+        "title": "SourceDiscoveryInput",
+        "type": "object"
+      },
+      "SourceDiscoveryLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "queries": {
+            "const": 4,
+            "title": "Queries",
+            "type": "integer"
+          },
+          "results_per_query": {
+            "const": 20,
+            "title": "Results Per Query",
+            "type": "integer"
+          },
+          "candidates": {
+            "const": 40,
+            "title": "Candidates",
+            "type": "integer"
+          },
+          "search_response_bytes": {
+            "const": 1048576,
+            "title": "Search Response Bytes",
+            "type": "integer"
+          },
+          "source_requests": {
+            "const": 24,
+            "title": "Source Requests",
+            "type": "integer"
+          },
+          "requests_per_host": {
+            "const": 6,
+            "title": "Requests Per Host",
+            "type": "integer"
+          },
+          "candidate_attempts": {
+            "const": 24,
+            "title": "Candidate Attempts",
+            "type": "integer"
+          },
+          "links_per_page": {
+            "const": 4,
+            "title": "Links Per Page",
+            "type": "integer"
+          },
+          "pdf_bytes": {
+            "const": 16777216,
+            "title": "Pdf Bytes",
+            "type": "integer"
+          },
+          "html_bytes": {
+            "const": 1048576,
+            "title": "Html Bytes",
+            "type": "integer"
+          },
+          "source_bytes": {
+            "const": 33554432,
+            "title": "Source Bytes",
+            "type": "integer"
+          },
+          "deadline_seconds": {
+            "const": 180,
+            "title": "Deadline Seconds",
+            "type": "integer"
+          },
+          "host_interval_seconds": {
+            "const": 1,
+            "title": "Host Interval Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "queries",
+          "results_per_query",
+          "candidates",
+          "search_response_bytes",
+          "source_requests",
+          "requests_per_host",
+          "candidate_attempts",
+          "links_per_page",
+          "pdf_bytes",
+          "html_bytes",
+          "source_bytes",
+          "deadline_seconds",
+          "host_interval_seconds"
+        ],
+        "title": "SourceDiscoveryLimits",
+        "type": "object"
+      },
+      "SourceDiscoveryType": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "type",
+            "title": "Kind",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "revision",
+          "icao",
+          "name"
+        ],
+        "title": "SourceDiscoveryType",
+        "type": "object"
+      },
+      "SourceQueryPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "const": "aviation/wb-source-plan@1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "purpose": {
+            "const": "weight-balance",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "maximum_installed_seats_scope": {
+            "const": 8,
+            "title": "Maximum Installed Seats Scope",
+            "type": "integer"
+          },
+          "aircraft_scope_verified": {
+            "const": false,
+            "title": "Aircraft Scope Verified",
+            "type": "boolean"
+          },
+          "queries": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Queries",
+            "type": "array"
+          },
+          "candidate_only": {
+            "const": true,
+            "title": "Candidate Only",
+            "type": "boolean"
+          },
+          "automatic_numeric_promotion": {
+            "const": false,
+            "title": "Automatic Numeric Promotion",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "schema_version",
+          "icao",
+          "purpose",
+          "maximum_installed_seats_scope",
+          "aircraft_scope_verified",
+          "queries",
+          "candidate_only",
+          "automatic_numeric_promotion"
+        ],
+        "title": "SourceQueryPlan",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "const": "aviation/wb-discovery-plan@1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "input": {
+        "$ref": "#/$defs/SourceDiscoveryInput"
+      },
+      "type": {
+        "$ref": "#/$defs/SourceDiscoveryType"
+      },
+      "source_plan": {
+        "$ref": "#/$defs/SourceQueryPlan"
+      },
+      "limits": {
+        "$ref": "#/$defs/SourceDiscoveryLimits"
+      },
+      "provider": {
+        "$ref": "#/$defs/SourceDiscoveryCapability"
+      },
+      "index_policy": {
+        "const": "native-text-only-new-originals",
+        "title": "Index Policy",
+        "type": "string"
+      },
+      "automatic_model_processing": {
+        "const": false,
+        "title": "Automatic Model Processing",
+        "type": "boolean"
+      },
+      "plan_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Plan Sha256",
+        "type": "string"
+      }
+    },
+    "required": [
+      "schema_version",
+      "input",
+      "type",
+      "source_plan",
+      "limits",
+      "provider",
+      "index_policy",
+      "automatic_model_processing",
+      "plan_sha256"
+    ],
+    "title": "SourceDiscoveryPlan",
+    "type": "object"
+  },
+  "SourceDiscoveryJob": {
+    "$defs": {
+      "SourceCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "pattern": "^https?://[^\\s\\x00-\\x1f\\x7f]+$",
+            "title": "Url",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "title": "Title",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          },
+          "provider": {
+            "maxLength": 80,
+            "title": "Provider",
+            "type": "string"
+          },
+          "purpose": {
+            "const": "weight-balance",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "maximum_installed_seats_scope": {
+            "const": 8,
+            "title": "Maximum Installed Seats Scope",
+            "type": "integer"
+          },
+          "aircraft_match": {
+            "const": "unverified",
+            "title": "Aircraft Match",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "title",
+          "query",
+          "provider",
+          "purpose",
+          "maximum_installed_seats_scope",
+          "aircraft_match"
+        ],
+        "title": "SourceCandidate",
+        "type": "object"
+      },
+      "SourceCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "complete": {
+            "const": false,
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "scope": {
+            "const": "one-bounded-type-source-search",
+            "title": "Scope",
+            "type": "string"
+          },
+          "source_request_attempts": {
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Source Request Attempts",
+            "type": "integer"
+          },
+          "consumed_source_body_bytes": {
+            "maximum": 33554432,
+            "minimum": 0,
+            "title": "Consumed Source Body Bytes",
+            "type": "integer"
+          },
+          "hosts": {
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Hosts",
+            "type": "integer"
+          },
+          "maximum_host_request_attempts": {
+            "maximum": 6,
+            "minimum": 0,
+            "title": "Maximum Host Request Attempts",
+            "type": "integer"
+          },
+          "bound_refusals": {
+            "items": {
+              "enum": [
+                "clock",
+                "deadline",
+                "requests",
+                "host-requests",
+                "pacing-clock",
+                "body-bytes"
+              ],
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Bound Refusals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "complete",
+          "scope",
+          "source_request_attempts",
+          "consumed_source_body_bytes",
+          "hosts",
+          "maximum_host_request_attempts",
+          "bound_refusals"
+        ],
+        "title": "SourceCoverage",
+        "type": "object"
+      },
+      "SourceDiscoveryJobRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "type_id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Type Id",
+            "type": "string"
+          },
+          "expected_revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "variant": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Variant",
+            "type": "string"
+          },
+          "maximum": {
+            "default": 5,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Maximum",
+            "type": "integer"
+          },
+          "expected_plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Plan Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type_id",
+          "expected_revision",
+          "expected_plan_sha256"
+        ],
+        "title": "SourceDiscoveryJobRequest",
+        "type": "object"
+      },
+      "SourceDiscoveryLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "queries": {
+            "const": 4,
+            "title": "Queries",
+            "type": "integer"
+          },
+          "results_per_query": {
+            "const": 20,
+            "title": "Results Per Query",
+            "type": "integer"
+          },
+          "candidates": {
+            "const": 40,
+            "title": "Candidates",
+            "type": "integer"
+          },
+          "search_response_bytes": {
+            "const": 1048576,
+            "title": "Search Response Bytes",
+            "type": "integer"
+          },
+          "source_requests": {
+            "const": 24,
+            "title": "Source Requests",
+            "type": "integer"
+          },
+          "requests_per_host": {
+            "const": 6,
+            "title": "Requests Per Host",
+            "type": "integer"
+          },
+          "candidate_attempts": {
+            "const": 24,
+            "title": "Candidate Attempts",
+            "type": "integer"
+          },
+          "links_per_page": {
+            "const": 4,
+            "title": "Links Per Page",
+            "type": "integer"
+          },
+          "pdf_bytes": {
+            "const": 16777216,
+            "title": "Pdf Bytes",
+            "type": "integer"
+          },
+          "html_bytes": {
+            "const": 1048576,
+            "title": "Html Bytes",
+            "type": "integer"
+          },
+          "source_bytes": {
+            "const": 33554432,
+            "title": "Source Bytes",
+            "type": "integer"
+          },
+          "deadline_seconds": {
+            "const": 180,
+            "title": "Deadline Seconds",
+            "type": "integer"
+          },
+          "host_interval_seconds": {
+            "const": 1,
+            "title": "Host Interval Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "queries",
+          "results_per_query",
+          "candidates",
+          "search_response_bytes",
+          "source_requests",
+          "requests_per_host",
+          "candidate_attempts",
+          "links_per_page",
+          "pdf_bytes",
+          "html_bytes",
+          "source_bytes",
+          "deadline_seconds",
+          "host_interval_seconds"
+        ],
+        "title": "SourceDiscoveryLimits",
+        "type": "object"
+      },
+      "SourceDiscoveryResult": {
+        "additionalProperties": false,
+        "properties": {
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/$defs/SourceCandidate"
+            },
+            "maxItems": 40,
+            "title": "Candidates",
+            "type": "array"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/$defs/SourceOutcome"
+            },
+            "maxItems": 24,
+            "title": "Results",
+            "type": "array"
+          },
+          "unique_originals": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Unique Originals",
+            "type": "integer"
+          },
+          "batch_limit": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Batch Limit",
+            "type": "integer"
+          },
+          "limit_reached": {
+            "title": "Limit Reached",
+            "type": "boolean"
+          },
+          "next_action": {
+            "maxLength": 512,
+            "title": "Next Action",
+            "type": "string"
+          },
+          "candidate_attempts": {
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Candidate Attempts",
+            "type": "integer"
+          },
+          "attempt_limit": {
+            "const": 24,
+            "title": "Attempt Limit",
+            "type": "integer"
+          },
+          "attempt_limit_reached": {
+            "title": "Attempt Limit Reached",
+            "type": "boolean"
+          },
+          "plan": {
+            "$ref": "#/$defs/SourceQueryPlan"
+          },
+          "queries_attempted": {
+            "maximum": 4,
+            "minimum": 0,
+            "title": "Queries Attempted",
+            "type": "integer"
+          },
+          "search_errors": {
+            "items": {
+              "$ref": "#/$defs/SourceQueryError"
+            },
+            "maxItems": 4,
+            "title": "Search Errors",
+            "type": "array"
+          },
+          "rejected_candidates": {
+            "maximum": 80,
+            "minimum": 0,
+            "title": "Rejected Candidates",
+            "type": "integer"
+          },
+          "coverage": {
+            "$ref": "#/$defs/SourceCoverage"
+          },
+          "limits": {
+            "$ref": "#/$defs/SourceDiscoveryLimits"
+          },
+          "numeric_records_created": {
+            "const": 0,
+            "title": "Numeric Records Created",
+            "type": "integer"
+          },
+          "automatic_model_processing": {
+            "const": false,
+            "title": "Automatic Model Processing",
+            "type": "boolean"
+          },
+          "indexing": {
+            "items": {
+              "$ref": "#/$defs/SourceIndexOutcome"
+            },
+            "maxItems": 24,
+            "title": "Indexing",
+            "type": "array"
+          },
+          "index_policy": {
+            "const": "native-text-only-new-originals",
+            "title": "Index Policy",
+            "type": "string"
+          }
+        },
+        "required": [
+          "icao",
+          "candidates",
+          "results",
+          "unique_originals",
+          "batch_limit",
+          "limit_reached",
+          "next_action",
+          "candidate_attempts",
+          "attempt_limit",
+          "attempt_limit_reached",
+          "plan",
+          "queries_attempted",
+          "search_errors",
+          "rejected_candidates",
+          "coverage",
+          "limits",
+          "numeric_records_created",
+          "automatic_model_processing",
+          "indexing",
+          "index_policy"
+        ],
+        "title": "SourceDiscoveryResult",
+        "type": "object"
+      },
+      "SourceDiscoveryType": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "type",
+            "title": "Kind",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "revision",
+          "icao",
+          "name"
+        ],
+        "title": "SourceDiscoveryType",
+        "type": "object"
+      },
+      "SourceIndexOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "pattern": "^doc_[0-9a-f]{32}$",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "stored",
+              "indexed",
+              "partial",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "native-indexed",
+              "retained-existing",
+              "duplicate-original",
+              "native-index-unavailable"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "index_identity": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index Identity"
+          },
+          "representative_document_id": {
+            "anyOf": [
+              {
+                "pattern": "^doc_[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Representative Document Id"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "required": [
+          "document_id",
+          "sha256",
+          "status",
+          "action",
+          "index_identity",
+          "representative_document_id",
+          "error"
+        ],
+        "title": "SourceIndexOutcome",
+        "type": "object"
+      },
+      "SourceOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "pattern": "^https?://[^\\s\\x00-\\x1f\\x7f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "pattern": "^doc_[0-9a-f]{32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Document Id"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sha256"
+          },
+          "status": {
+            "enum": [
+              "stored",
+              "indexed",
+              "partial",
+              "failed",
+              "page",
+              "not_pdf",
+              "rejected-url"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "pdf_links": {
+            "anyOf": [
+              {
+                "maximum": 1000000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pdf Links"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "SourceOutcome",
+        "type": "object"
+      },
+      "SourceQueryError": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query",
+            "type": "string"
+          },
+          "error": {
+            "maxLength": 128,
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "error"
+        ],
+        "title": "SourceQueryError",
+        "type": "object"
+      },
+      "SourceQueryPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "schema_version": {
+            "const": "aviation/wb-source-plan@1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "purpose": {
+            "const": "weight-balance",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "maximum_installed_seats_scope": {
+            "const": 8,
+            "title": "Maximum Installed Seats Scope",
+            "type": "integer"
+          },
+          "aircraft_scope_verified": {
+            "const": false,
+            "title": "Aircraft Scope Verified",
+            "type": "boolean"
+          },
+          "queries": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Queries",
+            "type": "array"
+          },
+          "candidate_only": {
+            "const": true,
+            "title": "Candidate Only",
+            "type": "boolean"
+          },
+          "automatic_numeric_promotion": {
+            "const": false,
+            "title": "Automatic Numeric Promotion",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "schema_version",
+          "icao",
+          "purpose",
+          "maximum_installed_seats_scope",
+          "aircraft_scope_verified",
+          "queries",
+          "candidate_only",
+          "automatic_numeric_promotion"
+        ],
+        "title": "SourceQueryPlan",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "pattern": "^job_[0-9a-f]{32}$",
+        "title": "Id",
+        "type": "string"
+      },
+      "kind": {
+        "const": "wb_discover",
+        "title": "Kind",
+        "type": "string"
+      },
+      "state": {
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed"
+        ],
+        "title": "State",
+        "type": "string"
+      },
+      "error": {
+        "anyOf": [
+          {
+            "maxLength": 512,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Error"
+      },
+      "created_at": {
+        "format": "date-time",
+        "maxLength": 64,
+        "minLength": 20,
+        "title": "Created At",
+        "type": "string"
+      },
+      "updated_at": {
+        "format": "date-time",
+        "maxLength": 64,
+        "minLength": 20,
+        "title": "Updated At",
+        "type": "string"
+      },
+      "request": {
+        "$ref": "#/$defs/SourceDiscoveryJobRequest"
+      },
+      "type": {
+        "$ref": "#/$defs/SourceDiscoveryType"
+      },
+      "has_result": {
+        "title": "Has Result",
+        "type": "boolean"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SourceDiscoveryResult"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "state",
+      "error",
+      "created_at",
+      "updated_at",
+      "request",
+      "type",
+      "has_result",
+      "result"
+    ],
+    "title": "SourceDiscoveryJob",
+    "type": "object"
+  },
+  "SourceDiscoveryJobPage": {
+    "$defs": {
+      "SourceDiscoveryJobRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "type_id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Type Id",
+            "type": "string"
+          },
+          "expected_revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "variant": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Variant",
+            "type": "string"
+          },
+          "maximum": {
+            "default": 5,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Maximum",
+            "type": "integer"
+          },
+          "expected_plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Plan Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type_id",
+          "expected_revision",
+          "expected_plan_sha256"
+        ],
+        "title": "SourceDiscoveryJobRequest",
+        "type": "object"
+      },
+      "SourceDiscoveryJobSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^job_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "wb_discover",
+            "title": "Kind",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "format": "date-time",
+            "maxLength": 64,
+            "minLength": 20,
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "maxLength": 64,
+            "minLength": 20,
+            "title": "Updated At",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/$defs/SourceDiscoveryJobRequest"
+          },
+          "type": {
+            "$ref": "#/$defs/SourceDiscoveryType"
+          },
+          "has_result": {
+            "title": "Has Result",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "error",
+          "created_at",
+          "updated_at",
+          "request",
+          "type",
+          "has_result"
+        ],
+        "title": "SourceDiscoveryJobSummary",
+        "type": "object"
+      },
+      "SourceDiscoveryType": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "type",
+            "title": "Kind",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "icao": {
+            "title": "Icao",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "revision",
+          "icao",
+          "name"
+        ],
+        "title": "SourceDiscoveryType",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "scope": {
+        "const": "weight-balance-discovery-jobs",
+        "title": "Scope",
+        "type": "string"
+      },
+      "items": {
+        "items": {
+          "$ref": "#/$defs/SourceDiscoveryJobSummary"
+        },
+        "maxItems": 20,
+        "title": "Items",
+        "type": "array"
+      },
+      "next_offset": {
+        "anyOf": [
+          {
+            "maximum": 1000020,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Next Offset"
+      }
+    },
+    "required": [
+      "scope",
+      "items",
+      "next_offset"
+    ],
+    "title": "SourceDiscoveryJobPage",
+    "type": "object"
+  }
+}

@@ -7,6 +7,10 @@ from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
 from .aircraft import AircraftOperatingProfile, C172S_OPERATING_PROFILE
+from .weight_balance_path import evaluate_loading_path, resolve_empty_condition, build_loading_path, evaluate_loading, plan_mission_fuel
+from .weight_balance_seating import enumerate_seating
+from .weight_balance_payload import allocate_payload, payload_moment_window
+from .weight_balance_fuel_paths import propose_fuel_paths
 
 
 def _require_text(name: str, value: str) -> None:
@@ -328,6 +332,15 @@ def find_loading_profile(identifier: str) -> LoadingProfile | None:
 
 
 __all__ = [
+    "propose_fuel_paths",
+    "allocate_payload",
+    "payload_moment_window",
+    "enumerate_seating",
+    "evaluate_loading_path",
+    "resolve_empty_condition",
+    "build_loading_path",
+    "evaluate_loading",
+    "plan_mission_fuel",
     "C172S_LOADING_PROFILE",
     "EnvelopePoint",
     "LoadingCondition",

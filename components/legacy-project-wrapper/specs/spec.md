@@ -58,3 +58,5 @@ Administrator booking admission, exact interval/history preservation and truthfu
 schedule controls follow [administrator booking records](flightschool-admin-bookings.md).
 
 The retained lifecycle strict product build follows [retained build qualification](retained-build-qualification.md); current local help-only receipts and existing hosted image evidence retain separate scopes (#778).
+General-aviation tail records, compatible type estimates and reverse loading search
+follow [aircraft W&B planning](aircraft-weight-balance-planning.md).

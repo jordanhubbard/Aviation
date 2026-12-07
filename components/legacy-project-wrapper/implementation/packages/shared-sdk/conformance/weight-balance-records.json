@@ -1,0 +1,2954 @@
+{
+  "schema": "aviation/wb-records@1",
+  "sha256": "b8cd3bc97e08a6dd98b976e0a9bc315a642bc8417b30d0eacc3d76f7e0d320d6",
+  "schemas": {
+    "type": {
+      "$defs": {
+        "Review": {
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Reviewer",
+              "type": "string"
+            },
+            "reviewed_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Reviewed At",
+              "type": "string"
+            },
+            "method": {
+              "enum": [
+                "operator-entry",
+                "source-review",
+                "reviewed-transcription"
+              ],
+              "title": "Method",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Note",
+              "type": "string"
+            },
+            "receipt_id": {
+              "anyOf": [
+                {
+                  "pattern": "^wbr_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Receipt Id"
+            },
+            "subject_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Subject Sha256"
+            }
+          },
+          "required": [
+            "reviewer",
+            "reviewed_at",
+            "method",
+            "note"
+          ],
+          "title": "Review",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "default": "",
+          "maxLength": 8192,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "state": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "candidate",
+            "entered",
+            "reviewed",
+            "rejected",
+            "archived"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Review"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fuel_burn_gph": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total aircraft fuel consumption across all engines, in US gallons/hour; missing is unknown, not zero.",
+          "title": "Fuel Burn Gph"
+        },
+        "fuel_burn_phase": {
+          "default": "unspecified",
+          "enum": [
+            "cruise",
+            "climb",
+            "taxi",
+            "mixed",
+            "unspecified"
+          ],
+          "title": "Fuel Burn Phase",
+          "type": "string"
+        },
+        "fuel_burn_conditions": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Conditions"
+        },
+        "fuel_burn_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Source Id"
+        },
+        "icao": {
+          "title": "Icao",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "manufacturer": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manufacturer"
+        },
+        "model_family": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Family"
+        }
+      },
+      "required": [
+        "icao"
+      ],
+      "title": "AircraftType",
+      "type": "object"
+    },
+    "configuration": {
+      "$defs": {
+        "EnvelopeRow": {
+          "additionalProperties": false,
+          "properties": {
+            "weight_lb": {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "title": "Weight Lb",
+              "type": "number"
+            },
+            "forward_in": {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "title": "Forward In",
+              "type": "number"
+            },
+            "aft_in": {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "title": "Aft In",
+              "type": "number"
+            }
+          },
+          "required": [
+            "weight_lb",
+            "forward_in",
+            "aft_in"
+          ],
+          "title": "EnvelopeRow",
+          "type": "object"
+        },
+        "FuelMomentRow": {
+          "additionalProperties": false,
+          "properties": {
+            "usable_gallons": {
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Usable Gallons",
+              "type": "number"
+            },
+            "moment_lb_in": {
+              "maximum": 1000000000000.0,
+              "minimum": -1000000000000.0,
+              "title": "Moment Lb In",
+              "type": "number"
+            }
+          },
+          "required": [
+            "usable_gallons",
+            "moment_lb_in"
+          ],
+          "title": "FuelMomentRow",
+          "type": "object"
+        },
+        "FuelRule": {
+          "additionalProperties": false,
+          "properties": {
+            "rule_id": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+              "title": "Rule Id",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "tank_ids": {
+              "items": {
+                "maxLength": 48,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+                "type": "string"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "title": "Tank Ids",
+              "type": "array"
+            },
+            "kind": {
+              "enum": [
+                "equal-quantity",
+                "maximum-imbalance"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "maximum_imbalance_gal": {
+              "anyOf": [
+                {
+                  "maximum": 100000,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Maximum Imbalance Gal"
+            }
+          },
+          "required": [
+            "rule_id",
+            "name",
+            "tank_ids",
+            "kind"
+          ],
+          "title": "FuelRule",
+          "type": "object"
+        },
+        "FuelTank": {
+          "additionalProperties": false,
+          "properties": {
+            "tank_id": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+              "title": "Tank Id",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "usable_capacity_gal": {
+              "anyOf": [
+                {
+                  "maximum": 100000,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Usable Capacity Gal"
+            },
+            "unusable_capacity_gal": {
+              "anyOf": [
+                {
+                  "maximum": 100000,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Unusable Capacity Gal"
+            },
+            "density_lb_per_gal": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 100,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Density Lb Per Gal"
+            },
+            "arm_in": {
+              "anyOf": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Arm In"
+            },
+            "moment_curve": {
+              "items": {
+                "$ref": "#/$defs/FuelMomentRow"
+              },
+              "maxItems": 128,
+              "title": "Moment Curve",
+              "type": "array"
+            }
+          },
+          "required": [
+            "tank_id",
+            "name"
+          ],
+          "title": "FuelTank",
+          "type": "object"
+        },
+        "Review": {
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Reviewer",
+              "type": "string"
+            },
+            "reviewed_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Reviewed At",
+              "type": "string"
+            },
+            "method": {
+              "enum": [
+                "operator-entry",
+                "source-review",
+                "reviewed-transcription"
+              ],
+              "title": "Method",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Note",
+              "type": "string"
+            },
+            "receipt_id": {
+              "anyOf": [
+                {
+                  "pattern": "^wbr_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Receipt Id"
+            },
+            "subject_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Subject Sha256"
+            }
+          },
+          "required": [
+            "reviewer",
+            "reviewed_at",
+            "method",
+            "note"
+          ],
+          "title": "Review",
+          "type": "object"
+        },
+        "Seat": {
+          "additionalProperties": false,
+          "properties": {
+            "seat_id": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+              "title": "Seat Id",
+              "type": "string"
+            },
+            "station_id": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+              "title": "Station Id",
+              "type": "string"
+            },
+            "role": {
+              "default": "occupant",
+              "enum": [
+                "pilot",
+                "crew",
+                "occupant"
+              ],
+              "title": "Role",
+              "type": "string"
+            }
+          },
+          "required": [
+            "seat_id",
+            "station_id"
+          ],
+          "title": "Seat",
+          "type": "object"
+        },
+        "Station": {
+          "additionalProperties": false,
+          "properties": {
+            "station_id": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+              "title": "Station Id",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "occupant",
+                "baggage",
+                "equipment"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "arm_in": {
+              "anyOf": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": -1000000.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Arm In"
+            },
+            "maximum_weight_lb": {
+              "anyOf": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Maximum Weight Lb"
+            }
+          },
+          "required": [
+            "station_id",
+            "name",
+            "kind"
+          ],
+          "title": "Station",
+          "type": "object"
+        },
+        "StationGroup": {
+          "additionalProperties": false,
+          "properties": {
+            "group_id": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+              "title": "Group Id",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "station_ids": {
+              "items": {
+                "maxLength": 48,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+                "type": "string"
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Station Ids",
+              "type": "array"
+            },
+            "maximum_weight_lb": {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "title": "Maximum Weight Lb",
+              "type": "number"
+            }
+          },
+          "required": [
+            "group_id",
+            "name",
+            "station_ids",
+            "maximum_weight_lb"
+          ],
+          "title": "StationGroup",
+          "type": "object"
+        },
+        "WeightLimits": {
+          "additionalProperties": false,
+          "properties": {
+            "ramp_lb": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Ramp Lb"
+            },
+            "takeoff_lb": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Takeoff Lb"
+            },
+            "landing_lb": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Landing Lb"
+            },
+            "zero_fuel_lb": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Zero Fuel Lb"
+            },
+            "not_applicable": {
+              "additionalProperties": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "propertyNames": {
+                "enum": [
+                  "ramp_lb",
+                  "takeoff_lb",
+                  "landing_lb",
+                  "zero_fuel_lb"
+                ]
+              },
+              "title": "Not Applicable",
+              "type": "object"
+            }
+          },
+          "title": "WeightLimits",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "default": "",
+          "maxLength": 8192,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "state": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "candidate",
+            "entered",
+            "reviewed",
+            "rejected",
+            "archived"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Review"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fuel_burn_gph": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total aircraft fuel consumption across all engines, in US gallons/hour; missing is unknown, not zero.",
+          "title": "Fuel Burn Gph"
+        },
+        "fuel_burn_phase": {
+          "default": "unspecified",
+          "enum": [
+            "cruise",
+            "climb",
+            "taxi",
+            "mixed",
+            "unspecified"
+          ],
+          "title": "Fuel Burn Phase",
+          "type": "string"
+        },
+        "fuel_burn_conditions": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Conditions"
+        },
+        "fuel_burn_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Source Id"
+        },
+        "type_id": {
+          "pattern": "^wb_[0-9a-f]{32}$",
+          "title": "Type Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant"
+        },
+        "seat_count": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seat Count"
+        },
+        "minimum_crew": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum Crew"
+        },
+        "datum_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Datum Id"
+        },
+        "empty_weight_convention": {
+          "default": "unknown",
+          "enum": [
+            "basic-empty-includes-unusable",
+            "empty-excludes-unusable",
+            "unknown"
+          ],
+          "title": "Empty Weight Convention",
+          "type": "string"
+        },
+        "stations": {
+          "items": {
+            "$ref": "#/$defs/Station"
+          },
+          "maxItems": 32,
+          "title": "Stations",
+          "type": "array"
+        },
+        "seats": {
+          "items": {
+            "$ref": "#/$defs/Seat"
+          },
+          "maxItems": 8,
+          "title": "Seats",
+          "type": "array"
+        },
+        "required_crew_seat_ids": {
+          "items": {
+            "maxLength": 48,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Required Crew Seat Ids",
+          "type": "array"
+        },
+        "station_group_limits": {
+          "items": {
+            "$ref": "#/$defs/StationGroup"
+          },
+          "maxItems": 32,
+          "title": "Station Group Limits",
+          "type": "array"
+        },
+        "weight_limits": {
+          "$ref": "#/$defs/WeightLimits"
+        },
+        "envelope": {
+          "items": {
+            "$ref": "#/$defs/EnvelopeRow"
+          },
+          "maxItems": 128,
+          "title": "Envelope",
+          "type": "array"
+        },
+        "fuel_type": {
+          "default": "unknown",
+          "enum": [
+            "avgas",
+            "jet-a",
+            "mogas",
+            "diesel",
+            "none",
+            "other",
+            "unknown"
+          ],
+          "title": "Fuel Type",
+          "type": "string"
+        },
+        "fuel_quantity_basis": {
+          "default": "unknown",
+          "enum": [
+            "usable",
+            "total",
+            "unknown"
+          ],
+          "title": "Fuel Quantity Basis",
+          "type": "string"
+        },
+        "fuel_tanks": {
+          "items": {
+            "$ref": "#/$defs/FuelTank"
+          },
+          "maxItems": 8,
+          "title": "Fuel Tanks",
+          "type": "array"
+        },
+        "fuel_loading_rules": {
+          "items": {
+            "$ref": "#/$defs/FuelRule"
+          },
+          "maxItems": 16,
+          "title": "Fuel Loading Rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type_id",
+        "name"
+      ],
+      "title": "Configuration",
+      "type": "object"
+    },
+    "tail": {
+      "$defs": {
+        "Review": {
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Reviewer",
+              "type": "string"
+            },
+            "reviewed_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Reviewed At",
+              "type": "string"
+            },
+            "method": {
+              "enum": [
+                "operator-entry",
+                "source-review",
+                "reviewed-transcription"
+              ],
+              "title": "Method",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Note",
+              "type": "string"
+            },
+            "receipt_id": {
+              "anyOf": [
+                {
+                  "pattern": "^wbr_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Receipt Id"
+            },
+            "subject_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Subject Sha256"
+            }
+          },
+          "required": [
+            "reviewer",
+            "reviewed_at",
+            "method",
+            "note"
+          ],
+          "title": "Review",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "default": "",
+          "maxLength": 8192,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "state": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "candidate",
+            "entered",
+            "reviewed",
+            "rejected",
+            "archived"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Review"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fuel_burn_gph": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total aircraft fuel consumption across all engines, in US gallons/hour; missing is unknown, not zero.",
+          "title": "Fuel Burn Gph"
+        },
+        "fuel_burn_phase": {
+          "default": "unspecified",
+          "enum": [
+            "cruise",
+            "climb",
+            "taxi",
+            "mixed",
+            "unspecified"
+          ],
+          "title": "Fuel Burn Phase",
+          "type": "string"
+        },
+        "fuel_burn_conditions": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Conditions"
+        },
+        "fuel_burn_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Source Id"
+        },
+        "registration": {
+          "title": "Registration",
+          "type": "string"
+        },
+        "configuration_id": {
+          "pattern": "^wb_[0-9a-f]{32}$",
+          "title": "Configuration Id",
+          "type": "string"
+        },
+        "configuration_revision": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Configuration Revision",
+          "type": "integer"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "serial_number": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Serial Number"
+        },
+        "current_empty_record_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Empty Record Id"
+        }
+      },
+      "required": [
+        "registration",
+        "configuration_id",
+        "configuration_revision"
+      ],
+      "title": "Tail",
+      "type": "object"
+    },
+    "empty_record": {
+      "$defs": {
+        "ArmPosition": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "arm",
+              "title": "Kind",
+              "type": "string"
+            },
+            "arm_in": {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "title": "Arm In",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "arm_in"
+          ],
+          "title": "ArmPosition",
+          "type": "object"
+        },
+        "MomentPosition": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "moment",
+              "title": "Kind",
+              "type": "string"
+            },
+            "moment_lb_in": {
+              "maximum": 1000000000000.0,
+              "minimum": -1000000000000.0,
+              "title": "Moment Lb In",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "moment_lb_in"
+          ],
+          "title": "MomentPosition",
+          "type": "object"
+        },
+        "Review": {
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Reviewer",
+              "type": "string"
+            },
+            "reviewed_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Reviewed At",
+              "type": "string"
+            },
+            "method": {
+              "enum": [
+                "operator-entry",
+                "source-review",
+                "reviewed-transcription"
+              ],
+              "title": "Method",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Note",
+              "type": "string"
+            },
+            "receipt_id": {
+              "anyOf": [
+                {
+                  "pattern": "^wbr_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Receipt Id"
+            },
+            "subject_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Subject Sha256"
+            }
+          },
+          "required": [
+            "reviewer",
+            "reviewed_at",
+            "method",
+            "note"
+          ],
+          "title": "Review",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "default": "",
+          "maxLength": 8192,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "state": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "candidate",
+            "entered",
+            "reviewed",
+            "rejected",
+            "archived"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Review"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tail_id": {
+          "pattern": "^wb_[0-9a-f]{32}$",
+          "title": "Tail Id",
+          "type": "string"
+        },
+        "configuration_id": {
+          "pattern": "^wb_[0-9a-f]{32}$",
+          "title": "Configuration Id",
+          "type": "string"
+        },
+        "configuration_revision": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Configuration Revision",
+          "type": "integer"
+        },
+        "empty_weight_lb": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Empty Weight Lb"
+        },
+        "empty_position": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "arm": "#/$defs/ArmPosition",
+                  "moment": "#/$defs/MomentPosition"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ArmPosition"
+                },
+                {
+                  "$ref": "#/$defs/MomentPosition"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Empty Position"
+        },
+        "datum_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Datum Id"
+        },
+        "empty_weight_convention": {
+          "default": "unknown",
+          "enum": [
+            "basic-empty-includes-unusable",
+            "empty-excludes-unusable",
+            "unknown"
+          ],
+          "title": "Empty Weight Convention",
+          "type": "string"
+        },
+        "measured_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measured On"
+        },
+        "equipment_revision": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equipment Revision"
+        }
+      },
+      "required": [
+        "tail_id",
+        "configuration_id",
+        "configuration_revision"
+      ],
+      "title": "EmptyRecord",
+      "type": "object"
+    },
+    "source": {
+      "$defs": {
+        "Review": {
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Reviewer",
+              "type": "string"
+            },
+            "reviewed_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Reviewed At",
+              "type": "string"
+            },
+            "method": {
+              "enum": [
+                "operator-entry",
+                "source-review",
+                "reviewed-transcription"
+              ],
+              "title": "Method",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Note",
+              "type": "string"
+            },
+            "receipt_id": {
+              "anyOf": [
+                {
+                  "pattern": "^wbr_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Receipt Id"
+            },
+            "subject_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Subject Sha256"
+            }
+          },
+          "required": [
+            "reviewer",
+            "reviewed_at",
+            "method",
+            "note"
+          ],
+          "title": "Review",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "default": "",
+          "maxLength": 8192,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "maxItems": 0,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "state": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "candidate",
+            "entered",
+            "reviewed",
+            "rejected",
+            "archived"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Review"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "source_kind": {
+          "enum": [
+            "aircraft-document",
+            "manufacturer-reference",
+            "web-candidate",
+            "manual-entry"
+          ],
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "format": "uri",
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        },
+        "document_id": {
+          "anyOf": [
+            {
+              "pattern": "^doc_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document Id"
+        },
+        "document_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document Sha256"
+        },
+        "document_index_identity": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document Index Identity"
+        },
+        "retrieved_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved At"
+        },
+        "effective_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Date"
+        },
+        "document_revision": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document Revision"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "maximum": 100000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        },
+        "icao": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icao"
+        },
+        "registrations": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 100,
+          "title": "Registrations",
+          "type": "array"
+        },
+        "lineage_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lineage Id"
+        },
+        "extraction_method": {
+          "default": "unknown",
+          "enum": [
+            "manual-entry",
+            "native-text",
+            "ocr",
+            "reviewed-transcription",
+            "unknown"
+          ],
+          "title": "Extraction Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "source_kind"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "observation": {
+      "$defs": {
+        "ArmPosition": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "arm",
+              "title": "Kind",
+              "type": "string"
+            },
+            "arm_in": {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "title": "Arm In",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "arm_in"
+          ],
+          "title": "ArmPosition",
+          "type": "object"
+        },
+        "MomentPosition": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "moment",
+              "title": "Kind",
+              "type": "string"
+            },
+            "moment_lb_in": {
+              "maximum": 1000000000000.0,
+              "minimum": -1000000000000.0,
+              "title": "Moment Lb In",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "moment_lb_in"
+          ],
+          "title": "MomentPosition",
+          "type": "object"
+        },
+        "Review": {
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Reviewer",
+              "type": "string"
+            },
+            "reviewed_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Reviewed At",
+              "type": "string"
+            },
+            "method": {
+              "enum": [
+                "operator-entry",
+                "source-review",
+                "reviewed-transcription"
+              ],
+              "title": "Method",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Note",
+              "type": "string"
+            },
+            "receipt_id": {
+              "anyOf": [
+                {
+                  "pattern": "^wbr_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Receipt Id"
+            },
+            "subject_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Subject Sha256"
+            }
+          },
+          "required": [
+            "reviewer",
+            "reviewed_at",
+            "method",
+            "note"
+          ],
+          "title": "Review",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "default": "",
+          "maxLength": 8192,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "state": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "candidate",
+            "entered",
+            "reviewed",
+            "rejected",
+            "archived"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Review"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fuel_burn_gph": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total aircraft fuel consumption across all engines, in US gallons/hour; missing is unknown, not zero.",
+          "title": "Fuel Burn Gph"
+        },
+        "fuel_burn_phase": {
+          "default": "unspecified",
+          "enum": [
+            "cruise",
+            "climb",
+            "taxi",
+            "mixed",
+            "unspecified"
+          ],
+          "title": "Fuel Burn Phase",
+          "type": "string"
+        },
+        "fuel_burn_conditions": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Conditions"
+        },
+        "fuel_burn_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Source Id"
+        },
+        "configuration_id": {
+          "pattern": "^wb_[0-9a-f]{32}$",
+          "title": "Configuration Id",
+          "type": "string"
+        },
+        "configuration_revision": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Configuration Revision",
+          "type": "integer"
+        },
+        "source_id": {
+          "pattern": "^wb_[0-9a-f]{32}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "tail_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tail Id"
+        },
+        "empty_record_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Empty Record Id"
+        },
+        "airframe_context": {
+          "default": "current",
+          "enum": [
+            "current",
+            "historical"
+          ],
+          "title": "Airframe Context",
+          "type": "string"
+        },
+        "sample_class": {
+          "default": "candidate",
+          "enum": [
+            "candidate",
+            "measured-aircraft",
+            "published-typical",
+            "handbook-example",
+            "manual-assumption"
+          ],
+          "title": "Sample Class",
+          "type": "string"
+        },
+        "independent_sample_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Independent Sample Id"
+        },
+        "datum_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Datum Id"
+        },
+        "empty_weight_convention": {
+          "default": "unknown",
+          "enum": [
+            "basic-empty-includes-unusable",
+            "empty-excludes-unusable",
+            "unknown"
+          ],
+          "title": "Empty Weight Convention",
+          "type": "string"
+        },
+        "empty_weight_lb": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Empty Weight Lb"
+        },
+        "empty_position": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "arm": "#/$defs/ArmPosition",
+                  "moment": "#/$defs/MomentPosition"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ArmPosition"
+                },
+                {
+                  "$ref": "#/$defs/MomentPosition"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Empty Position"
+        },
+        "observed_on": {
+          "anyOf": [
+            {
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed On"
+        }
+      },
+      "required": [
+        "configuration_id",
+        "configuration_revision",
+        "source_id"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "estimate": {
+      "$defs": {
+        "ArmPosition": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "arm",
+              "title": "Kind",
+              "type": "string"
+            },
+            "arm_in": {
+              "maximum": 1000000.0,
+              "minimum": -1000000.0,
+              "title": "Arm In",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "arm_in"
+          ],
+          "title": "ArmPosition",
+          "type": "object"
+        },
+        "MomentPosition": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "moment",
+              "title": "Kind",
+              "type": "string"
+            },
+            "moment_lb_in": {
+              "maximum": 1000000000000.0,
+              "minimum": -1000000000000.0,
+              "title": "Moment Lb In",
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "moment_lb_in"
+          ],
+          "title": "MomentPosition",
+          "type": "object"
+        },
+        "Review": {
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Reviewer",
+              "type": "string"
+            },
+            "reviewed_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Reviewed At",
+              "type": "string"
+            },
+            "method": {
+              "enum": [
+                "operator-entry",
+                "source-review",
+                "reviewed-transcription"
+              ],
+              "title": "Method",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Note",
+              "type": "string"
+            },
+            "receipt_id": {
+              "anyOf": [
+                {
+                  "pattern": "^wbr_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Receipt Id"
+            },
+            "subject_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Subject Sha256"
+            }
+          },
+          "required": [
+            "reviewer",
+            "reviewed_at",
+            "method",
+            "note"
+          ],
+          "title": "Review",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "default": "",
+          "maxLength": 8192,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "state": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "candidate",
+            "entered",
+            "reviewed",
+            "rejected",
+            "archived"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Review"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fuel_burn_gph": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total aircraft fuel consumption across all engines, in US gallons/hour; missing is unknown, not zero.",
+          "title": "Fuel Burn Gph"
+        },
+        "fuel_burn_phase": {
+          "default": "unspecified",
+          "enum": [
+            "cruise",
+            "climb",
+            "taxi",
+            "mixed",
+            "unspecified"
+          ],
+          "title": "Fuel Burn Phase",
+          "type": "string"
+        },
+        "fuel_burn_conditions": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Conditions"
+        },
+        "fuel_burn_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Source Id"
+        },
+        "configuration_id": {
+          "pattern": "^wb_[0-9a-f]{32}$",
+          "title": "Configuration Id",
+          "type": "string"
+        },
+        "configuration_revision": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Configuration Revision",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "manual-assumption",
+            "published-typical",
+            "handbook-example"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "datum_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Datum Id"
+        },
+        "empty_weight_convention": {
+          "default": "unknown",
+          "enum": [
+            "basic-empty-includes-unusable",
+            "empty-excludes-unusable",
+            "unknown"
+          ],
+          "title": "Empty Weight Convention",
+          "type": "string"
+        },
+        "empty_weight_lb": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Empty Weight Lb"
+        },
+        "empty_position": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "arm": "#/$defs/ArmPosition",
+                  "moment": "#/$defs/MomentPosition"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ArmPosition"
+                },
+                {
+                  "$ref": "#/$defs/MomentPosition"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Empty Position"
+        }
+      },
+      "required": [
+        "configuration_id",
+        "configuration_revision",
+        "name",
+        "basis"
+      ],
+      "title": "Estimate",
+      "type": "object"
+    },
+    "mission": {
+      "$defs": {
+        "MissionFuelState": {
+          "additionalProperties": false,
+          "properties": {
+            "progress": {
+              "maximum": 1,
+              "minimum": 0,
+              "title": "Progress",
+              "type": "number"
+            },
+            "tank_gallons": {
+              "additionalProperties": false,
+              "maxProperties": 8,
+              "minProperties": 1,
+              "patternProperties": {
+                "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$": {
+                  "maximum": 100000,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "propertyNames": {
+                "maxLength": 48,
+                "minLength": 1
+              },
+              "title": "Tank Gallons",
+              "type": "object"
+            }
+          },
+          "required": [
+            "progress",
+            "tank_gallons"
+          ],
+          "title": "MissionFuelState",
+          "type": "object"
+        },
+        "Review": {
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Reviewer",
+              "type": "string"
+            },
+            "reviewed_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Reviewed At",
+              "type": "string"
+            },
+            "method": {
+              "enum": [
+                "operator-entry",
+                "source-review",
+                "reviewed-transcription"
+              ],
+              "title": "Method",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Note",
+              "type": "string"
+            },
+            "receipt_id": {
+              "anyOf": [
+                {
+                  "pattern": "^wbr_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Receipt Id"
+            },
+            "subject_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Subject Sha256"
+            }
+          },
+          "required": [
+            "reviewer",
+            "reviewed_at",
+            "method",
+            "note"
+          ],
+          "title": "Review",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "default": "",
+          "maxLength": 8192,
+          "title": "Notes",
+          "type": "string"
+        },
+        "source_ids": {
+          "items": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "state": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "candidate",
+            "entered",
+            "reviewed",
+            "rejected",
+            "archived"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Review"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fuel_burn_gph": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total aircraft fuel consumption across all engines, in US gallons/hour; missing is unknown, not zero.",
+          "title": "Fuel Burn Gph"
+        },
+        "fuel_burn_phase": {
+          "default": "unspecified",
+          "enum": [
+            "cruise",
+            "climb",
+            "taxi",
+            "mixed",
+            "unspecified"
+          ],
+          "title": "Fuel Burn Phase",
+          "type": "string"
+        },
+        "fuel_burn_conditions": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Conditions"
+        },
+        "fuel_burn_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuel Burn Source Id"
+        },
+        "name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "type_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type Id"
+        },
+        "configuration_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Configuration Id"
+        },
+        "tail_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tail Id"
+        },
+        "calculation_mode": {
+          "default": "planning",
+          "enum": [
+            "planning",
+            "flight"
+          ],
+          "title": "Calculation Mode",
+          "type": "string"
+        },
+        "occupants": {
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Occupants",
+          "type": "integer"
+        },
+        "occupant_weight_mode": {
+          "default": "assumed-average",
+          "enum": [
+            "assumed-average",
+            "individual"
+          ],
+          "title": "Occupant Weight Mode",
+          "type": "string"
+        },
+        "assumed_occupant_weight_lb": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1000000.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 180.0,
+          "title": "Assumed Occupant Weight Lb"
+        },
+        "occupant_weights_lb": {
+          "items": {
+            "exclusiveMinimum": 0,
+            "maximum": 1000000.0,
+            "type": "number"
+          },
+          "maxItems": 8,
+          "title": "Occupant Weights Lb",
+          "type": "array"
+        },
+        "occupant_seat_ids": {
+          "items": {
+            "maxLength": 48,
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Occupant Seat Ids",
+          "type": "array"
+        },
+        "baggage_weight_lb": {
+          "default": 0.0,
+          "maximum": 1000000.0,
+          "minimum": 0,
+          "title": "Baggage Weight Lb",
+          "type": "number"
+        },
+        "baggage_station_weights_lb": {
+          "additionalProperties": false,
+          "maxProperties": 32,
+          "patternProperties": {
+            "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$": {
+              "maximum": 1000000.0,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 48,
+            "minLength": 1
+          },
+          "title": "Baggage Station Weights Lb",
+          "type": "object"
+        },
+        "fuel_input_mode": {
+          "default": "explicit-gallons",
+          "enum": [
+            "explicit-gallons",
+            "duration"
+          ],
+          "title": "Fuel Input Mode",
+          "type": "string"
+        },
+        "fuel_gallons": {
+          "anyOf": [
+            {
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0.0,
+          "title": "Fuel Gallons"
+        },
+        "duration_hours": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 10000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Hours"
+        },
+        "planned_burn_gallons": {
+          "anyOf": [
+            {
+              "maximum": 100000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Planned Burn Gallons"
+        },
+        "taxi_fuel_gallons": {
+          "default": 0.0,
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Taxi Fuel Gallons",
+          "type": "number"
+        },
+        "climb_fuel_gallons": {
+          "default": 0.0,
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Climb Fuel Gallons",
+          "type": "number"
+        },
+        "reserve_minutes": {
+          "default": 0.0,
+          "maximum": 10000,
+          "minimum": 0,
+          "title": "Reserve Minutes",
+          "type": "number"
+        },
+        "reserve_rate_mode": {
+          "default": "unknown",
+          "enum": [
+            "unknown",
+            "same-as-cruise",
+            "explicit"
+          ],
+          "title": "Reserve Rate Mode",
+          "type": "string"
+        },
+        "reserve_fuel_burn_gph": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 100000,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Explicit reserve planning rate across all engines in US gallons/hour; unknown is not zero.",
+          "title": "Reserve Fuel Burn Gph"
+        },
+        "reserve_fuel_burn_conditions": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reserve Fuel Burn Conditions"
+        },
+        "reserve_fuel_burn_source_id": {
+          "anyOf": [
+            {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reserve Fuel Burn Source Id"
+        },
+        "fuel_states": {
+          "items": {
+            "$ref": "#/$defs/MissionFuelState"
+          },
+          "maxItems": 128,
+          "title": "Fuel States",
+          "type": "array"
+        },
+        "takeoff_progress": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Takeoff Progress"
+        }
+      },
+      "required": [
+        "name",
+        "occupants"
+      ],
+      "title": "Mission",
+      "type": "object"
+    }
+  }
+}

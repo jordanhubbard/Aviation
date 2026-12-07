@@ -832,3 +832,41 @@ failure and later collector error remain retained. Current-source and lifecycle
 receipt admission, independent review, native qualification and protected or
 deployed delivery remain separate gates on
 [issue #758](https://github.com/jordanhubbard/Aviation/issues/758).
+Planner's aircraft W&B Component contract (`components/legacy-project-wrapper/specs/aircraft-weight-balance-planning.md`) (#780) defines one Type / Tail / Mission experience, persistent private-library CRUD/source provenance and <=8-total-seat reverse loading search. Occupants includes the pilot. Type statistical/reference estimates remain separate from current actual tail records; flight-use calculation requires a complete applicable tail record. Shared loading arithmetic and new signed-datum/mission operations belong to the portable W&B capability through an additive contract, preserving its v0.2 validation. The current caller-supplied calculation and simulator sample remain compatible examples. The issue retains scoped implementation/API/browser qualification and current source checkpoints; these do not imply native acceptance, source/flight qualification or protected operational delivery.
+
+
+The #780 private actual-tail source capture is declared in the owning W&B
+application contract. One query-only bounded library snapshot binds the current
+tail/empty/configuration, issued receipts and retained evidence; empty references
+require explicit registration-scoped aircraft metadata and known measurement/
+equipment context. It neither substitutes estimates nor grants flight approval.
+The registered saved-flight calculator now composes this decision before its
+separate numeric/entered-placement check. Closed response schemas, SDK types,
+HTTP/MCP discovery and browser report admission retain exact record/source
+bindings, explicit refusal/exhaustion and no flight approval. Planning estimates
+remain separate. The source helper has no independent listener or provider/account
+factory. Full current receipt, independent review, exact-head hosted CI and
+protected/native/deployed acceptance remain separate issue-owned gates.
+
+
+At the #780 checkpoint, browser schema projection and owned response fixtures used TypeScript
+data modules whose JSON-compatible values match the prior captures exactly.
+Their notes live with test documentation. That checkpoint retained the parser census
+roots, formats, versions and bounds: 763 authored
+files/5963435bytes, with 55 added Planner modules and seven changed existing files.
+Every other application's packet entries were unchanged within that checkpoint.
+The combined landing tree requires a freshly reconciled census and receipt. This is a static
+source/identity census; it establishes no repository-wide semantic/runtime review,
+template execution coverage, image validity or cache derivation. Full retained
+receipt, independent/native/deployed qualification and protected delivery remain
+separate gates.
+
+The first #780 full retained attempt refuses eight SDK distribution assertions
+because their external Component paths are absent in the implementation-only
+copy. Its failure remains retained. The conformance adapter now follows the
+existing packaged-vector boundary: numeric cases always execute from distributed
+JSON, and a present owning acceptance directory requires the exact authoritative
+file bytes. Missing or divergent files in that directory still refuse. The
+relocated run does not claim external authority comparison; the authoring checkout
+qualifies that comparison separately. No numeric vectors, calculator behavior,
+application source census roots or native/independent/protected gates change.

@@ -64,6 +64,9 @@ entrypoints are restored and qualified.
 The [aircraft library contract](architecture/aircraft-library.md) defines original-preserving
 POH/AFM ingestion, source discovery, ICAO/registration associations and cited answers.
 Configuration and use are documented in the retained Flight Planner README.
+[Offline W&B reference packs](development/weight-balance-reference-packs.md)
+document explicit candidate-only catalog bootstrap and later source association/review.
+
 The [sourced-performance contract](architecture/aircraft-performance.md) defines original-pinned
 transcriptions, explicit review, applicability and bounded calculations.
 The [route hazard assessment contract](architecture/route-hazard-assessment.md) defines

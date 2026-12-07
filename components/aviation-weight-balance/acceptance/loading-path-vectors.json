@@ -1,0 +1,278 @@
+{
+  "schema": "aviation/loading-path-vectors@1",
+  "purpose": "Synthetic arithmetic only; no aircraft or flight authority",
+  "cases": [
+    {
+      "name": "forward interior failure",
+      "knots": [
+        {
+          "progress": 0,
+          "weight": 100,
+          "moment": 210
+        },
+        {
+          "progress": 1,
+          "weight": 200,
+          "moment": 210
+        }
+      ],
+      "envelope": [
+        {
+          "weight": 100,
+          "forward": 2,
+          "aft": 10
+        },
+        {
+          "weight": 200,
+          "forward": 1,
+          "aft": 10
+        }
+      ],
+      "withinEnvelope": false,
+      "witness": 0.5,
+      "endpointPass": true
+    },
+    {
+      "name": "aft interior failure",
+      "knots": [
+        {
+          "progress": 0,
+          "weight": 100,
+          "moment": 90
+        },
+        {
+          "progress": 1,
+          "weight": 200,
+          "moment": 390
+        }
+      ],
+      "envelope": [
+        {
+          "weight": 100,
+          "forward": -10,
+          "aft": 1
+        },
+        {
+          "weight": 200,
+          "forward": -10,
+          "aft": 2
+        }
+      ],
+      "withinEnvelope": false,
+      "witness": 0.5,
+      "endpointPass": true
+    },
+    {
+      "name": "signed constant CG",
+      "knots": [
+        {
+          "progress": 0,
+          "weight": 200,
+          "moment": -200
+        },
+        {
+          "progress": 1,
+          "weight": 100,
+          "moment": -100
+        }
+      ],
+      "envelope": [
+        {
+          "weight": 200,
+          "forward": -2,
+          "aft": 0
+        },
+        {
+          "weight": 100,
+          "forward": -2,
+          "aft": 0
+        }
+      ],
+      "withinEnvelope": true
+    },
+    {
+      "name": "zero coordinates",
+      "knots": [
+        {
+          "progress": 0,
+          "weight": 100,
+          "moment": 0
+        },
+        {
+          "progress": 1,
+          "weight": 100,
+          "moment": 0
+        }
+      ],
+      "envelope": [
+        {
+          "weight": 50,
+          "forward": 0,
+          "aft": 0
+        },
+        {
+          "weight": 200,
+          "forward": 0,
+          "aft": 0
+        }
+      ],
+      "withinEnvelope": true
+    },
+    {
+      "name": "inclusive forward boundary",
+      "knots": [
+        {
+          "progress": 0,
+          "weight": 200,
+          "moment": -400
+        },
+        {
+          "progress": 1,
+          "weight": 100,
+          "moment": -200
+        }
+      ],
+      "envelope": [
+        {
+          "weight": 100,
+          "forward": -2,
+          "aft": 3
+        },
+        {
+          "weight": 200,
+          "forward": -2,
+          "aft": 3
+        }
+      ],
+      "withinEnvelope": true
+    },
+    {
+      "name": "missing coverage",
+      "knots": [
+        {
+          "progress": 0,
+          "weight": 99,
+          "moment": 0
+        },
+        {
+          "progress": 1,
+          "weight": 200,
+          "moment": 0
+        }
+      ],
+      "envelope": [
+        {
+          "weight": 100,
+          "forward": -1,
+          "aft": 1
+        },
+        {
+          "weight": 200,
+          "forward": -1,
+          "aft": 1
+        }
+      ],
+      "withinEnvelope": false
+    },
+    {
+      "name": "envelope row crossing",
+      "knots": [
+        {
+          "progress": 0,
+          "weight": 100,
+          "moment": 0
+        },
+        {
+          "progress": 1,
+          "weight": 200,
+          "moment": 0
+        }
+      ],
+      "envelope": [
+        {
+          "weight": 100,
+          "forward": -1,
+          "aft": 1
+        },
+        {
+          "weight": 150,
+          "forward": 1,
+          "aft": 2
+        },
+        {
+          "weight": 200,
+          "forward": -1,
+          "aft": 1
+        }
+      ],
+      "withinEnvelope": false,
+      "witness": 0.5,
+      "endpointPass": true
+    },
+    {
+      "name": "geometry knot",
+      "knots": [
+        {
+          "progress": 0,
+          "weight": 200,
+          "moment": 0
+        },
+        {
+          "progress": 0.25,
+          "weight": 175,
+          "moment": 400
+        },
+        {
+          "progress": 1,
+          "weight": 100,
+          "moment": 0
+        }
+      ],
+      "envelope": [
+        {
+          "weight": 100,
+          "forward": -1,
+          "aft": 1
+        },
+        {
+          "weight": 200,
+          "forward": -1,
+          "aft": 1
+        }
+      ],
+      "withinEnvelope": false,
+      "witness": 0.25,
+      "endpointPass": true
+    },
+    {
+      "name": "reverse mass direction",
+      "knots": [
+        {
+          "progress": 0,
+          "weight": 200,
+          "moment": 210
+        },
+        {
+          "progress": 1,
+          "weight": 100,
+          "moment": 210
+        }
+      ],
+      "envelope": [
+        {
+          "weight": 100,
+          "forward": 2,
+          "aft": 10
+        },
+        {
+          "weight": 200,
+          "forward": 1,
+          "aft": 10
+        }
+      ],
+      "withinEnvelope": false,
+      "witness": 0.5,
+      "endpointPass": true
+    }
+  ]
+}

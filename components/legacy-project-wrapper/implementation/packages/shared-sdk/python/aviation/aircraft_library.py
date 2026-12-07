@@ -304,3 +304,16 @@ class AircraftLibraryOCRClient:
         if type(offset) is not int or not 0 <= offset <= 1_000_000:
             raise ValueError("Invalid source-limit history page")
         return self._request(f"/documents/{_id(document)}/source-limits?limit=20&offset={offset}")
+
+from .weight_balance_client import (WeightBalanceCatalogClient, WBReviewReference, WBReviewCandidate, WBReviewMetadata, WBReviewReceipt, WBReviewPage)
+
+# Cohort wire types are available through the owning library SDK boundary.
+from .weight_balance_client import WBCohortPreview, WBCohortStatistics, WBCohortCondition, WBCohortContributor, WBCohortDates, WBCohortReference, WBCohortAlias, WBCohortExclusion, WBCohortRecordAdmission, WBCohortSourceAdmission
+
+from .weight_balance_calculation import WBCalculationRequest,WBCalculationReport
+
+from .weight_balance_calculation import WBMissionSearchRequest,WBMissionSearchPage
+
+from .weight_balance_calculation import WBSourceDiscoveryInput,WBSourceDiscoveryJobRequest,WBSourceDiscoveryPlan,WBSourceDiscoveryJob,WBSourceDiscoveryJobPage
+
+from .weight_balance_calculation import WBCandidatePreviewRequest,WBCandidatePreview

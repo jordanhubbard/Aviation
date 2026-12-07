@@ -42,13 +42,249 @@
       "http": "/api/v1/planning",
       "mcpTool": "v1.planning.request",
       "direct": "https://flight-planner.jordanhubbard.net",
-      "description": "Flight planning, airport/navigation mapping data, terrain, weather and saved plans.",
+      "description": "Flight planning, airport/navigation mapping data, terrain, weather and saved plans. Private GA weight/balance catalog CRUD reuses explicit downstream aircraft-library Bearer authorization; catalog entries are not flight-use approval.",
       "healthPath": "/api/health",
       "openapi": {
         "path": "/api/openapi.json",
         "http": "/api/v1/planning/api/openapi.json",
         "resource": "aviation://v1/planning/openapi",
         "describeTool": "v1.planning.describe"
+      },
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/aircraft-library/weight-balance/schemas",
+          "operationId": "weight_balance_record_schemas",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1schemas/get",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "GET",
+          "path": "/api/aircraft-library/weight-balance/records",
+          "operationId": "weight_balance_list_records",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1records/get",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "POST",
+          "path": "/api/aircraft-library/weight-balance/records",
+          "operationId": "weight_balance_create_record",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1records/post",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "GET",
+          "path": "/api/aircraft-library/weight-balance/records/{record_id}",
+          "operationId": "weight_balance_get_record",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1records~1{record_id}/get",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "PUT",
+          "path": "/api/aircraft-library/weight-balance/records/{record_id}",
+          "operationId": "weight_balance_update_record",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1records~1{record_id}/put",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/aircraft-library/weight-balance/records/{record_id}",
+          "operationId": "weight_balance_delete_record",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1records~1{record_id}/delete",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "GET",
+          "path": "/api/aircraft-library/weight-balance/missions/{mission_id}/fuel",
+          "operationId": "weight_balance_mission_fuel",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1missions~1{mission_id}~1fuel/get",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "POST",
+          "path": "/api/aircraft-library/weight-balance/records/{record_id}/review",
+          "operationId": "weight_balance_review_record",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1records~1{record_id}~1review/post",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "GET",
+          "path": "/api/aircraft-library/weight-balance/records/{record_id}/reviews",
+          "operationId": "weight_balance_review_history",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1records~1{record_id}~1reviews/get",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "GET",
+          "path": "/api/aircraft-library/weight-balance/configurations/{configuration_id}/cohort",
+          "operationId": "weight_balance_configuration_cohort",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1configurations~1{configuration_id}~1cohort/get",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "POST",
+          "path": "/api/aircraft-library/weight-balance/missions/{mission_id}/calculate",
+          "operationId": "weight_balance_calculate_mission",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1missions~1{mission_id}~1calculate/post",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "POST",
+          "path": "/api/aircraft-library/weight-balance/missions/{mission_id}/search",
+          "operationId": "weight_balance_search_mission",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1missions~1{mission_id}~1search/post",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "POST",
+          "path": "/api/aircraft-library/weight-balance/discovery/plan",
+          "operationId": "weight_balance_discovery_plan",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1discovery~1plan/post",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "POST",
+          "path": "/api/aircraft-library/weight-balance/discovery/jobs",
+          "operationId": "weight_balance_create_discovery_job",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1discovery~1jobs/post",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "GET",
+          "path": "/api/aircraft-library/weight-balance/discovery/jobs",
+          "operationId": "weight_balance_list_discovery_jobs",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1discovery~1jobs/get",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "GET",
+          "path": "/api/aircraft-library/weight-balance/discovery/jobs/{job_id}",
+          "operationId": "weight_balance_get_discovery_job",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1discovery~1jobs~1{job_id}/get",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        },
+        {
+          "method": "POST",
+          "path": "/api/aircraft-library/weight-balance/sources/candidates",
+          "operationId": "weight_balance_preview_source_candidates",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1sources~1candidates/post",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 2097152
+        }
+      ],
+      "weightBalanceLimits": {
+        "scope": "per-process per-installed-router single-operator",
+        "windowSeconds": 60,
+        "reads": 240,
+        "writes": 60,
+        "writesMayBeUnconfirmed": true,
+        "automaticRetry": false
+      },
+      "weightBalanceCohortVerificationLimits": {
+        "sqlite_bytes": 67108864,
+        "rows": 100000,
+        "vm_steps": 10000000,
+        "value_bytes": 8388608,
+        "documents": 32,
+        "original_bytes": 268435456
+      },
+      "weightBalanceCalculationLimits": {
+        "fuel_plans": 8,
+        "fuel_nodes": 256,
+        "fuel_work": 200000,
+        "evaluations": 32,
+        "seat_nodes": 20000,
+        "payload_nodes": 256,
+        "payload_work": 200000
+      },
+      "weightBalanceSearchLimits": {
+        "candidates": 4,
+        "perCandidate": {
+          "fuel_plans": 8,
+          "fuel_nodes": 256,
+          "fuel_work": 200000,
+          "evaluations": 32,
+          "seat_nodes": 20000,
+          "payload_nodes": 256,
+          "payload_work": 200000
+        },
+        "maximumFuelWork": 800000,
+        "maximumPayloadWork": 800000,
+        "maximumSeatingEvaluations": 128,
+        "maximumSeatingNodes": 80000
+      },
+      "weightBalanceDiscoveryLimits": {
+        "queries": 4,
+        "results_per_query": 20,
+        "candidates": 40,
+        "search_response_bytes": 1048576,
+        "source_requests": 24,
+        "requests_per_host": 6,
+        "candidate_attempts": 24,
+        "links_per_page": 4,
+        "pdf_bytes": 16777216,
+        "html_bytes": 1048576,
+        "source_bytes": 33554432,
+        "deadline_seconds": 180,
+        "host_interval_seconds": 1
+      },
+      "weightBalanceCandidateLimits": {
+        "pages": 10,
+        "page_bytes": 262144,
+        "text_bytes": 1048576,
+        "lines": 4096,
+        "line_characters": 4096,
+        "facts": 128
+      },
+      "weightBalanceCandidateVerificationLimits": {
+        "sqlite_bytes": 67108864,
+        "rows": 100000,
+        "vm_steps": 10000000,
+        "value_bytes": 8388608,
+        "documents": 1,
+        "original_bytes": 268435456
+      },
+      "weightBalanceFlightDataPolicy": {
+        "operationId": "weight_balance_calculate_mission",
+        "appliesTo": "saved-flight-mode-missions",
+        "actualTailRequired": true,
+        "coherentRetainedSourceQualification": true,
+        "individualEnteredPlacementsRequired": true,
+        "staticCarriedAllowed": false,
+        "operationalFlightApproval": false
       }
     },
     {

@@ -1,0 +1,362 @@
+{
+  "schema": "aviation/wb-mission-fuel@1",
+  "model": {
+    "$defs": {
+      "FuelNumbers": {
+        "additionalProperties": false,
+        "properties": {
+          "rampGallons": {
+            "minimum": 0,
+            "title": "Rampgallons",
+            "type": "number"
+          },
+          "takeoffGallons": {
+            "minimum": 0,
+            "title": "Takeoffgallons",
+            "type": "number"
+          },
+          "landingGallons": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landinggallons"
+          },
+          "totalBurnGallons": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Totalburngallons"
+          },
+          "taxiGallons": {
+            "minimum": 0,
+            "title": "Taxigallons",
+            "type": "number"
+          },
+          "climbGallons": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Climbgallons"
+          },
+          "cruiseGallons": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cruisegallons"
+          },
+          "reserveGallons": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reservegallons"
+          }
+        },
+        "required": [
+          "rampGallons",
+          "takeoffGallons",
+          "landingGallons",
+          "totalBurnGallons",
+          "taxiGallons",
+          "climbGallons",
+          "cruiseGallons",
+          "reserveGallons"
+        ],
+        "title": "FuelNumbers",
+        "type": "object"
+      },
+      "FuelRateBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "mission",
+              "tail",
+              "configuration",
+              "type"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "mission-override",
+              "selected-catalog",
+              "reserve-explicit",
+              "same-as-cruise"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "gph": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 100000,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gph"
+          },
+          "phase": {
+            "enum": [
+              "cruise",
+              "climb",
+              "taxi",
+              "mixed",
+              "unspecified",
+              "reserve-planning"
+            ],
+            "title": "Phase",
+            "type": "string"
+          },
+          "conditions": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conditions"
+          },
+          "source_ids": {
+            "items": {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "candidate",
+              "entered",
+              "reviewed",
+              "rejected",
+              "archived"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "kind",
+          "origin",
+          "label",
+          "gph",
+          "phase",
+          "conditions",
+          "source_ids",
+          "state"
+        ],
+        "title": "FuelRateBinding",
+        "type": "object"
+      },
+      "FuelRecordBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "mission",
+              "tail",
+              "configuration",
+              "type"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "kind"
+        ],
+        "title": "FuelRecordBinding",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "const": "aviation/wb-mission-fuel@1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "planning_only": {
+        "const": true,
+        "title": "Planning Only",
+        "type": "boolean"
+      },
+      "status": {
+        "enum": [
+          "calculated",
+          "partial",
+          "insufficient-data"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "catalog_revision": {
+        "maximum": 9223372036854775807,
+        "minimum": 0,
+        "title": "Catalog Revision",
+        "type": "integer"
+      },
+      "mission": {
+        "$ref": "#/$defs/FuelRecordBinding"
+      },
+      "context": {
+        "items": {
+          "$ref": "#/$defs/FuelRecordBinding"
+        },
+        "maxItems": 3,
+        "title": "Context",
+        "type": "array"
+      },
+      "selected_rate": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FuelRateBinding"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "reserve_rate": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FuelRateBinding"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "fuel": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/FuelNumbers"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "missing": {
+        "items": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Missing",
+        "type": "array"
+      },
+      "warnings": {
+        "items": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Warnings",
+        "type": "array"
+      },
+      "unused_fields": {
+        "items": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Unused Fields",
+        "type": "array"
+      }
+    },
+    "required": [
+      "schema_version",
+      "planning_only",
+      "status",
+      "catalog_revision",
+      "mission",
+      "context",
+      "selected_rate",
+      "reserve_rate",
+      "fuel",
+      "missing",
+      "warnings",
+      "unused_fields"
+    ],
+    "title": "MissionFuelPreview",
+    "type": "object"
+  }
+}

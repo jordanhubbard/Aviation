@@ -58,6 +58,7 @@ const Navigation: React.FC = () => {
       >
         <Tab label="Cockpit receiver" value="/cockpit" />
         <Tab label="Offline packages" value="/offline" />
+        <Tab label="Weight & balance" value="/weight-balance" />
         <Tab label="Sourced performance" value="/aircraft-performance" />
         <Tab
           label="Aircraft library"

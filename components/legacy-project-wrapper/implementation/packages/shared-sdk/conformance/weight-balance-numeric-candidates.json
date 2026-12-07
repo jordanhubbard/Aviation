@@ -1,0 +1,763 @@
+{
+  "CandidatePreviewRequest": {
+    "additionalProperties": false,
+    "properties": {
+      "type_id": {
+        "pattern": "^wb_[0-9a-f]{32}$",
+        "title": "Type Id",
+        "type": "string"
+      },
+      "expected_revision": {
+        "maximum": 9223372036854775807,
+        "minimum": 1,
+        "title": "Expected Revision",
+        "type": "integer"
+      },
+      "document_id": {
+        "pattern": "^doc_[0-9a-f]{32}$",
+        "title": "Document Id",
+        "type": "string"
+      },
+      "expected_sha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Expected Sha256",
+        "type": "string"
+      },
+      "expected_index_identity": {
+        "pattern": "^[0-9a-f]{64}$",
+        "title": "Expected Index Identity",
+        "type": "string"
+      },
+      "pages": {
+        "anyOf": [
+          {
+            "items": {
+              "maximum": 1500,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Pages"
+      },
+      "after_page": {
+        "default": 0,
+        "maximum": 1500,
+        "minimum": 0,
+        "title": "After Page",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "type_id",
+      "expected_revision",
+      "document_id",
+      "expected_sha256",
+      "expected_index_identity"
+    ],
+    "title": "CandidatePreviewRequest",
+    "type": "object"
+  },
+  "CandidatePreview": {
+    "$defs": {
+      "CandidateCanonical": {
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Value"
+          },
+          "decimal": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Decimal",
+            "type": "string"
+          },
+          "numerator": {
+            "pattern": "^-?(?:0|[1-9][0-9]{0,255})$",
+            "title": "Numerator",
+            "type": "string"
+          },
+          "denominator": {
+            "pattern": "^[1-9][0-9]{0,255}$",
+            "title": "Denominator",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "lb",
+              "in",
+              "lb-in",
+              "USgal",
+              "USgal/h",
+              "count"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "dimension": {
+            "enum": [
+              "mass",
+              "length",
+              "moment",
+              "volume",
+              "rate",
+              "count"
+            ],
+            "title": "Dimension",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "value",
+          "decimal",
+          "numerator",
+          "denominator",
+          "unit",
+          "dimension",
+          "warnings"
+        ],
+        "title": "CandidateCanonical",
+        "type": "object"
+      },
+      "CandidateDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^doc_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "index_identity": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Index Identity",
+            "type": "string"
+          },
+          "page_count": {
+            "anyOf": [
+              {
+                "maximum": 1500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Page Count"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CandidateDocumentContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "id",
+          "sha256",
+          "index_identity"
+        ],
+        "title": "CandidateDocument",
+        "type": "object"
+      },
+      "CandidateDocumentContext": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "maxLength": 2000,
+            "title": "Title",
+            "type": "string"
+          },
+          "kind": {
+            "maxLength": 2000,
+            "title": "Kind",
+            "type": "string"
+          },
+          "variant": {
+            "maxLength": 2000,
+            "title": "Variant",
+            "type": "string"
+          },
+          "revision": {
+            "maxLength": 2000,
+            "title": "Revision",
+            "type": "string"
+          },
+          "serial_applicability": {
+            "maxLength": 2000,
+            "title": "Serial Applicability",
+            "type": "string"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "title": "Scope",
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 2000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "tails": {
+            "items": {
+              "maxLength": 12,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Tails",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "kind",
+          "variant",
+          "revision",
+          "serial_applicability",
+          "scope",
+          "notes",
+          "tails"
+        ],
+        "title": "CandidateDocumentContext",
+        "type": "object"
+      },
+      "CandidateFieldHint": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "configuration",
+              "empty-condition",
+              "fuel-rate",
+              "fuel-quantity"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "weight_limits.takeoff_lb",
+              "weight_limits.ramp_lb",
+              "weight_limits.landing_lb",
+              "weight_limits.zero_fuel_lb",
+              "empty_weight_lb",
+              "empty_position.arm_in",
+              "empty_position.moment_lb_in",
+              "fuel_burn_gph",
+              "usable_capacity_gal",
+              "seat_count"
+            ],
+            "title": "Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "field"
+        ],
+        "title": "CandidateFieldHint",
+        "type": "object"
+      },
+      "CandidatePage": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "maximum": 1500,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          },
+          "eligible_passages": {
+            "maximum": 100000,
+            "minimum": 0,
+            "title": "Eligible Passages",
+            "type": "integer"
+          },
+          "refused_passages": {
+            "maximum": 100000,
+            "minimum": 0,
+            "title": "Refused Passages",
+            "type": "integer"
+          },
+          "limitations": {
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Limitations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "page",
+          "eligible_passages",
+          "refused_passages",
+          "limitations"
+        ],
+        "title": "CandidatePage",
+        "type": "object"
+      },
+      "CandidatePreviewRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "type_id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Type Id",
+            "type": "string"
+          },
+          "expected_revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "document_id": {
+            "pattern": "^doc_[0-9a-f]{32}$",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "expected_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha256",
+            "type": "string"
+          },
+          "expected_index_identity": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Index Identity",
+            "type": "string"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 1500,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pages"
+          },
+          "after_page": {
+            "default": 0,
+            "maximum": 1500,
+            "minimum": 0,
+            "title": "After Page",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type_id",
+          "expected_revision",
+          "document_id",
+          "expected_sha256",
+          "expected_index_identity"
+        ],
+        "title": "CandidatePreviewRequest",
+        "type": "object"
+      },
+      "CandidateQuantity": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wbf_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "page": {
+            "maximum": 1500,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_label": {
+            "maxLength": 128,
+            "title": "Page Label",
+            "type": "string"
+          },
+          "passage_id": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "Passage Id",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              "native-text",
+              "ocr",
+              "reviewed-transcription"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "start": {
+            "maximum": 1048576,
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "end": {
+            "maximum": 1048576,
+            "minimum": 1,
+            "title": "End",
+            "type": "integer"
+          },
+          "document_text_offset": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "title": "Document Text Offset",
+            "type": "integer"
+          },
+          "raw_number": {
+            "maxLength": 96,
+            "minLength": 1,
+            "title": "Raw Number",
+            "type": "string"
+          },
+          "raw_unit": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Raw Unit",
+            "type": "string"
+          },
+          "quote": {
+            "maxLength": 4096,
+            "title": "Quote",
+            "type": "string"
+          },
+          "context": {
+            "maxLength": 2048,
+            "title": "Context",
+            "type": "string"
+          },
+          "context_truncated": {
+            "title": "Context Truncated",
+            "type": "boolean"
+          },
+          "canonical": {
+            "$ref": "#/$defs/CandidateCanonical"
+          },
+          "field_hints": {
+            "items": {
+              "$ref": "#/$defs/CandidateFieldHint"
+            },
+            "maxItems": 2,
+            "title": "Field Hints",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Warnings",
+            "type": "array"
+          },
+          "review_status": {
+            "const": "unreviewed",
+            "title": "Review Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "page",
+          "page_label",
+          "passage_id",
+          "method",
+          "start",
+          "end",
+          "document_text_offset",
+          "raw_number",
+          "raw_unit",
+          "quote",
+          "context",
+          "context_truncated",
+          "canonical",
+          "field_hints",
+          "warnings",
+          "review_status"
+        ],
+        "title": "CandidateQuantity",
+        "type": "object"
+      },
+      "CandidateType": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^wb_[0-9a-f]{32}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "maximum": 9223372036854775807,
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "icao": {
+            "pattern": "^[A-Z0-9]{2,4}$",
+            "title": "Icao",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "icao",
+          "name"
+        ],
+        "title": "CandidateType",
+        "type": "object"
+      },
+      "CandidateWorkLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "pages": {
+            "const": 10,
+            "title": "Pages",
+            "type": "integer"
+          },
+          "page_bytes": {
+            "const": 262144,
+            "title": "Page Bytes",
+            "type": "integer"
+          },
+          "text_bytes": {
+            "const": 1048576,
+            "title": "Text Bytes",
+            "type": "integer"
+          },
+          "lines": {
+            "const": 4096,
+            "title": "Lines",
+            "type": "integer"
+          },
+          "line_characters": {
+            "const": 4096,
+            "title": "Line Characters",
+            "type": "integer"
+          },
+          "facts": {
+            "const": 128,
+            "title": "Facts",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pages",
+          "page_bytes",
+          "text_bytes",
+          "lines",
+          "line_characters",
+          "facts"
+        ],
+        "title": "CandidateWorkLimits",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "const": "aviation/wb-numeric-candidates@1",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "planning_only": {
+        "const": true,
+        "title": "Planning Only",
+        "type": "boolean"
+      },
+      "candidate_only": {
+        "const": true,
+        "title": "Candidate Only",
+        "type": "boolean"
+      },
+      "automatic_numeric_promotion": {
+        "const": false,
+        "title": "Automatic Numeric Promotion",
+        "type": "boolean"
+      },
+      "source_admission": {
+        "const": "not-evaluated",
+        "title": "Source Admission",
+        "type": "string"
+      },
+      "flight_eligibility": {
+        "const": "ineligible",
+        "title": "Flight Eligibility",
+        "type": "string"
+      },
+      "request": {
+        "$ref": "#/$defs/CandidatePreviewRequest"
+      },
+      "limits": {
+        "$ref": "#/$defs/CandidateWorkLimits"
+      },
+      "type": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CandidateType"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "document": {
+        "$ref": "#/$defs/CandidateDocument"
+      },
+      "facts": {
+        "items": {
+          "$ref": "#/$defs/CandidateQuantity"
+        },
+        "maxItems": 128,
+        "title": "Facts",
+        "type": "array"
+      },
+      "pages": {
+        "items": {
+          "$ref": "#/$defs/CandidatePage"
+        },
+        "maxItems": 10,
+        "title": "Pages",
+        "type": "array"
+      },
+      "next_after_page": {
+        "anyOf": [
+          {
+            "maximum": 1500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Next After Page"
+      },
+      "limitations": {
+        "items": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Limitations",
+        "type": "array"
+      },
+      "fingerprint": {
+        "anyOf": [
+          {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Fingerprint"
+      },
+      "status": {
+        "enum": [
+          "indeterminate",
+          "candidates",
+          "no-candidates"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "coverage_complete": {
+        "const": false,
+        "title": "Coverage Complete",
+        "type": "boolean"
+      },
+      "numeric_records_created": {
+        "const": 0,
+        "title": "Numeric Records Created",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "schema_version",
+      "planning_only",
+      "candidate_only",
+      "automatic_numeric_promotion",
+      "source_admission",
+      "flight_eligibility",
+      "request",
+      "limits",
+      "type",
+      "document",
+      "facts",
+      "pages",
+      "next_after_page",
+      "limitations",
+      "fingerprint",
+      "status",
+      "coverage_complete",
+      "numeric_records_created"
+    ],
+    "title": "CandidatePreview",
+    "type": "object"
+  }
+}

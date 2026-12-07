@@ -87,6 +87,9 @@ class Worker:
 
     def execute(self, job):
         request = job["request"]
+        if job["kind"] == "wb_discover":
+            from .weight_balance_discovery_jobs import execute
+            return execute(self.store,job)
         if job["kind"] == "source_limit_review":
             from .source_limits import apply_review
 

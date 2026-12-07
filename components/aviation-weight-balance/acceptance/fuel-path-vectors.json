@@ -1,0 +1,975 @@
+{
+  "version": "0.3",
+  "cases": [
+    {
+      "name": "no fuel tanks and no fuel",
+      "input": {
+        "rampGallons": 0,
+        "takeoffGallons": 0,
+        "landingGallons": 0,
+        "tanks": [],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "zero loaded fuel in known tanks",
+      "input": {
+        "rampGallons": 0,
+        "takeoffGallons": 0,
+        "landingGallons": 0,
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20
+          },
+          {
+            "id": "right",
+            "capacity": 20
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "one tank with taxi and trip burn",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 10,
+        "tanks": [
+          {
+            "id": "main",
+            "capacity": 30
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "two equal tanks",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 10,
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20
+          },
+          {
+            "id": "right",
+            "capacity": 20
+          }
+        ],
+        "rules": [
+          {
+            "id": "equal",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "unequal tank capacities",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 10,
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 7
+          },
+          {
+            "id": "right",
+            "capacity": 20
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "distinct retention strategies",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 10,
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20
+          },
+          {
+            "id": "right",
+            "capacity": 20
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "zero taxi progress",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 20,
+        "landingGallons": 10,
+        "tanks": [
+          {
+            "id": "main",
+            "capacity": 30
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "no trip burn",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 20,
+        "landingGallons": 20,
+        "tanks": [
+          {
+            "id": "main",
+            "capacity": 30
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "burn everything",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 0,
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20
+          },
+          {
+            "id": "right",
+            "capacity": 20
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "zero capacity tank preserved",
+      "input": {
+        "rampGallons": 10,
+        "takeoffGallons": 8,
+        "landingGallons": 5,
+        "tanks": [
+          {
+            "id": "empty",
+            "capacity": 0
+          },
+          {
+            "id": "main",
+            "capacity": 20
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "overlapping equality groups",
+      "input": {
+        "rampGallons": 30,
+        "takeoffGallons": 24,
+        "landingGallons": 12,
+        "tanks": [
+          {
+            "id": "a",
+            "capacity": 20
+          },
+          {
+            "id": "b",
+            "capacity": 20
+          },
+          {
+            "id": "c",
+            "capacity": 20
+          }
+        ],
+        "rules": [
+          {
+            "id": "equal",
+            "tankIds": [
+              "a",
+              "b"
+            ],
+            "maximumImbalance": 0
+          },
+          {
+            "id": "other",
+            "tankIds": [
+              "b",
+              "c"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "maximum imbalance bounds all phases",
+      "input": {
+        "rampGallons": 10,
+        "takeoffGallons": 8,
+        "landingGallons": 4,
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 7
+          },
+          {
+            "id": "right",
+            "capacity": 13
+          }
+        ],
+        "rules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 2
+          }
+        ],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "unknown after aggregate capacity failure",
+      "input": {
+        "rampGallons": 50,
+        "takeoffGallons": 40,
+        "landingGallons": 20,
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20
+          },
+          {
+            "id": "right",
+            "capacity": 20
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 0,
+      "reason": null
+    },
+    {
+      "name": "equality uses smaller tank capacity",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 10,
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 5
+          },
+          {
+            "id": "right",
+            "capacity": 20
+          }
+        ],
+        "rules": [
+          {
+            "id": "equal",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 0,
+      "reason": null
+    },
+    {
+      "name": "three equal tank nonrepresentable total stays unknown",
+      "input": {
+        "rampGallons": 1,
+        "takeoffGallons": 1,
+        "landingGallons": 0,
+        "tanks": [
+          {
+            "id": "a",
+            "capacity": 20
+          },
+          {
+            "id": "b",
+            "capacity": 20
+          },
+          {
+            "id": "c",
+            "capacity": 20
+          }
+        ],
+        "rules": [
+          {
+            "id": "equal",
+            "tankIds": [
+              "a",
+              "b",
+              "c"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 0,
+      "reason": null
+    },
+    {
+      "name": "nonzero total cannot round to empty equal tanks",
+      "input": {
+        "rampGallons": 5e-324,
+        "takeoffGallons": 5e-324,
+        "landingGallons": 0,
+        "tanks": [
+          {
+            "id": "a",
+            "capacity": 1
+          },
+          {
+            "id": "b",
+            "capacity": 1
+          }
+        ],
+        "rules": [
+          {
+            "id": "equal",
+            "tankIds": [
+              "a",
+              "b"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 0,
+      "reason": null
+    },
+    {
+      "name": "tiny representable tank quantity",
+      "input": {
+        "rampGallons": 5e-324,
+        "takeoffGallons": 5e-324,
+        "landingGallons": 0,
+        "tanks": [
+          {
+            "id": "main",
+            "capacity": 1
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": null
+    },
+    {
+      "name": "plan limit retains prefix",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 10,
+        "tanks": [
+          {
+            "id": "a",
+            "capacity": 20
+          },
+          {
+            "id": "b",
+            "capacity": 20
+          }
+        ],
+        "rules": [],
+        "maxPlans": 1,
+        "maxNodes": 8192,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": "plan-limit"
+    },
+    {
+      "name": "node limit retains incomplete prefix",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 10,
+        "tanks": [
+          {
+            "id": "a",
+            "capacity": 20
+          },
+          {
+            "id": "b",
+            "capacity": 20
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 1,
+        "maxWork": 2000000
+      },
+      "minimumPlans": 1,
+      "reason": "node-limit"
+    },
+    {
+      "name": "work limit retains no false proof",
+      "input": {
+        "rampGallons": 20,
+        "takeoffGallons": 18,
+        "landingGallons": 10,
+        "tanks": [
+          {
+            "id": "a",
+            "capacity": 20
+          },
+          {
+            "id": "b",
+            "capacity": 20
+          }
+        ],
+        "rules": [],
+        "maxPlans": 32,
+        "maxNodes": 8192,
+        "maxWork": 1
+      },
+      "minimumPlans": 0,
+      "reason": "work-limit"
+    }
+  ],
+  "invalid": [
+    {
+      "rampGallons": true,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": -1,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 21,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 19,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 0,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 129,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8193,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 1.5,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000001
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "a\n",
+          "capacity": 1
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "a",
+          "capacity": 1
+        },
+        {
+          "id": "a",
+          "capacity": 1
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "a",
+          "capacity": 1,
+          "arm": 0
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "r",
+          "tankIds": [
+            "left",
+            "left"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "r",
+          "tankIds": [
+            "left",
+            "unknown"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "r",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": -1
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000
+    },
+    {
+      "rampGallons": 20,
+      "takeoffGallons": 18,
+      "landingGallons": 10,
+      "tanks": [
+        {
+          "id": "left",
+          "capacity": 20
+        },
+        {
+          "id": "right",
+          "capacity": 20
+        }
+      ],
+      "rules": [
+        {
+          "id": "equal",
+          "tankIds": [
+            "left",
+            "right"
+          ],
+          "maximumImbalance": 0
+        }
+      ],
+      "maxPlans": 32,
+      "maxNodes": 8192,
+      "maxWork": 2000000,
+      "extra": true
+    }
+  ]
+}

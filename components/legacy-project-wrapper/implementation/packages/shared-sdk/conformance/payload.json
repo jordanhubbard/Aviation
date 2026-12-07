@@ -1,0 +1,691 @@
+{
+  "version": "0.3",
+  "cases": [
+    {
+      "name": "no payload or compartments",
+      "input": {
+        "totalWeight": 0,
+        "stations": [],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "positive payload no compartments",
+      "input": {
+        "totalWeight": 1,
+        "stations": [],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "infeasible"
+    },
+    {
+      "name": "single compartment",
+      "input": {
+        "totalWeight": 40,
+        "stations": [
+          {
+            "id": "rear",
+            "arm": 100,
+            "maximum": 50
+          }
+        ],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "exact capacity",
+      "input": {
+        "totalWeight": 50,
+        "stations": [
+          {
+            "id": "rear",
+            "arm": 100,
+            "maximum": 50
+          }
+        ],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "over capacity",
+      "input": {
+        "totalWeight": 51,
+        "stations": [
+          {
+            "id": "rear",
+            "arm": 100,
+            "maximum": 50
+          }
+        ],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "infeasible"
+    },
+    {
+      "name": "CG requires split not either endpoint",
+      "input": {
+        "totalWeight": 100,
+        "stations": [
+          {
+            "id": "front",
+            "arm": 0,
+            "maximum": 100
+          },
+          {
+            "id": "rear",
+            "arm": 100,
+            "maximum": 100
+          }
+        ],
+        "groups": [],
+        "momentWindow": {
+          "minimum": 5000,
+          "maximum": 5000
+        },
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "negative arms and zero moment",
+      "input": {
+        "totalWeight": 100,
+        "stations": [
+          {
+            "id": "front",
+            "arm": -100,
+            "maximum": 100
+          },
+          {
+            "id": "rear",
+            "arm": 100,
+            "maximum": 100
+          }
+        ],
+        "groups": [],
+        "momentWindow": {
+          "minimum": 0,
+          "maximum": 0
+        },
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "unequal capacities",
+      "input": {
+        "totalWeight": 100,
+        "stations": [
+          {
+            "id": "front",
+            "arm": 0,
+            "maximum": 30
+          },
+          {
+            "id": "rear",
+            "arm": 100,
+            "maximum": 100
+          }
+        ],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "fixed occupants constrain luggage group",
+      "input": {
+        "totalWeight": 100,
+        "stations": [
+          {
+            "id": "front",
+            "arm": 0,
+            "maximum": 100
+          },
+          {
+            "id": "rear",
+            "arm": 100,
+            "maximum": 100
+          }
+        ],
+        "groups": [
+          {
+            "id": "shared",
+            "stationIds": [
+              "rear"
+            ],
+            "maximum": 200,
+            "fixedWeights": [
+              160
+            ]
+          }
+        ],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "overlapping groups",
+      "input": {
+        "totalWeight": 90,
+        "stations": [
+          {
+            "id": "a",
+            "arm": 0,
+            "maximum": 60
+          },
+          {
+            "id": "b",
+            "arm": 50,
+            "maximum": 60
+          },
+          {
+            "id": "c",
+            "arm": 100,
+            "maximum": 60
+          }
+        ],
+        "groups": [
+          {
+            "id": "ab",
+            "stationIds": [
+              "a",
+              "b"
+            ],
+            "maximum": 80,
+            "fixedWeights": [
+              20
+            ]
+          },
+          {
+            "id": "bc",
+            "stationIds": [
+              "b",
+              "c"
+            ],
+            "maximum": 80,
+            "fixedWeights": [
+              20
+            ]
+          }
+        ],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "fixed-only group overload",
+      "input": {
+        "totalWeight": 0,
+        "stations": [],
+        "groups": [
+          {
+            "id": "fixed",
+            "stationIds": [],
+            "maximum": 99,
+            "fixedWeights": [
+              100
+            ]
+          }
+        ],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "infeasible"
+    },
+    {
+      "name": "moment impossible",
+      "input": {
+        "totalWeight": 10,
+        "stations": [
+          {
+            "id": "a",
+            "arm": 10,
+            "maximum": 20
+          }
+        ],
+        "groups": [],
+        "momentWindow": {
+          "minimum": 200,
+          "maximum": 300
+        },
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "infeasible"
+    },
+    {
+      "name": "zero payload nonzero moment impossible",
+      "input": {
+        "totalWeight": 0,
+        "stations": [],
+        "groups": [],
+        "momentWindow": {
+          "minimum": 1,
+          "maximum": 1
+        },
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "infeasible"
+    },
+    {
+      "name": "signed decimal mass",
+      "input": {
+        "totalWeight": 0.3,
+        "stations": [
+          {
+            "id": "a",
+            "arm": -1,
+            "maximum": 1
+          },
+          {
+            "id": "b",
+            "arm": 1,
+            "maximum": 1
+          }
+        ],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "tiny exact witness",
+      "input": {
+        "totalWeight": 5e-324,
+        "stations": [
+          {
+            "id": "a",
+            "arm": 1,
+            "maximum": 1
+          }
+        ],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "work exhaustion is unknown",
+      "input": {
+        "totalWeight": 100,
+        "stations": [
+          {
+            "id": "a",
+            "arm": 0,
+            "maximum": 100
+          },
+          {
+            "id": "b",
+            "arm": 100,
+            "maximum": 100
+          }
+        ],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4096,
+        "maxWork": 1
+      },
+      "status": "indeterminate"
+    },
+    {
+      "name": "fractional split",
+      "input": {
+        "totalWeight": 1,
+        "stations": [
+          {
+            "id": "a",
+            "arm": 0,
+            "maximum": 1
+          },
+          {
+            "id": "b",
+            "arm": 1,
+            "maximum": 1
+          }
+        ],
+        "groups": [],
+        "momentWindow": {
+          "minimum": 0.25,
+          "maximum": 0.25
+        },
+        "maxNodes": 4096,
+        "maxWork": 2000000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "later continuous branch witness",
+      "input": {
+        "totalWeight": 8,
+        "stations": [
+          {
+            "id": "a",
+            "arm": -5,
+            "maximum": 13
+          },
+          {
+            "id": "b",
+            "arm": 4,
+            "maximum": 6
+          },
+          {
+            "id": "c",
+            "arm": 17,
+            "maximum": 6
+          }
+        ],
+        "groups": [
+          {
+            "id": "g",
+            "stationIds": [
+              "c",
+              "a"
+            ],
+            "maximum": 13,
+            "fixedWeights": [
+              2
+            ]
+          }
+        ],
+        "momentWindow": {
+          "minimum": 55,
+          "maximum": 59
+        },
+        "maxNodes": 64,
+        "maxWork": 20000
+      },
+      "status": "witness-found"
+    },
+    {
+      "name": "node exhaustion before later witness",
+      "input": {
+        "totalWeight": 8,
+        "stations": [
+          {
+            "id": "a",
+            "arm": -5,
+            "maximum": 13
+          },
+          {
+            "id": "b",
+            "arm": 4,
+            "maximum": 6
+          },
+          {
+            "id": "c",
+            "arm": 17,
+            "maximum": 6
+          }
+        ],
+        "groups": [
+          {
+            "id": "g",
+            "stationIds": [
+              "c",
+              "a"
+            ],
+            "maximum": 13,
+            "fixedWeights": [
+              2
+            ]
+          }
+        ],
+        "momentWindow": {
+          "minimum": 55,
+          "maximum": 59
+        },
+        "maxNodes": 1,
+        "maxWork": 20000
+      },
+      "status": "indeterminate"
+    },
+    {
+      "name": "nonzero moment underflow refuses witness",
+      "input": {
+        "totalWeight": 5e-324,
+        "stations": [
+          {
+            "id": "a",
+            "arm": 5e-324,
+            "maximum": 5e-324
+          }
+        ],
+        "groups": [],
+        "momentWindow": null,
+        "maxNodes": 4,
+        "maxWork": 1000
+      },
+      "status": "indeterminate"
+    }
+  ],
+  "invalid": [
+    {
+      "totalWeight": true,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [],
+      "momentWindow": null,
+      "maxNodes": 4096,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": -1,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [],
+      "momentWindow": null,
+      "maxNodes": 4096,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [],
+      "momentWindow": null,
+      "maxNodes": 0,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [],
+      "momentWindow": null,
+      "maxNodes": 1.1,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [],
+      "momentWindow": null,
+      "maxNodes": 4097,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [],
+      "momentWindow": null,
+      "maxNodes": 4096,
+      "maxWork": 2000001
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [],
+      "momentWindow": {
+        "minimum": 1,
+        "maximum": 0
+      },
+      "maxNodes": 4096,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "a\n",
+          "arm": 0,
+          "maximum": 1
+        }
+      ],
+      "groups": [],
+      "momentWindow": null,
+      "maxNodes": 4096,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "a",
+          "arm": 0,
+          "maximum": 1
+        },
+        {
+          "id": "a",
+          "arm": 0,
+          "maximum": 1
+        }
+      ],
+      "groups": [],
+      "momentWindow": null,
+      "maxNodes": 4096,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [
+        {
+          "id": "g",
+          "stationIds": [
+            "missing"
+          ],
+          "maximum": 1,
+          "fixedWeights": []
+        }
+      ],
+      "momentWindow": null,
+      "maxNodes": 4096,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [
+        {
+          "id": "g",
+          "stationIds": [],
+          "maximum": 1,
+          "fixedWeights": [
+            -1
+          ]
+        }
+      ],
+      "momentWindow": null,
+      "maxNodes": 4096,
+      "maxWork": 2000000
+    },
+    {
+      "totalWeight": 40,
+      "stations": [
+        {
+          "id": "rear",
+          "arm": 100,
+          "maximum": 50
+        }
+      ],
+      "groups": [],
+      "momentWindow": null,
+      "maxNodes": 4096,
+      "maxWork": 2000000,
+      "extra": true
+    }
+  ]
+}

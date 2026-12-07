@@ -1672,3 +1672,342 @@ policy archives the complete59claim v19artifact and starts atzero, never graftin
 the47accepted claims. Every final claim in a whole batch must pass comparison
 against all originals before the next batch. Software delivery, scoped actual
 acceptance and full49batch/52–58/111/upstream acceptance remain distinct.
+
+## Weight and balance catalog
+
+The private Planner library also owns the additive
+`/api/aircraft-library/weight-balance` catalog. Its full behavior, record/CRUD/API
+table, authentication/rate/payload/error policy and source-admission distinction
+are authored in the owning Component specification,
+`components/legacy-project-wrapper/specs/aircraft-weight-balance-planning.md`.
+It uses the same Store connection boundary and preserves original documents and
+review history. Catalog CRUD initializes neither model providers nor discovery
+workers. All new operations are discoverable through the existing planning
+OpenAPI and HTTP/MCP gateway, with explicit downstream Bearer authorization.
+
+
+Saved W&B missions have a read-only fuel preview at
+`GET /api/aircraft-library/weight-balance/missions/{mission_id}/fuel`.
+It binds the required mission revision and an optional explicitly selected linked
+rate/revision in one read transaction. Explicit gallons works without GPH;
+duration mode separates cruise time/rate, taxi/climb fuel and an explicit reserve
+policy. Unknown total burn leaves landing fuel unknown. The preview remains
+planning-only and does not establish source applicability, aircraft capacity or
+W&B fit. Its OpenAPI response, planning HTTP/MCP registration, SDK clients and
+maintained mission editor all use the same service; calculation does not save or
+advance the catalog generation. Missing or contradictory planning input is visible.
+
+
+W&B data reviews bind the exact normalized saved values and their direct reference
+values. `POST /api/aircraft-library/weight-balance/records/{record_id}/review`
+requires the saved revision and `review_candidate` binding returned by a current
+record read, plus attribution and explicit operator attestation. It atomically
+issues a receipt and updates the record. Value or reference edits yield a stale
+review; metadata-only reference reviews do not force a re-review cycle. A claimed
+or copied review field cannot manufacture an issued receipt.
+
+`GET /api/aircraft-library/weight-balance/records/{record_id}/reviews` provides
+bounded receipt history even after deletion. Receipts retain value digests and
+attribution, not complete former record content or externally authenticated human
+identity. They do not establish source applicability or flight approval. Namespaced
+WB schema 2 atomically upgrades schema 1 without altering document data, record
+payloads/revisions/generation or `PRAGMA user_version`. Unknown/partial schemas
+refuse without repair. The maintained editor shows current/stale/unbound status,
+binds its explicit attestation to the saved read, preserves drafts on failures,
+and provides read-only paged receipt history; all operations use the existing
+planning OpenAPI/gateway/MCP/SDK boundary and private Bearer policy.
+
+
+Compatible W&B cohort derivation now has a private retained-library adapter in
+`weight_balance_sources.py`. It reads the catalog graph, issued value reviews,
+document pins, applicability metadata and verified restriction/OCR/transcription
+ledgers through one read transaction. It hashes retained originals with bounded
+regular-file reads and uses the existing library provenance verification rather
+than granting provenance from catalog flags. Conservative SQL/row/byte/document
+budgets stop the whole derivation as indeterminate on exhaustion; a generation
+that cannot itself be read is an availability refusal. Web URLs alone cannot
+supply empirical measurements. Manual assumptions remain separately labeled
+references, and a copied source's document hash remains an independence identity
+even when its manual/lineage labels differ. The adapter remains a private planning boundary with no separate listener. Its
+revision-bound read is exposed by the existing planning service at
+GET /api/aircraft-library/weight-balance/configurations/{configuration_id}/cohort,
+with expected_revision and optional exact GPH phase/conditions. Closed OpenAPI
+responses, gateway HTTP/MCP discovery and TypeScript/Python SDK adapters preserve
+planning-only identity, complete evidence and bounded refusal semantics. The
+integrated calculator, matching/discovery and broader delivery gates remain pending.
+
+
+Saved W&B missions now preserve explicit per-tank usable-fuel states and a takeoff
+path marker through the maintained schema/CRUD/SDK/forms. Numeric token-keyed
+maps publish closed pattern schemas and keep numeric values in both the SDK and
+forms. The private loading snapshot binds one saved mission to its selected
+tail/current empty record and configuration/type in a read transaction.
+The private loading adapter maps explicit occupant/crew, baggage, fuel and phase
+constraints into the common loading kernel, retaining its exact inputs/results.
+Missing data and allocation errors do not become a numerical fit. Its source
+admission and flight eligibility remain explicitly not evaluated; public flight
+calculation, type/reverse integration and broader acceptance are still pending.
+The common additive kernel now refuses disappearance/underflow of nonzero
+entered contributions, with shared negative vectors and unchanged legacy
+qualification.
+
+
+The private occupant-seating search now composes shared bounded SDK enumeration
+with the exact-placement loading adapter. It preserves saved seating; planning
+missions with no seating may receive a proposed, unsaved witness. It counts every
+occupant once, respects crew/required positions, and removes only anonymous
+equal-weight numeric symmetry. Exhaustion or unresolved calculations cannot
+prove no solution. Enumeration coverage and determinate calculation coverage are
+separate, including when a later valid witness follows an unknown alternative.
+Its scope holds baggage and fuel inputs fixed; full baggage/fuel allocation,
+type/cross-catalog matching, source/flight eligibility and public calculator
+integration remain pending. The SDK exposes the pure operation in TS/Python and
+CJS/ESM with exact shared vectors and independent small-space oracles.
+
+The saved-mission calculator is registered at authenticated read-only
+POST /api/aircraft-library/weight-balance/missions/{mission_id}/calculate.
+Its closed aviation/wb-calculation@1 report preserves actual/estimated basis,
+coherent source bindings, exact loading proposals, continuous CG checks and
+explicit incomplete search coverage. The fixed search ceilings are published
+in planning discovery; it consumes the existing non-GET request window and
+does not save a mission. Numeric within-limits does not promote source or flight
+qualification. Full behavior remains in the W&B planning contract.
+
+Aggregate reverse loading is registered at read-only
+POST /api/aircraft-library/weight-balance/missions/{mission_id}/search. It captures
+one real-aircraft page and source admission coherently, then returns actual-tail
+and compatible estimated witnesses without editing the source mission.
+Reference policy is explicit; unknown candidates and partial coverage remain
+visible. Cursors bind mission criteria and catalog generation, and ranking is
+limited to the returned page. Per-page source verification and per-candidate
+search ceilings remain bounded. The calculator's optional real target selection
+also returns an explicit proposed context and unsaved identity/placement patch;
+it cannot retarget a flight-mode calculation.
+
+### Maintained saved-load calculation presentation
+
+The unchanged saved-mission editor offers explicit calculate and matching-aircraft
+requests. Its browser boundary admits complete replies against private schemas
+generated from the owning backend models, with bounded validation work and
+additional witness/target/page identity checks. Read-only calculation/search
+POST failures preserve the saved load and do not trigger write-reconciliation
+language or automatic retries.
+
+Numeric reports display actual versus estimated basis, cohort sample provenance,
+coverage, missing data, failed allocations, complete phase/margin tables and a CG
+envelope/path visualization. The sampled plot is diagnostic; the backend's
+continuous checks determine the numeric result. Proposals are inspectable and
+unsaved. Record revisions, dirty state, options and connection changes invalidate
+reports and late asynchronous responses. Distinct calculator and fuel-preview
+React keys preserve one instance of each across record changes.
+
+The dedicated Type/Tail/Mission workspace builds on this result view while the
+separate detailed record manager retains all CRUD/review operations. Final
+source/flight qualification and broad GA population remain independent gates.
+
+
+### Dedicated load-entry workspace
+
+After explicit private connection, the maintained W&B page opens a short planning
+form with Type, Tail and Mission modes. Explicit saves create/update neutral
+planning missions without aircraft-specific placements. Mode and target selection
+are read-only: Type lookup filters page-scoped configuration estimates, Tail lookup
+passes the real target and expected revision to the calculator, and Mission
+matches tails and configurations. All results retain the saved load/revision and
+the actual proposed aircraft context.
+
+The form includes everyone aboard, editable average or individual weights, total
+baggage, carried US gallons or duration-derived fuel, optional all-engine cruise GPH
+and conditions, and explicit burn/taxi/climb/reserve assumptions. Unknown GPH is not
+zero. Linked cruise GPH is an explicit assessment policy and cannot silently
+override entered mission GPH. Aircraft arithmetic is never repeated in the form.
+
+Inputs persist across navigation to the full manager. Dirty loads cannot be
+assessed. Refused/unconfirmed saves retain drafts, require explicit readback before
+retry, and never auto-resubmit; known conflicts can explicitly retain a draft
+against a newly read revision. Rich aircraft-specific, sourced or flight missions
+are edited in the full manager instead of losing details in the short form.
+
+### Private targeted W&B source-discovery core
+
+`weight_balance_discovery.query_plan` is a pure four-query preview over existing
+ICAO/manufacturer/model/variant metadata. `discover_weight_balance` reuses the
+existing Search/PublicWeb/acquire_candidates/Store path with explicit private
+limits: up to five unique originals, bounded raw provider responses, source
+request/hostname/byte/deadline/pacing budgets and bounded candidate/link work.
+Robots and redirect requests count toward the same source budget; consumed
+bytes count even on refused responses. Partial query results survive provider
+failure, and refused URLs never echo credential-bearing candidate values.
+
+This helper has no independent listener, HTTP/MCP route, job runner or Store/model
+factory. Injected transports must share the exact owning budget. Pure preview
+does not acquire credentials or providers. Discovered originals retain hashes and
+provenance with W&B purpose/unverified eight-seat search scope, clear requested tail
+associations, and create no W&B numeric records, samples or processing jobs.
+
+Optional transport/acquisition bounds preserve legacy manual discovery defaults.
+The provider path for this profile streams raw identity-encoded JSON, refusing
+compressed data and retaining at most 1 MiB (plus one bounded excess probe chunk).
+The source path has separate cumulative body limits including excess detection
+bytes. The cooperative deadline does not claim to interrupt blocking system DNS.
+
+The registered W&B plan/job API composes this private core with the existing
+durable queue and local-only worker indexing. The maintained query/job UI consumes that registered boundary. Reviewed numeric
+candidate extraction/promotion and broad actual GA coverage remain
+required before complete feature delivery.
+
+### Registered W&B source plans and jobs
+
+The W&B namespace now owns plan/create/list/status operations under
+`/api/aircraft-library/weight-balance/discovery`. Preview is a read-only POST;
+explicit creation queues `wb_discover` in the existing job table. Input binds a real
+type ID/revision, optional variant and 1..5 originals. Queue creation echoes the
+preview SHA and verifies the frozen type/plan/provider digest under one write
+transaction; provider endpoint/key material is not returned. Provider unavailability
+before queueing is a known no-write 503; ambiguous committed queue writes remain
+write-unconfirmed and are recovered through filtered list/status reads.
+
+Two private partial indexes support W&B job lookup by type/plan digest without
+exposing unrelated jobs. Complete closed plan/job/result/page schemas, work limits,
+HTTP/MCP discovery and one-call/no-retry TypeScript/Python adapters are maintained
+together. Read-only preview/status failures remain distinct from uncertain writes.
+
+The dedicated worker branch writes a source-started checkpoint before acquisition.
+Interrupted acquisition without a saved result fails for operator review; it never
+automatically repeats search calls. Saved acquisition can resume native indexing
+without provider configuration or queries. Only new stored originals are parsed,
+OCR is disabled, duplicate hashes parse once, and existing indexes/reviews remain
+retained. Every outcome remains an unverified source candidate; no numeric W&B
+records or empirical samples are created.
+
+
+### Maintained W&B source-discovery workspace
+
+The private Weight & balance page has a Find source data workspace beside the
+Type/Tail/Mission planner and eight-kind record manager. It fetches only after
+explicit lookup, preview, submission, history or refresh controls. Draft and
+selected job survive workspace navigation; disconnect cancels the session.
+The preview shows the exact four type/variant-bound queries, provider state,
+original-retention maximum and query/request/host/byte/cooperative-time budgets.
+
+Queue submission uses exactly the displayed plan input and digest once. Manual
+job reads expose queued/running/completed/failed state, partial acquisition, retained
+original hashes and native indexing outcomes. No background polling, numeric
+promotion, OCR/model work, source review or flight approval is performed by this UI.
+The original-document library and full W&B manager remain directly accessible.
+
+Uncertain queue writes hold inputs and repeat submission. Readback is filtered to
+the submitted type and exact plan digest; the maintained transport rejects a
+valid-shaped page for another type/plan or a nonadvancing page offset. A bounded
+empty result never proves absence. After successful readback a separate explicit
+action can prepare another search, explaining possible duplicate provider work;
+it clears the old preview and requires a new preview and explicit submission.
+
+
+### Private retained-document W&B numeric candidates
+
+The W&B candidate helper takes an explicitly injected retained Store/catalog and
+real type revision, document ID, original digest and index identity. It verifies
+the original and current index inside a bounded query-only snapshot. It reuses the
+existing OCR/transcription/source-limit ledger admission for passages; a restricted
+native page yields no raw text or facts. Previously reviewed OCR/transcriptions
+may supply quoted candidates, but preview performs no new OCR, model or job work.
+
+A pure parser retains raw number/unit literals, exact source offsets, line/context
+quotes, exact unit-conversion fractions, a decimal display, finite numeric values
+and tentative field hints. Explicit metric/US units and signed arms/moments are
+preserved. Ambiguous gallons/GPH, unsupported grouping/ranges/arithmetic, scaled
+moments and unresolved layouts remain limitations. Per-engine rates do not become
+total-aircraft GPH; multiple quantities on one label require explicit mapping.
+Installed seats above eight remain visible as out of scope. No sample class,
+independent aircraft, datum, convention, observation date or layout is invented.
+
+One document and at most ten explicit or keyword-selected pages are read with the
+existing cumulative SQLite/VM/value/row/original limits and additional cumulative
+text/line/fact ceilings. A next-page cursor is explicit. Fact truncation never
+bypasses later selected-page validation; exhausted read/text/line verification
+returns indeterminate with no facts or fingerprint. Completed candidate previews
+remain planning-only and unreviewed with source admission not evaluated.
+
+The registered candidate-preview API composes this private helper. The maintained
+review workspace prepares separate source/numeric drafts; explicit manager save,
+correction and review remain necessary for each import. Broad actual GA data
+qualification remains open. Existing CRUD and issued review receipts own
+numeric record changes and source/flight gates remain separate.
+
+
+### Registered retained-source numeric preview
+
+POST /api/aircraft-library/weight-balance/sources/candidates is a read-only,
+Bearer-protected planning operation with complete closed request/response DTOs.
+Input binds a real type revision, retained original and index digest and either
+unique explicit pages or a bounded automatic page cursor. Public callers cannot
+raise work ceilings or supply extracted facts/providers/private controls.
+
+The response echoes the normalized request and fixed parse limits, carries
+document/type bindings and quoted quantities, and preserves explicit indeterminate/
+empty/candidate outcomes. Unit values are validated against their exact source
+ratios. Finished fingerprints bind the complete public preview; an exhausted
+verification has no facts/fingerprint. Overlarge complete responses are read413
+rather than truncated numeric admission. Errors never imply an uncertain write.
+
+Planning's service catalog/OpenAPI/describe/resource/request surfaces publish the
+operation and parse/one-document verification budgets. Existing private origins
+and auth remain in place. TypeScript CJS/ESM/declarations, dependency-free Python
+exports and maintained browser transport/schema checks use the same operation,
+with one explicit call, complete nested evidence validation and no retry, automatic
+pagination or background acquisition. This read operation creates no numeric
+records, source reviews, samples or flight approval.
+
+
+### Maintained numeric source review and import drafts
+
+An indexed retained original in Find source data can open Numeric source review.
+The panel uses explicit pinned previews and page/cursor controls, displays literal
+quotes, raw/canonical units, exact conversions, provenance offsets, limitations
+and unverified document context, and creates no records by itself. Changing pages
+invalidates mappings; type reload is explicit and requires another preview.
+
+One selected page/method prepares a separate source candidate draft in the full
+manager, with exact original/index/type/page/method pins. After explicit save the
+operator can find and read back a matching source association. Only that exact
+association can support numeric draft mapping; its current review status stays
+visible. Draft preparation rechecks the pinned preview and saved association.
+
+Explicit compatible mappings can prepare candidate observations, deliberately
+classified reference estimates, new/existing configuration scalar values,
+real-aircraft empty records, and type/tail GPH corrections. No measured class,
+sample identity/date, datum/convention, stations, tank topology, envelope or current
+empty link is inferred. GPH changes require an all-engine assertion and phase;
+changing their mapping resets that assertion. Saved target values, notes and
+unselected limits remain intact while review is cleared on the proposed candidate.
+
+Prepared import drafts have distinct manager identities, remain accessible in
+Prepared import drafts, and survive workspace navigation and explicit saves.
+Preparing/saving an import does not replace an existing ordinary edit/new draft.
+The established catalog API still owns validation, CAS/conflict/uncertain-write
+recovery, correction and attributed saved-value review. A reviewed candidate
+observation remains sample_class=candidate until a deliberate classification;
+this UI does not create an empirical mean or flight approval.
+
+
+### Actual-tail retained-source capture
+
+The private actual-tail capture now verifies the selected configuration, current
+tail/empty linkage, measurement/equipment context, issued value bindings and
+every declared retained source in one bounded read transaction. An empty record
+requires explicit aircraft-scoped retained metadata for that registration; a
+registration in a URL or a handbook example cannot replace it. Optional selected
+GPH retains its explicit source and current value binding. Original/index/page
+restrictions and applicability are rechecked on every request. Exhaustion returns
+no partial admission. This helper qualifies retained association and reviewed
+entered data only: it does not independently verify transcribed values, evaluate
+loading geometry or grant flight approval. The existing registered calculate operation now composes this check for saved
+flight-mode missions, with the same bounded query-only snapshot. Its full
+tail_source_qualification schema and SDK projections preserve refusal/exhaustion
+without partial admission or arithmetic. Admitted sources still require complete
+entered individual loading through the shared kernel. Only a checked saved
+within-limits loading yields eligible-tail-data; no operational flight approval
+follows. Planning reports retain their earlier numeric/estimate policy. The
+maintained result and browser response admission distinguish these states and
+refuse forged or stale report bindings.

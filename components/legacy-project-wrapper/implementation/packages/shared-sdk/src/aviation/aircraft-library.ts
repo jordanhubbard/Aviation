@@ -344,3 +344,6 @@ export class AircraftLibraryOCRClient {
     );
   }
 }
+
+export * from './weight-balance-records.js';
+export * from './weight-balance-client.js';
