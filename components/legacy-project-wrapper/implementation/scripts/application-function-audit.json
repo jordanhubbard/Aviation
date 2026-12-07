@@ -1259,7 +1259,7 @@
             },
             {
               "path": "backend/app/services/aircraft_library/weight_balance_fuel_search.py",
-              "sha256": "25d2f850194513fc565066dc603d9cba59963b686386f6853debe4588d64f60e",
+              "sha256": "722a27c677fca4c25d2f715967011a67da642bb353d0572b1fc19e5d146c782d",
               "kind": "python",
               "sourceBodies": 2
             },
@@ -2040,9 +2040,9 @@
             },
             {
               "path": "frontend/src/components/WeightBalancePlanner.test.tsx",
-              "sha256": "5acbd60c4806ec240c7a2508c55071b65d891ad8f51de51c58ee1350c2f5b807",
+              "sha256": "08e94bb452be1e63c4daf08b79ac3b8f6f50daaabde00fefa134f94ef99c019d",
               "kind": "script",
-              "sourceBodies": 25,
+              "sourceBodies": 32,
               "inlineBodies": 0
             },
             {
@@ -2618,9 +2618,9 @@
             },
             {
               "path": "frontend/src/services/weightBalancePlanning.ts",
-              "sha256": "957f73e72c8dd2dcd9cdf402a63d7ef35c1f884c0d40c9eec6f5fb4e5b650d4d",
+              "sha256": "69ff79826d183721d519ab0407951dc0ac6c42b40ee255ecf57de4aef7db1ce0",
               "kind": "script",
-              "sourceBodies": 7,
+              "sourceBodies": 8,
               "inlineBodies": 0
             },
             {
@@ -3595,12 +3595,12 @@
             },
             {
               "path": "app/templates/admin/aircraft_form.html",
-              "sha256": "29a1c6564a7c99565d7aedebd28b7857cc7bc2bfb30019444656292a248e1145",
+              "sha256": "3a7be846b7df35482bedde049feb28a8ae4c93a684ab25c5fe2f4892816cb701",
               "kind": "jinja-template",
               "templateForms": 86,
               "literalFragments": 82,
               "outputExpressions": 43,
-              "stringConstants": 59,
+              "stringConstants": 58,
               "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
@@ -3608,7 +3608,7 @@
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
               "unparsedCandidates": 21,
-              "unclassifiedFragments": 141,
+              "unclassifiedFragments": 140,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {

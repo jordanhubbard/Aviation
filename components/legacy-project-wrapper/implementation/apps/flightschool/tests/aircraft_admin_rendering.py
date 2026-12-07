@@ -75,12 +75,13 @@ def configure_shell(f, app_dir, critical, template_names):
 
 def configure(f, app_dir):
     configure_shell(f, app_dir, {'admin.aircraft','admin.create_aircraft','admin.edit_aircraft','bounded_forms.admin_aircraft_create','bounded_forms.admin_aircraft_edit','bounded_forms.admin_aircraft_delete','fixture_static'}, ['base.html','admin/aircraft_form.html','admin/aircraft.html','_bounded_form_status.html','includes/decision-explanation.html'])
-    from datetime import datetime
+    from datetime import date, datetime
     first=f.db.session.get(f.models.Aircraft,1)
     first.make='M'*50;first.model='L'*50;first.year=2099
     first.status='maintenance';first.category='imported-category';first.engine_type='electric';first.num_engines=7
     first.time_to_next_oil_change=0;first.time_to_next_100hr=-2.5
-    first.last_maintenance=datetime(2020,2,29,15,45,30)
+    first.last_maintenance=datetime(1,2,28,15,45,30)
+    first.date_of_next_annual=date(999,3,1)
     first.image_filename='v2:none'
     second=f.db.session.get(f.models.Aircraft,2)
     second.status='available';second.time_to_next_oil_change=None;second.time_to_next_100hr=None

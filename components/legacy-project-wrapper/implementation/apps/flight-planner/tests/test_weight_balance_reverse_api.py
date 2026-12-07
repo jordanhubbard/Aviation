@@ -72,6 +72,30 @@ class ReverseHTTPTests(unittest.TestCase):
         response=self.calculate(mission,target=dict(kind='configuration',id=config['id'],expected_revision=config['revision']))
         self.assertEqual(response.status_code,422)
 
+    def singleton_rule(self,kind):
+        rule=dict(rule_id='single',name='Single tank tautology',tank_ids=['left'],kind=kind)
+        if kind=='maximum-imbalance':rule['maximum_imbalance_gal']=0
+        mission,config,tail=self.actual(config_edits=dict(fuel_loading_rules=[rule]),
+            mission_edits=dict(fuel_states=[],takeoff_progress=None))
+        before=self.request('GET','/records/'+mission['id']).json()
+        configuration_before=self.request('GET','/records/'+config['id']).json()
+        result=self.calculate(mission);self.assertEqual(result.status_code,200,result.text)
+        report=result.json();self.assertEqual(report['status'],'within-supplied-limits')
+        self.assertEqual(report['allocation']['fuel_origin'],'proposed-not-saved')
+        result=self.search(mission,candidate_kinds=['tail']);self.assertEqual(result.status_code,200,result.text)
+        rows=result.json()['items'];self.assertEqual(len(rows),1);self.assertEqual(rows[0]['target']['id'],tail['id'])
+        self.assertEqual(rows[0]['status'],'within-supplied-limits')
+        self.assertEqual(rows[0]['report']['allocation']['fuel_origin'],'proposed-not-saved')
+        self.assertEqual(self.request('GET','/records/'+mission['id']).json(),before)
+        self.assertEqual(self.request('GET','/records/'+config['id']).json(),configuration_before)
+        self.assertEqual(configuration_before['data']['fuel_loading_rules'][0]['tank_ids'],['left'])
+
+    def test_singleton_equal_quantity_survives_calculation_and_reverse_search(self):
+        self.singleton_rule('equal-quantity')
+
+    def test_singleton_maximum_imbalance_survives_calculation_and_reverse_search(self):
+        self.singleton_rule('maximum-imbalance')
+
     def test_cursor_continuation_does_not_skip_and_refuses_changed_generation(self):
         mission,config=self.empirical();tail=self.add_tail(config)
         first=self.search(mission,page_size=1);self.assertEqual(first.status_code,200,first.text)

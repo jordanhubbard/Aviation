@@ -1145,7 +1145,11 @@ revision. The planner stores a neutral planning mission with no aircraft-specifi
 placements, so changing type/tail selections is a read-only proposed-context action.
 The planner edits its own simple planning loads; externally loaded flight missions
 or loads with manual seats/baggage/tank paths stay in the detailed manager rather
-than having placements silently erased.
+than having placements silently erased. Admission to the short editor must round-trip every stored mission field
+unchanged through the short form builder, including inactive duration/burn/reserve
+values, fuel phase and reserve conditions. If any value cannot be retained, refuse
+adoption without a write or draft replacement and direct the user to Manage W&B
+data. This applies to uncertain-save readback as well as explicit stored-load use.
 
 Type mode performs explicit bounded type lookup by ICAO/name. Selecting a type
 filters reverse matching to that type's configuration estimates; it does not pool
@@ -1753,3 +1757,11 @@ membership/byte bounds and unproved semantic/runtime flags remain unchanged.
 - **GIVEN** an exact generated schema projection and captured owned HTTP fixtures
 - **WHEN** the browser imports their TypeScript default exports
 - **THEN** retain identical JSON-compatible values and current response validation, while the existing TypeScript census covers each complete module and application code is not executed by the audit.
+
+### Singleton fuel-rule proposal adaptation
+
+Catalog fuel rules may name one tank. Equal-quantity and maximum-imbalance rules
+on a single tank are tautologies. Preserve them in storage and complete loading
+evaluation, but omit them from the shared multi-tank proposal constraints. Valid
+singleton rules must not make calculation or reverse mission search unavailable;
+proposals remain unsaved and undergo the full loading evaluation.

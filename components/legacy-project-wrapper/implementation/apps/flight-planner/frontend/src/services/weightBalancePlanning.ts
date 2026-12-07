@@ -56,10 +56,21 @@ export function planningDraftFromRecord(record:WBCurrentRecord):PlanningDraft {
    Object.keys(m.baggage_station_weights_lb||{}).length||(m.fuel_states||[]).length||(m.source_ids||[]).length||m.fuel_burn_source_id||m.reserve_fuel_burn_source_id)
    throw new Error('This load has aircraft placements or sourced/flight details. Use Manage W&B data to preserve and edit those values.')
  const text=(v:number|null|undefined)=>v===null||v===undefined?'':String(v)
- return {name:m.name,occupants:String(m.occupants),weightMode:m.occupant_weight_mode||'assumed-average',average:text(m.assumed_occupant_weight_lb)||'180',
+ const draft:PlanningDraft={name:m.name,occupants:String(m.occupants),weightMode:m.occupant_weight_mode||'assumed-average',average:text(m.assumed_occupant_weight_lb)||'180',
    weights:(m.occupant_weights_lb||[]).map(String),baggage:text(m.baggage_weight_lb),fuelMode:m.fuel_input_mode==='duration'?'duration':'gallons',
    gallons:text(m.fuel_gallons),duration:text(m.duration_hours),gph:text(m.fuel_burn_gph),conditions:m.fuel_burn_conditions||'',
    assessment:m.fuel_input_mode==='explicit-gallons'&&m.taxi_fuel_gallons===0&&m.planned_burn_gallons===null?'static-carried':'mission',
    burn:text(m.planned_burn_gallons),taxi:text(m.taxi_fuel_gallons),climb:text(m.climb_fuel_gallons),reserve:text(m.reserve_minutes),
    reservePolicy:m.reserve_rate_mode||'unknown',reserveGph:text(m.reserve_fuel_burn_gph)}
+ // The detailed manager owns every value this short editor cannot retain,
+ // including inactive fuel fields. Never silently normalize a stored load.
+ const guidance='This load has details the short editor cannot preserve. Use Manage W&B data to edit those values.'
+ let roundTrip:WBMission
+ try{roundTrip=planningMission(draft,m)}catch(error){
+   if(error instanceof PlanningInputError)throw new Error(guidance)
+   throw error
+ }
+ if(Object.entries(m).some(([key,value])=>JSON.stringify(value)!==JSON.stringify(roundTrip[key as keyof WBMission])))
+   throw new Error(guidance)
+ return draft
 }

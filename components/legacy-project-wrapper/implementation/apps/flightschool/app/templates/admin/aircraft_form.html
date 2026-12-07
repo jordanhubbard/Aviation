@@ -35,7 +35,7 @@
     {% endfor %}
     <p class="form-text">Rate, Hobbs and tach use finite nonnegative values. Remaining intervals may be negative when exceeded; zero means due. Empty optional hours clear the stored value; an omitted API field preserves it.</p>
     {% for name,label in [('last_maintenance','Recorded last-maintenance date'),('date_of_next_annual','Recorded next annual-inspection date')] %}
-    <div class="mb-3"><label class="form-label" for="{{ name }}">{{ label }}</label><input class="form-control" type="date" id="{{ name }}" name="{{ name }}" value="{{ (aircraft|attr(name)).strftime('%Y-%m-%d') if aircraft and aircraft|attr(name) else '' }}"></div>
+    <div class="mb-3"><label class="form-label" for="{{ name }}">{{ label }}</label><input class="form-control" type="date" id="{{ name }}" name="{{ name }}" value="{{ (aircraft|attr(name)).isoformat()[:10] if aircraft and aircraft|attr(name) else '' }}"></div>
     {% endfor %}
     <fieldset class="mb-3"><legend class="h5">Fleet photo</legend>
       {% if aircraft_preview_url %}<img src="{{ aircraft_preview_url }}" alt="Current fleet photo" class="img-thumbnail mb-3" style="max-height:200px;max-width:100%">{% endif %}

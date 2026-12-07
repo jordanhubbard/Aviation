@@ -7,7 +7,9 @@ import fixtures from './__fixtures__/weightBalanceReports.js'
 import { CatalogRequestError } from '../services/weightBalanceCatalog'
 import { newPlanningDraft,planningMission,planningDraftFromRecord } from '../services/weightBalancePlanning'
 const clone=<T,>(v:T):T=>structuredClone(v)
-const saved=fixtures.plannerRecord as WBCurrentRecord<'mission'>
+const saved=clone(fixtures.plannerRecord as WBCurrentRecord<'mission'>)
+// Model a record created by this short editor; the generated API fixture has an unspecified phase.
+saved.data=planningMission({...newPlanningDraft(),name:saved.data.name,occupants:'2',baggage:'20',gallons:'20'},saved.data)
 afterEach(cleanup)
 function fill(label:string,value:string){fireEvent.change(screen.getByLabelText(label,{exact:true}),{target:{value}})}
 function load(){fill('Load name','Owned planner load');fill('Total occupants — pilot and crew included','2');fill('Total baggage (lb)','20');fill('Fuel to carry (US gal)','20')}
@@ -51,6 +53,36 @@ describe('planning load parsing and isolation',()=>{
      expect(()=>planningMission({...newPlanningDraft(),gallons:'20',[key]:value})).toThrow()
    }
    expect(()=>planningMission({...newPlanningDraft(),gallons:'10',assessment:'mission',burn:'11'})).toThrow('exceed')
+ })
+ it('round-trips every stored field in its own static, trip and duration loads',()=>{
+   for(const edits of [
+     {},{assessment:'mission' as const,burn:'10',taxi:'2'},
+     {fuelMode:'duration' as const,duration:'2',gph:'8',conditions:'Owned cruise',climb:'3',taxi:'2',reserve:'30',reservePolicy:'same-as-cruise' as const},
+     {fuelMode:'duration' as const,duration:'2',reserve:'30',reservePolicy:'explicit' as const,reserveGph:'7'},
+     {fuelMode:'duration' as const,duration:'2',reserve:'30'},
+     {weightMode:'individual' as const,occupants:'2',weights:['170','150']},
+   ]){
+     const record=clone(saved);record.data=planningMission({...newPlanningDraft(),gallons:'20',...edits},record.data)
+     const before=clone(record)
+     expect(planningMission(planningDraftFromRecord(record),record.data)).toEqual(record.data)
+     expect(record).toEqual(before)
+   }
+ })
+ it('refuses advanced or inactive fuel values rather than silently changing them',()=>{
+   const changes:Partial<typeof saved.data>[]=[
+     {fuel_burn_gph:8,fuel_burn_phase:'climb'},{fuel_burn_phase:'unspecified'},
+     {reserve_fuel_burn_conditions:'Owned reserve conditions'},
+     {climb_fuel_gallons:2},{reserve_minutes:30,reserve_rate_mode:'explicit',reserve_fuel_burn_gph:7},
+     {duration_hours:2},{reserve_rate_mode:'same-as-cruise'},{reserve_fuel_burn_gph:7},
+     {fuel_burn_conditions:'  Owned cruise  '},
+     {fuel_input_mode:'duration',duration_hours:2,fuel_gallons:20},
+     {fuel_input_mode:'duration',duration_hours:2,fuel_gallons:null,planned_burn_gallons:3},
+   ]
+   for(const change of changes){
+     const record=clone(saved);Object.assign(record.data,change);const before=clone(record)
+     expect(()=>planningDraftFromRecord(record)).toThrow('Manage W&B data')
+     expect(record).toEqual(before)
+   }
  })
  it('round-trips a neutral load and refuses aircraft-specific or flight records',()=>{
    const d=planningDraftFromRecord(saved);expect(planningMission(d).occupants).toBe(saved.data.occupants)
@@ -109,6 +141,21 @@ describe('dedicated maintained planning workspace',()=>{
    expect(writes).toBe(1);expect(calls).toHaveLength(2)
    fireEvent.click(screen.getByRole('button',{name:'Save after reviewing records'}))
    await screen.findByText('Saved revision 1 · ready to assess');expect(writes).toBe(2)
+ })
+ it('retains the draft and performs no write when an advanced stored load is selected',async()=>{
+   const advanced=clone(saved);advanced.data.fuel_burn_gph=8;advanced.data.fuel_burn_phase='climb'
+   const {calls,manage}=setup((path,options)=>{
+     if(path.endsWith('/records')&&options.method==='POST')throw new CatalogRequestError('Owned uncertain create',503,true)
+     if(path.includes('kind=mission'))return {items:[advanced],next_offset:null,catalog_revision:1}
+     if(path.endsWith('/records/'+advanced.id))return advanced
+   })
+   load();fireEvent.click(screen.getByRole('button',{name:'Save load',exact:true}));await screen.findByRole('alert')
+   fireEvent.click(screen.getByRole('button',{name:'Read stored loads'}))
+   fireEvent.click(await screen.findByRole('button',{name:'Use this stored load'}))
+   await waitFor(()=>expect(screen.getByRole('alert')).toHaveTextContent('Manage W&B data'))
+   expect(screen.getByLabelText('Fuel to carry (US gal)')).toHaveValue(20)
+   expect(calls.filter(call=>['POST','PUT'].includes(call.options.method||''))).toHaveLength(1)
+   fireEvent.click(screen.getByRole('button',{name:'Manage aircraft & source data',exact:true}));expect(manage).toHaveBeenCalledOnce()
  })
  it('requires explicit revision readback after conflict and keeps the edited load on retry',async()=>{
    let puts=0;const newer={...saved,revision:2,data:{...saved.data,fuel_gallons:22}}

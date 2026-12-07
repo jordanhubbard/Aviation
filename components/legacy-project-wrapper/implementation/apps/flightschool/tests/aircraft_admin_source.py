@@ -126,6 +126,24 @@ class AircraftAdministration(unittest.TestCase):
     def test_unchanged_maintenance_calendar_date_preserves_time(self):
         from datetime import datetime
         f=self.fixture();row=f.db.session.get(f.models.Aircraft,1);row.last_maintenance=datetime(2020,2,29,15,45,30);f.db.session.commit();self.assertEqual(f.post_fleet('edit',last_maintenance='2020-02-29').status_code,201);self.assertEqual(row.last_maintenance.hour,15)
+    def test_short_year_dates_render_and_survive_an_unrelated_edit(self):
+        from datetime import date, datetime
+        from html.parser import HTMLParser
+        class Inputs(HTMLParser):
+            def __init__(self): super().__init__(); self.values={}
+            def handle_starttag(self,tag,attrs):
+                attrs=dict(attrs)
+                if tag=='input': self.values[attrs.get('name')]=attrs.get('value')
+        f=self.fixture();row=f.db.session.get(f.models.Aircraft,1)
+        row.last_maintenance=datetime(1,2,28,15,45,30);row.date_of_next_annual=date(999,3,1);f.db.session.commit()
+        response=f.get('/admin/aircraft/1/edit');self.assertEqual(response.status_code,200)
+        inputs=Inputs();inputs.feed(response.get_data(as_text=True))
+        self.assertEqual(inputs.values['last_maintenance'],'0001-02-28')
+        self.assertEqual(inputs.values['date_of_next_annual'],'0999-03-01')
+        response=f.post_fleet('edit',description='Unrelated edit',last_maintenance=inputs.values['last_maintenance'],date_of_next_annual=inputs.values['date_of_next_annual'])
+        self.assertEqual(response.status_code,201)
+        self.assertEqual(row.last_maintenance,datetime(1,2,28,15,45,30));self.assertEqual(row.date_of_next_annual,date(999,3,1))
+        self.assertEqual(row.description,'Unrelated edit')
     def test_unknown_imported_choices_and_year_are_not_migrated(self):
         f=self.fixture();row=f.db.session.get(f.models.Aircraft,1);row.status='legacy-state';row.category='legacy-category';row.engine_type='electric';row.num_engines=7;row.year=2099;f.db.session.commit();self.assertEqual(f.post_fleet('edit',status='legacy-state',category='legacy-category',engine_type='electric',num_engines='7',year='2099').status_code,201);self.assertEqual((row.status,row.category,row.engine_type,row.num_engines,row.year),('legacy-state','legacy-category','electric',7,2099))
     def test_invalid_new_choices_and_checkbox_values_refuse(self):

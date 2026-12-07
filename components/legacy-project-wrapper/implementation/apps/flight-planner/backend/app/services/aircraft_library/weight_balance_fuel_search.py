@@ -63,12 +63,14 @@ def search_fuel(snapshot, *, planning_basis=None, mode='mission',max_fuel_plans=
         fuel=baseline['resolved_fuel']
         if fuel is None or fuel['landingGallons'] is None:
             result['missing']=['known-fuel-phase-totals'];return result
+        # A singleton rule is tautologically satisfied. Keep it in the catalog
+        # and full loading evaluation, but the shared proposer takes multi-tank constraints.
         proposals=propose_fuel_paths(dict(rampGallons=fuel['rampGallons'],takeoffGallons=fuel['takeoffGallons'],
             landingGallons=fuel['landingGallons'],
             tanks=[dict(id=row['tank_id'],capacity=row['usable_capacity_gal']) for row in config['fuel_tanks']],
             rules=[dict(id=row['rule_id'],tankIds=row['tank_ids'],
                 maximumImbalance=0 if row['kind']=='equal-quantity' else row['maximum_imbalance_gal'])
-                for row in config['fuel_loading_rules']],
+                for row in config['fuel_loading_rules'] if len(row['tank_ids']) > 1],
             maxPlans=max_fuel_plans,maxNodes=max_fuel_nodes,maxWork=max_fuel_work))
         result['fuel_proposals']=proposals;paths=proposals['plans']
         result['assumptions'].append(dict(kind='proposed-fuel-management',approved_procedure=False,

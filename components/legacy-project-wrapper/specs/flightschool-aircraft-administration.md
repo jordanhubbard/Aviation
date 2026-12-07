@@ -267,3 +267,10 @@ provider/cache image acquisition raises. The witness admits this owned testing
 composition only, with existing pytest cleanup. It does not contact normal stores,
 credentials/providers, run a listener, or establish native/generated/deployed
 persistence acceptance.
+
+### Historical date preservation
+
+Render recorded maintenance and annual-inspection dates as four-digit-year ISO
+calendar dates even for years below 1000. Editing unrelated fields must retain
+both dates and the existing maintenance timestamp's time of day. Prove browser
+date controls keep years 0001 and 0999 rather than sanitizing them to empty.
