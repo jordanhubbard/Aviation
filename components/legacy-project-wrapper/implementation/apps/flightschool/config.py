@@ -41,6 +41,7 @@ class Config:
     """Base configuration."""
     SECRET_KEY = get_secret_key()
     SQLALCHEMY_DATABASE_URI = get_database_url()
+    AIRCRAFT_UPLOAD_ROOT = os.environ.get("AIRCRAFT_UPLOAD_ROOT")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
     WTF_CSRF_ENABLED = True

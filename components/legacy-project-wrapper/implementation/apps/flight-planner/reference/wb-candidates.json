@@ -1,0 +1,1745 @@
+{
+  "schema_version": "aviation/wb-reference-pack@1",
+  "title": "Representative GA reference candidates — variant-specific sources, incomplete fields, no source or flight admission",
+  "records": [
+    {
+      "key": "da20-source",
+      "kind": "source",
+      "data": {
+        "title": "Diamond DA20i Katana 2026 brochure",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.diamondaircraft.com/fileadmin/diamondaircraft/documents/da20/DA20_DiamondAircraft_4pager_2026_digital.pdf",
+        "document_sha256": "acb790e410b53f883779ff75466628511c8e0bbe21a9dda4bc1f9c17f2b850cc",
+        "retrieved_at": "2026-12-06T16:23:46.050687+00:00",
+        "document_revision": "2026 brochure; exact effective date not supplied.",
+        "page": 3,
+        "icao": "DA20",
+        "lineage_id": "original-sha256:acb790e410b53f883779ff75466628511c8e0bbe21a9dda4bc1f9c17f2b850cc",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed reference-pack candidate. Retained original must be explicitly associated and its exact index/page reviewed before admission. DA20i Katana without options. Fuel mass pair conflicts (60 kg / 89 lb); unresolved. GPH caption does not explicitly specify US gallons. Missing loading geometry."
+      }
+    },
+    {
+      "key": "g36-source",
+      "kind": "source",
+      "data": {
+        "title": "Bonanza G36 specification June 2022",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://txtav.com/-/media/textron-aviation/images/demo-downloads/bonanza/bonanza-g36-specification-and-description.pdf",
+        "document_sha256": "4cfd98e835fc66c45f915f7c366a9cad50862d8f5de1846b9a47cecac8ca6c32",
+        "retrieved_at": "2026-12-06T16:23:50.344679+00:00",
+        "document_revision": "June 2022",
+        "page": 13,
+        "icao": "BE36",
+        "lineage_id": "original-sha256:4cfd98e835fc66c45f915f7c366a9cad50862d8f5de1846b9a47cecac8ca6c32",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed reference-pack candidate. Retained original must be explicitly associated and its exact index/page reviewed before admission. G36 only; do not silently pool A36. Landing mass pair conflicts (3805 lb / 1656 kg); landing limit omitted pending resolution. Basic empty is a manufacturer reference, not a weighing. Missing empty arm and full geometry."
+      }
+    },
+    {
+      "key": "tbm-config-source",
+      "kind": "source",
+      "data": {
+        "title": "TBM 960 PIM weight and balance loading form",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.tbm.aero/documents/file/123",
+        "document_sha256": "40d532ed130637095790259c25bfdfed753096a9714a5f5d23e32ec6a2133c48",
+        "retrieved_at": "2026-12-06T16:24:09.220455+00:00",
+        "document_revision": "Edition 0, page revision 00; document incorporates later page revisions.",
+        "page": 588,
+        "icao": "TBM9",
+        "lineage_id": "original-sha256:40d532ed130637095790259c25bfdfed753096a9714a5f5d23e32ec6a2133c48",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed reference-pack candidate. Retained original must be explicitly associated and its exact index/page reviewed before admission. Printed page 6.4.9, Table 6.4.2. PIM explicitly not for flight operations. Station/cargo/seat-removal relationships require table review. Complete envelope, seating and fuel constraints not mapped."
+      }
+    },
+    {
+      "key": "tbm-example-source",
+      "kind": "source",
+      "data": {
+        "title": "TBM 960 PIM loading example",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.tbm.aero/documents/file/123",
+        "document_sha256": "40d532ed130637095790259c25bfdfed753096a9714a5f5d23e32ec6a2133c48",
+        "retrieved_at": "2026-12-06T16:24:09.220455+00:00",
+        "document_revision": "Edition 0, page revision 00; document incorporates later page revisions.",
+        "page": 593,
+        "icao": "TBM9",
+        "lineage_id": "original-sha256:40d532ed130637095790259c25bfdfed753096a9714a5f5d23e32ec6a2133c48",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed reference-pack candidate. Retained original must be explicitly associated and its exact index/page reviewed before admission. Printed page 6.4.14, Table 6.4.5. Handbook example only. Initial empty characteristics precede removal of two rear seats; do not treat the initial empty condition as a four-seat aircraft. Printed arm is rounded; the weight/moment pair is retained."
+      }
+    },
+    {
+      "key": "sr22-source",
+      "kind": "source",
+      "data": {
+        "title": "Cirrus SR22 Perspective POH P/N 13772-002",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=SR22+Pilot+Operating+Handbook-Master.PDF&ID=40421366",
+        "document_sha256": "042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "retrieved_at": "2026-12-06T16:25:40.624816+00:00",
+        "document_revision": "Reissue A: 2013-01-14",
+        "page": 177,
+        "icao": "SR22",
+        "lineage_id": "original-sha256:042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed reference-pack candidate. Retained original must be explicitly associated and its exact index/page reviewed before admission. Printed page 6-9, Figure 6-3. Cover applies to serials 2979, 2992, 3002, 3026 and subsequent with Perspective, subject to applicable revisions. This loading form specifies 3400 lb, not the existing 3600 lb SDK profile. Empty row is blank. No empty condition or usable US-gallon capacity inferred from this page."
+      }
+    },
+    {
+      "key": "c172s-limits-source",
+      "kind": "source",
+      "data": {
+        "title": "C172S NAV III normal-category mass and baggage limits",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://edwardsfss.com/wp-content/uploads/2024/01/Cessna-172-Pilot-Operating-Handbook.pdf",
+        "document_sha256": "ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "retrieved_at": "2026-12-06T16:59:10.239559+00:00",
+        "document_revision": "Information Manual 172SPHAUS-05, copyright 2016; KAP 140; training only",
+        "page": 48,
+        "section": "2-8, Weight limits, Normal category",
+        "icao": "C172",
+        "lineage_id": "original-sha256:ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Normal category only. Information Manual, not the current AFM or W&B record of any tail. Front occupant and baggage arms are the manufacturer average/center loading positions, not every possible load position."
+      }
+    },
+    {
+      "key": "c172s-cg-source",
+      "kind": "source",
+      "data": {
+        "title": "C172S NAV III normal-category CG limits and datum",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://edwardsfss.com/wp-content/uploads/2024/01/Cessna-172-Pilot-Operating-Handbook.pdf",
+        "document_sha256": "ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "retrieved_at": "2026-12-06T16:59:10.239559+00:00",
+        "document_revision": "Information Manual 172SPHAUS-05, copyright 2016; KAP 140; training only",
+        "page": 49,
+        "section": "2-9, Center of gravity limits, Normal category",
+        "icao": "C172",
+        "lineage_id": "original-sha256:ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Normal category only. Information Manual, not the current AFM or W&B record of any tail. Front occupant and baggage arms are the manufacturer average/center loading positions, not every possible load position."
+      }
+    },
+    {
+      "key": "c172s-load-source",
+      "kind": "source",
+      "data": {
+        "title": "C172S NAV III loading arrangement and usable fuel arm",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://edwardsfss.com/wp-content/uploads/2024/01/Cessna-172-Pilot-Operating-Handbook.pdf",
+        "document_sha256": "ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "retrieved_at": "2026-12-06T16:59:10.239559+00:00",
+        "document_revision": "Information Manual 172SPHAUS-05, copyright 2016; KAP 140; training only",
+        "page": 195,
+        "section": "6-13, Figure 6-5, Loading arrangements",
+        "icao": "C172",
+        "lineage_id": "original-sha256:ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Normal category only. Information Manual, not the current AFM or W&B record of any tail. Front occupant and baggage arms are the manufacturer average/center loading positions, not every possible load position."
+      }
+    },
+    {
+      "key": "c172s-fuel-source",
+      "kind": "source",
+      "data": {
+        "title": "C172S NAV III per-tank usable and unusable fuel",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://edwardsfss.com/wp-content/uploads/2024/01/Cessna-172-Pilot-Operating-Handbook.pdf",
+        "document_sha256": "ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "retrieved_at": "2026-12-06T16:59:10.239559+00:00",
+        "document_revision": "Information Manual 172SPHAUS-05, copyright 2016; KAP 140; training only",
+        "page": 58,
+        "section": "2-18, Fuel limitations",
+        "icao": "C172",
+        "lineage_id": "original-sha256:ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Normal category only. Information Manual, not the current AFM or W&B record of any tail. Front occupant and baggage arms are the manufacturer average/center loading positions, not every possible load position."
+      }
+    },
+    {
+      "key": "c172s-example-source",
+      "kind": "source",
+      "data": {
+        "title": "C172S NAV III handbook sample empty weight and moment",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://edwardsfss.com/wp-content/uploads/2024/01/Cessna-172-Pilot-Operating-Handbook.pdf",
+        "document_sha256": "ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "retrieved_at": "2026-12-06T16:59:10.239559+00:00",
+        "document_revision": "Information Manual 172SPHAUS-05, copyright 2016; KAP 140; training only",
+        "page": 192,
+        "section": "6-10, Figure 6-3, Sample loading problem",
+        "icao": "C172",
+        "lineage_id": "original-sha256:ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Normal category only. Information Manual, not the current AFM or W&B record of any tail. Front occupant and baggage arms are the manufacturer average/center loading positions, not every possible load position."
+      }
+    },
+    {
+      "key": "c172s-seats-source",
+      "kind": "source",
+      "data": {
+        "title": "C172S NAV III four-place airframe description",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://edwardsfss.com/wp-content/uploads/2024/01/Cessna-172-Pilot-Operating-Handbook.pdf",
+        "document_sha256": "ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "retrieved_at": "2026-12-06T16:59:10.239559+00:00",
+        "document_revision": "Information Manual 172SPHAUS-05, copyright 2016; KAP 140; training only",
+        "page": 211,
+        "section": "7-5, Airframe",
+        "icao": "C172",
+        "lineage_id": "original-sha256:ec0738a561a5e7e173d500845b0dabc5e881fa207ebaa991990d93ba1ab721fa",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Normal category only. Information Manual, not the current AFM or W&B record of any tail. Front occupant and baggage arms are the manufacturer average/center loading positions, not every possible load position."
+      }
+    },
+    {
+      "key": "sr22-cg-source",
+      "kind": "source",
+      "data": {
+        "title": "SR22 3400 lb Perspective CG envelope and datum",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=SR22+Pilot+Operating+Handbook-Master.PDF&ID=40421366",
+        "document_sha256": "042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "retrieved_at": "2026-12-06T16:25:40.624816+00:00",
+        "document_revision": "P/N 13772-002 Reissue A: 2013-01-14",
+        "page": 36,
+        "section": "2-10, Figure 2-1",
+        "icao": "SR22",
+        "lineage_id": "original-sha256:042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Serial/revision applicability must be checked. The selected four-seat configuration excludes the 2+1 rear-seat option."
+      }
+    },
+    {
+      "key": "sr22-crew-source",
+      "kind": "source",
+      "data": {
+        "title": "SR22 minimum flight crew",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=SR22+Pilot+Operating+Handbook-Master.PDF&ID=40421366",
+        "document_sha256": "042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "retrieved_at": "2026-12-06T16:25:40.624816+00:00",
+        "document_revision": "P/N 13772-002 Reissue A: 2013-01-14",
+        "page": 37,
+        "section": "2-11, Minimum flight crew",
+        "icao": "SR22",
+        "lineage_id": "original-sha256:042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Serial/revision applicability must be checked. The selected four-seat configuration excludes the 2+1 rear-seat option."
+      }
+    },
+    {
+      "key": "sr22-fuel-source",
+      "kind": "source",
+      "data": {
+        "title": "SR22 usable fuel and maximum fuel imbalance",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=SR22+Pilot+Operating+Handbook-Master.PDF&ID=40421366",
+        "document_sha256": "042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "retrieved_at": "2026-12-06T16:25:40.624816+00:00",
+        "document_revision": "P/N 13772-002 Reissue A: 2013-01-14",
+        "page": 43,
+        "section": "2-17, Fuel limits",
+        "icao": "SR22",
+        "lineage_id": "original-sha256:042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Serial/revision applicability must be checked. The selected four-seat configuration excludes the 2+1 rear-seat option."
+      }
+    },
+    {
+      "key": "sr22-seats-source",
+      "kind": "source",
+      "data": {
+        "title": "SR22 four-seat and conditional 2+1 rear-seat distinction",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=SR22+Pilot+Operating+Handbook-Master.PDF&ID=40421366",
+        "document_sha256": "042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "retrieved_at": "2026-12-06T16:25:40.624816+00:00",
+        "document_revision": "P/N 13772-002 Reissue A: 2013-01-14",
+        "page": 44,
+        "section": "2-18, Maximum occupancy",
+        "icao": "SR22",
+        "lineage_id": "original-sha256:042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Serial/revision applicability must be checked. The selected four-seat configuration excludes the 2+1 rear-seat option."
+      }
+    },
+    {
+      "key": "sr22-load-source",
+      "kind": "source",
+      "data": {
+        "title": "SR22 occupant, baggage and fuel station arms",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=SR22+Pilot+Operating+Handbook-Master.PDF&ID=40421366",
+        "document_sha256": "042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "retrieved_at": "2026-12-06T16:25:40.624816+00:00",
+        "document_revision": "P/N 13772-002 Reissue A: 2013-01-14",
+        "page": 178,
+        "section": "6-10, Figure 6-4",
+        "icao": "SR22",
+        "lineage_id": "original-sha256:042498ce1480a7d7ad88cc88d91c0169fc2636bec776af4586bc784c0835c6f6",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Serial/revision applicability must be checked. The selected four-seat configuration excludes the 2+1 rear-seat option."
+      }
+    },
+    {
+      "key": "tbm960-seats-source",
+      "kind": "source",
+      "data": {
+        "title": "TBM 960 six-seat geometry and pilot position",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.tbm.aero/documents/file/123",
+        "document_sha256": "40d532ed130637095790259c25bfdfed753096a9714a5f5d23e32ec6a2133c48",
+        "retrieved_at": "2026-12-06T16:24:09.220455+00:00",
+        "document_revision": "PIM Edition 0, page Rev. 01",
+        "page": 66,
+        "section": "2.7.1, Seating limits and minimum crew",
+        "icao": "TBM9",
+        "lineage_id": "original-sha256:40d532ed130637095790259c25bfdfed753096a9714a5f5d23e32ec6a2133c48",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Maximum six including pilot, subject to installed configuration; one pilot at left front. Four-seat layouts remain separate."
+      }
+    },
+    {
+      "key": "da42ng-limits-source",
+      "kind": "source",
+      "data": {
+        "title": "DA42 NG base mass and baggage limits",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://clearflight.co.uk/wp-content/uploads/2023/12/DA42NG_AFM.pdf",
+        "document_sha256": "3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "retrieved_at": "2026-12-06T16:59:15.109545+00:00",
+        "document_revision": "AFM Doc. 7.01.15-E Rev. 8, 2021-07-23",
+        "page": 65,
+        "section": "2-19, Section 2.7",
+        "icao": "DA42",
+        "lineage_id": "original-sha256:3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Base 1900 kg configuration is distinct from MÄM 42-678/-659 raised limits, OÄM 42-207 baggage and optional de-icing/auxiliary systems."
+      }
+    },
+    {
+      "key": "da42ng-cg-source",
+      "kind": "source",
+      "data": {
+        "title": "DA42 NG datum and piecewise CG limits",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://clearflight.co.uk/wp-content/uploads/2023/12/DA42NG_AFM.pdf",
+        "document_sha256": "3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "retrieved_at": "2026-12-06T16:59:15.109545+00:00",
+        "document_revision": "AFM Doc. 7.01.15-E Rev. 8, 2021-07-23",
+        "page": 67,
+        "section": "2-21, Section 2.8",
+        "icao": "DA42",
+        "lineage_id": "original-sha256:3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Base 1900 kg configuration is distinct from MÄM 42-678/-659 raised limits, OÄM 42-207 baggage and optional de-icing/auxiliary systems."
+      }
+    },
+    {
+      "key": "da42ng-seats-source",
+      "kind": "source",
+      "data": {
+        "title": "DA42 NG flight crew and four occupants",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://clearflight.co.uk/wp-content/uploads/2023/12/DA42NG_AFM.pdf",
+        "document_sha256": "3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "retrieved_at": "2026-12-06T16:59:15.109545+00:00",
+        "document_revision": "AFM Doc. 7.01.15-E Rev. 8, 2021-07-23",
+        "page": 70,
+        "section": "2-24, Section 2.12",
+        "icao": "DA42",
+        "lineage_id": "original-sha256:3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Base 1900 kg configuration is distinct from MÄM 42-678/-659 raised limits, OÄM 42-207 baggage and optional de-icing/auxiliary systems."
+      }
+    },
+    {
+      "key": "da42ng-fuel-source",
+      "kind": "source",
+      "data": {
+        "title": "DA42 NG main/optional auxiliary fuel and imbalance",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://clearflight.co.uk/wp-content/uploads/2023/12/DA42NG_AFM.pdf",
+        "document_sha256": "3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "retrieved_at": "2026-12-06T16:59:15.109545+00:00",
+        "document_revision": "AFM Doc. 7.01.15-E Rev. 8, 2021-07-23",
+        "page": 74,
+        "section": "2-28, Section 2.14",
+        "icao": "DA42",
+        "lineage_id": "original-sha256:3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Base 1900 kg configuration is distinct from MÄM 42-678/-659 raised limits, OÄM 42-207 baggage and optional de-icing/auxiliary systems."
+      }
+    },
+    {
+      "key": "da42ng-empty-convention-source",
+      "kind": "source",
+      "data": {
+        "title": "DA42 NG full-fluids/unusable-fuel empty convention",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://clearflight.co.uk/wp-content/uploads/2023/12/DA42NG_AFM.pdf",
+        "document_sha256": "3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "retrieved_at": "2026-12-06T16:59:15.109545+00:00",
+        "document_revision": "AFM Doc. 7.01.15-E Rev. 8, 2021-07-23",
+        "page": 334,
+        "section": "6-4, Section 6.3",
+        "icao": "DA42",
+        "lineage_id": "original-sha256:3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Base 1900 kg configuration is distinct from MÄM 42-678/-659 raised limits, OÄM 42-207 baggage and optional de-icing/auxiliary systems."
+      }
+    },
+    {
+      "key": "da42ng-load-source",
+      "kind": "source",
+      "data": {
+        "title": "DA42 NG occupant and fuel moment arms",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://clearflight.co.uk/wp-content/uploads/2023/12/DA42NG_AFM.pdf",
+        "document_sha256": "3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "retrieved_at": "2026-12-06T16:59:15.109545+00:00",
+        "document_revision": "AFM Doc. 7.01.15-E Rev. 8, 2021-07-23",
+        "page": 338,
+        "section": "6-8, Section 6.4.1",
+        "icao": "DA42",
+        "lineage_id": "original-sha256:3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Base 1900 kg configuration is distinct from MÄM 42-678/-659 raised limits, OÄM 42-207 baggage and optional de-icing/auxiliary systems."
+      }
+    },
+    {
+      "key": "da42ng-baggage-source",
+      "kind": "source",
+      "data": {
+        "title": "DA42 NG standard and optional baggage arms",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://clearflight.co.uk/wp-content/uploads/2023/12/DA42NG_AFM.pdf",
+        "document_sha256": "3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "retrieved_at": "2026-12-06T16:59:15.109545+00:00",
+        "document_revision": "AFM Doc. 7.01.15-E Rev. 8, 2021-07-23",
+        "page": 339,
+        "section": "6-9, Section 6.4.1",
+        "icao": "DA42",
+        "lineage_id": "original-sha256:3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Base 1900 kg configuration is distinct from MÄM 42-678/-659 raised limits, OÄM 42-207 baggage and optional de-icing/auxiliary systems."
+      }
+    },
+    {
+      "key": "da42ng-example-source",
+      "kind": "source",
+      "data": {
+        "title": "DA42 NG handbook example empty mass and moment",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://clearflight.co.uk/wp-content/uploads/2023/12/DA42NG_AFM.pdf",
+        "document_sha256": "3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "retrieved_at": "2026-12-06T16:59:15.109545+00:00",
+        "document_revision": "AFM Doc. 7.01.15-E Rev. 8, 2021-07-23",
+        "page": 342,
+        "section": "6-12, Section 6.4.3",
+        "icao": "DA42",
+        "lineage_id": "original-sha256:3a93098202d451bc723dc80991637491b8b5b7ea970d66baba50ce90b13f705c",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Base 1900 kg configuration is distinct from MÄM 42-678/-659 raised limits, OÄM 42-207 baggage and optional de-icing/auxiliary systems."
+      }
+    },
+    {
+      "key": "da62-facts-source",
+      "kind": "source",
+      "data": {
+        "title": "DA62 published standard mass and total-aircraft cruise reference",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.diamondaircraft.com/fileadmin/diamondaircraft/documents/da62/DA62_Product_Folder_2025_SCREEN.pdf",
+        "document_sha256": "3fc3941016508eb6f3ac962e050021664fd45d0d9ae5888cb074a3fa43ba3f85",
+        "retrieved_at": "2026-12-06T16:59:22.650378+00:00",
+        "document_revision": "DA62 Product Folder 2025",
+        "page": 10,
+        "section": "Printed page 19, Facts and specifications",
+        "icao": "DA62",
+        "lineage_id": "original-sha256:3fc3941016508eb6f3ac962e050021664fd45d0d9ae5888cb074a3fa43ba3f85",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. 2300 kg version; 1999 kg version is separate. Published empty is without options. Total usable capacity 86.4 US gal; actual tank topology/arms are not established here."
+      }
+    },
+    {
+      "key": "da62-seats-source",
+      "kind": "source",
+      "data": {
+        "title": "DA62 optional seven-seat configuration",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.diamondaircraft.com/fileadmin/diamondaircraft/documents/da62/DA62_Product_Folder_2025_SCREEN.pdf",
+        "document_sha256": "3fc3941016508eb6f3ac962e050021664fd45d0d9ae5888cb074a3fa43ba3f85",
+        "retrieved_at": "2026-12-06T16:59:22.650378+00:00",
+        "document_revision": "DA62 Product Folder 2025",
+        "page": 2,
+        "section": "Printed page 3, At a glance",
+        "icao": "DA62",
+        "lineage_id": "original-sha256:3fc3941016508eb6f3ac962e050021664fd45d0d9ae5888cb074a3fa43ba3f85",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Optional three-row seven-seat arrangement; do not assign without-options empty mass to this option without equipment correction."
+      }
+    },
+    {
+      "key": "da40-ng-source",
+      "kind": "source",
+      "data": {
+        "title": "DA40 NG manufacturer mass, seats and cruise-rate reference",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.diamondaircraft.com/fileadmin/diamondaircraft/documents/da40/DA40_NG_Product_Folder_2025_SCREEN.pdf",
+        "document_sha256": "f9512ef36cf7e6277aa42d13c87617a19dd7eed63789c24c462d6e2e9d9895d3",
+        "retrieved_at": "2026-12-06T17:02:39.582826+00:00",
+        "document_revision": "DA40 Series Product Folder 2025",
+        "page": 11,
+        "section": "Printed page 21, NG facts and specifications",
+        "icao": "DA40",
+        "lineage_id": "original-sha256:f9512ef36cf7e6277aa42d13c87617a19dd7eed63789c24c462d6e2e9d9895d3",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Separate engine/fuel configuration. Empty is without options; no empty position or complete loading geometry is supplied. Aggregate usable capacity does not establish tank topology."
+      }
+    },
+    {
+      "key": "da40-xlt-source",
+      "kind": "source",
+      "data": {
+        "title": "DA40 XLT manufacturer mass, seats and cruise-rate reference",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.diamondaircraft.com/fileadmin/diamondaircraft/documents/da40/DA40_NG_Product_Folder_2025_SCREEN.pdf",
+        "document_sha256": "f9512ef36cf7e6277aa42d13c87617a19dd7eed63789c24c462d6e2e9d9895d3",
+        "retrieved_at": "2026-12-06T17:02:39.582826+00:00",
+        "document_revision": "DA40 Series Product Folder 2025",
+        "page": 12,
+        "section": "Printed page 23, XLT facts and specifications",
+        "icao": "DA40",
+        "lineage_id": "original-sha256:f9512ef36cf7e6277aa42d13c87617a19dd7eed63789c24c462d6e2e9d9895d3",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Separate engine/fuel configuration. Empty is without options; no empty position or complete loading geometry is supplied. Aggregate usable capacity does not establish tank topology."
+      }
+    },
+    {
+      "key": "pa44-limits-source",
+      "kind": "source",
+      "data": {
+        "title": "PA44-180 mass, CG limits and datum",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.puc.edu/_media/pdf/campus-services/angwin-airport/n2216y/Piper-Seminole-PA-44-1979-POH-.pdf?v=0.1.7",
+        "document_sha256": "fb1b6a93f5eae99b59f185e2768141d234009321066c20189a97d03f5ae32cde",
+        "retrieved_at": "2026-12-06T17:02:46.545355+00:00",
+        "document_revision": "Piper PA-44-180 Report VB-860; mixed page revisions",
+        "page": 50,
+        "section": "2-5, Sections 2.11 and 2.13; revised 1982-01-22",
+        "icao": "PA44",
+        "lineage_id": "original-sha256:fb1b6a93f5eae99b59f185e2768141d234009321066c20189a97d03f5ae32cde",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Naturally aspirated PA-44-180, not 180T. The online file includes administrative and replacement pages; use exact physical page and printed revision, not filename year alone."
+      }
+    },
+    {
+      "key": "pa44-fuel-source",
+      "kind": "source",
+      "data": {
+        "title": "PA44-180 per-nacelle fuel capacity",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.puc.edu/_media/pdf/campus-services/angwin-airport/n2216y/Piper-Seminole-PA-44-1979-POH-.pdf?v=0.1.7",
+        "document_sha256": "fb1b6a93f5eae99b59f185e2768141d234009321066c20189a97d03f5ae32cde",
+        "retrieved_at": "2026-12-06T17:02:46.545355+00:00",
+        "document_revision": "Piper PA-44-180 Report VB-860; mixed page revisions",
+        "page": 51,
+        "section": "2-6, Section 2.21; revised 1982-01-22",
+        "icao": "PA44",
+        "lineage_id": "original-sha256:fb1b6a93f5eae99b59f185e2768141d234009321066c20189a97d03f5ae32cde",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Naturally aspirated PA-44-180, not 180T. The online file includes administrative and replacement pages; use exact physical page and printed revision, not filename year alone."
+      }
+    },
+    {
+      "key": "pa44-load-source",
+      "kind": "source",
+      "data": {
+        "title": "PA44-180 loading station arms and sample form",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.puc.edu/_media/pdf/campus-services/angwin-airport/n2216y/Piper-Seminole-PA-44-1979-POH-.pdf?v=0.1.7",
+        "document_sha256": "fb1b6a93f5eae99b59f185e2768141d234009321066c20189a97d03f5ae32cde",
+        "retrieved_at": "2026-12-06T17:02:46.545355+00:00",
+        "document_revision": "Piper PA-44-180 Report VB-860; mixed page revisions",
+        "page": 163,
+        "section": "6-10, Figure 6-9; revised 1980-03-01",
+        "icao": "PA44",
+        "lineage_id": "original-sha256:fb1b6a93f5eae99b59f185e2768141d234009321066c20189a97d03f5ae32cde",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Naturally aspirated PA-44-180, not 180T. The online file includes administrative and replacement pages; use exact physical page and printed revision, not filename year alone."
+      }
+    },
+    {
+      "key": "pa44-seats-source",
+      "kind": "source",
+      "data": {
+        "title": "PA44-180 four-seat restraint description",
+        "source_kind": "manufacturer-reference",
+        "source_url": "https://www.puc.edu/_media/pdf/campus-services/angwin-airport/n2216y/Piper-Seminole-PA-44-1979-POH-.pdf?v=0.1.7",
+        "document_sha256": "fb1b6a93f5eae99b59f185e2768141d234009321066c20189a97d03f5ae32cde",
+        "retrieved_at": "2026-12-06T17:02:46.545355+00:00",
+        "document_revision": "Piper PA-44-180 Report VB-860; mixed page revisions",
+        "page": 252,
+        "section": "7-31, restraint description; revised 1982-01-22",
+        "icao": "PA44",
+        "lineage_id": "original-sha256:fb1b6a93f5eae99b59f185e2768141d234009321066c20189a97d03f5ae32cde",
+        "extraction_method": "unknown",
+        "notes": "Unreviewed source/page candidate. Explicit retained-original/index association, applicability and review are required. Naturally aspirated PA-44-180, not 180T. The online file includes administrative and replacement pages; use exact physical page and printed revision, not filename year alone."
+      }
+    },
+    {
+      "key": "da20-type",
+      "kind": "type",
+      "data": {
+        "icao": "DA20",
+        "name": "DA20",
+        "manufacturer": "Diamond",
+        "model_family": "DA20",
+        "source_ids": [
+          {
+            "record_ref": "da20-source"
+          }
+        ],
+        "notes": "Candidate catalog identity; exact variant/configuration admission remains separate. Occupants include everyone aboard."
+      }
+    },
+    {
+      "key": "g36-type",
+      "kind": "type",
+      "data": {
+        "icao": "BE36",
+        "name": "Bonanza",
+        "manufacturer": "Beechcraft",
+        "model_family": "Bonanza",
+        "source_ids": [
+          {
+            "record_ref": "g36-source"
+          }
+        ],
+        "notes": "Candidate catalog identity; exact variant/configuration admission remains separate. Occupants include everyone aboard."
+      }
+    },
+    {
+      "key": "tbm960-type",
+      "kind": "type",
+      "data": {
+        "icao": "TBM9",
+        "name": "TBM 900 series",
+        "manufacturer": "Daher",
+        "model_family": "TBM 900 series",
+        "source_ids": [
+          {
+            "record_ref": "tbm-config-source"
+          }
+        ],
+        "notes": "Candidate catalog identity; exact variant/configuration admission remains separate. Occupants include everyone aboard."
+      }
+    },
+    {
+      "key": "sr22-type",
+      "kind": "type",
+      "data": {
+        "icao": "SR22",
+        "name": "SR22",
+        "manufacturer": "Cirrus",
+        "model_family": "SR22",
+        "source_ids": [
+          {
+            "record_ref": "sr22-source"
+          }
+        ],
+        "notes": "Candidate catalog identity; exact variant/configuration admission remains separate. Occupants include everyone aboard."
+      }
+    },
+    {
+      "key": "c172s-type",
+      "kind": "type",
+      "data": {
+        "icao": "C172",
+        "name": "Cessna 172",
+        "manufacturer": "Cessna",
+        "model_family": "172",
+        "source_ids": [
+          {
+            "record_ref": "c172s-limits-source"
+          }
+        ],
+        "notes": "C172 ICAO identity reused from the project catalog. Configuration below is specifically the 172S NAV III KAP 140 Normal-category information-manual example."
+      }
+    },
+    {
+      "key": "da42ng-type",
+      "kind": "type",
+      "data": {
+        "icao": "DA42",
+        "name": "Diamond DA42",
+        "manufacturer": "Diamond",
+        "model_family": "DA42",
+        "source_ids": [
+          {
+            "record_ref": "da42ng-limits-source"
+          }
+        ],
+        "notes": "ICAO grouping only; the populated AFM context is DA42 NG Rev. 8 base limits, not a pooled DA42-VI configuration."
+      }
+    },
+    {
+      "key": "da62-type",
+      "kind": "type",
+      "data": {
+        "icao": "DA62",
+        "name": "Diamond DA62",
+        "manufacturer": "Diamond",
+        "model_family": "DA62",
+        "source_ids": [
+          {
+            "record_ref": "da62-facts-source"
+          },
+          {
+            "record_ref": "da62-seats-source"
+          }
+        ]
+      }
+    },
+    {
+      "key": "da40-type",
+      "kind": "type",
+      "data": {
+        "icao": "DA40",
+        "name": "Diamond DA40",
+        "manufacturer": "Diamond",
+        "model_family": "DA40",
+        "source_ids": [
+          {
+            "record_ref": "da40-ng-source"
+          },
+          {
+            "record_ref": "da40-xlt-source"
+          }
+        ],
+        "notes": "NG and XLT keep separate fuel type, empty reference, mass limit and fuel-burn rates; no family-wide GPH is inferred."
+      }
+    },
+    {
+      "key": "pa44-type",
+      "kind": "type",
+      "data": {
+        "icao": "PA44",
+        "name": "Piper PA-44 Seminole",
+        "manufacturer": "Piper",
+        "model_family": "PA-44",
+        "source_ids": [
+          {
+            "record_ref": "pa44-limits-source"
+          }
+        ]
+      }
+    },
+    {
+      "key": "da20-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "da20-type"
+        },
+        "name": "DA20i Katana 2026 without options — partial reference",
+        "variant": "DA20i Katana 2026",
+        "source_ids": [
+          {
+            "record_ref": "da20-source"
+          }
+        ],
+        "weight_limits": {
+          "takeoff_lb": 1764
+        },
+        "notes": "Manufacturer reference only. Installed seats, datum, empty convention, empty arm, station/envelope/fuel geometry and remaining limits require evidence. Unresolved fuel mass pair; no automatic GPH or fuel-tank topology."
+      }
+    },
+    {
+      "key": "g36-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "g36-type"
+        },
+        "name": "Bonanza G36 June 2022 — partial reference",
+        "variant": "G36 June 2022",
+        "source_ids": [
+          {
+            "record_ref": "g36-source"
+          }
+        ],
+        "weight_limits": {
+          "ramp_lb": 3818,
+          "takeoff_lb": 3805
+        },
+        "notes": "Manufacturer G36 reference. Landing-weight dual-unit conflict remains unresolved; landing limit deliberately unknown. Installed seats, empty arm, datum, geometry and other constraints require reviewed evidence."
+      }
+    },
+    {
+      "key": "tbm960-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "tbm960-type"
+        },
+        "name": "TBM 960 PIM six-seat initial context — partial reference",
+        "variant": "TBM 960 PIM Edition 0, six seats installed before removals",
+        "source_ids": [
+          {
+            "record_ref": "tbm-config-source"
+          },
+          {
+            "record_ref": "tbm960-seats-source"
+          }
+        ],
+        "weight_limits": {
+          "ramp_lb": 7650,
+          "takeoff_lb": 7615,
+          "landing_lb": 7110,
+          "zero_fuel_lb": 6252
+        },
+        "notes": "Explicit six-seat initial context; maximum six including pilot, with pilot at left front. Handbook empty example precedes removal of two rear seats; a four-seat/cargo configuration needs corrected empty weight/moment and its own constraints. Baggage capacities/arms are from the PIM loading form. Complete envelope, fuel/density rules, datum/convention applicability and source/flight review remain unknown.",
+        "seat_count": 6,
+        "minimum_crew": 1,
+        "stations": [
+          {
+            "station_id": "front",
+            "name": "Front occupants",
+            "kind": "occupant",
+            "arm_in": 178.5
+          },
+          {
+            "station_id": "intermediate",
+            "name": "Intermediate occupants",
+            "kind": "occupant",
+            "arm_in": 224.8
+          },
+          {
+            "station_id": "rear",
+            "name": "Rear bench occupants",
+            "kind": "occupant",
+            "arm_in": 267.1
+          },
+          {
+            "station_id": "baggage-forward",
+            "name": "Forward baggage",
+            "kind": "baggage",
+            "arm_in": 128,
+            "maximum_weight_lb": 110
+          },
+          {
+            "station_id": "baggage-aft",
+            "name": "Pressurized aft baggage",
+            "kind": "baggage",
+            "arm_in": 303,
+            "maximum_weight_lb": 220
+          }
+        ],
+        "seats": [
+          {
+            "seat_id": "pilot-left",
+            "station_id": "front",
+            "role": "pilot"
+          },
+          {
+            "seat_id": "front-right",
+            "station_id": "front",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "intermediate-left",
+            "station_id": "intermediate",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "intermediate-right",
+            "station_id": "intermediate",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-left",
+            "station_id": "rear",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-right",
+            "station_id": "rear",
+            "role": "occupant"
+          }
+        ],
+        "required_crew_seat_ids": [
+          "pilot-left"
+        ]
+      }
+    },
+    {
+      "key": "sr22-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "sr22-type"
+        },
+        "name": "SR22 Perspective 3400 lb, four seats — source reference",
+        "variant": "P/N 13772-002 Reissue A, 3400 lb, without 2+1 rear seat",
+        "source_ids": [
+          {
+            "record_ref": "sr22-source"
+          },
+          {
+            "record_ref": "sr22-cg-source"
+          },
+          {
+            "record_ref": "sr22-crew-source"
+          },
+          {
+            "record_ref": "sr22-fuel-source"
+          },
+          {
+            "record_ref": "sr22-seats-source"
+          },
+          {
+            "record_ref": "sr22-load-source"
+          }
+        ],
+        "weight_limits": {
+          "takeoff_lb": 3400
+        },
+        "stations": [
+          {
+            "station_id": "front",
+            "name": "Front occupants",
+            "kind": "occupant",
+            "arm_in": 143.5
+          },
+          {
+            "station_id": "rear",
+            "name": "Rear occupants",
+            "kind": "occupant",
+            "arm_in": 180
+          },
+          {
+            "station_id": "baggage",
+            "name": "Baggage area",
+            "kind": "baggage",
+            "arm_in": 208,
+            "maximum_weight_lb": 130
+          }
+        ],
+        "notes": "Four-seat context without the optional 2+1 rear bench; do not assume a fifth occupant or use the SDK 3600 lb profile. Each main tank: 47.25 US gal total, 46 usable, 1.25 unusable (difference), per fuel limits/loading table. Density 6 lb/US gal is the loading-form reference. Current empty condition, separate ramp/landing/zero-fuel applicability and all source/revision approvals remain unknown. No empty condition is inferred from the blank loading form.",
+        "seat_count": 4,
+        "minimum_crew": 1,
+        "datum_id": "sr22-pn13772-002-100in-forward-firewall",
+        "empty_weight_convention": "basic-empty-includes-unusable",
+        "seats": [
+          {
+            "seat_id": "pilot",
+            "station_id": "front",
+            "role": "pilot"
+          },
+          {
+            "seat_id": "front-passenger",
+            "station_id": "front",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-left",
+            "station_id": "rear",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-right",
+            "station_id": "rear",
+            "role": "occupant"
+          }
+        ],
+        "required_crew_seat_ids": [
+          "pilot"
+        ],
+        "envelope": [
+          {
+            "weight_lb": 2100,
+            "forward_in": 137.8,
+            "aft_in": 148.1
+          },
+          {
+            "weight_lb": 2700,
+            "forward_in": 139.1,
+            "aft_in": 148.1
+          },
+          {
+            "weight_lb": 3400,
+            "forward_in": 142.3,
+            "aft_in": 148.1
+          }
+        ],
+        "fuel_type": "avgas",
+        "fuel_quantity_basis": "usable",
+        "fuel_tanks": [
+          {
+            "tank_id": "left-main",
+            "name": "Left Main",
+            "usable_capacity_gal": 46,
+            "unusable_capacity_gal": 1.25,
+            "arm_in": 154.9,
+            "density_lb_per_gal": 6
+          },
+          {
+            "tank_id": "right-main",
+            "name": "Right Main",
+            "usable_capacity_gal": 46,
+            "unusable_capacity_gal": 1.25,
+            "arm_in": 154.9,
+            "density_lb_per_gal": 6
+          }
+        ],
+        "fuel_loading_rules": [
+          {
+            "rule_id": "main-imbalance",
+            "name": "Maximum main-tank imbalance",
+            "tank_ids": [
+              "left-main",
+              "right-main"
+            ],
+            "kind": "maximum-imbalance",
+            "maximum_imbalance_gal": 10
+          }
+        ]
+      }
+    },
+    {
+      "key": "c172s-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "c172s-type"
+        },
+        "name": "C172S NAV III KAP 140 Normal — handbook reference",
+        "variant": "172S NAV III KAP 140, Information Manual 172SPHAUS-05, Normal category",
+        "seat_count": 4,
+        "minimum_crew": 1,
+        "datum_id": "c172s-naviii-lower-front-firewall-face",
+        "empty_weight_convention": "basic-empty-includes-unusable",
+        "stations": [
+          {
+            "station_id": "front",
+            "name": "Average-position front occupants",
+            "kind": "occupant",
+            "arm_in": 37
+          },
+          {
+            "station_id": "rear",
+            "name": "Rear occupants",
+            "kind": "occupant",
+            "arm_in": 73
+          },
+          {
+            "station_id": "baggage-a",
+            "name": "Baggage A center",
+            "kind": "baggage",
+            "arm_in": 95,
+            "maximum_weight_lb": 120
+          },
+          {
+            "station_id": "baggage-b",
+            "name": "Baggage B center",
+            "kind": "baggage",
+            "arm_in": 123,
+            "maximum_weight_lb": 50
+          }
+        ],
+        "seats": [
+          {
+            "seat_id": "pilot",
+            "station_id": "front",
+            "role": "pilot"
+          },
+          {
+            "seat_id": "front-passenger",
+            "station_id": "front",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-left",
+            "station_id": "rear",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-right",
+            "station_id": "rear",
+            "role": "occupant"
+          }
+        ],
+        "required_crew_seat_ids": [
+          "pilot"
+        ],
+        "station_group_limits": [
+          {
+            "group_id": "baggage-combined",
+            "name": "Baggage A and B combined",
+            "station_ids": [
+              "baggage-a",
+              "baggage-b"
+            ],
+            "maximum_weight_lb": 120
+          }
+        ],
+        "weight_limits": {
+          "ramp_lb": 2558,
+          "takeoff_lb": 2550,
+          "landing_lb": 2550
+        },
+        "envelope": [
+          {
+            "weight_lb": 1500,
+            "forward_in": 35,
+            "aft_in": 47.3
+          },
+          {
+            "weight_lb": 1950,
+            "forward_in": 35,
+            "aft_in": 47.3
+          },
+          {
+            "weight_lb": 2550,
+            "forward_in": 41,
+            "aft_in": 47.3
+          }
+        ],
+        "fuel_type": "avgas",
+        "fuel_quantity_basis": "usable",
+        "fuel_tanks": [
+          {
+            "tank_id": "left-main",
+            "name": "Left Main",
+            "usable_capacity_gal": 26.5,
+            "unusable_capacity_gal": 1.5,
+            "arm_in": 48,
+            "density_lb_per_gal": 6
+          },
+          {
+            "tank_id": "right-main",
+            "name": "Right Main",
+            "usable_capacity_gal": 26.5,
+            "unusable_capacity_gal": 1.5,
+            "arm_in": 48,
+            "density_lb_per_gal": 6
+          }
+        ],
+        "source_ids": [
+          {
+            "record_ref": "c172s-limits-source"
+          },
+          {
+            "record_ref": "c172s-cg-source"
+          },
+          {
+            "record_ref": "c172s-load-source"
+          },
+          {
+            "record_ref": "c172s-fuel-source"
+          },
+          {
+            "record_ref": "c172s-example-source"
+          },
+          {
+            "record_ref": "c172s-seats-source"
+          }
+        ],
+        "notes": "Reuses the SDK C172S sample geometry and lower displayed envelope bound of 1500 lb. Serial ranges: 172S9810–10467, 10469–10506, 10508–10639, 10641–10655 (172S prefix throughout). Front arm 37 in is the manufacturer average seat position (travel 34–46); baggage arms are compartment centers. Use actual positions for a real load. A separate zero-fuel limit is not established and stays unknown, not not-applicable. No Utility-category substitution, tail weighing, source admission or flight approval."
+      }
+    },
+    {
+      "key": "da42ng-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "da42ng-type"
+        },
+        "name": "DA42 NG Rev. 8 base, standard baggage/main tanks — partial reference",
+        "variant": "DA42 NG 1900 kg base; no raised-mass MÄM, OÄM 42-207, auxiliary or de-icing system",
+        "seat_count": 4,
+        "minimum_crew": 1,
+        "datum_id": "da42ng-2.196m-forward-stub-wing-root-rib",
+        "empty_weight_convention": "basic-empty-includes-unusable",
+        "stations": [
+          {
+            "station_id": "front",
+            "name": "Front occupants",
+            "kind": "occupant",
+            "arm_in": 90.6
+          },
+          {
+            "station_id": "rear",
+            "name": "Rear occupants",
+            "kind": "occupant",
+            "arm_in": 128
+          },
+          {
+            "station_id": "baggage-nose",
+            "name": "Nose baggage",
+            "kind": "baggage",
+            "arm_in": 23.6,
+            "maximum_weight_lb": 66
+          },
+          {
+            "station_id": "baggage-cabin",
+            "name": "Standard cabin baggage",
+            "kind": "baggage",
+            "arm_in": 153.1,
+            "maximum_weight_lb": 100
+          },
+          {
+            "station_id": "baggage-extension",
+            "name": "Standard baggage extension",
+            "kind": "baggage",
+            "arm_in": 178.7,
+            "maximum_weight_lb": 40
+          }
+        ],
+        "seats": [
+          {
+            "seat_id": "pilot",
+            "station_id": "front",
+            "role": "pilot"
+          },
+          {
+            "seat_id": "front-passenger",
+            "station_id": "front",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-left",
+            "station_id": "rear",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-right",
+            "station_id": "rear",
+            "role": "occupant"
+          }
+        ],
+        "required_crew_seat_ids": [
+          "pilot"
+        ],
+        "station_group_limits": [
+          {
+            "group_id": "aft-baggage-combined",
+            "name": "Cabin and extension combined",
+            "station_ids": [
+              "baggage-cabin",
+              "baggage-extension"
+            ],
+            "maximum_weight_lb": 100
+          }
+        ],
+        "weight_limits": {
+          "takeoff_lb": 4189,
+          "landing_lb": 3979,
+          "zero_fuel_lb": 3891
+        },
+        "envelope": [
+          {
+            "weight_lb": 3197,
+            "forward_in": 92.52,
+            "aft_in": 96.61
+          },
+          {
+            "weight_lb": 3236,
+            "forward_in": 92.52,
+            "aft_in": 96.68290381125227
+          },
+          {
+            "weight_lb": 3748,
+            "forward_in": 93.95983210912907,
+            "aft_in": 97.64
+          },
+          {
+            "weight_lb": 4189,
+            "forward_in": 95.2,
+            "aft_in": 97.64
+          }
+        ],
+        "fuel_type": "jet-a",
+        "fuel_quantity_basis": "usable",
+        "fuel_tanks": [
+          {
+            "tank_id": "left-main",
+            "name": "Left Main",
+            "usable_capacity_gal": 25,
+            "unusable_capacity_gal": 1,
+            "arm_in": 103.5,
+            "density_lb_per_gal": null
+          },
+          {
+            "tank_id": "right-main",
+            "name": "Right Main",
+            "usable_capacity_gal": 25,
+            "unusable_capacity_gal": 1,
+            "arm_in": 103.5,
+            "density_lb_per_gal": null
+          }
+        ],
+        "fuel_loading_rules": [
+          {
+            "rule_id": "main-imbalance",
+            "name": "Main tank LH/RH difference",
+            "tank_ids": [
+              "left-main",
+              "right-main"
+            ],
+            "kind": "maximum-imbalance",
+            "maximum_imbalance_gal": 5
+          }
+        ],
+        "source_ids": [
+          {
+            "record_ref": "da42ng-limits-source"
+          },
+          {
+            "record_ref": "da42ng-cg-source"
+          },
+          {
+            "record_ref": "da42ng-seats-source"
+          },
+          {
+            "record_ref": "da42ng-fuel-source"
+          },
+          {
+            "record_ref": "da42ng-empty-convention-source"
+          },
+          {
+            "record_ref": "da42ng-load-source"
+          },
+          {
+            "record_ref": "da42ng-baggage-source"
+          }
+        ],
+        "notes": "Published inch/lb reference columns retained. Envelope is the union of forward knots (3197,3236,4189 lb) and aft knots (3197,3748,4189 lb); opposite limits linearly interpolated from Section 2.8. No extrapolation below 3197 lb. Raised-mass MÄMs, optional baggage modification, auxiliary tanks and de-icing consumption are excluded. Country-conditional ramp allowance is not generalized; ramp limit stays unknown. Fuel density and applicable empty condition remain unknown. Handbook example below has unresolved equipment context and must not be silently made compatible."
+      }
+    },
+    {
+      "key": "da62-standard-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "da62-type"
+        },
+        "name": "DA62 2300 kg without-options reference — seats unresolved",
+        "variant": "DA62 2300 kg standard, without options; installed seats not specified",
+        "seat_count": null,
+        "weight_limits": {
+          "takeoff_lb": 5071
+        },
+        "fuel_type": "jet-a",
+        "fuel_quantity_basis": "usable",
+        "source_ids": [
+          {
+            "record_ref": "da62-facts-source"
+          }
+        ],
+        "notes": "Brochure context only. Actual station arms, envelope, other weight limits, fuel topology and empty condition applicability remain unknown. Reported 86.4 US gal usable is not converted into fabricated tanks. Optional seven seats require equipment/empty-condition reconciliation; no extra pilot is added to the seven.",
+        "fuel_burn_gph": 11.8,
+        "fuel_burn_phase": "cruise",
+        "fuel_burn_source_id": {
+          "record_ref": "da62-facts-source"
+        },
+        "fuel_burn_conditions": "Published total across both AE330 engines: 60% power, 12000 ft, MTOM/ISA table; cruise-planning reference, not taxi/climb."
+      }
+    },
+    {
+      "key": "da62-seven-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "da62-type"
+        },
+        "name": "DA62 2300 kg optional seven seats — empty condition unresolved",
+        "variant": "DA62 2300 kg optional three-row seven-seat arrangement",
+        "seat_count": 7,
+        "weight_limits": {
+          "takeoff_lb": 5071
+        },
+        "fuel_type": "jet-a",
+        "fuel_quantity_basis": "usable",
+        "source_ids": [
+          {
+            "record_ref": "da62-facts-source"
+          },
+          {
+            "record_ref": "da62-seats-source"
+          }
+        ],
+        "notes": "Brochure context only. Actual station arms, envelope, other weight limits, fuel topology and empty condition applicability remain unknown. Reported 86.4 US gal usable is not converted into fabricated tanks. Optional seven seats require equipment/empty-condition reconciliation; no extra pilot is added to the seven.",
+        "fuel_burn_gph": 11.8,
+        "fuel_burn_phase": "cruise",
+        "fuel_burn_source_id": {
+          "record_ref": "da62-facts-source"
+        },
+        "fuel_burn_conditions": "Published total across both AE330 engines: 60% power, 12000 ft, MTOM/ISA table; cruise-planning reference, not taxi/climb."
+      }
+    },
+    {
+      "key": "da40-ng-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "da40-type"
+        },
+        "name": "DA40 NG 2025 without options — partial reference",
+        "variant": "DA40 NG 2025 without options",
+        "seat_count": 4,
+        "weight_limits": {
+          "takeoff_lb": 2888
+        },
+        "fuel_type": "jet-a",
+        "fuel_quantity_basis": "usable",
+        "source_ids": [
+          {
+            "record_ref": "da40-ng-source"
+          }
+        ],
+        "notes": "Manufacturer brochure reference only. Datum, empty convention/position, station/envelope/fuel topology and remaining limits are unknown. Do not pool NG and XLT engine/fuel configurations.",
+        "fuel_burn_gph": 5.1,
+        "fuel_burn_phase": "cruise",
+        "fuel_burn_source_id": {
+          "record_ref": "da40-ng-source"
+        },
+        "fuel_burn_conditions": "Published 60% power, MTOM/ISA table. Used as a cruise-planning reference for one AE300; fuel-rate row does not state altitude. Not a taxi/climb rate."
+      }
+    },
+    {
+      "key": "da40-xlt-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "da40-type"
+        },
+        "name": "DA40 XLT 2025 without options — partial reference",
+        "variant": "DA40 XLT 2025 without options",
+        "seat_count": 4,
+        "weight_limits": {
+          "takeoff_lb": 2646
+        },
+        "fuel_type": "avgas",
+        "fuel_quantity_basis": "usable",
+        "source_ids": [
+          {
+            "record_ref": "da40-xlt-source"
+          }
+        ],
+        "notes": "Manufacturer brochure reference only. Datum, empty convention/position, station/envelope/fuel topology and remaining limits are unknown. Do not pool NG and XLT engine/fuel configurations.",
+        "fuel_burn_gph": 8.2,
+        "fuel_burn_phase": "cruise",
+        "fuel_burn_source_id": {
+          "record_ref": "da40-xlt-source"
+        },
+        "fuel_burn_conditions": "Published 65% power at 6000 ft, MTOM/ISA table, one Lycoming engine; cruise-planning reference, not taxi/climb."
+      }
+    },
+    {
+      "key": "pa44-config",
+      "kind": "configuration",
+      "data": {
+        "type_id": {
+          "record_ref": "pa44-type"
+        },
+        "name": "PA44-180 VB-860 standard four seats — partial reference",
+        "variant": "PA-44-180 naturally aspirated, VB-860 referenced page revisions",
+        "seat_count": 4,
+        "datum_id": "pa44-vb860-78.4in-forward-wing-leading-edge-at-ws106",
+        "stations": [
+          {
+            "station_id": "front",
+            "name": "Front occupants",
+            "kind": "occupant",
+            "arm_in": 80.5
+          },
+          {
+            "station_id": "rear",
+            "name": "Rear occupants",
+            "kind": "occupant",
+            "arm_in": 118.1
+          },
+          {
+            "station_id": "baggage",
+            "name": "Baggage compartment",
+            "kind": "baggage",
+            "arm_in": 142.8,
+            "maximum_weight_lb": 200
+          }
+        ],
+        "seats": [
+          {
+            "seat_id": "pilot",
+            "station_id": "front",
+            "role": "pilot"
+          },
+          {
+            "seat_id": "front-passenger",
+            "station_id": "front",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-left",
+            "station_id": "rear",
+            "role": "occupant"
+          },
+          {
+            "seat_id": "rear-right",
+            "station_id": "rear",
+            "role": "occupant"
+          }
+        ],
+        "required_crew_seat_ids": [
+          "pilot"
+        ],
+        "weight_limits": {
+          "ramp_lb": 3816,
+          "takeoff_lb": 3800,
+          "landing_lb": 3800
+        },
+        "envelope": [
+          {
+            "weight_lb": 2800,
+            "forward_in": 84,
+            "aft_in": 93
+          },
+          {
+            "weight_lb": 3400,
+            "forward_in": 85,
+            "aft_in": 93
+          },
+          {
+            "weight_lb": 3800,
+            "forward_in": 89,
+            "aft_in": 93
+          }
+        ],
+        "fuel_type": "avgas",
+        "fuel_quantity_basis": "usable",
+        "fuel_tanks": [
+          {
+            "tank_id": "left-nacelle",
+            "name": "Left Nacelle",
+            "usable_capacity_gal": 54,
+            "unusable_capacity_gal": 1,
+            "arm_in": 95,
+            "density_lb_per_gal": 6
+          },
+          {
+            "tank_id": "right-nacelle",
+            "name": "Right Nacelle",
+            "usable_capacity_gal": 54,
+            "unusable_capacity_gal": 1,
+            "arm_in": 95,
+            "density_lb_per_gal": 6
+          }
+        ],
+        "source_ids": [
+          {
+            "record_ref": "pa44-limits-source"
+          },
+          {
+            "record_ref": "pa44-fuel-source"
+          },
+          {
+            "record_ref": "pa44-load-source"
+          },
+          {
+            "record_ref": "pa44-seats-source"
+          }
+        ],
+        "notes": "Exact referenced US arm/capacity/CG columns retained; no extrapolation below the first 2800 lb envelope row. Pilot is included in four seats. Empty weight/moment row in the sample is blank: no empty estimate is fabricated. Minimum-crew certification, empty convention, separate zero-fuel limit and complete current applicability remain unknown."
+      }
+    },
+    {
+      "key": "da20-empty-reference",
+      "kind": "estimate",
+      "data": {
+        "configuration_id": {
+          "record_ref": "da20-config"
+        },
+        "configuration_revision": 1,
+        "name": "DA20i published empty without options",
+        "basis": "published-typical",
+        "empty_weight_lb": 1158,
+        "source_ids": [
+          {
+            "record_ref": "da20-source"
+          }
+        ],
+        "notes": "Published empty without options, not an empirical aircraft sample. Empty arm and convention unknown; insufficient for a W&B fit."
+      }
+    },
+    {
+      "key": "g36-empty-reference",
+      "kind": "estimate",
+      "data": {
+        "configuration_id": {
+          "record_ref": "g36-config"
+        },
+        "configuration_revision": 1,
+        "name": "G36 published basic empty reference",
+        "basis": "published-typical",
+        "empty_weight_lb": 2605,
+        "source_ids": [
+          {
+            "record_ref": "g36-source"
+          }
+        ],
+        "notes": "Published basic empty, not a measured sample. Empty arm and convention not established by the reviewed table. No A36 pooling or assumed flight authority."
+      }
+    },
+    {
+      "key": "tbm960-empty-example",
+      "kind": "estimate",
+      "data": {
+        "configuration_id": {
+          "record_ref": "tbm960-config"
+        },
+        "configuration_revision": 1,
+        "name": "TBM 960 handbook initial empty example before seat removals",
+        "basis": "handbook-example",
+        "empty_weight_lb": 4740,
+        "empty_position": {
+          "kind": "moment",
+          "moment_lb_in": 883741
+        },
+        "source_ids": [
+          {
+            "record_ref": "tbm-example-source"
+          }
+        ],
+        "notes": "Handbook example only, not a measured aircraft. Initial weight/moment precede two rear-seat removals. Datum/convention/configuration relationships remain unqualified; rounded printed arm is not substituted for the moment."
+      }
+    },
+    {
+      "key": "c172s-empty-example",
+      "kind": "estimate",
+      "data": {
+        "configuration_id": {
+          "record_ref": "c172s-config"
+        },
+        "configuration_revision": 1,
+        "name": "C172S handbook sample empty condition",
+        "basis": "handbook-example",
+        "datum_id": "c172s-naviii-lower-front-firewall-face",
+        "empty_weight_convention": "basic-empty-includes-unusable",
+        "empty_weight_lb": 1642,
+        "empty_position": {
+          "kind": "moment",
+          "moment_lb_in": 62600
+        },
+        "source_ids": [
+          {
+            "record_ref": "c172s-example-source"
+          }
+        ],
+        "notes": "Printed moment is 62.6 in units of 1000 lb-in, normalized to 62600 lb-in. Includes full oil and unusable fuel. Manufacturer sample, not a measured population mean or any current tail."
+      }
+    },
+    {
+      "key": "da42ng-empty-example",
+      "kind": "estimate",
+      "data": {
+        "configuration_id": {
+          "record_ref": "da42ng-config"
+        },
+        "configuration_revision": 1,
+        "name": "DA42 NG AFM empty example — equipment context unresolved",
+        "basis": "handbook-example",
+        "empty_weight_lb": 3197,
+        "empty_position": {
+          "kind": "moment",
+          "moment_lb_in": 302747
+        },
+        "source_ids": [
+          {
+            "record_ref": "da42ng-example-source"
+          }
+        ],
+        "notes": "Printed US weight/moment pair from the handbook example; not an aircraft sample. The complete example includes optional de-icing fluid. Compatibility with this base no-de-icing configuration is unresolved, so datum/convention binding intentionally remains unknown and the example is not automatically a usable basis."
+      }
+    },
+    {
+      "key": "da62-empty-reference",
+      "kind": "estimate",
+      "data": {
+        "configuration_id": {
+          "record_ref": "da62-standard-config"
+        },
+        "configuration_revision": 1,
+        "name": "DA62 published empty without options — position unknown",
+        "basis": "published-typical",
+        "empty_weight_lb": 3523,
+        "source_ids": [
+          {
+            "record_ref": "da62-facts-source"
+          }
+        ],
+        "notes": "Published without-options empty, not a measured sample. Unknown empty position, convention and installed seating; not transferred to the optional seven-seat configuration.",
+        "fuel_burn_gph": 11.8,
+        "fuel_burn_phase": "cruise",
+        "fuel_burn_source_id": {
+          "record_ref": "da62-facts-source"
+        },
+        "fuel_burn_conditions": "Published total across both AE330 engines: 60% power, 12000 ft, MTOM/ISA table; cruise-planning reference, not taxi/climb."
+      }
+    },
+    {
+      "key": "da40-ng-empty-reference",
+      "kind": "estimate",
+      "data": {
+        "configuration_id": {
+          "record_ref": "da40-ng-config"
+        },
+        "configuration_revision": 1,
+        "name": "DA40 NG published empty without options",
+        "basis": "published-typical",
+        "empty_weight_lb": 1991,
+        "source_ids": [
+          {
+            "record_ref": "da40-ng-source"
+          }
+        ],
+        "notes": "Published without-options reference, not an empirical aircraft sample. Empty position, convention and applicable equipment remain unresolved.",
+        "fuel_burn_gph": 5.1,
+        "fuel_burn_phase": "cruise",
+        "fuel_burn_source_id": {
+          "record_ref": "da40-ng-source"
+        },
+        "fuel_burn_conditions": "Published 60% power, MTOM/ISA table. Used as a cruise-planning reference for one AE300; fuel-rate row does not state altitude. Not a taxi/climb rate."
+      }
+    },
+    {
+      "key": "da40-xlt-empty-reference",
+      "kind": "estimate",
+      "data": {
+        "configuration_id": {
+          "record_ref": "da40-xlt-config"
+        },
+        "configuration_revision": 1,
+        "name": "DA40 XLT published empty without options",
+        "basis": "published-typical",
+        "empty_weight_lb": 1746,
+        "source_ids": [
+          {
+            "record_ref": "da40-xlt-source"
+          }
+        ],
+        "notes": "Published without-options reference, not an empirical aircraft sample. Empty position, convention and applicable equipment remain unresolved.",
+        "fuel_burn_gph": 8.2,
+        "fuel_burn_phase": "cruise",
+        "fuel_burn_source_id": {
+          "record_ref": "da40-xlt-source"
+        },
+        "fuel_burn_conditions": "Published 65% power at 6000 ft, MTOM/ISA table, one Lycoming engine; cruise-planning reference, not taxi/climb."
+      }
+    }
+  ]
+}

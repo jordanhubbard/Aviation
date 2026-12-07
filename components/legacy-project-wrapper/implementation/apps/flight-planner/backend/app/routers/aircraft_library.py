@@ -27,6 +27,9 @@ from ..services.aircraft_library.discovery import Search, validate_url
 
 
 class PrivateRoute(APIRoute):
+    async def validation_response(self, request, error):
+        return await request_validation_exception_handler(request, error)
+
     def get_route_handler(self):
         handler = super().get_route_handler()
 
@@ -64,7 +67,7 @@ class PrivateRoute(APIRoute):
             try:
                 response = await handler(request)
             except RequestValidationError as error:
-                response = await request_validation_exception_handler(request, error)
+                response = await self.validation_response(request, error)
             except ocr_reviews.OCRConflict as error:
                 raise HTTPException(409, str(error), headers=private_headers) from error
             except ValueError as error:
@@ -633,14 +636,22 @@ class HistoricalDistillation(BaseModel):
 def install(app, *, store=None, models=None, worker_enabled=True):
     state = {"store": store, "models": models, "worker": None}
 
+    from threading import Lock
+    storage_lock = Lock()
+
+    def storage():
+        with storage_lock:
+            if state["store"] is None:
+                state["store"] = Store(
+                    os.environ.get("AIRCRAFT_LIBRARY_DIR", "/app/data/aircraft-library")
+                )
+            return state["store"]
+
     def library():
-        if state["store"] is None:
-            state["store"] = Store(
-                os.environ.get("AIRCRAFT_LIBRARY_DIR", "/app/data/aircraft-library")
-            )
+        current = storage()
         if state["models"] is None:
             state["models"] = Models()
-        return state["store"]
+        return current
 
     def start():
         if len(os.environ.get("AIRCRAFT_LIBRARY_TOKEN", "")) >= 32 and worker_enabled:
@@ -1073,4 +1084,6 @@ def install(app, *, store=None, models=None, worker_enabled=True):
         return ask(current, state["models"], code, question, **values)
 
     app.include_router(router)
+    from .weight_balance import install as install_weight_balance
+    install_weight_balance(app, store_factory=storage)
     return state

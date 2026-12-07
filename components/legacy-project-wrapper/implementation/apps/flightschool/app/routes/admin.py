@@ -1,3 +1,6 @@
+from app.booking_management import booking_page
+from app.flight_log_views import flight_log_list, flight_log_detail
+from app.scheduling import recurring_operation, recurring_page
 from flask import Blueprint, render_template, flash, redirect, url_for, request, jsonify, make_response, current_app, send_file
 from flask_login import login_required, current_user
 from app.models import User, Aircraft, Booking, MaintenanceRecord, MaintenanceType, RecurringBooking, Squawk, AuditLog
@@ -76,7 +79,9 @@ def users():
 def aircraft():
     """Display aircraft management page."""
     aircraft = Aircraft.query.order_by(Aircraft.registration).all()
-    return render_template('admin/aircraft.html', aircraft=aircraft)
+    from app.aircraft_management import aircraft_image_url
+    return render_template('admin/aircraft.html', aircraft=aircraft,
+                           image_urls={row.id: aircraft_image_url(row) for row in aircraft})
 
 
 @admin_bp.route('/reports')
@@ -99,14 +104,7 @@ def settings():
 @login_required
 @admin_required
 def schedule():
-    """Display master schedule."""
-    start_date = datetime.now()
-    end_date = start_date + timedelta(days=30)
-    bookings = Booking.query.filter(
-        Booking.start_time >= start_date,
-        Booking.start_time <= end_date
-    ).order_by(Booking.start_time).all()
-    return render_template('admin/schedule.html', bookings=bookings)
+    return booking_page('schedule')
 
 
 @admin_bp.route('/maintenance/records')
@@ -287,7 +285,9 @@ def create_aircraft():
             db.session.rollback()
             error_message = f"Error creating aircraft: {str(e)}"
     
-    return render_template('admin/aircraft_form.html', aircraft=None, edit_mode=False, error_message=error_message)
+    from app.aircraft_management import aircraft_form_context
+    return render_template('admin/aircraft_form.html', aircraft=None, edit_mode=False, error_message=error_message,
+                           **aircraft_form_context())
 
 
 @admin_bp.route('/aircraft/<int:id>/delete', methods=['POST'])
@@ -388,7 +388,9 @@ def edit_aircraft(id):
             db.session.rollback()
             error_message = f"Error updating aircraft: {str(e)}"
     
-    return render_template('admin/aircraft_form.html', aircraft=aircraft, edit_mode=True, error_message=error_message)
+    from app.aircraft_management import aircraft_form_context
+    return render_template('admin/aircraft_form.html', aircraft=aircraft, edit_mode=True, error_message=error_message,
+                           **aircraft_form_context(aircraft))
 
 
 @admin_bp.route('/calendar/oauth')
@@ -502,7 +504,7 @@ def create_user():
 def edit_user(id):
     """Edit an existing user."""
     user = User.query.get_or_404(id)
-    user_type = 'instructor' if user.is_instructor else 'student'
+    user_type = 'administrator' if user.is_admin or user.role == 'admin' else 'instructor' if user.is_instructor else 'student'
     error_message = None
     
     if request.method == 'POST':
@@ -571,42 +573,36 @@ def waitlist():
 @login_required
 @admin_required
 def recurring_bookings():
-    """Display recurring bookings management page."""
-    recurring = RecurringBooking.query.order_by(RecurringBooking.start_date).all()
-    return render_template('admin/recurring_bookings.html', bookings=recurring,
-                           instructors=User.query.filter_by(is_instructor=True).all(),
-                           aircraft_list=Aircraft.query.all())
+    return recurring_page(admin=True)
 
 
 @admin_bp.route('/flight-logs')
 @login_required
 @admin_required
 def flight_logs():
-    """Display flight logs management page."""
-    return render_template('admin/flight_logs.html')
+    return flight_log_list(owner_id=None, admin=True)
+
+
+@admin_bp.route('/flight-logs/<log_id>')
+@login_required
+@admin_required
+def manage_flight_log(log_id):
+    return flight_log_detail(log_id, owner_id=None, admin=True)
 
 
 @admin_bp.route('/bookings')
 @login_required
 @admin_required
 def bookings():
-    """Display booking management page."""
-    bookings = Booking.query.order_by(Booking.start_time.desc()).all()
-    students = User.query.filter_by(is_instructor=False, is_admin=False).all()
-    instructors = User.query.filter_by(is_instructor=True).all()
-    aircraft_list = Aircraft.query.all()
-    
-    return render_template('admin/bookings.html', 
-                          bookings=bookings,
-                          students=students,
-                          instructors=instructors,
-                          aircraft_list=aircraft_list)
+    return booking_page('list')
 
 
 @admin_bp.route('/booking/create', methods=['GET', 'POST'])
 @login_required
 @admin_required
 def create_booking():
+    if request.method in ('GET', 'HEAD'):
+        return booking_page('create')
     """Create a new booking as admin."""
     if request.method == 'POST':
         student_id = request.form.get('student_id')
@@ -672,6 +668,8 @@ def create_booking():
 @login_required
 @admin_required
 def edit_booking(id):
+    if request.method in ('GET', 'HEAD'):
+        return booking_page('edit', id)
     """Edit an existing booking."""
     booking = Booking.query.get_or_404(id)
     
@@ -795,10 +793,11 @@ def maintenance_add():
         except Exception as e:
             flash(f'Error adding maintenance record: {str(e)}', 'error')
     
+    from app.maintenance_management import maintenance_form_context
     return render_template('admin/maintenance_form.html', 
                           aircraft_list=aircraft_list,
                           maintenance_types=maintenance_types,
-                          record=None)
+                          record=None, **maintenance_form_context())
 
 
 @admin_bp.route('/maintenance/edit/<int:id>', methods=['GET', 'POST'])
@@ -838,10 +837,11 @@ def maintenance_edit(id):
         except Exception as e:
             flash(f'Error updating maintenance record: {str(e)}', 'error')
     
+    from app.maintenance_management import maintenance_form_context
     return render_template('admin/maintenance_form.html', 
                           aircraft_list=aircraft_list,
                           maintenance_types=maintenance_types,
-                          record=record)
+                          record=record, **maintenance_form_context(record))
 
 
 @admin_bp.route('/maintenance/delete/<int:id>', methods=['POST'])
@@ -859,3 +859,10 @@ def maintenance_delete(id):
         flash(f'Error deleting maintenance record: {str(e)}', 'error')
     
     return redirect(url_for('admin.maintenance_records'))
+
+
+@admin_bp.route('/recurring-bookings/<recurring_id>', methods=['GET', 'PUT', 'DELETE'])
+@login_required
+@admin_required
+def recurring_booking_record(recurring_id):
+    return recurring_operation(recurring_id, admin=True)

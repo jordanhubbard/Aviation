@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 
@@ -48,13 +49,16 @@ def manifest_workspace_dependencies(manifest: dict[str, object]) -> list[str]:
                   if isinstance(version, str) and version.startswith("workspace:"))
 
 
-def workspace_manifests() -> set[str]:
+def workspace_manifests(implementation: Path | None = None) -> set[str]:
+    root = IMPLEMENTATION if implementation is None else Path(implementation)
     paths: set[str] = set()
     for owner in ("packages", "apps"):
-        for manifest in (IMPLEMENTATION / owner).rglob("package.json"):
-            relative = manifest.relative_to(IMPLEMENTATION)
-            if "node_modules" in relative.parts or "dist-esm" in relative.parts:
+        for directory, dirs, files in os.walk(root / owner, followlinks=False):
+            # Preserve existing membership while pruning dependency traversal.
+            dirs[:] = [name for name in dirs if name not in {"node_modules", "dist-esm"}]
+            if "package.json" not in files:
                 continue
+            relative = (Path(directory) / "package.json").relative_to(root)
             if relative.parts[0] == "packages":
                 require(len(relative.parts) == 3,
                         f"nested shared package is outside declared workspace globs: {relative}")
@@ -64,9 +68,9 @@ def workspace_manifests() -> set[str]:
             paths.add(relative.parent.as_posix())
     return paths
 
-
-def workspace_globs() -> list[str]:
-    lines = (IMPLEMENTATION / "pnpm-workspace.yaml").read_text(encoding="utf-8").splitlines()
+def workspace_globs(implementation: Path | None = None) -> list[str]:
+    root = IMPLEMENTATION if implementation is None else Path(implementation)
+    lines = (root / "pnpm-workspace.yaml").read_text(encoding="utf-8").splitlines()
     globs: list[str] = []
     in_packages = False
     for line in lines:

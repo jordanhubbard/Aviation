@@ -1,0 +1,19 @@
+{
+  "renderer": "reportlab==5.1.3",
+  "fonts": [
+    {
+      "file": "DejaVuSans.ttf",
+      "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280",
+      "bytes": 759720,
+      "license": "DejaVuSans.ttf.LICENSE",
+      "origin": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+    },
+    {
+      "file": "uming.ttc",
+      "sha256": "fe952e55617275142d9cefd4d79eade4df446517b0478b2567d9bc7df49f70e2",
+      "bytes": 21053592,
+      "license": "uming.ttc.LICENSE",
+      "origin": "/usr/share/fonts/truetype/arphic/uming.ttc"
+    }
+  ]
+}

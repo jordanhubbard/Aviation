@@ -1,0 +1,121 @@
+{
+  "schema": "aviation/empty-condition-vectors@1",
+  "purpose": "Synthetic arithmetic only; no aircraft or flight authority",
+  "cases": [
+    {
+      "name": "signed arm",
+      "weight": 1000,
+      "position": {
+        "arm": -2
+      },
+      "expected": {
+        "weight": 1000,
+        "moment": -2000,
+        "cg": -2
+      }
+    },
+    {
+      "name": "zero moment",
+      "weight": 1000,
+      "position": {
+        "moment": 0
+      },
+      "expected": {
+        "weight": 1000,
+        "moment": 0,
+        "cg": 0
+      }
+    },
+    {
+      "name": "positive paired moment",
+      "weight": 1200,
+      "position": {
+        "moment": 30000
+      },
+      "expected": {
+        "weight": 1200,
+        "moment": 30000,
+        "cg": 25
+      }
+    },
+    {
+      "name": "zero arm",
+      "weight": 800,
+      "position": {
+        "arm": 0
+      },
+      "expected": {
+        "weight": 800,
+        "moment": 0,
+        "cg": 0
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "weight": 0,
+      "position": {
+        "arm": 1
+      }
+    },
+    {
+      "weight": true,
+      "position": {
+        "arm": 1
+      }
+    },
+    {
+      "weight": 1,
+      "position": {}
+    },
+    {
+      "weight": 1,
+      "position": {
+        "arm": 1,
+        "moment": 1
+      }
+    },
+    {
+      "weight": 1,
+      "position": {
+        "arm": true
+      }
+    },
+    {
+      "weight": 1,
+      "position": {
+        "moment": "1"
+      }
+    },
+    {
+      "weight": 1e+308,
+      "position": {
+        "arm": 10
+      }
+    },
+    {
+      "weight": 1,
+      "position": {
+        "arm": null
+      }
+    },
+    {
+      "weight": 1,
+      "position": {
+        "extra": 2
+      }
+    },
+    {
+      "weight": 1e-300,
+      "position": {
+        "arm": 1e-300
+      }
+    },
+    {
+      "weight": 1000000.0,
+      "position": {
+        "moment": 5e-324
+      }
+    }
+  ]
+}

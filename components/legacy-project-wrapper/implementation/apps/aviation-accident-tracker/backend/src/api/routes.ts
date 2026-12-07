@@ -18,7 +18,7 @@ type IssueErrorReport = {
   context?: Record<string, unknown>;
 };
 
-export function createRouter(repository: EventRepository, e2e?: AccidentE2EManager) {
+export function createRouter(repository: EventRepository, e2e?: AccidentE2EManager): express.Router {
   const router = express.Router();
   const useMemoryRepo = config.env === "test";
   router.use(async (req, res, next) => {
@@ -408,7 +408,7 @@ export function createRouter(repository: EventRepository, e2e?: AccidentE2EManag
   return router;
 }
 
-export function createE2ERouter(manager: AccidentE2EManager) {
+export function createE2ERouter(manager: AccidentE2EManager): express.Router {
   const router = express.Router();
   router.use((req, res, next) => {
     try {

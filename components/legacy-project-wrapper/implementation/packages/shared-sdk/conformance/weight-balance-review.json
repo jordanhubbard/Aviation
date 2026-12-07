@@ -1,0 +1,345 @@
+{
+  "schema": "aviation/wb-review@1",
+  "schemas": {
+    "request": {
+      "$defs": {
+        "ReviewReference": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "type",
+                "configuration",
+                "tail",
+                "empty_record",
+                "source",
+                "observation",
+                "estimate",
+                "mission"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "revision": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "subject_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Subject Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "revision",
+            "subject_sha256"
+          ],
+          "title": "ReviewReference",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Echo the saved binding; attribution records a client-supplied assertion.",
+      "properties": {
+        "expected_revision": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Expected Revision",
+          "type": "integer"
+        },
+        "expected_subject_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Expected Subject Sha256",
+          "type": "string"
+        },
+        "expected_references": {
+          "items": {
+            "$ref": "#/$defs/ReviewReference"
+          },
+          "maxItems": 68,
+          "title": "Expected References",
+          "type": "array"
+        },
+        "reviewer": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "operator-entry",
+            "source-review",
+            "reviewed-transcription"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "note": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Note",
+          "type": "string"
+        },
+        "attest_values_reviewed": {
+          "const": true,
+          "title": "Attest Values Reviewed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "expected_revision",
+        "expected_subject_sha256",
+        "expected_references",
+        "reviewer",
+        "method",
+        "note",
+        "attest_values_reviewed"
+      ],
+      "title": "RecordReviewRequest",
+      "type": "object"
+    },
+    "history": {
+      "$defs": {
+        "RecordReviewReceipt": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^wbr_[0-9a-f]{32}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "record_id": {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "title": "Record Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "type",
+                "configuration",
+                "tail",
+                "empty_record",
+                "source",
+                "observation",
+                "estimate",
+                "mission"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "record_revision": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Record Revision",
+              "type": "integer"
+            },
+            "subject_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Subject Sha256",
+              "type": "string"
+            },
+            "review": {
+              "$ref": "#/$defs/Review"
+            },
+            "recorded_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Recorded At",
+              "type": "string"
+            },
+            "references": {
+              "items": {
+                "$ref": "#/$defs/ReviewReference"
+              },
+              "maxItems": 68,
+              "title": "References",
+              "type": "array"
+            },
+            "integrity_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Integrity Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "record_id",
+            "kind",
+            "record_revision",
+            "subject_sha256",
+            "review",
+            "recorded_at",
+            "references",
+            "integrity_sha256"
+          ],
+          "title": "RecordReviewReceipt",
+          "type": "object"
+        },
+        "Review": {
+          "additionalProperties": false,
+          "properties": {
+            "reviewer": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Reviewer",
+              "type": "string"
+            },
+            "reviewed_at": {
+              "format": "date-time",
+              "maxLength": 64,
+              "minLength": 20,
+              "title": "Reviewed At",
+              "type": "string"
+            },
+            "method": {
+              "enum": [
+                "operator-entry",
+                "source-review",
+                "reviewed-transcription"
+              ],
+              "title": "Method",
+              "type": "string"
+            },
+            "note": {
+              "maxLength": 256,
+              "minLength": 1,
+              "title": "Note",
+              "type": "string"
+            },
+            "receipt_id": {
+              "anyOf": [
+                {
+                  "pattern": "^wbr_[0-9a-f]{32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Receipt Id"
+            },
+            "subject_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Subject Sha256"
+            }
+          },
+          "required": [
+            "reviewer",
+            "reviewed_at",
+            "method",
+            "note"
+          ],
+          "title": "Review",
+          "type": "object"
+        },
+        "ReviewReference": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^wb_[0-9a-f]{32}$",
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "type",
+                "configuration",
+                "tail",
+                "empty_record",
+                "source",
+                "observation",
+                "estimate",
+                "mission"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "revision": {
+              "maximum": 9223372036854775807,
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "subject_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Subject Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "revision",
+            "subject_sha256"
+          ],
+          "title": "ReviewReference",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Immutable receipt metadata, not an archive of complete former values.",
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/RecordReviewReceipt"
+          },
+          "maxItems": 100,
+          "title": "Items",
+          "type": "array"
+        },
+        "next_offset": {
+          "anyOf": [
+            {
+              "maximum": 1000100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Next Offset"
+        },
+        "catalog_revision": {
+          "maximum": 9223372036854775807,
+          "minimum": 0,
+          "title": "Catalog Revision",
+          "type": "integer"
+        },
+        "record_present": {
+          "title": "Record Present",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "items",
+        "next_offset",
+        "catalog_revision",
+        "record_present"
+      ],
+      "title": "RecordReviewPage",
+      "type": "object"
+    }
+  }
+}

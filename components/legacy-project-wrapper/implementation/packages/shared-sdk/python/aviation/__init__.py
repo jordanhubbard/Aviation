@@ -110,6 +110,15 @@ from .weight_balance import (
     LoadingStationDefinition,
     LoadingStationGroupLimit,
     calculate_load,
+    evaluate_loading_path,
+    resolve_empty_condition,
+    build_loading_path,
+    evaluate_loading,
+    plan_mission_fuel,
+    enumerate_seating,
+    propose_fuel_paths,
+    allocate_payload,
+    payload_moment_window,
     find_loading_profile,
     interpolate_envelope,
     loading_profile_from_mapping,
@@ -206,6 +215,15 @@ __all__ = [
     "LoadingStationDefinition",
     "LoadingStationGroupLimit",
     "calculate_load",
+    "evaluate_loading_path",
+    "resolve_empty_condition",
+    "build_loading_path",
+    "evaluate_loading",
+    "plan_mission_fuel",
+    "enumerate_seating",
+    "propose_fuel_paths",
+    "allocate_payload",
+    "payload_moment_window",
     "find_loading_profile",
     "interpolate_envelope",
     "loading_profile_from_mapping",
@@ -217,3 +235,15 @@ __all__ = [
 
 if weather is not None:
     __all__.append("weather")
+
+from .weight_balance_calculation import WBCalculationRequest,WBCalculationReport
+__all__ += ['WBCalculationRequest','WBCalculationReport']
+
+from .weight_balance_calculation import WBMissionSearchRequest,WBMissionSearchPage
+__all__ += ['WBMissionSearchRequest','WBMissionSearchPage']
+
+from .weight_balance_calculation import WBSourceDiscoveryInput,WBSourceDiscoveryJobRequest,WBSourceDiscoveryPlan,WBSourceDiscoveryJob,WBSourceDiscoveryJobPage
+__all__ += ['WBSourceDiscoveryInput', 'WBSourceDiscoveryJobRequest', 'WBSourceDiscoveryPlan', 'WBSourceDiscoveryJob', 'WBSourceDiscoveryJobPage']
+
+from .weight_balance_calculation import WBCandidatePreviewRequest,WBCandidatePreview
+__all__ += ['WBCandidatePreviewRequest','WBCandidatePreview']

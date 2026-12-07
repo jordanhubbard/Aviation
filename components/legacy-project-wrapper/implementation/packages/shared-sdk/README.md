@@ -419,3 +419,13 @@ retain their whole-second ceiling; absolute leases round down conservatively.
 This is separate from the broker's1000ms monotonic budget and the host adapter.
 Diagnostics never authorize cleanup or expose commands, input or credentials.
 See the [private isolated outcome contract](../../../specs/isolated-e2e-outcome.md).
+
+
+The W&B calculateMission response now includes optional tail_source_qualification
+for saved actual-tail flight missions. Generated TypeScript CJS/ESM/declaration
+and Python types distinguish admitted/refused/indeterminate retained evidence
+from numeric loading and eligible-tail-data. Refused sources return no flight
+arithmetic; complete admitted sources still require entered individual placements
+and all loading constraints. Eligibility is data qualification, never operational
+flight approval. Existing clients make one authenticated read-only calculation
+request and do not save, retry, acquire credentials or promote estimates.

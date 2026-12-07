@@ -44,6 +44,10 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/build_graph.py",
+      "classification": "repository-operator-tool"
+    },
+    {
       "path": "deploy/credential-access-check.py",
       "classification": "deployment-operator-tool"
     },
@@ -220,11 +224,23 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/missions-readiness.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/missions-readiness.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
       "path": "deploy/modal-action.mjs",
       "classification": "deployment-test-harness"
     },
     {
       "path": "deploy/modal-action.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/preflight-state.test.mjs",
       "classification": "deployment-test-harness"
     },
     {
@@ -244,6 +260,14 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/strict_build.py",
+      "classification": "repository-operator-tool"
+    },
+    {
+      "path": "deploy/test_build_graph.py",
+      "classification": "repository-test-harness"
+    },
+    {
       "path": "deploy/test_deploy.py",
       "classification": "deployment-test-harness"
     },
@@ -257,6 +281,10 @@
     },
     {
       "path": "deploy/test_missions_maven_export.py",
+      "classification": "repository-test-harness"
+    },
+    {
+      "path": "deploy/test_strict_build.py",
       "classification": "repository-test-harness"
     },
     {

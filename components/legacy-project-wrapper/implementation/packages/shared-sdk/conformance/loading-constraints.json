@@ -1,0 +1,1704 @@
+{
+  "units": {
+    "weight": "lb",
+    "moment": "lb-in",
+    "fuel": "USgal"
+  },
+  "cases": [
+    {
+      "name": "all supplied constraints pass at inclusive exact boundaries",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 20
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1320
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": true,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": 0
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "ramp weight fails independently of CG and other limits",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 20
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1319
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": -1,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": 0
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "takeoff weight fails independently of CG and other limits",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 20
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1320
+          },
+          "takeoff": {
+            "maximum": 1299
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": -1,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": 0
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "landing weight fails independently of CG and other limits",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 20
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1320
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1239
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": -1,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": 0
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "zeroFuel weight fails independently of CG and other limits",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 20
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1320
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1219
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": -1
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": 0
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "front station fails independently of gross and CG",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 199
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 20
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1320
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": -1,
+          "luggage": 0
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "luggage station fails independently of gross and CG",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 19
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1320
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": -1
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "combined station group fails despite individual station passes",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 20
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 219
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1320
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": 0
+        },
+        "groupMargins": {
+          "all-fixed": -1
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "tank balance fails at declared takeoff despite balanced ramp and landing",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 20
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 9,
+              "right": 7
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1320
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": 0
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          -2,
+          0
+        ]
+      }
+    },
+    {
+      "name": "explicit nonapplicability is visible and does not invent numeric limits",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "notApplicable": "No separate station maximum in this supplied synthetic case"
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 20
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 20
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "notApplicable": "No separate ramp maximum in this supplied synthetic case"
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": true,
+        "withinEnvelope": true,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": null,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": null
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "CG violation fails combined result despite all other constraints passing",
+      "input": {
+        "empty": {
+          "weight": 1000,
+          "moment": 10000
+        },
+        "stations": [
+          {
+            "id": "front",
+            "weight": 200,
+            "arm": 0,
+            "limit": {
+              "maximum": 200
+            }
+          },
+          {
+            "id": "luggage",
+            "weight": 20,
+            "arm": 20,
+            "limit": {
+              "maximum": 20
+            }
+          }
+        ],
+        "tanks": [
+          {
+            "id": "left",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          },
+          {
+            "id": "right",
+            "capacity": 20,
+            "density": 5,
+            "arm": 10
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "left": 10,
+              "right": 10
+            }
+          },
+          {
+            "progress": 0.25,
+            "fuel": {
+              "left": 8,
+              "right": 8
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "left": 2,
+              "right": 2
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 1000,
+            "forward": 0,
+            "aft": 8
+          },
+          {
+            "weight": 1500,
+            "forward": 0,
+            "aft": 8
+          }
+        ],
+        "stationGroups": [
+          {
+            "id": "all-fixed",
+            "stationIds": [
+              "front",
+              "luggage"
+            ],
+            "maximum": 220
+          }
+        ],
+        "fuelRules": [
+          {
+            "id": "balanced",
+            "tankIds": [
+              "left",
+              "right"
+            ],
+            "maximumImbalance": 0
+          }
+        ],
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 1320
+          },
+          "takeoff": {
+            "maximum": 1300
+          },
+          "landing": {
+            "maximum": 1240
+          },
+          "zeroFuel": {
+            "maximum": 1220
+          }
+        },
+        "takeoffProgress": 0.25
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": false,
+        "phaseWeights": {
+          "ramp": 1320,
+          "takeoff": 1300,
+          "landing": 1240,
+          "zeroFuel": 1220
+        },
+        "phaseMoments": {
+          "ramp": 11400,
+          "takeoff": 11200,
+          "landing": 10600,
+          "zeroFuel": 10400
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {
+          "front": 0,
+          "luggage": 0
+        },
+        "groupMargins": {
+          "all-fixed": 0
+        },
+        "fuelRuleMargins": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "complete evaluator preserves tank-curve interior failure despite all phase endpoints passing",
+      "input": {
+        "empty": {
+          "weight": 100,
+          "moment": 0
+        },
+        "stations": [],
+        "tanks": [
+          {
+            "id": "main",
+            "capacity": 20,
+            "density": 1,
+            "curve": [
+              {
+                "gallons": 0,
+                "moment": 0
+              },
+              {
+                "gallons": 10,
+                "moment": 300
+              },
+              {
+                "gallons": 20,
+                "moment": 0
+              }
+            ]
+          }
+        ],
+        "states": [
+          {
+            "progress": 0,
+            "fuel": {
+              "main": 20
+            }
+          },
+          {
+            "progress": 1,
+            "fuel": {
+              "main": 0
+            }
+          }
+        ],
+        "envelope": [
+          {
+            "weight": 100,
+            "forward": -1,
+            "aft": 1
+          },
+          {
+            "weight": 120,
+            "forward": -1,
+            "aft": 1
+          }
+        ],
+        "stationGroups": [],
+        "fuelRules": [],
+        "takeoffProgress": 0,
+        "phaseLimits": {
+          "ramp": {
+            "maximum": 120
+          },
+          "takeoff": {
+            "maximum": 120
+          },
+          "landing": {
+            "maximum": 100
+          },
+          "zeroFuel": {
+            "maximum": 100
+          }
+        }
+      },
+      "expected": {
+        "withinLimits": false,
+        "withinEnvelope": false,
+        "phaseWeights": {
+          "ramp": 120,
+          "takeoff": 120,
+          "landing": 100,
+          "zeroFuel": 100
+        },
+        "phaseMoments": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "phaseMargins": {
+          "ramp": 0,
+          "takeoff": 0,
+          "landing": 0,
+          "zeroFuel": 0
+        },
+        "stationMargins": {},
+        "groupMargins": {},
+        "fuelRuleMargins": [],
+        "interiorWitness": 0.5
+      }
+    }
+  ]
+}

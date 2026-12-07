@@ -37,7 +37,7 @@
             },
             {
               "path": "backend/src/api/routes.ts",
-              "sha256": "e8af4242ebbfc7e354a7c785905609a8b511af5f3b6f7b5141543f98ef9383b0",
+              "sha256": "630f7a854674624aabe4eb320a4b2b8bd59da131aaf8d724149cccc46e8fef6c",
               "kind": "script",
               "sourceBodies": 26,
               "inlineBodies": 0
@@ -51,7 +51,7 @@
             },
             {
               "path": "backend/src/app.ts",
-              "sha256": "1642d87a3a4f068a256edf505dc70de55f04a4a7f96d091ed79dd505ebad6c23",
+              "sha256": "74f78dc89bb42c493997ad8c229d52c2cc3f9f0a6adb5a10143802e906cc39a8",
               "kind": "script",
               "sourceBodies": 9,
               "inlineBodies": 0
@@ -230,7 +230,7 @@
             },
             {
               "path": "backend/src/middleware/adminAuth.ts",
-              "sha256": "60938d8b132e993493b557faaf10c219b4984f9f024386370702b7e2504590c6",
+              "sha256": "4d72c80d7ea042943a5a90515125913a1360648a8b0cef7c1b7d13bf88bdd0be",
               "kind": "script",
               "sourceBodies": 4,
               "inlineBodies": 0
@@ -815,9 +815,9 @@
             },
             {
               "path": "backend/app/routers/aircraft_library.py",
-              "sha256": "d085dd7c0be4f573b4c5d1c50f1d00e9838b6fe59fba4992893f250705ac1f04",
+              "sha256": "6c52ed6a57be698dd77e174129f4d99a79a79e90da91ee31839b1211086d7aae",
               "kind": "python",
-              "sourceBodies": 44
+              "sourceBodies": 46
             },
             {
               "path": "backend/app/routers/aircraft_performance.py",
@@ -962,6 +962,12 @@
               "sha256": "cf21c72890b8fd69267be569f3009e76a06cf5dab614b0cc186ec1fe3e8ad39a",
               "kind": "python",
               "sourceBodies": 5
+            },
+            {
+              "path": "backend/app/routers/weight_balance.py",
+              "sha256": "17c3958f45f588c53095561d71fb0f0de71f72ac436524f3492cb118c08be724",
+              "kind": "python",
+              "sourceBodies": 26
             },
             {
               "path": "backend/app/routes/__init__.py",
@@ -1115,9 +1121,15 @@
             },
             {
               "path": "backend/app/services/aircraft_library/discovery.py",
-              "sha256": "0e02e378f705fe811398ce02c361d057db7e742bfe2de298eb600aa71dfa8e0e",
+              "sha256": "4248c2db01b3d9a75075fd8b2b65b0f67a60cb419ea65fdc175fe8ddded0fa93",
               "kind": "python",
-              "sourceBodies": 13
+              "sourceBodies": 14
+            },
+            {
+              "path": "backend/app/services/aircraft_library/identity.py",
+              "sha256": "7c93268d88bf54e024ebfd289ef5bf4b368fe8ae3e1a28cc59921d17d0182960",
+              "kind": "python",
+              "sourceBodies": 2
             },
             {
               "path": "backend/app/services/aircraft_library/models.py",
@@ -1139,7 +1151,7 @@
             },
             {
               "path": "backend/app/services/aircraft_library/pdf.py",
-              "sha256": "5ad95fdfabe4901d5502e6936324bab75852f374fdbcdadb8757891086f6978e",
+              "sha256": "5939f6a08d4d86f64fa5c08548532e11f508d3ff7ffad9a2edcd7df4f06c06df",
               "kind": "python",
               "sourceBodies": 5
             },
@@ -1157,9 +1169,9 @@
             },
             {
               "path": "backend/app/services/aircraft_library/store.py",
-              "sha256": "8d511deaf6b457497938db6cb5ab7f691c5122f5116c8ef9f9a782d5c016c345",
+              "sha256": "a752ac6a7fd2ff7afb2ab4b42e99122277996efdc6a8788c7c40ff6907729d91",
               "kind": "python",
-              "sourceBodies": 40
+              "sourceBodies": 39
             },
             {
               "path": "backend/app/services/aircraft_library/transcriptions.py",
@@ -1168,8 +1180,152 @@
               "sourceBodies": 17
             },
             {
+              "path": "backend/app/services/aircraft_library/weight_balance_baggage.py",
+              "sha256": "40f01969a610a6ddb7847d0fd085682efff27a60cf6776a2eb0634816eb2026b",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_basis.py",
+              "sha256": "87807b25e8e9bb7b484e5f36a0f91bc1e03a05728ffe6a603a9349e53a611b13",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_calculation_models.py",
+              "sha256": "de8d3b9419be454a6823e8830b0dc0f73c5ab37bc755c03d7057eee6b3d1d8eb",
+              "kind": "python",
+              "sourceBodies": 5
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_calculator.py",
+              "sha256": "6414fc056d0bcdad9cdbae4740391d6d888c392bc92f367db7ead08d9c59a253",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_candidate_models.py",
+              "sha256": "8166d80f323a06e64a700d1cbd14a979802f208778889fc4cc1db172004d3d19",
+              "kind": "python",
+              "sourceBodies": 4
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_candidates.py",
+              "sha256": "de30fd7689bf3eb1c251ba77eb9c49d6de9de39f02e40da795dc4420d3f6b05b",
+              "kind": "python",
+              "sourceBodies": 9
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_catalog.py",
+              "sha256": "6a534436c2eb01c396c2a61ac50af1d7c3b85a4eab879280efe8cccf6732e2be",
+              "kind": "python",
+              "sourceBodies": 41
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_cohorts.py",
+              "sha256": "692739f17c0a39f279d107d9c7ed990217caaaeacc4fa721aacc74e7a74b872c",
+              "kind": "python",
+              "sourceBodies": 19
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_context.py",
+              "sha256": "99661361674a60c9a2c54669bbbce8893d06ebc387039c960857854c9914d828",
+              "kind": "python",
+              "sourceBodies": 7
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_discovery.py",
+              "sha256": "dcea6d1878313fc79bb5250dc264c73533a275a46e03288d387cebd9bf1e7415",
+              "kind": "python",
+              "sourceBodies": 15
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_discovery_jobs.py",
+              "sha256": "1f74d8789f656e94d2df6f09e405c9346644ae8650bed3deaf5a57c0f1d99fe4",
+              "kind": "python",
+              "sourceBodies": 11
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_discovery_models.py",
+              "sha256": "9c0810d70ff590684ef611601e163ae02c328369ce7b992e0103f895ba247689",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_fuel.py",
+              "sha256": "a2aa9993388ad9511a75e210475a97ef04b4b285d75ed9d67ae95723dd76a24d",
+              "kind": "python",
+              "sourceBodies": 4
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_fuel_search.py",
+              "sha256": "722a27c677fca4c25d2f715967011a67da642bb353d0572b1fc19e5d146c782d",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_loading.py",
+              "sha256": "c8be2175caed4288550b80f6fbac2ba0bea37e581f5a70f28efa3b9f79354402",
+              "kind": "python",
+              "sourceBodies": 5
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_models.py",
+              "sha256": "2c1e4dce624150774560aecb6779577c8ac3ac9ac3ee93e59fc35d6426311c3a",
+              "kind": "python",
+              "sourceBodies": 23
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_pack.py",
+              "sha256": "134ec75212ff4e86ba9ff62fa28d1fc4adf74c97574364ebcbb65a28f9bc9f28",
+              "kind": "python",
+              "sourceBodies": 5
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_reverse.py",
+              "sha256": "7f7fc46dbd4833c9bd6a58540d0170bf3180a42004d4968392212883a202a794",
+              "kind": "python",
+              "sourceBodies": 7
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_reverse_models.py",
+              "sha256": "2fd30d47b70cd133a83f48b1a9eafc9e8f38a69e05c8cec4e4b4c63aa5d9c643",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_reviews.py",
+              "sha256": "729aa3823c520fef1d02bf07c61a3edeb15d21c82523e98cb7a44f414896db94",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_search.py",
+              "sha256": "980454171b5ee54e0cc90910f7c378160dfb8f9438a20541f500c4e5ca58428c",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_seating.py",
+              "sha256": "0588b5b02dbc9dca51c02d2633a85666067100359c01206dee6fefbd68b1ddbf",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_sources.py",
+              "sha256": "91f98354031cb1c799a2e22bbd7886da097025ab399d97fd2e51354f4b6f6206",
+              "kind": "python",
+              "sourceBodies": 20
+            },
+            {
+              "path": "backend/app/services/aircraft_library/weight_balance_tail_sources.py",
+              "sha256": "1ac39e81a6143f1701db61a9d504919560095244a88ea31ec96a00594625e56b",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
               "path": "backend/app/services/aircraft_library/worker.py",
-              "sha256": "784fb876620e6f79c17450d476bd15a9b5414d2af95185363ea5421769f09cd2",
+              "sha256": "7663dc122c837178cb50ae554b18316f2a5707b73e93f9bb3bf0d8d256d671c0",
               "kind": "python",
               "sourceBodies": 10
             },
@@ -1322,7 +1478,12 @@
               "sha256": "d8adffe64802bccbcd789873cf621dd8618111261442d969fd12d7fa4e45c77e",
               "kind": "python",
               "sourceBodies": 6
-            },
+            }
+          ]
+        },
+        {
+          "id": "source-2",
+          "files": [
             {
               "path": "backend/app/services/issue_reporter.py",
               "sha256": "e9e88ebe52ee356dc90e0139c1a22716f7de6dee76f6ab6c833f53327e3e677c",
@@ -1478,12 +1639,7 @@
               "sha256": "af59f0ffa180b069c9f6710114026a36ef10cb8e8ef52b6d6e795c01905bf0bc",
               "kind": "python",
               "sourceBodies": 1
-            }
-          ]
-        },
-        {
-          "id": "source-2",
-          "files": [
+            },
             {
               "path": "backend/app/telemetry_hub.py",
               "sha256": "7fcab0ff0828c94996487758ac1495948b6257985b0b3575a73d8901bf0aeab9",
@@ -1534,9 +1690,9 @@
             },
             {
               "path": "frontend/src/App.tsx",
-              "sha256": "4f28351bf9f7b7971b7010c184f5705ad166e423689995bd38a3ab41929c4bdd",
+              "sha256": "bcd92f5f63c46f64979362d32f90355c7769cbc94de25bdadc27edbe4117c94d",
               "kind": "script",
-              "sourceBodies": 26,
+              "sourceBodies": 27,
               "inlineBodies": 0
             },
             {
@@ -1680,6 +1836,13 @@
               "inlineBodies": 0
             },
             {
+              "path": "frontend/src/components/MissionFuelPreview.tsx",
+              "sha256": "fbe4c169529eb3c9b75393a5aa61839a950d769eb61df375223e535299c073be",
+              "kind": "script",
+              "sourceBodies": 12,
+              "inlineBodies": 0
+            },
+            {
               "path": "frontend/src/components/ModeSelector.test.tsx",
               "sha256": "c72e1210e00047559a818c0e3d6d1a98afc8a8050820c2f61cdb0b123807c367",
               "kind": "script",
@@ -1695,7 +1858,7 @@
             },
             {
               "path": "frontend/src/components/Navigation.tsx",
-              "sha256": "11b02741d5c04593cad14ca23ce108e04b99e7a80c14c5a5a1e687a9bb1a9b8b",
+              "sha256": "870a4b17c6f2ef60655812f8b545f649ba104ea901772e2e8aed3f5e2643e096",
               "kind": "script",
               "sourceBodies": 5,
               "inlineBodies": 0
@@ -1726,6 +1889,20 @@
               "sha256": "ad1c24c7012e98e3a7c5d5ae7ec39dfcc51068ee6ea80b4f563c618ef7f99610",
               "kind": "script",
               "sourceBodies": 13,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/RecordReviewPanel.test.tsx",
+              "sha256": "ef775cdc06d2b7fc5192da3a56b8fe2ead84603db9863905910b825e34fe097c",
+              "kind": "script",
+              "sourceBodies": 9,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/RecordReviewPanel.tsx",
+              "sha256": "6247c12f739a6596a70a6bec811bdb0ca9481ddfe13c0e76a5655c89e5f3ccbe",
+              "kind": "script",
+              "sourceBodies": 17,
               "inlineBodies": 0
             },
             {
@@ -1778,6 +1955,20 @@
               "inlineBodies": 0
             },
             {
+              "path": "frontend/src/components/SavedMissionCalculator.test.tsx",
+              "sha256": "a490c90439ab8e5f2f694f28b1966e9251f250cc0c81e9b2349f4832b69e60b8",
+              "kind": "script",
+              "sourceBodies": 36,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/SavedMissionCalculator.tsx",
+              "sha256": "e59ee4e7d3417db9fb8d9f9692158bb4e67b848d4ebf1c6f3548aa8ce31a9c51",
+              "kind": "script",
+              "sourceBodies": 14,
+              "inlineBodies": 0
+            },
+            {
               "path": "frontend/src/components/SourcedPerformanceReference.tsx",
               "sha256": "a52bfd2316ce2a19857a9bd93d194d671592d71e737c46b66c7f7064301adfde",
               "kind": "script",
@@ -1817,6 +2008,97 @@
               "sha256": "f13e09b9237c668553cd8a8d800e4c9d6940de46983416e9243f7648b2caabf4",
               "kind": "script",
               "sourceBodies": 5,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceDiscovery.test.tsx",
+              "sha256": "25c2e6d2e1cc917671b5a05c6214b5744597a6d8f984f42a545c8e2e5e82988a",
+              "kind": "script",
+              "sourceBodies": 19,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceDiscovery.tsx",
+              "sha256": "e266cf0d840e2bc7f01091dd1291e549db3ff74ca136671a72814a59c71740e8",
+              "kind": "script",
+              "sourceBodies": 49,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceFields.test.tsx",
+              "sha256": "ef9f0e4afee31d103ea0baf8d5bc75602438ae4a61179439b35db54c03b6e613",
+              "kind": "script",
+              "sourceBodies": 5,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceFields.tsx",
+              "sha256": "8917eebda8c69e63d8f55b8b9105cfac035466da47f0cf3ad8bd6268a4278935",
+              "kind": "script",
+              "sourceBodies": 60,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalancePlanner.test.tsx",
+              "sha256": "08e94bb452be1e63c4daf08b79ac3b8f6f50daaabde00fefa134f94ef99c019d",
+              "kind": "script",
+              "sourceBodies": 32,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalancePlanner.tsx",
+              "sha256": "2454fa418b6e963e32c19a53f11086c5779fdc89a609d85650b25504bef88667",
+              "kind": "script",
+              "sourceBodies": 50,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceReport.tsx",
+              "sha256": "860a1848f5e78f6b469eb1f646abcc6a9271408455ae305837c19de865fe787c",
+              "kind": "script",
+              "sourceBodies": 31,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceSourceReview.test.tsx",
+              "sha256": "d8fe49dae6fdae2f925e412a84ce2d178d4ab800db61196284d5c3a1bbec3688",
+              "kind": "script",
+              "sourceBodies": 18,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/WeightBalanceSourceReview.tsx",
+              "sha256": "c1b2fd4f806b83425a60f5218df22745a275f4e7b1a91f455bef59230d03f0dc",
+              "kind": "script",
+              "sourceBodies": 64,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/__fixtures__/weightBalanceCandidates.ts",
+              "sha256": "e2b2ded3f4dd1e4a5792c4056eeea09b99929077343450cf43a060f916109679",
+              "kind": "script",
+              "sourceBodies": 0,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/__fixtures__/weightBalanceDiscovery.ts",
+              "sha256": "109acc5d604eebe248e9ec1f41c9cbb4321a8206f703e342c6a0073688960fe3",
+              "kind": "script",
+              "sourceBodies": 0,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/__fixtures__/weightBalanceFlightReports.ts",
+              "sha256": "cc282c315762c66533a82cd72ca74f6923c3a82fc4ea82c1d4cfad74205f5356",
+              "kind": "script",
+              "sourceBodies": 0,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/__fixtures__/weightBalanceReports.ts",
+              "sha256": "eb016e022b5a808eb2d9a1371b0e39de344913de193c30d7cc69fa71da855bc6",
+              "kind": "script",
+              "sourceBodies": 0,
               "inlineBodies": 0
             },
             {
@@ -2070,7 +2352,12 @@
               "kind": "script",
               "sourceBodies": 32,
               "inlineBodies": 0
-            },
+            }
+          ]
+        },
+        {
+          "id": "source-3",
+          "files": [
             {
               "path": "frontend/src/pages/AircraftLibraryPage.test.tsx",
               "sha256": "a4b1367888dd00b4295bf72fbef6043d973650495e0f7a78e8ec2d20c61ec1d2",
@@ -2191,6 +2478,26 @@
               "inlineBodies": 0
             },
             {
+              "path": "frontend/src/pages/WeightBalancePage.css",
+              "sha256": "4bdb715505d0cd3abf968f437fa6bf74c99d72b40c87cddd6be9e155c13a2734",
+              "kind": "opaque-asset",
+              "analysis": "not-analyzed"
+            },
+            {
+              "path": "frontend/src/pages/WeightBalancePage.test.tsx",
+              "sha256": "d2ce4ee910fad1f91cc47dbc5de7624c6c2b6fff40c813cb188bdde5a8eb1573",
+              "kind": "script",
+              "sourceBodies": 26,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/pages/WeightBalancePage.tsx",
+              "sha256": "1371801b0a32b490235f3c1116eded7cf7120a66e7f5ffd171ed9574cc694431",
+              "kind": "script",
+              "sourceBodies": 68,
+              "inlineBodies": 0
+            },
+            {
               "path": "frontend/src/pages/performanceTypes.ts",
               "sha256": "36a21d261441bfb3944cdb09aaf1144051ac71ea131b11390405bf826151f757",
               "kind": "script",
@@ -2272,6 +2579,62 @@
               "sha256": "97238c872a04ed8761b691fd540826b682f781c006abd0e2f9d6b7103badf051",
               "kind": "script",
               "sourceBodies": 5,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceCandidates.test.ts",
+              "sha256": "77d88f8ecfd58145261c5dd37c4f43dde7dec65eff88150dcdc88a5ee63ef508",
+              "kind": "script",
+              "sourceBodies": 9,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceCatalog.ts",
+              "sha256": "146bad9cce6e6486cde152a246942b63140072e271b2802d9452cf9b5c5ca814",
+              "kind": "script",
+              "sourceBodies": 41,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceDiscovery.test.ts",
+              "sha256": "5aae6d87409eed8046e66d5cbfc4e8bc01dea1baf91178e80ebe89ac58625949",
+              "kind": "script",
+              "sourceBodies": 11,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceImport.test.ts",
+              "sha256": "a59e849276ae599aa19e40a0bc40a4a9f37c3bcaa766ce896903d59e9ada4d75",
+              "kind": "script",
+              "sourceBodies": 29,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceImport.ts",
+              "sha256": "96bbd736f525648ca4e35f71ab7cc5a6f5f1dd35a8f88195b7a8f2af558451f2",
+              "kind": "script",
+              "sourceBodies": 13,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalancePlanning.ts",
+              "sha256": "69ff79826d183721d519ab0407951dc0ac6c42b40ee255ecf57de4aef7db1ce0",
+              "kind": "script",
+              "sourceBodies": 8,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceReportSchemas.ts",
+              "sha256": "34d706ad2dc1634b63185967985a76ab323b3bfd446da34d40912d1a6a0bea7b",
+              "kind": "script",
+              "sourceBodies": 0,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/services/weightBalanceReports.ts",
+              "sha256": "c5595e6758ddef936996e28589d9e220451ac4deeecf9a1d680d840aaf821f47",
+              "kind": "script",
+              "sourceBodies": 60,
               "inlineBodies": 0
             },
             {
@@ -2378,12 +2741,7 @@
               "kind": "script",
               "sourceBodies": 9,
               "inlineBodies": 0
-            }
-          ]
-        },
-        {
-          "id": "source-3",
-          "files": [
+            },
             {
               "path": "frontend/src/utils/performanceProfiler.ts",
               "sha256": "f26dc109d35aeffd750603ac0f2685548142e4cf4c2ca5714b22684b01e339ed",
@@ -2746,9 +3104,33 @@
             },
             {
               "path": "app/__init__.py",
-              "sha256": "fe693bb21f0ba7d51ca64ec063e614c10a1df198f7c7f550d02563919c828272",
+              "sha256": "2237dd12ede051b5ccff3477bed86b764716acc68e607d21b912b83b9c29d9e2",
               "kind": "python",
-              "sourceBodies": 11
+              "sourceBodies": 12
+            },
+            {
+              "path": "app/account_management.py",
+              "sha256": "32e71cadb0f7c1b5a52a88822c46811ef392bc5f1cdc8d69ae4bc0b724319a47",
+              "kind": "python",
+              "sourceBodies": 5
+            },
+            {
+              "path": "app/aircraft_admission.py",
+              "sha256": "28891d974c7fa3b131a9276552f884c3f816ed41eadf5e9a3158ed513627ca49",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "app/aircraft_management.py",
+              "sha256": "3cd9faff439012168d249384292c2eed4ae8fa9e4d46d3242e7d388fd60a6cd6",
+              "kind": "python",
+              "sourceBodies": 16
+            },
+            {
+              "path": "app/booking_management.py",
+              "sha256": "a1e8a6139c806a69dba6a1e5bb6dfca00227817a199137303047e68e4a274cad",
+              "kind": "python",
+              "sourceBodies": 17
             },
             {
               "path": "app/calendar_service.py",
@@ -2757,10 +3139,46 @@
               "sourceBodies": 10
             },
             {
+              "path": "app/dashboard.py",
+              "sha256": "d10531c476048210c460b0260de5f7662366bd49a16a563a59a713b3715b1968",
+              "kind": "python",
+              "sourceBodies": 8
+            },
+            {
               "path": "app/errors.py",
               "sha256": "fdbe3f6f5b2851166c04a8eaf5317ce1c003ef2e13b72ba30a9ba6453c8abe5e",
               "kind": "python",
               "sourceBodies": 4
+            },
+            {
+              "path": "app/flight_log_data.py",
+              "sha256": "ab27a3d4e975d203d53b26d67460ffe4ac7ac93dfaeac46775af5476e72dd5c0",
+              "kind": "python",
+              "sourceBodies": 9
+            },
+            {
+              "path": "app/flight_log_exports.py",
+              "sha256": "886c070b00e96170374d9942183c682021a388eef79a83ecacfc3a55849cccb2",
+              "kind": "python",
+              "sourceBodies": 14
+            },
+            {
+              "path": "app/flight_log_numbers.py",
+              "sha256": "b07dc5ebeece1f463d88fdf5a230c9d1a5ba52f179104cb1ef14cb1bb8bad4b3",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "app/flight_log_views.py",
+              "sha256": "c6037a703ff662968a5220a559be8f3a3b4cac0181456cd6ff1564a73f7acfbb",
+              "kind": "python",
+              "sourceBodies": 4
+            },
+            {
+              "path": "app/form_admission.py",
+              "sha256": "03f878f1d65d8598651c2468ab47fe639e837f9b80b3de9f8e922407b051c383",
+              "kind": "python",
+              "sourceBodies": 6
             },
             {
               "path": "app/forms.py",
@@ -2769,10 +3187,16 @@
               "sourceBodies": 5
             },
             {
-              "path": "app/models.py",
-              "sha256": "f4a83261f5f26a59911f759c96c9a9758edc770081fd71f91a645136456dcd08",
+              "path": "app/maintenance_management.py",
+              "sha256": "d49cb15e45ddcbd2c2989e873df1abc664a54009caafa2dbfb9b1d846132aa08",
               "kind": "python",
-              "sourceBodies": 67
+              "sourceBodies": 9
+            },
+            {
+              "path": "app/models.py",
+              "sha256": "03494f92fee77ca1f582cf3998288e3b7c121f4df94a0e66f10eb258cb3e96fd",
+              "kind": "python",
+              "sourceBodies": 68
             },
             {
               "path": "app/models/scenario.py",
@@ -2781,10 +3205,16 @@
               "sourceBodies": 11
             },
             {
-              "path": "app/routes/admin.py",
-              "sha256": "03622a59ed1b60bac3e65bc7da24cc822800b824608c81b72a585265a1961776",
+              "path": "app/request_contracts.py",
+              "sha256": "1d6a3ddec89aeef1945916f0f7da87c594d96a2a7d2d9ff06c5dc499bb3afd15",
               "kind": "python",
-              "sourceBodies": 38
+              "sourceBodies": 2
+            },
+            {
+              "path": "app/routes/admin.py",
+              "sha256": "01e45194fce2f094ddfacf4d772b622eb530e4dd04ab254a9661e7daac23919c",
+              "kind": "python",
+              "sourceBodies": 40
             },
             {
               "path": "app/routes/api_settings.py",
@@ -2794,19 +3224,25 @@
             },
             {
               "path": "app/routes/auth.py",
-              "sha256": "c66a9306e8785df8f475957e9e60f251c50ebe3c327c135568ca928383973e44",
+              "sha256": "0698e36c65295d080a21bfe9e7d4759955e7e0f3fba0faf54dd1144a02831ee2",
               "kind": "python",
-              "sourceBodies": 8
+              "sourceBodies": 10
             },
             {
               "path": "app/routes/booking.py",
-              "sha256": "dcbab5969531235a5f0aa73e4c72d30501c67ba27aeebedb1a07cdf3f50a9f72",
+              "sha256": "03cc03d48a1648c3c70e75af9162a3560de9b96b22b7de88ff00df2d1fd80fbb",
               "kind": "python",
-              "sourceBodies": 14
+              "sourceBodies": 17
+            },
+            {
+              "path": "app/routes/bounded_forms.py",
+              "sha256": "cbf97c00c0bc7ce315fe16e4a9120fdbbc7f7c597919965e9f84be1707f8fe9c",
+              "kind": "python",
+              "sourceBodies": 22
             },
             {
               "path": "app/routes/flight.py",
-              "sha256": "584bd1ad753d2a0bb524e0e1b60f231a479c92879653a80105d3b5e494b16709",
+              "sha256": "3206f148108ce2a13fd1eb087ed01c6f1aa69a12629aa62e87d09a1a1a922f5c",
               "kind": "python",
               "sourceBodies": 8
             },
@@ -2835,10 +3271,23 @@
               "sourceBodies": 4
             },
             {
+              "path": "app/scheduling.py",
+              "sha256": "a7a947aa39417286a80356ffe170cca4fecc72097352e7e0754986d9e5e345a9",
+              "kind": "python",
+              "sourceBodies": 16
+            },
+            {
               "path": "app/services/educational_enhancements.py",
               "sha256": "1e53cc513c35ac6dcac82efb9a9d65ad2ee31177f016d2e69ed3db3e512d21ff",
               "kind": "python",
               "sourceBodies": 3
+            },
+            {
+              "path": "app/static/bounded-forms.js",
+              "sha256": "2fc4b798528ce49916672c25641996e311d66f27fef81d954a0dd370d60b2245",
+              "kind": "script",
+              "sourceBodies": 16,
+              "inlineBodies": 0
             },
             {
               "path": "app/static/calendar.css",
@@ -2861,7 +3310,7 @@
             },
             {
               "path": "app/static/css/aviation.css",
-              "sha256": "30ac649bb77d2be62d2e6632e852679dcdae86227b0d3e9302f65636bafdb007",
+              "sha256": "61f886d6b26dab14b80f573defc2a1a63397072129b670e09db4ac47ed97a9ee",
               "kind": "opaque-asset",
               "analysis": "not-analyzed"
             },
@@ -3034,6 +3483,13 @@
               "analysis": "not-analyzed"
             },
             {
+              "path": "app/static/js/booking-cancel.js",
+              "sha256": "3e12c782d9ab2a29a83f6824a969e110f244624829b7b2d29f565e3650a2f0dc",
+              "kind": "script",
+              "sourceBodies": 3,
+              "inlineBodies": 0
+            },
+            {
               "path": "app/static/js/datetime_utils.js",
               "sha256": "ebb4795f9a5cd4a03cc69ecde454013ab8f4a54bd1b9d864364442d55ed515ad",
               "kind": "script",
@@ -3041,39 +3497,118 @@
               "inlineBodies": 0
             },
             {
-              "path": "app/templates/admin/aircraft.html",
-              "sha256": "9cd1f6e51d882984a242e26f12461f3dbfa708d70a420419a9d62fe3bf75e352",
+              "path": "app/static/recurring.js",
+              "sha256": "daa62be45331ac429cf8bb685601e1625a7642ecee8fc6f6aed3d71c0e9a1efb",
+              "kind": "script",
+              "sourceBodies": 22,
+              "inlineBodies": 0
+            },
+            {
+              "path": "app/templates/_bounded_form_status.html",
+              "sha256": "32157200b50705f6de6d4adc5833c0e68793ff2b779d8b5d4982444d20be0208",
               "kind": "jinja-template",
-              "templateForms": 49,
-              "literalFragments": 49,
-              "outputExpressions": 22,
-              "stringConstants": 10,
-              "unresolvedReferences": 2,
+              "templateForms": 2,
+              "literalFragments": 2,
+              "outputExpressions": 1,
+              "stringConstants": 1,
+              "unresolvedReferences": 0,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 0,
+              "unclassifiedFragments": 3,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/_recurring_manager.html",
+              "sha256": "37866d9a824f60e12d5a639f00f105b57ab0642768eb8f25cdd550a07071b153",
+              "kind": "jinja-template",
+              "templateForms": 51,
+              "literalFragments": 63,
+              "outputExpressions": 33,
+              "stringConstants": 12,
+              "unresolvedReferences": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 14,
+              "unclassifiedFragments": 75,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/admin/_account_list.html",
+              "sha256": "8b41b781ef89d9bce6e2387982118a1431566c1fdf84a4d241fbc661758bf599",
+              "kind": "jinja-template",
+              "templateForms": 20,
+              "literalFragments": 27,
+              "outputExpressions": 19,
+              "stringConstants": 11,
+              "unresolvedReferences": 1,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
               "unparsedCandidates": 8,
-              "unclassifiedFragments": 59,
+              "unclassifiedFragments": 38,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/admin/_booking_table.html",
+              "sha256": "3271ff5b6b6789105ad26e0d7e5ee2b65e4549149fb809615d5f8f15f9018498",
+              "kind": "jinja-template",
+              "templateForms": 16,
+              "literalFragments": 24,
+              "outputExpressions": 16,
+              "stringConstants": 5,
+              "unresolvedReferences": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 6,
+              "unclassifiedFragments": 29,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/admin/aircraft.html",
+              "sha256": "54bb88306a7acebe4be9d30539502774e0883125625add1e8d4ea43674a20c65",
+              "kind": "jinja-template",
+              "templateForms": 46,
+              "literalFragments": 46,
+              "outputExpressions": 26,
+              "stringConstants": 17,
+              "unresolvedReferences": 3,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 9,
+              "unclassifiedFragments": 63,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
               "path": "app/templates/admin/aircraft_form.html",
-              "sha256": "07a0b20b0ae7c43b3dcca89dc491692bf4bf01dcb13d08d8c13cb4480c89641d",
+              "sha256": "3a7be846b7df35482bedde049feb28a8ae4c93a684ab25c5fe2f4892816cb701",
               "kind": "jinja-template",
-              "templateForms": 88,
-              "literalFragments": 76,
-              "outputExpressions": 26,
-              "stringConstants": 34,
-              "unresolvedReferences": 1,
-              "literalScripts": 1,
-              "literalScriptBodies": 2,
+              "templateForms": 86,
+              "literalFragments": 82,
+              "outputExpressions": 43,
+              "stringConstants": 58,
+              "unresolvedReferences": 2,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 40,
-              "unclassifiedFragments": 110,
+              "unparsedCandidates": 21,
+              "unclassifiedFragments": 140,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3132,38 +3667,38 @@
             },
             {
               "path": "app/templates/admin/booking_form.html",
-              "sha256": "cb358dacab7ea5be8107e0f8d29db3123e803cef13be44f08817e22d4f87136f",
+              "sha256": "a847582df5bb7cc7aa470859f41dc56172acd3543b79a76afd4f02b1396c429c",
               "kind": "jinja-template",
-              "templateForms": 83,
-              "literalFragments": 63,
-              "outputExpressions": 22,
-              "stringConstants": 12,
-              "unresolvedReferences": 2,
-              "literalScripts": 1,
-              "literalScriptBodies": 1,
-              "literalHandlers": 0,
-              "literalHandlerBodies": 0,
-              "externalScriptCandidates": 0,
-              "unparsedCandidates": 15,
-              "unclassifiedFragments": 75,
-              "analysis": "literal-candidates-with-unclassified-output"
-            },
-            {
-              "path": "app/templates/admin/bookings.html",
-              "sha256": "4bae7b0f6bd4edba9831ee9193098da315cceed62b5337d7557a1146972536e6",
-              "kind": "jinja-template",
-              "templateForms": 33,
-              "literalFragments": 32,
-              "outputExpressions": 15,
-              "stringConstants": 12,
+              "templateForms": 70,
+              "literalFragments": 74,
+              "outputExpressions": 33,
+              "stringConstants": 18,
               "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 6,
-              "unclassifiedFragments": 44,
+              "unparsedCandidates": 9,
+              "unclassifiedFragments": 92,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/admin/bookings.html",
+              "sha256": "1c2c3c29f81a69fb64cb6ab7e8248030759b225ffdbf3cde019a99c74abf6ac7",
+              "kind": "jinja-template",
+              "templateForms": 16,
+              "literalFragments": 10,
+              "outputExpressions": 2,
+              "stringConstants": 5,
+              "unresolvedReferences": 3,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 2,
+              "unclassifiedFragments": 15,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3239,21 +3774,39 @@
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
-              "path": "app/templates/admin/flight_logs.html",
-              "sha256": "034304fc08be26fb313b74b2570ad2436f9b4a4bf40e5b674c66958cc1909330",
+              "path": "app/templates/admin/flight_log_detail.html",
+              "sha256": "1d608d9735f373886e4670243522cfd5f50c1c99ff6d71ae9231c2af2573cca4",
               "kind": "jinja-template",
-              "templateForms": 9,
-              "literalFragments": 18,
-              "outputExpressions": 14,
-              "stringConstants": 4,
+              "templateForms": 17,
+              "literalFragments": 16,
+              "outputExpressions": 8,
+              "stringConstants": 5,
               "unresolvedReferences": 1,
-              "literalScripts": 1,
-              "literalScriptBodies": 9,
-              "literalHandlers": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
               "unparsedCandidates": 1,
-              "unclassifiedFragments": 22,
+              "unclassifiedFragments": 21,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/admin/flight_logs.html",
+              "sha256": "b6511f6d8fe5e19f379b3dffaa4f0adc7ade7b32d93bde8c3d17deca3b1ce84c",
+              "kind": "jinja-template",
+              "templateForms": 26,
+              "literalFragments": 21,
+              "outputExpressions": 8,
+              "stringConstants": 4,
+              "unresolvedReferences": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 3,
+              "unclassifiedFragments": 25,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3276,56 +3829,56 @@
             },
             {
               "path": "app/templates/admin/instructor_list.html",
-              "sha256": "f00d6f07d3c5abbae8464bd4692284d8026dbe41769427f65d56cb046bc1bc1d",
+              "sha256": "7552df4b3a55f154d31fa7bb5e8846669d0c6f6967e4076b17151d0562b94ca0",
               "kind": "jinja-template",
-              "templateForms": 16,
-              "literalFragments": 17,
-              "outputExpressions": 9,
-              "stringConstants": 5,
-              "unresolvedReferences": 1,
+              "templateForms": 15,
+              "literalFragments": 9,
+              "outputExpressions": 2,
+              "stringConstants": 6,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 6,
-              "unclassifiedFragments": 22,
+              "unparsedCandidates": 2,
+              "unclassifiedFragments": 15,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
               "path": "app/templates/admin/maintenance_form.html",
-              "sha256": "685b095212af9266c2894ab8dbd9efbb1a5880565ee43553783d431b60065cfc",
+              "sha256": "847dcc991a423e6129108412772868fb6bf23b74380cc9cee55c8c20b57bc4c2",
               "kind": "jinja-template",
-              "templateForms": 65,
-              "literalFragments": 43,
-              "outputExpressions": 14,
-              "stringConstants": 11,
-              "unresolvedReferences": 2,
-              "literalScripts": 1,
-              "literalScriptBodies": 1,
-              "literalHandlers": 0,
-              "literalHandlerBodies": 0,
-              "externalScriptCandidates": 0,
-              "unparsedCandidates": 13,
-              "unclassifiedFragments": 54,
-              "analysis": "literal-candidates-with-unclassified-output"
-            },
-            {
-              "path": "app/templates/admin/maintenance_list.html",
-              "sha256": "c796d7123f2edcc57fda478e7e2edc5884e7a783ac5b80ef57b8efe9d1247800",
-              "kind": "jinja-template",
-              "templateForms": 30,
-              "literalFragments": 27,
-              "outputExpressions": 15,
-              "stringConstants": 15,
-              "unresolvedReferences": 1,
+              "templateForms": 61,
+              "literalFragments": 51,
+              "outputExpressions": 21,
+              "stringConstants": 21,
+              "unresolvedReferences": 3,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
               "unparsedCandidates": 12,
-              "unclassifiedFragments": 42,
+              "unclassifiedFragments": 72,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/admin/maintenance_list.html",
+              "sha256": "4a9df2d61a20a0b513d7a8dc3fd7d48c82a66876819a476567730796efbbe41e",
+              "kind": "jinja-template",
+              "templateForms": 26,
+              "literalFragments": 26,
+              "outputExpressions": 17,
+              "stringConstants": 13,
+              "unresolvedReferences": 3,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 8,
+              "unclassifiedFragments": 39,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3366,20 +3919,20 @@
             },
             {
               "path": "app/templates/admin/recurring_bookings.html",
-              "sha256": "40ccb22cd67f4e160257fd829fa492affbc954df03606071f2163d9909c3cb4b",
+              "sha256": "98d6d61249eb0ca311dcc600272915e6ad1e0e9f7f0b8826aeab5df55649e86c",
               "kind": "jinja-template",
-              "templateForms": 17,
-              "literalFragments": 23,
-              "outputExpressions": 15,
-              "stringConstants": 13,
-              "unresolvedReferences": 1,
-              "literalScripts": 1,
-              "literalScriptBodies": 9,
-              "literalHandlers": 1,
+              "templateForms": 11,
+              "literalFragments": 6,
+              "outputExpressions": 1,
+              "stringConstants": 4,
+              "unresolvedReferences": 2,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 4,
-              "unclassifiedFragments": 36,
+              "unparsedCandidates": 1,
+              "unclassifiedFragments": 10,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3402,20 +3955,20 @@
             },
             {
               "path": "app/templates/admin/schedule.html",
-              "sha256": "eebaae4ff7af25909ba9896b78c5722e162e97635289bd3a719cb083bff1f79c",
+              "sha256": "d2bbbdc57cb643de4ace470cd3fcdc6bf76ee52635ad15e59ed3b494bcb07753",
               "kind": "jinja-template",
-              "templateForms": 36,
-              "literalFragments": 30,
-              "outputExpressions": 12,
-              "stringConstants": 12,
-              "unresolvedReferences": 1,
-              "literalScripts": 1,
-              "literalScriptBodies": 2,
-              "literalHandlers": 1,
+              "templateForms": 14,
+              "literalFragments": 11,
+              "outputExpressions": 4,
+              "stringConstants": 4,
+              "unresolvedReferences": 2,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 5,
-              "unclassifiedFragments": 42,
+              "unparsedCandidates": 2,
+              "unclassifiedFragments": 15,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3492,38 +4045,38 @@
             },
             {
               "path": "app/templates/admin/user_form.html",
-              "sha256": "4b30cbc4ea7d95bd5e0e80bc708ac256fc8088e6fba834c4c31e22bd4b100813",
+              "sha256": "14b3e6d27b7d208ba525ec5a64204698b8d7301d3e83ed96606f030417875a7c",
               "kind": "jinja-template",
-              "templateForms": 30,
-              "literalFragments": 29,
-              "outputExpressions": 12,
-              "stringConstants": 15,
-              "unresolvedReferences": 1,
+              "templateForms": 47,
+              "literalFragments": 45,
+              "outputExpressions": 23,
+              "stringConstants": 53,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 14,
-              "unclassifiedFragments": 44,
+              "unparsedCandidates": 10,
+              "unclassifiedFragments": 98,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
               "path": "app/templates/admin/user_list.html",
-              "sha256": "7e9ee634f27f66159e87af31f3dcfd5cf38e92fb1ab141d27d2ae69639483b97",
+              "sha256": "2c1fbe55e8cb65b41d60107e02103464ac8e6997c931530da461be1ce8d53d00",
               "kind": "jinja-template",
-              "templateForms": 39,
-              "literalFragments": 37,
-              "outputExpressions": 21,
-              "stringConstants": 17,
-              "unresolvedReferences": 1,
+              "templateForms": 16,
+              "literalFragments": 10,
+              "outputExpressions": 3,
+              "stringConstants": 8,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 16,
-              "unclassifiedFragments": 54,
+              "unparsedCandidates": 3,
+              "unclassifiedFragments": 18,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3599,21 +4152,39 @@
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
-              "path": "app/templates/auth/flight_logs.html",
-              "sha256": "589355e03c217a7ba151ac6b4a84a71cc52b8ebb7a09d24cab58c0542d6dadf5",
+              "path": "app/templates/auth/flight_log_detail.html",
+              "sha256": "aa55d55e2c895917cc043eef44b49e96f3530b69f154dd3657d45569dd245d53",
               "kind": "jinja-template",
-              "templateForms": 42,
-              "literalFragments": 34,
-              "outputExpressions": 21,
-              "stringConstants": 23,
+              "templateForms": 17,
+              "literalFragments": 16,
+              "outputExpressions": 8,
+              "stringConstants": 5,
               "unresolvedReferences": 1,
-              "literalScripts": 1,
-              "literalScriptBodies": 9,
-              "literalHandlers": 2,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 2,
-              "unclassifiedFragments": 57,
+              "unparsedCandidates": 1,
+              "unclassifiedFragments": 21,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/auth/flight_logs.html",
+              "sha256": "e3cd4d16f01b0e6cf48f2239064bc9c9d67dfec38b86f71b1b489926c682e116",
+              "kind": "jinja-template",
+              "templateForms": 40,
+              "literalFragments": 39,
+              "outputExpressions": 20,
+              "stringConstants": 24,
+              "unresolvedReferences": 1,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 8,
+              "unclassifiedFragments": 63,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3654,20 +4225,20 @@
             },
             {
               "path": "app/templates/base.html",
-              "sha256": "675947c2f2c488c52c248bb94591409c0432a6632ffb5c746c0f19438ba028e8",
+              "sha256": "f7340c48d36a5434ac899fe32f96fd5310d9b8d80d9d277ac2f0fdac8f002629",
               "kind": "jinja-template",
-              "templateForms": 52,
-              "literalFragments": 40,
-              "outputExpressions": 19,
-              "stringConstants": 18,
+              "templateForms": 53,
+              "literalFragments": 41,
+              "outputExpressions": 20,
+              "stringConstants": 20,
               "unresolvedReferences": 1,
               "literalScripts": 1,
               "literalScriptBodies": 3,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 3,
-              "unparsedCandidates": 17,
-              "unclassifiedFragments": 58,
+              "unparsedCandidates": 18,
+              "unclassifiedFragments": 61,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3690,20 +4261,20 @@
             },
             {
               "path": "app/templates/booking/book.html",
-              "sha256": "d61283afd41297b52e820f6bc3e3d934877f56c7c6e3d30d15c4968c894052d3",
+              "sha256": "89b92771499ae77dfe0ddc49a81a0e93b8ff45a829d504a1138636da54cd2663",
               "kind": "jinja-template",
-              "templateForms": 20,
-              "literalFragments": 18,
-              "outputExpressions": 11,
-              "stringConstants": 13,
-              "unresolvedReferences": 1,
+              "templateForms": 25,
+              "literalFragments": 23,
+              "outputExpressions": 15,
+              "stringConstants": 19,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 8,
-              "unclassifiedFragments": 31,
+              "unparsedCandidates": 9,
+              "unclassifiedFragments": 42,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3798,20 +4369,56 @@
             },
             {
               "path": "app/templates/booking/dashboard.html",
-              "sha256": "01767b53278c34caa211de3fdd6e5e2fbc52904f910db345e773ad6b3069be45",
+              "sha256": "027ac1f49e18bf0de4bf2ed81e88b1220a5f97ecb3957fc1e7cc69f6cce78cf0",
               "kind": "jinja-template",
-              "templateForms": 49,
-              "literalFragments": 50,
-              "outputExpressions": 27,
-              "stringConstants": 12,
+              "templateForms": 63,
+              "literalFragments": 62,
+              "outputExpressions": 35,
+              "stringConstants": 18,
               "unresolvedReferences": 1,
               "literalScripts": 1,
               "literalScriptBodies": 4,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 1,
-              "unparsedCandidates": 12,
-              "unclassifiedFragments": 62,
+              "unparsedCandidates": 20,
+              "unclassifiedFragments": 80,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/booking/dashboard_unavailable.html",
+              "sha256": "fa8853cf641bd1e78992ba5acfef6761998e35008ee31d8dac1f207567a39c7c",
+              "kind": "jinja-template",
+              "templateForms": 2,
+              "literalFragments": 5,
+              "outputExpressions": 4,
+              "stringConstants": 1,
+              "unresolvedReferences": 0,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 2,
+              "unclassifiedFragments": 6,
+              "analysis": "literal-candidates-with-unclassified-output"
+            },
+            {
+              "path": "app/templates/booking/form_refusal.html",
+              "sha256": "81603e01becda633c4baaac0ca92f1ec4ce185fd7931e9080359f22a592d4a49",
+              "kind": "jinja-template",
+              "templateForms": 1,
+              "literalFragments": 3,
+              "outputExpressions": 2,
+              "stringConstants": 0,
+              "unresolvedReferences": 0,
+              "literalScripts": 0,
+              "literalScriptBodies": 0,
+              "literalHandlers": 0,
+              "literalHandlerBodies": 0,
+              "externalScriptCandidates": 0,
+              "unparsedCandidates": 1,
+              "unclassifiedFragments": 3,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3852,20 +4459,20 @@
             },
             {
               "path": "app/templates/booking/recurring_bookings.html",
-              "sha256": "6f7e6a65711486a669f942d0cd56ff99c79ab47d6844195d913fcee4d0fc4f85",
+              "sha256": "b71012f9383a5dab7247deb64efcdefab048932455fb7b4c350ea80392836434",
               "kind": "jinja-template",
-              "templateForms": 34,
-              "literalFragments": 37,
-              "outputExpressions": 21,
-              "stringConstants": 12,
-              "unresolvedReferences": 1,
+              "templateForms": 11,
+              "literalFragments": 6,
+              "outputExpressions": 1,
+              "stringConstants": 4,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
-              "unparsedCandidates": 13,
-              "unclassifiedFragments": 49,
+              "unparsedCandidates": 1,
+              "unclassifiedFragments": 10,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3888,20 +4495,20 @@
             },
             {
               "path": "app/templates/booking/waitlist.html",
-              "sha256": "cd65e48fd636d76157c60ffa312a8b578736e609647d6946c44d38c78fb6ea60",
+              "sha256": "8c6e0d851333cb87ffda5bdf2e6fec2254e757a1362e91ef411288d0baaa1c8e",
               "kind": "jinja-template",
-              "templateForms": 22,
-              "literalFragments": 24,
-              "outputExpressions": 13,
-              "stringConstants": 3,
-              "unresolvedReferences": 1,
+              "templateForms": 25,
+              "literalFragments": 26,
+              "outputExpressions": 14,
+              "stringConstants": 5,
+              "unresolvedReferences": 2,
               "literalScripts": 0,
               "literalScriptBodies": 0,
               "literalHandlers": 0,
               "literalHandlerBodies": 0,
               "externalScriptCandidates": 0,
               "unparsedCandidates": 4,
-              "unclassifiedFragments": 27,
+              "unclassifiedFragments": 31,
               "analysis": "literal-candidates-with-unclassified-output"
             },
             {
@@ -3993,7 +4600,12 @@
               "unparsedCandidates": 1,
               "unclassifiedFragments": 8,
               "analysis": "literal-candidates-with-unclassified-output"
-            },
+            }
+          ]
+        },
+        {
+          "id": "source-2",
+          "files": [
             {
               "path": "app/templates/errors/500.html",
               "sha256": "f3968bd32cd059c47fb2c9e6fdb5d896068686b78f1048108ac2dc5322aef316",
@@ -4443,12 +5055,7 @@
               "unparsedCandidates": 3,
               "unclassifiedFragments": 61,
               "analysis": "literal-candidates-with-unclassified-output"
-            }
-          ]
-        },
-        {
-          "id": "source-2",
-          "files": [
+            },
             {
               "path": "app/templates/maintenance/squawk_form.html",
               "sha256": "d733be237cc8145ce1dbf64f8af95ccbcbbcb87b7529af1433acc05ef4062c34",
@@ -4535,9 +5142,9 @@
             },
             {
               "path": "app/utils/datetime_utils.py",
-              "sha256": "ab8312b62f2573409a66c4f0d3abe90b19aa11cd5b4525fc9250f4ee0f790b5f",
+              "sha256": "0c30bc104aaf9405545c182d220ff095e02b5e27a15e256685d6998a8b1d9a03",
               "kind": "python",
-              "sourceBodies": 5
+              "sourceBodies": 6
             },
             {
               "path": "app/utils/paths.py",
@@ -4553,7 +5160,7 @@
             },
             {
               "path": "config.py",
-              "sha256": "8b04d28f7268d1ca2ffd3f50bfb6d2849f527fa54b80d14f1313743046980503",
+              "sha256": "e229b9e949d9fe9e4a7692198b0dffd2663fd756ebc7de80a2833dd3287a2b80",
               "kind": "python",
               "sourceBodies": 10
             },
@@ -5678,9 +6285,9 @@
             },
             {
               "path": "gateway.mjs",
-              "sha256": "178a50f90318cfec0e67e779b2a464b652bd3813f25c6a3b17fc17624bd6086e",
+              "sha256": "118ade297a3de3d79e456f30197d175099946cc2d733c41a990392af4a81ccd5",
               "kind": "script",
-              "sourceBodies": 72,
+              "sourceBodies": 80,
               "inlineBodies": 0
             },
             {
@@ -5781,9 +6388,16 @@
           "files": [
             {
               "path": "public/app.js",
-              "sha256": "dbec75cae52bc3fb2afa62ec8c93d92126f191dbb1a1057b4af467de87fb91bf",
+              "sha256": "94e926c005fcbcc35e2e3b23551cc156db865377803e46b90bf71e86b6e601ae",
               "kind": "script",
-              "sourceBodies": 39,
+              "sourceBodies": 54,
+              "inlineBodies": 0
+            },
+            {
+              "path": "public/browser-state.mjs",
+              "sha256": "b38a47a85415be41565dce0e4d392118b990fe61232aa6eed437a130e9b2b004",
+              "kind": "script",
+              "sourceBodies": 15,
               "inlineBodies": 0
             },
             {
@@ -5795,7 +6409,7 @@
             },
             {
               "path": "public/index.html",
-              "sha256": "d0fcd04345d6264f65785faf55b8b777f2ebaa8df250c07e462a8d9b22139318",
+              "sha256": "54b520015b190297dde09a56f4b2501bb724ead662051a96fcac6fe84124f94e",
               "kind": "html",
               "inlineBodies": 0,
               "inlineScripts": 0,

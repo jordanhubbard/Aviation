@@ -56,6 +56,15 @@ def extract(data: bytes, *, ocr: bool = True) -> dict:
                 text = page.extract_text(extraction_mode="layout") or ""
             except Exception:
                 text, error = "", "PDF text extraction failed"
+            # Layout mode can omit otherwise readable native text (including
+            # rotated text). Recover text only, never inferred table geometry.
+            if not text.strip():
+                try:
+                    recovered = page.extract_text() or ""
+                    if recovered.strip():
+                        text, error = recovered, None
+                except Exception:
+                    error = "PDF text extraction failed"
             # Verify only truly empty pages, before OCR. A failed render is unknown.
             if not text.strip() and error is None:
                 verification = pure_white_page(data, number, source_page=page)
