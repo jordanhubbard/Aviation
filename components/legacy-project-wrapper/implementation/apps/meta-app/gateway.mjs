@@ -52,10 +52,11 @@ function outboundCookie(value, ns, binding) {
   const parts = value.split(';');
   parts[0] = cookiePrefix(ns) + parts[0].trim();
   let path = parts.find(x => /^\s*path=/i.test(x))?.split('=').slice(1).join('=').trim() || '/';
-  if (binding.basePath && path.startsWith(binding.basePath + '/')) path = path.slice(binding.basePath.length);
+  if (binding.basePath && path === binding.basePath) path = '/';
+  else if (binding.basePath && path.startsWith(binding.basePath + '/')) path = path.slice(binding.basePath.length);
   path = binding.adapter.location?.(path) || path;
   if (!path.startsWith('/')) path = '/';
-  return [...parts.filter((x, i) => i === 0 || !/^\s*(domain|path)=/i.test(x)), ` Path=/api/v1/${ns}${path}`].join(';');
+  return [...parts.filter((x, i) => i === 0 || !/^\s*(domain|path)=/i.test(x)), ` Path=${binding.service.http}${path}`].join(';');
 }
 export function openapi(services = contract.services) {
   return { openapi: '3.1.0', info: { title: 'Aviation edge gateway', version: contract.version, description: contract.compatibility },
@@ -71,15 +72,23 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
   const profile = { ...contract, services };
   const registry = new Map();
   const sockets = new Set();
-  const publicHosts = new Map(profile.services.map(service => [new URL(service.direct).host, service.namespace]));
+  const publicHosts = new Map(profile.services.filter(service => service.nativeHost !== false).map(service => [new URL(service.direct).host, service.namespace]));
+  if (publicHosts.size !== profile.services.filter(service => service.nativeHost !== false).length) throw new Error('Each native host must have exactly one owner');
+  if (new Set(profile.services.map(service => service.namespace)).size !== profile.services.length || new Set(profile.services.map(service => service.http)).size !== profile.services.length) throw new Error('Duplicate gateway namespace or HTTP prefix');
   for (const key of Object.keys(bindings)) if (!profile.services.some(s => s.namespace === key)) throw new Error(`Unknown gateway namespace: ${key}`);
   for (const service of profile.services) {
     const binding = bindings[service.namespace] || {};
-    const origin = new URL(binding.origin || service.direct);
+    if (service.nativeHost !== undefined && typeof service.nativeHost !== 'boolean') throw new Error('Invalid native host ownership');
+    const apiVersion = service.apiVersion || profile.apiVersion;
+    if (!/^v[1-9][0-9]*$/.test(apiVersion) || !new RegExp('^/api/' + apiVersion + '/[a-z][a-z0-9-]*$').test(service.http)) throw new Error('Invalid versioned service HTTP prefix');
+    const direct = new URL(service.direct);
+    if (direct.username || direct.password || direct.search || direct.hash || direct.pathname !== (service.upstreamBasePath || '/')) throw new Error('Invalid direct service URL');
+    const origin = new URL(binding.origin || direct.origin);
     if (!['http:', 'https:'].includes(origin.protocol) || origin.username || origin.password || origin.search || origin.hash || origin.pathname !== '/') throw new Error('Gateway origins must be plain HTTP(S) origins');
     const websocketOrigin = binding.websocketOrigin ? new URL(binding.websocketOrigin) : origin;
     if (!['http:', 'https:'].includes(websocketOrigin.protocol) || websocketOrigin.username || websocketOrigin.password || websocketOrigin.search || websocketOrigin.hash || websocketOrigin.pathname !== '/') throw new Error('WebSocket origins must be plain HTTP(S) origins');
-    const basePath = binding.basePath || '';
+    const basePath = binding.basePath ?? service.upstreamBasePath ?? '';
+    if (service.upstreamBasePath && basePath !== service.upstreamBasePath) throw new Error('Versioned provider prefix must remain confined');
     if (basePath && (safePath(basePath) !== basePath || basePath.includes('?') || basePath.endsWith('/'))) throw new Error('Invalid gateway basePath');
     const adapterId = binding.adapter || 'identity';
     const adapter = adapterId === 'identity' ? {} : adapters[adapterId];
@@ -89,11 +98,24 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
   if (appHosts && [...registry.values()].some(binding => !bindings[binding.service.namespace]?.origin || [binding.origin, binding.websocketOrigin].some(origin => publicHosts.has(origin.host) || origin.hostname === 'meta-app.jordanhubbard.net'))) {
     throw new Error('Application ingress requires explicit private bindings for every service, distinct from public ingress hosts');
   }
+  for (const { service } of registry.values()) {
+    if (service.pageNamespace) {
+      const pages = registry.get(service.pageNamespace)?.service;
+      if (!pages || pages.nativeHost === false || pages.app !== service.app || new URL(pages.direct).origin !== new URL(service.direct).origin)
+        throw new Error('Page namespace must belong to the same application origin');
+    }
+  }
   function destination(req) {
     const nativeNamespace = appHosts && publicHosts.get(req.headers.host);
     if (nativeNamespace) return { ns: nativeNamespace, path: req.url, native: true };
+    const declared = profile.services.find(service => req.url === service.http || req.url.startsWith(service.http + '/') || req.url.startsWith(service.http + '?'));
+    if (declared) {
+      const suffix = req.url.slice(declared.http.length);
+      return { ns: declared.namespace, path: suffix && !suffix.startsWith('?') ? suffix : '/' + suffix, native: false };
+    }
     const match = /^\/api\/v1\/([^/?]+)(\/[^?]*)?(\?.*)?$/.exec(req.url);
-    return match && { ns: match[1], path: (match[2] || '/') + (match[3] || ''), native: false };
+    // A v2 catalog key never creates an undeclared v1 alias.
+    return match && { ns: registry.has(match[1]) ? '' : match[1], path: (match[2] || '/') + (match[3] || ''), native: false };
   }
   function clientIp(req) {
     // Only a loopback reverse proxy may provide client addressing. Caddy appends
@@ -121,20 +143,35 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
       delete outgoing.cookie;
       if (cookie) outgoing.cookie = cookie;
     }
-    // Adapters can change the body; derive framing again rather than forwarding stale length.
-    if (changed.body !== body) delete outgoing['content-length'];
+    // Node does not default every method (notably DELETE) to a framed body.
+    // Recompute buffered byte lengths and frame streams locally after stripping
+    // incoming hop-by-hop encoding. Never carry adapter-stale length aliases.
+    const lengths = Object.keys(outgoing).filter(name => name.toLowerCase() === 'content-length');
+    const buffered = typeof changed.body === 'string' || Buffer.isBuffer(changed.body);
+    if (changed.body !== body || buffered) for (const name of lengths) delete outgoing[name];
+    if (buffered) outgoing['content-length'] = String(Buffer.byteLength(changed.body));
+    else if (changed.body?.pipe && !Object.keys(outgoing).some(name => name.toLowerCase() === 'content-length')) {
+      const incoming = Object.fromEntries(Object.entries(changed.headers || {}).map(([name, value]) => [name.toLowerCase(), value]));
+      if (changed.body !== body || incoming['transfer-encoding'] || Number(incoming['content-length']) > 0)
+        outgoing['transfer-encoding'] = 'chunked';
+    }
     return { binding, target, method: changed.method, headers: outgoing, body: changed.body };
   }
   function responseHeaders(ns, binding, upstream, scopedCookies, target, native = false) {
     const headers = cleanHeaders(upstream.headers);
-    headers['x-aviation-gateway'] = profile.apiVersion;
+    headers['x-aviation-gateway'] = binding.service.apiVersion || profile.apiVersion;
     headers['x-aviation-namespace'] = ns;
     if (scopedCookies && headers['set-cookie']) headers['set-cookie'] = headers['set-cookie'].map(value => outboundCookie(value, ns, binding));
     if (headers.location && !native) {
       const location = new URL(headers.location, target);
-      if ([binding.origin.origin, binding.service.direct].includes(location.origin) && (!binding.basePath || location.pathname.startsWith(binding.basePath + '/'))) {
-        const path = location.pathname.slice(binding.basePath.length) + location.search + location.hash;
-        headers.location = `/api/v1/${ns}${binding.adapter.location?.(path) || path}`;
+      if ([binding.origin.origin, new URL(binding.service.direct).origin].includes(location.origin)) {
+        if (!binding.basePath || location.pathname === binding.basePath || location.pathname.startsWith(binding.basePath + '/')) {
+          const path = (location.pathname.slice(binding.basePath.length) || '/') + location.search + location.hash;
+          headers.location = `${binding.service.http}${binding.adapter.location?.(path) || path}`;
+        } else if (binding.service.pageNamespace) {
+          const pages = registry.get(binding.service.pageNamespace).service;
+          headers.location = pages.http + location.pathname + location.search + location.hash;
+        }
       }
     }
     return headers;
@@ -187,7 +224,7 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
   const mcp = createMcpHandler(() => {
     const server = new McpServer({ name: 'aviation-edge', version: profile.version });
     for (const service of profile.services) server.registerTool(service.mcpTool, {
-      description: `Call the stable v1 ${service.namespace} service API. ${service.description} Explicit service credentials required where the upstream requires authentication. Response status/headers/body are preserved; use HTTP for streaming or responses above 4 MiB.`,
+      description: `Call the stable ${service.apiVersion || profile.apiVersion} ${service.namespace} service API. ${service.description} Explicit service credentials required where the upstream requires authentication. Response status/headers/body are preserved; use HTTP for streaming or responses above 4 MiB.`,
       inputSchema: fromJsonSchema(profile.requestSchema), outputSchema: fromJsonSchema(profile.responseSchema),
     }, async (args, ctx) => {
       const value = await invoke(service.namespace, args, ctx.signal);
@@ -211,7 +248,7 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
         { mimeType: 'application/json', description: `Full ${service.namespace} operation paths, parameters and response schemas` },
         async (uri, ctx) => ({ contents: [{ uri: String(uri), mimeType: 'application/json', text: JSON.stringify(await describe(ctx.signal)) }] }));
       server.registerTool(service.openapi.describeTool, {
-        description: `Discover the full ${service.namespace} API before calling ${service.mcpTool}. ${service.description} Returns current OpenAPI operation paths, parameters and input/output schemas. Use the documented operation path as the request tool path, including its native API prefix.`,
+        description: `Discover the full ${service.namespace} API before calling ${service.mcpTool}. ${service.description} Returns current OpenAPI operation paths, parameters and input/output schemas. Use the documented operation path exactly as shown; a registered provider base prefix is applied automatically.`,
         inputSchema: fromJsonSchema({ type: 'object', properties: {}, additionalProperties: false }),
       }, async (_args, ctx) => {
         const schema = await describe(ctx.signal);

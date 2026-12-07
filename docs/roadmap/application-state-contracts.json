@@ -1241,7 +1241,7 @@
           "backup": "operator-managed database backup",
           "rollback": "database migration downgrade or snapshot restore",
           "classification": "application-private-runtime-state",
-          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py",
+          "testOracle": "tests with in-memory SQLite and scripts/check_db_schema.py; owned recurring conditional-write/session/CSRF and shared admission fixtures (make test-flightschool-recurring/availability); make test-flightschool-cancellation checks actual cancellation access/CSRF/status assignment/updated_at/rollback and direct/gateway/MCP effects using only owned in-memory SQLite; current strict HTTPS Referer policy is exercised using owned secure WSGI contexts, without claiming TLS/proxy deployment acceptance; make test-flightschool-admin-accounts exercises actual v2 explicit-password account operations, selected existing LoginForm/login, mapped user-reference refusal and direct/gateway/real-MCP effects with owned SQLite, not normal factory/native/deployed or concurrent-writer acceptance; make test-flightschool-maintenance and its browser target qualify School-owned v2 maintenance metadata in selected-source loopback fixtures; tests/test_maintenance_factory.py separately witnesses actual testing-factory registration/login/CSRF and owned in-memory metadata changes, without native/deployed acceptance; make test-flightschool-admin-bookings and its browser target qualify explicit keep/replace history, current reservation admission and normal owned loopback behavior; tests/test_admin_booking_factory.py separately witnesses actual testing-factory login/CSRF, in-memory admission, exact history and reference protection. Neither scope is native/deployed or concurrent-writer acceptance",
           "evidence": [
             {
               "path": "apps/flightschool/config.py",
@@ -1255,6 +1255,181 @@
               "contains": [
                 "Migrate",
                 "migrate.init_app"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/scheduling.py",
+              "contains": [
+                "def recurring_operation(",
+                "def recurring_page(",
+                "statement.execution_options(synchronize_session=False)",
+                "def _bookable_aircraft("
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/recurring_source.py",
+              "contains": [
+                "test_controlled_conditional_write_race_does_not_overwrite",
+                "test_body_bounds_include_unknown_length_streams",
+                "test_fullwidth_resource_ids_roundtrip_as_strings"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/routes/booking.py",
+              "contains": [
+                "def booking_access_required(",
+                "booking.status = 'cancelled'",
+                "def cancel_booking("
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/cancellation_source.py",
+              "contains": [
+                "test_owned_post_changes_target_status_and_update_metadata",
+                "test_precommit_storage_fault_uses_actual_rollback_handler",
+                "test_repeated_post_creates_no_extra_records"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/cancellation_wire_fixture.py",
+              "contains": [
+                "make_server('127.0.0.1',0,owned_wsgi,threaded=True)",
+                "syntheticOnly=True",
+                "database=f.app.config['SQLALCHEMY_DATABASE_URI']",
+                "if secure_scheme:environ['wsgi.url_scheme']='https'"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/cancellation_wire.test.mjs",
+              "contains": [
+                "assert.equal(ready.database,'sqlite:///:memory:')",
+                "['direct','http','mcp']",
+                "allStoredFieldsChecked:true"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/account_management.py",
+              "contains": [
+                "def account_operation(",
+                "current_user.is_active",
+                "def _referenced(",
+                "method='pbkdf2:sha256:1000000'"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_accounts_source.py",
+              "contains": [
+                "test_created_active_student_and_instructor_authenticate_through_actual_login",
+                "test_inactive_administrator_session_cannot_mutate_accounts",
+                "test_after_commit_failure_is_unconfirmed_without_replay",
+                "test_edit_preserves_stored_fields_not_owned_by_submitted_role",
+                "test_pending_and_unrecognized_status_forms_never_default_to_active"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_accounts_wire.test.mjs",
+              "contains": [
+                "['direct','http','mcp','hostname']",
+                "allStoredColumnsChecked:true",
+                "assert.equal(ready.database,'sqlite:///:memory:')"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_accounts_rendering.py",
+              "contains": [
+                "def configure(f, app_dir):",
+                "build_only=True",
+                "historical-status"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_accounts_browser.test.mjs",
+              "contains": [
+                "for(const width of [1280,320])",
+                "full-pasted-password-actual-LoginForm-login-accepted",
+                "native-no-JavaScript-explicit-password-json-outcome",
+                "postcommit"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/maintenance_management.py",
+              "contains": [
+                "def maintenance_operation(",
+                "def maintenance_form_context(",
+                "performed_by_id=current_user.id",
+                "def _referenced("
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/maintenance_records_wire_fixture.py",
+              "contains": [
+                "make_server('127.0.0.1', 0, owned_wsgi, threaded=False)",
+                "syntheticOnly=True",
+                "'maintenance-only-empty'"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/maintenance_records_browser.test.mjs",
+              "contains": [
+                "for(const width of [1280,320])",
+                "JavaScript-disabled-native-create-explicit-JSON-manual-review",
+                "unconfirmed-retains-draft-locks-no-replay"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/test_maintenance_factory.py",
+              "contains": [
+                "def test_testing_factory_maintenance_metadata_and_admission(",
+                "assert effects == []"
+              ]
+            },
+            {
+              "path": "apps/flightschool/app/booking_management.py",
+              "contains": [
+                "def booking_operation(",
+                "def booking_page(",
+                "def _admit_reservation(",
+                "def _referenced(",
+                "notes_action"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_bookings_source.py",
+              "contains": [
+                "class Fixture(",
+                "test_forbidden_factory_attempt_cannot_hide_behind_unconfirmed_outcome",
+                "test_omitted_and_explicit_keep_preserve_NULL_and_imported_status_notes"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_bookings_wire.test.mjs",
+              "contains": [
+                "['direct','http','mcp','hostname']",
+                "allSelectedTablesChecked:true",
+                "person-or-aircraft-overlap"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_bookings_wire_fixture.py",
+              "contains": [
+                "make_server('127.0.0.1', 0, owned_wsgi, threaded=False)",
+                "syntheticOnly=True",
+                "booking-only-empty"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/admin_bookings_browser.test.mjs",
+              "contains": [
+                "for(const width of [1280,320])",
+                "Readable booking columns must not collapse",
+                "JavaScript-disabled-native-create-explicit-JSON-manual-review"
+              ]
+            },
+            {
+              "path": "apps/flightschool/tests/test_admin_booking_factory.py",
+              "contains": [
+                "def test_testing_factory_admin_booking_admission_UTC_metadata_and_confirmed_delete(",
+                "assert effects == []"
               ]
             }
           ]
@@ -1380,7 +1555,13 @@
       ],
       "gaps": [
         "Production configuration does not fail closed when SECRET_KEY or CSRF key is absent",
-        "Session/CSRF, DB/SMTP and Google configuration remain process-start snapshots; runtime reconfiguration and authenticated/CAS HTTP settings remain under #672"
+        "Session/CSRF, DB/SMTP and Google configuration remain process-start snapshots; runtime reconfiguration and authenticated/CAS HTTP settings remain under #672",
+        "Recurring selected-source and browser fixtures do not prove normal-factory/login, other engines, recurrence expansion, complete generated/template/domain or protected delivery acceptance (#758/#652).",
+        "Cancellation selected-source, wire and full-base browser fixtures use owned synthetic SQLite/session/CSRF; they do not prove normal-factory/other-engine/deployed, whole-template/generated/domain acceptance or provider/calendar effects (#765/#763/#652).",
+        "V2 admin account selected-source and wire fixtures do not retire legacy v1 default-password/deletion behavior, migrate stored accounts, revoke legacy application sessions, prove concurrent LWW safety, or establish normal-factory/browser/native/deployed acceptance (#770/#652/#442).",
+        "The #770 maintained browser uses selected actual account/auth handlers, real base/static and synthetic loopback SQLite/session/CSRF/hosted assets; it does not admit normal factory, administrator-profile parity, v1 retirement, native/deployed, universal browser-history/Unicode or complete-template/generated acceptance.",
+        "Maintenance v2 metadata does not retire v1 handlers, derive fleet clocks/inspection/dispatch state, reconcile imported records, prove concurrent writers/other database engines or admit deployed/native and full semantic/generated acceptance (#775/#652/#442).",
+        "Administrator booking v2 preserves exact historical interval/status/notes and protects references but does not retire legacy v1 mutations, prove serializable/concurrent reservations, real providers/calendars/dispatch/airworthiness, other engines or native/deployed/full semantic/generated acceptance (#774/#652/#442)."
       ]
     },
     {

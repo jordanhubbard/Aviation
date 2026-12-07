@@ -20,7 +20,8 @@ PNPM := $(shell command -v pnpm >/dev/null 2>&1 && echo pnpm || (command -v core
 
 APP ?= all
 
-# Default target
+# Default goal builds the complete graph; help remains explicit.
+.DEFAULT_GOAL := build
 help:
 	@echo "Aviation Monorepo - Available targets:"
 	@echo ""
@@ -72,9 +73,12 @@ help:
 
 all: build
 
-build: build-node build-python build-clojure build-go
-	@echo ""
-	@echo "✅ Build complete for all applications!"
+build:
+	python3 -I -B deploy/strict_build.py
+
+.PHONY: build-dev
+build-dev: build-node build-python build-clojure build-go
+	@echo "Developer build targets completed; see each target for skipped prerequisites"
 
 build-go:
 	@echo "📦 Building Go applications..."
@@ -201,6 +205,54 @@ test-flightschool-audit:
 	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/audit_log_source.py --with-client-fixture "$${AVIATION_AUDIT_LOG_FIXTURE:?Select a fresh absolute fixture output path}"
 	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/audit_log_source.test.cjs
 
+.PHONY: test-flightschool-checkout test-flightschool-availability test-flightschool-recurring
+test-flightschool-checkout:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/checkout_grounding_source.py
+
+test-flightschool-availability:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/booking_availability_source.py
+
+test-flightschool-recurring:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/recurring_source.py
+
+.PHONY: test-flightschool-bounded-forms
+test-flightschool-bounded-forms:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/form_admission_source.py
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/bounded_forms_source.py
+
+.PHONY: test-flightschool-dashboard
+test-flightschool-dashboard:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/dashboard_source.py
+
+.PHONY: test-flightschool-aircraft
+test-flightschool-aircraft:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/aircraft_admin_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/aircraft_admin_wire.test.mjs
+
+.PHONY: test-flightschool-aircraft-browser
+test-flightschool-aircraft-browser:
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/aircraft_admin_browser.test.mjs
+
+.PHONY: test-flightschool-admin-accounts-browser
+test-flightschool-admin-accounts-browser:
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_accounts_browser.test.mjs
+
+.PHONY: test-flightschool-admin-accounts
+test-flightschool-admin-accounts:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/admin_accounts_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_accounts_wire.test.mjs
+
+.PHONY: test-flightschool-cancellation
+test-flightschool-cancellation:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/cancellation_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/cancellation_wire.test.mjs
+
+.PHONY: test-flightschool-flight-logs
+test-flightschool-flight-logs:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/admin_flight_logs_source.py
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/owner_flight_logs_source.py
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/owner_flight_log_exports_source.py
+
 .PHONY: test-node-syntax
 test-node-syntax:
 	python3 -I -S -B scripts/test_qualify_node_syntax.py
@@ -212,6 +264,17 @@ test-node:
 	$(MAKE) test-node-syntax
 	$(MAKE) test-flightschool-calendar
 	$(MAKE) test-flightschool-audit
+	$(MAKE) test-flightschool-checkout
+	$(MAKE) test-flightschool-availability
+	$(MAKE) test-flightschool-recurring
+	$(MAKE) test-flightschool-bounded-forms
+	$(MAKE) test-flightschool-dashboard
+	$(MAKE) test-flightschool-flight-logs
+	$(MAKE) test-flightschool-cancellation
+	$(MAKE) test-flightschool-admin-accounts
+	$(MAKE) test-flightschool-aircraft
+	$(MAKE) test-flightschool-maintenance
+	$(MAKE) test-flightschool-admin-bookings
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) exec node --test deploy/isolated-outcome.test.mjs
 	$(PNPM) --filter @aviation/nav-data run build
@@ -589,3 +652,24 @@ stop-all:
 	@cd apps/g1000-simulator && $(MAKE) stop 2>/dev/null || true
 	@echo ""
 	@echo "✅ All applications stopped!"
+
+.PHONY: test-flightschool-maintenance
+test-flightschool-maintenance:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/maintenance_records_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/maintenance_records_wire.test.mjs
+
+.PHONY: test-flightschool-maintenance-browser
+test-flightschool-maintenance-browser:
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/maintenance_records_browser.test.mjs
+
+.PHONY: test-flightschool-admin-bookings test-flightschool-admin-bookings-browser
+test-flightschool-admin-bookings:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/admin_bookings_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_bookings_wire.test.mjs
+
+test-flightschool-admin-bookings-browser:
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_bookings_browser.test.mjs
+
+.PHONY: test-flightschool-stream-completion
+test-flightschool-stream-completion:
+	TZ=UTC $(PNPM) exec node apps/flightschool/tests/stream_completion_control.mjs

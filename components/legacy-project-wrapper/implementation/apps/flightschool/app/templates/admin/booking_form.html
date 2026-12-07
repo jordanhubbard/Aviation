@@ -1,124 +1,39 @@
-{% extends "base.html" %}
-
-{% block title %}Admin - {% if booking %}Edit{% else %}Create{% endif %} Booking{% endblock %}
-
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if booking else 'Add' }} Administrator Booking{% endblock %}
+{% block extra_css %}<style>.booking-records { overflow-wrap: anywhere; } .booking-records .form-select { max-width: 100%; } .booking-records .table { min-width: 90rem; table-layout: fixed; }</style>{% endblock %}
 {% block content %}
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>{% if booking %}Edit{% else %}Create{% endif %} Booking</h2>
-        <a href="{{ url_for('admin.bookings') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Back to Bookings
-        </a>
-    </div>
-
-    {% include 'includes/flash_messages.html' %}
-
-    <div class="card">
-        <div class="card-body">
-            <form method="POST" action="{% if booking %}{{ url_for('admin.edit_booking', id=booking.id) }}{% else %}{{ url_for('admin.create_booking') }}{% endif %}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="student_id" class="form-label">Student</label>
-                        <select class="form-select" id="student_id" name="student_id" required>
-                            <option value="">Select a student</option>
-                            {% for student in students %}
-                            <option value="{{ student.id }}" {% if booking and booking.student_id == student.id %}selected{% endif %}>
-                                {{ student.first_name }} {{ student.last_name }} ({{ student.email }})
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <label for="instructor_id" class="form-label">Instructor (Optional)</label>
-                        <select class="form-select" id="instructor_id" name="instructor_id">
-                            <option value="">No instructor</option>
-                            {% for instructor in instructors %}
-                            <option value="{{ instructor.id }}" {% if booking and booking.instructor_id == instructor.id %}selected{% endif %}>
-                                {{ instructor.first_name }} {{ instructor.last_name }} ({{ instructor.email }})
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="aircraft_id" class="form-label">Aircraft</label>
-                        <select class="form-select" id="aircraft_id" name="aircraft_id" required>
-                            <option value="">Select an aircraft</option>
-                            {% for aircraft in aircraft_list %}
-                            <option value="{{ aircraft.id }}" 
-                                {% if booking and booking.aircraft_id == aircraft.id %}selected{% endif %}
-                                {% if not aircraft.is_available %}disabled class="text-decoration-line-through text-muted"{% endif %}
-                                data-status="{{ aircraft.availability_status }}">
-                                {{ aircraft.registration }} ({{ aircraft.make }} {{ aircraft.model }})
-                                {% if not aircraft.is_available %} - {{ aircraft.availability_status }}{% endif %}
-                            </option>
-                            {% endfor %}
-                        </select>
-                        <div class="form-text">
-                            <small><i class="fas fa-info-circle"></i> Aircraft that are unavailable due to maintenance or grounding are shown but cannot be selected.</small>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6">
-                        <div class="row">
-                            <div class="col-md-8">
-                                <label for="start_time" class="form-label">Start Time</label>
-                                <input type="datetime-local" class="form-control" id="start_time" name="start_time" 
-                                       value="{% if booking %}{{ booking.start_time.strftime('%Y-%m-%dT%H:%M') }}{% endif %}" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label for="duration" class="form-label">Duration (min)</label>
-                                <input type="number" class="form-control" id="duration" name="duration" 
-                                       value="{% if booking %}{{ duration }}{% else %}60{% endif %}" min="30" max="480" step="15" required>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                {% if booking %}
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <label for="status" class="form-label">Status</label>
-                        <select class="form-select" id="status" name="status" required>
-                            <option value="pending" {% if booking.status == 'pending' %}selected{% endif %}>Pending</option>
-                            <option value="confirmed" {% if booking.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
-                            <option value="in_progress" {% if booking.status == 'in_progress' %}selected{% endif %}>In Progress</option>
-                            <option value="completed" {% if booking.status == 'completed' %}selected{% endif %}>Completed</option>
-                            <option value="cancelled" {% if booking.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
-                        </select>
-                    </div>
-                </div>
-                {% endif %}
-                
-                <div class="mb-3">
-                    <label for="notes" class="form-label">Notes</label>
-                    <textarea class="form-control" id="notes" name="notes" rows="3">{% if booking %}{{ booking.notes }}{% endif %}</textarea>
-                </div>
-                
-                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                    <a href="{{ url_for('admin.bookings') }}" class="btn btn-secondary me-md-2">Cancel</a>
-                    <button type="submit" class="btn btn-primary">
-                        {% if booking %}Update{% else %}Create{% endif %} Booking
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
+<div class="container mt-4 booking-records">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4"><h1>{{ 'Edit' if booking else 'Add' }} Booking</h1><a class="btn btn-secondary" href="{{ url_for('admin.bookings') }}">Review bookings</a></div>
+  <p>New reservations use current aircraft availability and active user roles. Administrators cannot override grounding, inspections or resource conflicts here. Saving metadata does not dispatch a flight or update calendars, clocks or flight history.</p>
+  {% if booking %}<p>Stored student: {{ stored.student }}<br>Stored instructor: {{ stored.instructor }}<br>Stored aircraft: {{ stored.aircraft }}<br>Stored status: {{ stored.status }}</p><p>Keeping stored resources, status, interval and notes preserves their exact values. Linked history or recorded in-progress/completed status permits notes-only changes here.</p>{% endif %}
+  <form method="post" action="{{ url_for('bounded_forms.admin_booking_edit', booking_id=booking.id) if booking else url_for('bounded_forms.admin_booking_create') }}" data-bounded-form data-bounded-review-url="{{ url_for('admin.bookings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3"><label for="student_id" class="form-label">Student</label><select id="student_id" name="student_id" class="form-select" required>
+      {% if booking %}<option value="keep" selected>Keep stored student: {{ stored.student }}</option>{% else %}<option value="">Select an active student</option>{% endif %}
+      {% for user in students %}<option value="{{ user.id }}">{{ user.first_name }} {{ user.last_name }} (ID {{ user.id }})</option>{% endfor %}
+    </select>{% if not students %}<p>No active students are available for new selections.</p>{% endif %}</div>
+    <div class="mb-3"><label for="instructor_id" class="form-label">Instructor (optional)</label><select id="instructor_id" name="instructor_id" class="form-select">
+      {% if booking %}<option value="keep" selected>Keep stored instructor: {{ stored.instructor }}</option>{% endif %}<option value="">No instructor — clear assignment</option>
+      {% for user in instructors %}<option value="{{ user.id }}">{{ user.first_name }} {{ user.last_name }} (ID {{ user.id }})</option>{% endfor %}
+    </select></div>
+    <div class="mb-3"><label for="aircraft_id" class="form-label">Aircraft</label><select id="aircraft_id" name="aircraft_id" class="form-select" required>
+      {% if booking %}<option value="keep" selected>Keep stored aircraft: {{ stored.aircraft }}</option>{% else %}<option value="">Select an aircraft</option>{% endif %}
+      {% for aircraft in aircraft_list %}<option value="{{ aircraft.id }}">{{ aircraft.registration }} ({{ aircraft.make }} {{ aircraft.model }}; ID {{ aircraft.id }})</option>{% endfor %}
+    </select><p>Aircraft choices are stored fleet records. Availability is checked again when a new reservation is submitted.</p></div>
+    {% if booking %}<p>Stored start UTC: <strong>{{ stored.start }}</strong><br>Stored end UTC: <strong>{{ stored.end }}</strong></p>
+      <div class="mb-3"><label for="schedule_action" class="form-label">Stored interval</label><select id="schedule_action" name="schedule_action" class="form-select"><option value="keep" selected>Keep exact stored start and end</option><option value="replace">Replace the entire interval</option></select><p>Keep leaves replacement fields blank and preserves seconds and microseconds. To change either time, choose replace and complete both fields.</p></div>
+    {% else %}<input type="hidden" name="schedule_action" value="replace">{% endif %}
+    <div class="mb-3"><label for="start_time" class="form-label">{{ 'Replacement start' if booking else 'Start' }} (UTC)</label><input id="start_time" name="start_time" type="datetime-local" class="form-control" step="60" min="0001-01-01T00:00" max="9999-12-31T23:59" {% if not booking %}required{% endif %}><p>Enter the UTC calendar minute directly. This field does not convert browser-local time.</p></div>
+    <div class="mb-3"><label for="duration" class="form-label">{{ 'Replacement duration' if booking else 'Duration' }} (minutes)</label><input id="duration" name="duration" type="number" class="form-control" min="30" max="480" step="15" {% if not booking %}required{% endif %}><p>30–480 minutes in 15-minute steps. Imported intervals outside this policy must be replaced before a new reservation can be admitted.</p></div>
+    {% if booking %}<div class="mb-3"><label for="status" class="form-label">Stored status</label><select id="status" name="status" class="form-select"><option value="keep" selected>Keep stored status: {{ stored.status }}</option><option value="pending">Pending — does not reserve a slot</option><option value="confirmed">Confirmed — reserves aircraft and selected people</option><option value="cancelled">Cancelled</option></select></div>
+    {% else %}<p>New bookings are confirmed reservations.</p>{% endif %}
+    {% if booking %}<div class="mb-3"><label for="stored_notes" class="form-label">Stored notes (read-only)</label><textarea id="stored_notes" class="form-control" rows="4" readonly>{{ booking.notes if booking.notes is not none else '' }}</textarea>{% if booking.notes is none %}<p>Stored notes are not recorded (NULL).</p>{% endif %}</div>
+      <div class="mb-3"><label for="notes_action" class="form-label">Notes action</label><select id="notes_action" name="notes_action" class="form-select"><option value="keep" selected>Keep exact stored notes</option><option value="replace">Replace notes with the text below</option></select></div>
+    {% else %}<input type="hidden" name="notes_action" value="replace">{% endif %}
+    <div class="mb-3"><label for="notes" class="form-label">{{ 'Replacement notes' if booking else 'Notes' }}</label><textarea id="notes" name="notes" class="form-control" rows="4"></textarea><p>Up to 16 KiB of UTF-8 text, including line breaks. {% if booking %}Choose replace notes before typing. Replacing with blank text clears notes; keeping preserves imported notes without submitting them.{% endif %}</p></div>
+    {% with bounded_review_label='Review bookings' %}{% include '_bounded_form_status.html' %}{% endwith %}
+    <p>If saving opens JSON, read its outcome and open the booking list manually. Do not repeat an unconfirmed submission. Submitting more than once can create duplicate records. Review bookings before retrying an unconfirmed submission.</p>
+    <button type="submit" class="btn btn-primary">Save booking</button>
+  </form>
 </div>
-
-<script>
-    // Show aircraft image when an aircraft is selected
-    document.getElementById('aircraft_id').addEventListener('change', function() {
-        const aircraftId = this.value;
-        if (aircraftId) {
-            // You could add code here to display the aircraft image using the fallback system
-            // This would involve an AJAX call to get the aircraft details including the image path
-        }
-    });
-</script>
 {% endblock %}
