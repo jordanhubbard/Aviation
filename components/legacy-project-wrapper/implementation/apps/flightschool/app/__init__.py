@@ -34,6 +34,8 @@ def create_app(config_name='default'):
             raise RuntimeError('Flight School E2E requires a tagged, isolated database path')
     app = Flask(__name__)
     app.config.from_object(config[config_name])
+    if config_name == 'e2e':
+        app.config['AIRCRAFT_UPLOAD_ROOT'] = str(database.parent / run / 'aircraft-images')
 
     # Apply each owned request boundary before Flask-WTF form parsing.
     from app.aircraft_admission import aircraft_request_admission

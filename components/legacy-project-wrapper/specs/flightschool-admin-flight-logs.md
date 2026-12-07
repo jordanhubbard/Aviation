@@ -108,3 +108,50 @@ The private test's trusted AVIATION_FLIGHT_LOG_SOURCE selects only fixed models,
 admin routes, factory user loader and template files; it is not HTTP/request input.
 AVIATION_FLIGHT_LOG_RESULT names a fresh absolute private JSON result path.
 No public fixture identity, owner command, listener or provider interface is added.
+
+### Requirement: Seed the packaged School sweep's real record dependencies
+
+The separate packaged School qualification SHALL retain its existing signed,
+disposable `create_app('e2e')` database and lease boundary. Its seed SHALL create
+a real FlightLog for the completed synthetic booking, linked to that booking's
+student/pilot and aircraft. The seeded log SHALL have the ID selected by the
+maintained dynamic-route sweep and visibly synthetic route/remarks. CheckOut
+alone is not a FlightLog and SHALL not substitute for the record being viewed.
+No normal database, account, credential or provider is part of this seed.
+
+The same seed SHALL create recurring schedule ID1 owned by that student and
+linked to the synthetic aircraft/instructor. Use a naive midnight date range,
+literal weekly time and valid stored duration/status, without generating live
+bookings or calendar effects. The existing adapter SHALL bind its recurring ID
+placeholder and assert the actual JSON record identity and revision/ETag.
+
+Packaged `e2e` mode SHALL confine AIRCRAFT_UPLOAD_ROOT beneath
+`/tmp/aviation-e2e/<validated-run>/aircraft-images`, inside the existing disposable
+tmpfs. This override SHALL apply only after the existing e2e run/database/secret
+admission; normal factories keep their existing configuration. Seed one valid
+PNG measuring1x1 pixels (68 bytes) under the canonical name of 32 sevens plus `.png` using existing
+owned-file storage, and link the synthetic aircraft photo to its existing API.
+Bind the image placeholder and verify actual PNG bytes/MIME; do not read a normal
+photo directory. Container/lease cleanup SHALL remove the private image data.
+
+Keep every declared GET in the route inventory. JSON health/schema/record reads
+SHALL be checked as JSON against their owning contract. Owner flight-log export
+SHALL be exercised through its real CSV and PDF links, with completed browser
+downloads, correct MIME/disposition/count, bounded bytes and synthetic content.
+Do not navigate an attachment as an HTML page or remove it from coverage. These
+are private qualification adaptations, not new public operations or approval of
+normal data. Existing auth, signed headers, missing-record failures, provider
+restrictions and normal shutdown requirements SHALL remain intact.
+
+The existing waitlist mutation check SHALL observe the v2 saved201 response,
+completed return navigation, the visible owned date/aircraft/slot request and
+exact run-tagged waitlist count1. Preserve refused/uncertain-save behavior and
+downstream account admission; no extra submission or automatic mutation retry is
+part of qualification.
+
+#### Scenario: Packaged route sweep visits a stored flight log
+
+- **WHEN** the isolated packaged seed creates its owned booking and log records
+- **THEN** admin and owner list/detail reads can display the same real synthetic log
+- **AND** genuinely absent log IDs still return404 without fabricating a record
+- **AND** the complete declared browser inventory and normal lease cleanup remain required

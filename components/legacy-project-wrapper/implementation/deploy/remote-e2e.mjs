@@ -290,16 +290,52 @@ if (appId === 'flightschool') {
       const pathFor = path => path.replaceAll('<int:booking_id>',
         path.startsWith('/flight/summary/') ? '3'
           : /^\/flight\/(status|check-out)\//.test(path) ? '2' : '1')
-        .replaceAll('<int:aircraft_id>', '1').replaceAll('<int:id>', '1').replaceAll('<log_id>', '1');
+        .replaceAll('<int:aircraft_id>', '1').replaceAll('<int:id>', '1').replaceAll('<log_id>', '1')
+        .replaceAll('<recurring_id>', '1').replaceAll('<name>', `${'7'.repeat(32)}.png`);
       const auditResponses = new Map();
+      const fixtureResponses = new Map();
+      const exports = [];
       await runDeclaredScreens([...screens, 'explanation'], [...screens.map(path => ({
         id: path, dataMode: 'tagged-database',
         page: pages[roleFor(path)],
         visit: async () => {
           const role = roleFor(path);
           const page = pages[role];
+          if (path === '/auth/flight-logs/export') {
+            const list = await page.goto(new URL('/auth/flight-logs', baseUrl).href, { waitUntil: 'domcontentloaded' });
+            if (!list?.ok() || new URL(page.url()).pathname !== '/auth/flight-logs') throw Error('Owner flight-log list unavailable');
+            for (const kind of ['csv', 'pdf']) {
+              const [download, response] = await Promise.all([
+                page.waitForEvent('download'),
+                page.waitForResponse(response => {
+                  const url = new URL(response.url());
+                  return url.origin === origin && url.pathname === path && url.searchParams.get('format') === kind;
+                }),
+                page.getByRole('link', { name: `Export ${kind.toUpperCase()}`, exact: true }).click(),
+              ]);
+              if (await download.failure()) throw Error(`School ${kind} download failed`);
+              const stream = await download.createReadStream();
+              if (!stream) throw Error(`School ${kind} download has no byte stream`);
+              const chunks = []; let length = 0;
+              for await (const chunk of stream) {
+                length += chunk.length;
+                if (length > 524288) { stream.destroy(); throw Error(`School ${kind} download exceeds its bound`); }
+                chunks.push(chunk);
+              }
+              exports.push({ kind, response, filename: download.suggestedFilename(), bytes: Buffer.concat(chunks) });
+              await download.delete();
+            }
+            return;
+          }
+          if (path === '/api/v2/forms/aircraft-images/<name>') {
+            const response = await page.request.get(new URL(pathFor(path), baseUrl).href, { headers });
+            if (!response.ok()) throw Error(`School fixture image returned HTTP ${response.status()}`);
+            fixtureResponses.set(path, response);
+            return;
+          }
           const response = await page.goto(new URL(pathFor(path), baseUrl).toString(), { waitUntil: 'domcontentloaded' });
           if (path === '/admin/audit-openapi.json' || path === '/admin/audit-logs/<log_id>/changes') auditResponses.set(path, response);
+          if (path === '/api/v2/forms/health' || path === '/api/v2/forms/openapi.json' || path.endsWith('/recurring-bookings/<recurring_id>')) fixtureResponses.set(path, response);
           if (!response || response.status() >= 400) throw new Error(`${path} returned HTTP ${response?.status()}`);
           // This alias intentionally opens the same user form with an instructor type.
           const expected = path === '/admin/instructor/create' ? '/admin/user/create' : pathFor(path);
@@ -310,6 +346,40 @@ if (appId === 'flightschool') {
         verify: async () => {
           const role = roleFor(path);
           const page = pages[role];
+          if (path === '/auth/flight-logs/export') {
+            if (exports.length !== 2) throw Error('School CSV/PDF downloads were not both exercised');
+            for (const { kind, response, filename, bytes } of exports) {
+              const metadata = response.headers();
+              if (response.status() !== 200 || filename !== `flight-logs.${kind}`
+                || metadata['content-disposition'] !== `attachment; filename="flight-logs.${kind}"`
+                || metadata['x-flight-log-count'] !== '1' || metadata['cache-control'] !== 'no-store'
+                || metadata['x-content-type-options'] !== 'nosniff' || !bytes.length || bytes.length > 524288
+                || !(metadata['content-type'] || '').startsWith(kind === 'csv' ? 'text/csv' : 'application/pdf')
+                || (kind === 'csv' ? !bytes.toString('utf8').includes(`Synthetic flight log ${run.id}`) : !bytes.subarray(0, 5).equals(Buffer.from('%PDF-')))) {
+                throw Error(`School ${kind} download contract failed`);
+              }
+            }
+          }
+          const fixtureResponse = fixtureResponses.get(path);
+          if (fixtureResponse) {
+            const metadata = fixtureResponse.headers();
+            if (path.includes('/aircraft-images/')) {
+              const image = await fixtureResponse.body();
+              if (metadata['content-type'] !== 'image/png' || metadata['x-content-type-options'] !== 'nosniff'
+                || image.length !== 68 || !image.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) throw Error('School fixture PNG contract failed');
+            } else {
+              if (!(metadata['content-type'] || '').includes('application/json')) throw Error('School fixture API did not return JSON');
+              const value = await fixtureResponse.json();
+              const formSchema = JSON.parse(readFileSync(new URL('../apps/flightschool/form-openapi-v2.json', import.meta.url), 'utf8'));
+              if (path === '/api/v2/forms/openapi.json') {
+                if (JSON.stringify(value) !== JSON.stringify(formSchema)) throw Error('Packaged School v2 schema differs from source');
+              } else if (path === '/api/v2/forms/health') {
+                if (value.status !== 'ok' || value.version !== formSchema.info.version) throw Error('School v2 health contract failed');
+              } else if (value.status !== 'success' || value.booking?.id !== '1' || value.booking?.student_id !== '3'
+                || value.booking?.aircraft_id !== '1' || value.booking?.instructor_id !== '2'
+                || !/^[a-f0-9]{64}$/.test(value.revision) || metadata.etag !== `"${value.revision}"`) throw Error('School recurring fixture identity/revision failed');
+            }
+          }
           const body = await page.locator('body').innerText();
           const auditResponse = auditResponses.get(path);
           if (auditResponse) {
@@ -331,12 +401,28 @@ if (appId === 'flightschool') {
           if (errors.length) throw new Error(`${path} browser errors: ${errors.join('; ')}`);
         },
       })), explanationScreen(pages.student, run, explanationApi(), '/dashboard', () => pages.student.goto(new URL('/dashboard', baseUrl).toString()))]);
+      const missingLog = await pages.admin.request.get(new URL('/admin/flight-logs/9223372036854775807', baseUrl).href, { headers });
+      if (missingLog.status() !== 404 || await missingLog.text() !== 'Flight log not found.'
+        || missingLog.headers()['cache-control'] !== 'no-store') throw Error('School missing flight log must remain a bounded 404');
       const student = pages.student;
       const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
       await student.goto(new URL('/waitlist', baseUrl).toString());
       await student.locator('#requested_date').fill(tomorrow);
-      await student.getByRole('button', { name: 'Join waitlist' }).click();
-      await student.getByText('Added to the waitlist.').waitFor();
+      const [savedWaitlist, returnedWaitlist] = await Promise.all([
+        student.waitForResponse(response => response.request().method() === 'POST'
+          && new URL(response.url()).origin === origin
+          && new URL(response.url()).pathname === '/api/v2/forms/waitlist'),
+        student.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+        student.getByRole('button', { name: 'Join waitlist' }).click(),
+      ]);
+      if (savedWaitlist.status() !== 201 || !returnedWaitlist || returnedWaitlist.status() !== 200
+        || new URL(student.url()).pathname !== '/waitlist'
+        || !(savedWaitlist.headers()['content-type'] || '').includes('application/json')
+        || savedWaitlist.headers()['cache-control'] !== 'no-store') throw Error('School waitlist save/navigation contract failed');
+      const savedRow = student.getByRole('region', { name: 'Your waitlist requests' })
+        .getByRole('row').filter({ hasText: tomorrow });
+      await expect(savedRow).toHaveCount(1);
+      for (const value of ['N123ET', 'Morning', '1.0 hours', 'Active']) await expect(savedRow).toContainText(value);
       const afterWrite = await fetch(new URL('/__e2e/status', baseUrl), { headers: run.headersFor(appId) });
       if (!afterWrite.ok || (await afterWrite.json()).waitlist_count !== 1) {
         throw new Error('Flight School tagged waitlist write was not isolated in the test database');
