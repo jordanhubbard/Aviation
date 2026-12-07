@@ -29,6 +29,7 @@
 - Preserve DELETE request bytes and adapter replacement framing through the existing v1 gateway (#761).
 
 - Restore recurring owner/admin management with literal weekly clocks, conditional record writes, CSRF, full-range string IDs and existing School API discovery (#758); include unlanded School grounding/admission dependency sources without applying their pending approvals.
+- Missions isolated browser checks wait for the seeded mission and visible filters after reload before testing layout or opening creation. Failed or pending loads still fail within the existing deadline (#755).
 
 - Settings: keep complete service status, field labels and environment hints readable at 320px, with keyboard card expansion and preserved masked saves (#753).
 

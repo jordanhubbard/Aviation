@@ -224,6 +224,14 @@
       "classification": "deployment-test-harness"
     },
     {
+      "path": "deploy/missions-readiness.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
+      "path": "deploy/missions-readiness.test.mjs",
+      "classification": "deployment-test-harness"
+    },
+    {
       "path": "deploy/modal-action.mjs",
       "classification": "deployment-test-harness"
     },

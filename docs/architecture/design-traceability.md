@@ -870,3 +870,20 @@ file bytes. Missing or divergent files in that directory still refuse. The
 relocated run does not claim external authority comparison; the authoring checkout
 qualifies that comparison separately. No numeric vectors, calculator behavior,
 application source census roots or native/independent/protected gates change.
+### Missions reload readiness (#755)
+
+The owning `components/legacy-project-wrapper/specs/missions-mobile-layout.md`
+contract requires the exact seeded mission, visible filters and complete hidden
+loading/error status before the isolated controller tests layout. Dashboard cards
+alone cannot establish that boundary. The two private deployment modules use
+context-local synthetic read routes and actual application initialization; they
+add no public API or normal authentication authority. See the declared
+[project map](../user/project-layout.md) for the owning wrapper boundary.
+
+The preserved earlier fixture passed ten desktop/narrow cases, including held,
+failed and missing-status controls. This fresh graph requires its own source,
+browser/custody, caller narrative, retained receipt and hosted CI admission.
+Independent review and exact packaged local/native Missions qualification remain
+open, as do #726/#717/#752 and broader #442/#462. No old human review is applied
+to this graph; the installed documentation contract permits an explicit current
+caller/agent review, which does not substitute for independent code review.
