@@ -30,6 +30,28 @@ BROWSER_CONTRACT = REPO / "verification" / "deployed-browser.json"
 REMOTE_E2E_CONTRACT = REPO / "verification" / "remote-e2e.json"
 REMOTE_INSTALL = HERE / "install.sh"
 AERO_KEY_CHECK = HERE / "aero-key-check.py"
+REMOTE_RETIRE = HERE / "retire.sh"
+
+
+def retire(config: dict, name: str, ssh_host: str) -> None:
+    """Install the owner-approved tombstone and stop only its declared old unit."""
+    entry = next((app for app in config.get('retiredApps', []) if app['name'] == name), None)
+    if (name != 'flightschool' or entry != dict(name='flightschool', hostname='flightschool', port=18771, status=410)
+            or config['domain'] != 'jordanhubbard.net'
+            or any(app['name'] == name for app in config['apps'])):
+        raise ValueError('Retirement requires the exact declared School disposition')
+    revision = committed_revision()
+    with tempfile.TemporaryDirectory(prefix='aviation-retirement-') as temp:
+        site = Path(temp) / 'site.caddy'
+        site.write_text('http://flightschool.jordanhubbard.net, https://flightschool.jordanhubbard.net {\n'
+                        '    header Cache-Control "no-store"\n'
+                        '    header X-Aviation-Retired "flightschool"\n'
+                        '    respond "Flight School has been retired." 410\n}\n')
+        stage = output('ssh', ssh_host, 'mktemp', '-d', '/tmp/aviation-flightschool-retire-XXXXXXXX')
+        if not re.fullmatch(r'/tmp/aviation-flightschool-retire-[A-Za-z0-9]{8}', stage):
+            raise ValueError('Retirement stage identity is invalid')
+        run('scp', str(site), str(REMOTE_RETIRE), f'{ssh_host}:{stage}/')
+        run('ssh', ssh_host, 'bash', f'{stage}/retire.sh', name, stage, revision)
 
 
 def run(*argv: str, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
@@ -133,10 +155,7 @@ def load_manifest() -> tuple[dict, list[dict]]:
     if e2e_contract.get("schema") != "aviation/remote-e2e-inventory@1" or set(e2e_contract.get("apps", {})) != {app["name"] for app in apps}:
         raise ValueError("remote E2E inventory must cover every application")
     for app_name, entry in e2e_contract["apps"].items():
-        if app_name == "flightschool":
-            if entry != {"kind": "dynamic-flask-routes", "minimum": 50, "sharedFeedback": True, "sharedExplanation": True}:
-                raise ValueError("Flight School must declare dynamic route coverage")
-        elif (entry.get("kind") not in {"screens", "endpoints"}
+        if (entry.get("kind") not in {"screens", "endpoints"}
               or not isinstance(entry.get("ids"), list) or not entry["ids"]
               or not all(isinstance(item, str) and item for item in entry["ids"])
               or len(entry["ids"]) != len(set(entry["ids"]))
@@ -673,7 +692,7 @@ def verify(config: dict, apps: list[dict], host: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("list", "check", "matrix", "build", "dns", "deploy", "verify", "ingress",
+    parser.add_argument("command", choices=("list", "check", "matrix", "build", "dns", "deploy", "verify", "ingress", "retire",
                                           "nms-worker-install", "nms-worker-start", "nms-worker-stop", "nms-worker-status"))
     parser.add_argument("--app", default="all")
     parser.add_argument("--environment", choices=("production", "staging", "fit"))
@@ -681,6 +700,9 @@ def main() -> None:
     parser.add_argument("--token-file", type=Path, default=Path(os.environ.get("DIGITALOCEAN_TOKEN_FILE", "")))
     args = parser.parse_args()
     config, all_apps = load_manifest()
+    if args.command == 'retire':
+        retire(config, args.app, args.ssh_host)
+        return
     apps = selected(all_apps, args.app)
     if args.command.startswith('nms-worker-'):
         if not args.environment or args.app not in {'all', 'flight-planner'}:

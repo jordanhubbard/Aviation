@@ -97,24 +97,18 @@ def test_lookup(vector: dict[str, object]) -> None:
 
 @pytest.mark.parametrize("vector", CONTRACT["statusCases"])
 def test_status(vector: dict[str, object]) -> None:
-    service = get_service_by_id(vector["serviceId"])
+    service = get_service_by_id(vector["serviceId"]) or get_service_by_id(vector["serviceId"], normalize_service_catalog(CONTRACT["statusDefinitions"]))
     assert service is not None
     assert build_service_status(service, vector["configuredKeys"]) == vector["expected"]
 
 
 def test_environment_adapter_uses_registry_and_required_status(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(loader_module, "_KEYSTORE_AVAILABLE", False)
-    monkeypatch.setenv("MAIL_SERVER", "smtp.example.test")
-    config = loader_module.AviationConfig("flightschool")
-    assert config.get("smtp", "server") == "smtp.example.test"
-    smtp_status = next(item for item in config.get_service_status() if item["id"] == "smtp")
-    assert smtp_status == {
-        "id": "smtp",
-        "configured": True,
-        "fields": [
-            {"key": "server", "configured": True},
-            {"key": "port", "configured": False},
-            {"key": "username", "configured": False},
-            {"key": "password", "configured": False},
-        ],
+    monkeypatch.setenv("OPENWEATHERMAP_API_KEY", "synthetic-weather-key")
+    config = loader_module.AviationConfig("flight-planner")
+    assert config.get("openweather", "api_key") == "synthetic-weather-key"
+    weather_status = next(item for item in config.get_service_status() if item["id"] == "openweather")
+    assert weather_status == {
+        "id": "openweather", "configured": True,
+        "fields": [{"key": "api_key", "configured": True}],
     }

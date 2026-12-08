@@ -5,6 +5,8 @@ kind: api
 ---
 # FlightSchool booking calendar data
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 Owner: [#653](https://github.com/jordanhubbard/Aviation/issues/653), discovered
 during the source review under #652/#442.
 

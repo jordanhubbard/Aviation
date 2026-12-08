@@ -19,6 +19,8 @@ corepack pnpm install
 corepack pnpm run keystore:init   # one-time
 ```
 
+Flight School was retired by the project owner as an unused experiment; it is no longer part of the active suite. Historical narrative below records the experiment.
+
 ## Running the apps
 
 | App | How to run |
@@ -27,7 +29,6 @@ corepack pnpm run keystore:init   # one-time
 | **Aviation Accident Tracker** | `cd apps/aviation-accident-tracker && make docker-up` (frontend 5173, backend 3002) or `make start` for backend only |
 | **Aviation Missions App** | `cd apps/aviation-missions-app && make start` (port 3000) |
 | **Flight Planner** | Backend: `cd apps/flight-planner && .venv/bin/uvicorn backend.main:app --reload --port 8000` — Frontend: `pnpm --filter flight-planner-frontend run dev` |
-| **Flight School** | `cd apps/flightschool && make demo` or `make start` (port 5000) |
 | **ForeFlight Dashboard** | `cd apps/foreflight-dashboard && make start` or `make dev` |
 | **Flight Track Analyzer** | `make run-flight-track-analyzer` (port 8010; KML and airport MSL touchdown analysis) |
 | **Flight Tracker** | `pnpm --filter @aviation/flight-tracker... run build && cd apps/flight-tracker && node dist/index.js` (port 3001) |
@@ -55,7 +56,7 @@ In code: use `@aviation/keystore` (TypeScript) or `keystore` (Python). See [docs
 
 ```
 apps/          — aviation-accident-tracker, aviation-missions-app, flight-planner,
-                 flightschool, foreflight-dashboard, flight-tracker, weather-briefing, meta-app
+                 foreflight-dashboard, flight-tracker, weather-briefing, meta-app
 packages/      — keystore, shared-sdk, ui-framework
 docs/          — Setup, architecture, security, secrets
 ```

@@ -5,6 +5,8 @@ kind: behavioral-contract
 ---
 # Selected booking instant (#762)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Preserve selected, submitted and stored instants
 
 The calendar's selected Date instant SHALL be authoritative for first-party

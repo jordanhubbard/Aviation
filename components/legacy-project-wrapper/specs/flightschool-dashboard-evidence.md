@@ -5,6 +5,8 @@ kind: behavioral-contract
 ---
 # Owner dashboard evidence (#763)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Metrics describe actual stored owner data
 
 The authenticated dashboard SHALL replace the invented Hours Flown and Flights

@@ -138,11 +138,6 @@ async function main() {
       serviceName: 'flight-planner',
     },
     {
-      appName: 'Flight School',
-      envFilePath: path.join(workspaceRoot, 'apps/flightschool/.env'),
-      serviceName: 'flightschool',
-    },
-    {
       appName: 'Flight Tracker',
       envFilePath: path.join(workspaceRoot, 'apps/flight-tracker/.env'),
       serviceName: 'flight-tracker',

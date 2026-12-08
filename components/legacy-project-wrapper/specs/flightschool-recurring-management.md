@@ -5,6 +5,8 @@ kind: api
 ---
 # Recurring schedule controls (#758)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Restore the advertised owner/admin operations
 
 FlightSchool owns recurring schedule management. The actual booking Blueprint

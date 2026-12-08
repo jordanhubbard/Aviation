@@ -1,5 +1,0 @@
-# Preserve upstream distribution notices verbatim, including their whitespace.
-*.LICENSE -text -whitespace
-# Preserve the qualified binary font payloads across platform checkouts.
-*.ttf -text
-*.ttc -text

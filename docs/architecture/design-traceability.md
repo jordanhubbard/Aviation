@@ -1,6 +1,6 @@
 # Design traceability
 
-<!-- literate-ai:authority-reviewed sha256:ab8153ecf7cc58d434c0301d80b55171b528cdc42372274cfd7c7c1d7ea317fb -->
+<!-- literate-ai:authority-reviewed sha256:64a03d840d13373b140abaad5d1fc726761f0572cf7e3766c26047d704be18ce -->
 
 [Project guide](../README.md) → design traceability
 
@@ -907,3 +907,12 @@ caller narrative, retained receipt and hosted CI admission. Earlier refused
 packets and failed controls remain retained. No old review is applied here.
 Independent state/security review, packaged/native/deployed acceptance and broader
 semantic/generated/whole-application requirements remain open under #442/#462.
+
+## School retirement (#792)
+
+The owner retired Flight School as an unused experiment with no users. The current
+owning contract is `components/legacy-project-wrapper/specs/flightschool-retirement.md`.
+School-specific entries above preserve historical delivery and failure scopes;
+they no longer require application migration or continued School availability.
+Retirement acceptance remains pending until source, review, CI and deployed
+service/gateway readback are admitted. Other SDK/native/product gates are unchanged.

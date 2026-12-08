@@ -1,3 +1,5 @@
+> Flight School was retired under #792. Historical School mentions do not describe an available application or API. Use current gateway discovery.
+
 # Aviation Suite
 
 This is the Meta App, a launcher and tabs dashboard for the Aviation Suite.

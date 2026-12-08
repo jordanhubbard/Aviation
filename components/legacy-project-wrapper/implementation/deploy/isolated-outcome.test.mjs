@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { admitNativeIsolatedShutdown, admitIsolatedShutdown, validateIsolatedContainer, admitIsolatedTunnel, admitIsolatedDaemonExit, admitIsolatedCompletion, observeIsolatedHostExit } from './isolated-outcome.mjs';
-const appId = 'flightschool';
+const appId = 'weather-briefing';
 const fixture = () => [
   { schema: 'aviation/explanation-broker-ready@1', app_id: appId, url: 'http://127.0.0.1:42123/' },
   { schema: 'aviation/explanation-child-started@1', app_id: appId, pid: 17 },
@@ -71,7 +71,7 @@ function resource() {
   const lease = { schema: 'aviation/e2e-lease@1', app_id: appId, test_run_id: runId, is_test_data: true,
     issued_at_ms: now - 1000, expires_at_ms: now + 60000 };
   const expected = { id: 'c'.repeat(64), imageId: 'sha256:' + 'd'.repeat(64), appId, runId,
-    owner: 'e'.repeat(32), name: 'aviation-e2e-flightschool-' + runId.slice(-12), lease };
+    owner: 'e'.repeat(32), name: 'aviation-e2e-weather-briefing-' + runId.slice(-12), lease };
   const info = { Id: expected.id, Image: expected.imageId, Name: '/' + expected.name, State: { Running: true },
     Config: { Labels: { 'aviation.e2e.app': appId, 'aviation.e2e.run': runId, 'aviation.e2e.owner': expected.owner,
       'aviation.e2e.lease': JSON.stringify(lease) } } };

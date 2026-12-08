@@ -5,6 +5,8 @@ kind: behavioral-contract
 ---
 # Maintenance record administration (#775)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Keep maintenance metadata at its application boundary
 
 School owns MaintenanceRecord CRUD, fleet/type/equipment references, presentation,

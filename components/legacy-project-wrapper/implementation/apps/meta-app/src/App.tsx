@@ -59,17 +59,6 @@ const appLinks: AppLink[] = [
     sourceUrl: `${repoBaseUrl}/flight-planner`,
   },
   {
-    id: 'flight-school',
-    title: 'Flight School',
-    tabTitle: 'Flight School',
-    description: 'Flight school management with booking and scheduling.',
-    icon: '🎓',
-    localUrl: 'http://localhost:5000',
-    productionUrl: 'https://flightschool.jordanhubbard.net/',
-    envUrl: import.meta.env.VITE_FLIGHT_SCHOOL_URL,
-    sourceUrl: `${repoBaseUrl}/flightschool`,
-  },
-  {
     id: 'foreflight',
     title: 'ForeFlight Dashboard',
     tabTitle: 'ForeFlight',

@@ -156,7 +156,6 @@
     {"id":"flight-planner","buildAuthorities":["apps/flight-planner/Dockerfile","apps/flight-planner/Makefile","apps/flight-planner/pyproject.toml"],"nodePackages":["apps/flight-planner/frontend"]},
     {"id":"flight-track-analyzer","buildAuthorities":["apps/flight-track-analyzer/Dockerfile","apps/flight-track-analyzer/Makefile","apps/flight-track-analyzer/app/requirements.txt"],"nodePackages":[]},
     {"id":"flight-tracker","buildAuthorities":["apps/flight-tracker/Dockerfile","apps/flight-tracker/Makefile"],"nodePackages":["apps/flight-tracker"]},
-    {"id":"flightschool","buildAuthorities":["apps/flightschool/Dockerfile","apps/flightschool/Makefile","apps/flightschool/requirements.txt"],"nodePackages":[]},
     {"id":"foreflight-dashboard","buildAuthorities":["apps/foreflight-dashboard/Dockerfile","apps/foreflight-dashboard/Makefile","apps/foreflight-dashboard/pyproject.toml"],"nodePackages":["apps/foreflight-dashboard/frontend"]},
     {"id":"g1000-simulator","buildAuthorities":["apps/g1000-simulator/Dockerfile","apps/g1000-simulator/Makefile","apps/g1000-simulator/backend/pyproject.toml"],"nodePackages":["apps/g1000-simulator","apps/g1000-simulator/backend","apps/g1000-simulator/frontend"]},
     {"id":"meta-app","buildAuthorities":["apps/meta-app/Dockerfile","apps/meta-app/Makefile"],"nodePackages":["apps/meta-app"]},

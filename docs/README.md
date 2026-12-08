@@ -14,6 +14,11 @@ Use [GitHub Issues](https://github.com/jordanhubbard/Aviation/issues) for curren
 development status. The [work index](roadmap/active-work.md) retains design links;
 [the tracking guide](development/issue-tracking.md) describes the workflow.
 
+The owner has retired the unused Flight School experiment. Removal and deployed
+retirement acceptance are tracked in [#792](https://github.com/jordanhubbard/Aviation/issues/792).
+The [earlier School gateway contracts](history/flightschool-gateway.md) are historical,
+not supported API instructions.
+
 ## Development
 
 The [Node syntax caller inventory](development/node-syntax-qualification.md) records explicit grammar qualification and unresolved historical/upstream boundaries.

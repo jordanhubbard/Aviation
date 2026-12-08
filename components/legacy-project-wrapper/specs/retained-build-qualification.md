@@ -34,9 +34,9 @@ actual package scripts as owning product inputs. Reuse existing image build,
 public Missions Maven closure/export and native Analyzer build logic; do not
 create a second service registry, dependency resolver or SDK materializer.
 
-The current catalog contains twelve application image definitions. Deployed
+The current catalog contains eleven application image definitions after owner-directed School retirement (#792). Deployed
 Analyzer uses its separate native runtime, so its image alternative does not
-replace its declared native build. The full build covers all twelve existing
+replace its declared native build. The full build covers all eleven existing
 image products, the native Analyzer build and the declared retained workspace
 package builds. Explicitly classify pure static/source-distributed products and
 show their packaged witnesses rather than treating an echo command or an absent
@@ -51,7 +51,7 @@ and cannot satisfy the whole-workspace build. Read product outputs from their
 actual build/package contracts, including custom frontend output directories.
 
 #### Scenario: A matrix builds every image but omits the native runtime
-- **GIVEN** successful exact-source image builds for all twelve catalog entries
+- **GIVEN** successful exact-source image builds for all eleven catalog entries
 - **WHEN** whole-workspace qualification is assessed
 - **THEN** retain that real image evidence while keeping the native Analyzer and any unqualified retained package products pending; never replace them with the image alternative or an inventory count.
 
@@ -123,7 +123,7 @@ publication/deployment actions is part of this interface.
 
 ### Requirement: Reconcile local and hosted evidence without inventing coverage
 
-The existing twelve-image hosted matrix is real build evidence when read back at
+The existing eleven-image hosted matrix is real build evidence when read back at
 its exact head/run/attempt and complete job set. Preserve it separately from local
 harness execution, native runtime/package products, behavioral tests and deployed
 acceptance. Hosted green does not repair a help-only local command; a local receipt
@@ -179,8 +179,8 @@ never reports build completion. The CLI accepts an optional implementation root;
 invalid metadata returns nonzero with a stable refusal code.
 
 Include every catalog image, every workspace package, every declared native
-application build and the existing root Go build. The current graph has twelve
-images, twenty-two workspace packages, native Analyzer and root Go: thirty-six
+application build and the existing root Go build. The current graph has eleven
+images, twenty-two workspace packages, native Analyzer and root Go: thirty-five
 products. Preserve workspace dependency ordering. Missing/duplicate/unknown
 members, cycles, unsafe output paths, unsupported build declarations and absent
 source-distribution witnesses refuse. An image alternative cannot discharge the

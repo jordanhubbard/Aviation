@@ -202,7 +202,7 @@ HTTP, authorization, secret storage and runtime packaging remain SDK adapters.
 
 ## 5. Service Registry
 
-The full registry exported as `SERVICE_REGISTRY` from `@aviation/aviation-config`:
+The default registry exported as `SERVICE_REGISTRY` from `@aviation/aviation-config`:
 
 | Service ID | Name | Category | Env Vars | Apps |
 |------------|------|----------|----------|------|
@@ -210,12 +210,13 @@ The full registry exported as `SERVICE_REGISTRY` from `@aviation/aviation-config
 | `openaip` | OpenAIP | navigation | `OPENAIP_API_KEY` | flight-planner, g1000-simulator |
 | `opentopography` | OpenTopography | navigation | `OPENTOPOGRAPHY_API_KEY` | flight-planner |
 | `foreflight` | ForeFlight | navigation | `FOREFLIGHT_API_KEY`, `FOREFLIGHT_API_SECRET` | foreflight-dashboard |
-| `google-oauth` | Google OAuth | auth | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | flightschool |
-| `smtp` | Email (SMTP) | monitoring | `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | flightschool |
 | `sentry` | Sentry | monitoring | `SENTRY_DSN` | all apps |
 | `g1000-stream` | G1000 Stream API | streaming | `G1000_STREAM_API_KEY` | g1000-simulator |
-| `database` | Database | database | `DATABASE_URL` | flightschool, foreflight-dashboard, flight-planner |
+| `database` | Database | database | `DATABASE_URL` | foreflight-dashboard, flight-planner |
 | `redis` | Redis | database | `REDIS_URL` | foreflight-dashboard, flight-planner |
+| `rcc` | Decision explanations | ai | `RCC_BRAIN_URL`, `RCC_API_TOKEN` | all apps |
+
+OAuth and SMTP are optional custom definitions, not default `SERVICE_REGISTRY` entries. Applications can supply their own definitions and scope without changing the default catalog.
 
 Use `getServicesByApp(appId)` to retrieve only the services relevant to a specific app:
 
@@ -223,7 +224,7 @@ Use `getServicesByApp(appId)` to retrieve only the services relevant to a specif
 import { getServicesByApp } from '@aviation/aviation-config';
 
 const myServices = getServicesByApp('g1000-simulator');
-// Returns: openweather, openaip, sentry, g1000-stream
+// Returns: openweather, openaip, sentry, g1000-stream, rcc
 ```
 
 ---

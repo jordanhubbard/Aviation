@@ -48,25 +48,84 @@ aero_check = importlib.util.module_from_spec(aero_spec)
 aero_spec.loader.exec_module(aero_check)
 
 
-class AircraftStorageManifestTests(unittest.TestCase):
-    def test_school_immutable_photos_use_existing_persistent_data_volume(self):
-        _, apps = deployment.load_manifest()
-        school = next(app for app in apps if app['name'] == 'flightschool')
-        photo_root = '/data/aircraft-uploads-v2'
-        self.assertEqual(school['environment']['AIRCRAFT_UPLOAD_ROOT'], photo_root)
-        self.assertIn('data:/data', school['volumes'])
-        self.assertIn('uploads:/app/app/static/uploads', school['volumes'])
-        with tempfile.TemporaryDirectory() as temp:
-            stage = Path(temp)
-            deployment.render(school, 'a' * 40, stage)
-            line = next(line.removeprefix('ExecStart=') for line in (stage / 'service.unit').read_text().splitlines() if line.startswith('ExecStart='))
-            argv = shlex.split(line)
-            environment = dict(argv[index + 1].split('=', 1) for index, value in enumerate(argv) if value == '--env')
-            self.assertEqual(environment['AIRCRAFT_UPLOAD_ROOT'], photo_root)
-            mounts = [argv[index + 1] for index, value in enumerate(argv) if value == '--mount']
-            self.assertIn('type=bind,src=/var/lib/aviation/flightschool/data,dst=/data', mounts)
-        # Rendering admits intended bindings only; no Docker, normal storage,
-        # credential, provider or deployed persistence operation is performed.
+class RetiredSchoolManifestTests(unittest.TestCase):
+    def test_school_is_not_an_active_build_or_deployment_target(self):
+        config, apps = deployment.load_manifest()
+        self.assertNotIn('flightschool', {app['name'] for app in apps})
+        self.assertEqual(config['retiredApps'], [dict(name='flightschool', hostname='flightschool', port=18771, status=410)])
+        with self.assertRaises((ValueError, SystemExit)):
+            deployment.selected(apps, 'flightschool')
+
+
+class SchoolRetirementExecutionTests(unittest.TestCase):
+    def test_operator_retirement_uses_only_declared_app_and_private_staging(self):
+        config, _ = deployment.load_manifest()
+        sites = []
+        def capture(*argv):
+            if argv[0] == 'scp':
+                sites.append(Path(argv[1]).read_text())
+        with patch.object(deployment, 'committed_revision', return_value='a' * 40), \
+             patch.object(deployment, 'output', return_value='/tmp/aviation-flightschool-retire-AbCd1234'), \
+             patch.object(deployment, 'run', side_effect=capture) as execute:
+            deployment.retire(config, 'flightschool', 'owned-host')
+            self.assertEqual(execute.call_count, 2)
+            self.assertEqual(execute.call_args.args, ('ssh', 'owned-host', 'bash',
+                '/tmp/aviation-flightschool-retire-AbCd1234/retire.sh', 'flightschool',
+                '/tmp/aviation-flightschool-retire-AbCd1234', 'a' * 40))
+        self.assertEqual(len(sites), 1)
+        self.assertIn('http://flightschool.jordanhubbard.net, https://flightschool.jordanhubbard.net', sites[0])
+        self.assertIn('respond "Flight School has been retired." 410', sites[0])
+        self.assertNotIn('reverse_proxy', sites[0])
+        for app in ['all', 'meta-app', 'flight-planner', '../flightschool']:
+            with patch.object(deployment, 'run') as execute:
+                with self.assertRaises(ValueError): deployment.retire(config, app, 'owned-host')
+                execute.assert_not_called()
+
+    def run_script(self, *, invalid_config=False, listener=False):
+        with tempfile.TemporaryDirectory(prefix='aviation-flightschool-retire-', dir='/tmp') as temp:
+            root = Path(temp)
+            fake = root / 'sudo'
+            fake.write_text("""#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+args = sys.argv[1:]
+with Path(os.environ['RETIRE_CALLS']).open('a') as out:
+    out.write(json.dumps(args) + '\\n')
+if args[0] == 'test': sys.exit(1)
+if args[:2] == ['caddy', 'validate']: sys.exit(int(os.environ['RETIRE_INVALID']))
+if args[:2] in [['systemctl', 'is-active'], ['systemctl', 'is-enabled']]: sys.exit(1)
+if args[0] == 'ss' and os.environ['RETIRE_LISTENER'] == '1': print('LISTEN')
+""")
+            fake.chmod(0o700)
+            calls = root / 'calls.jsonl'
+            env = {**os.environ, 'PATH': str(root) + os.pathsep + os.environ['PATH'],
+                   'RETIRE_CALLS': str(calls), 'RETIRE_INVALID': str(int(invalid_config)),
+                   'RETIRE_LISTENER': str(int(listener))}
+            result = deployment.subprocess.run(['bash', str(deployment.REMOTE_RETIRE),
+                'flightschool', str(root), 'a' * 40], env=env, capture_output=True, text=True, timeout=20)
+            return result, [json.loads(line) for line in calls.read_text().splitlines()]
+
+    def test_valid_retirement_stops_only_the_school_unit_and_keeps_data(self):
+        result, calls = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        stops = [call for call in calls if call[:3] == ['systemctl', 'disable', '--now']]
+        self.assertEqual(stops, [['systemctl', 'disable', '--now', 'aviation-flightschool.service']])
+        self.assertFalse(any('/var/lib/aviation/flightschool' in arg or '/etc/aviation/' in arg
+                             for call in calls for arg in call))
+        self.assertFalse(any(call[0] == 'rm' for call in calls))
+        self.assertEqual([call for call in calls if call[0] == 'docker'], [
+            ['docker', 'ps', '--filter', 'name=^/aviation-flightschool$', '--format', '{{.ID}}']])
+
+    def test_invalid_ingress_never_stops_a_service(self):
+        result, calls = self.run_script(invalid_config=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(any(call[:2] == ['systemctl', 'disable'] for call in calls))
+        self.assertFalse(any(call[:2] == ['systemctl', 'reload'] for call in calls))
+
+    def test_remaining_listener_prevents_a_success_receipt(self):
+        result, _ = self.run_script(listener=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('still has a listener', result.stderr)
 
 
 class TrackingCredentialTests(unittest.TestCase):
@@ -334,8 +393,8 @@ class VerifyTests(unittest.TestCase):
                     self.assertEqual(env['AVIATION_GATEWAY_APP_HOSTS'], '1')
                     bindings = json.loads(env['AVIATION_GATEWAY_BINDINGS'])
                     self.assertEqual(bindings['tracking']['websocketOrigin'], 'http://127.0.0.1:18777')
-                    self.assertEqual(bindings['school-forms-v2']['basePath'], '/api/v2/forms')
-                    self.assertEqual(bindings['school-forms-v2']['origin'], bindings['school']['origin'])
+                    self.assertNotIn('school', bindings)
+                    self.assertNotIn('school-forms-v2', bindings)
                     self.assertEqual({binding['origin'] for binding in bindings.values()},
                                      {f"http://127.0.0.1:{item['port']}" for item in apps if item['name'] != 'meta-app'})
                 else:
@@ -479,7 +538,7 @@ class ImageBuildCommandTests(unittest.TestCase):
 
     def test_all_catalog_defaults_preserve_existing_exact_commands_without_execution(self):
         apps = json.loads(deployment.MANIFEST.read_text())["apps"]
-        self.assertEqual(len(apps), 12)
+        self.assertEqual(len(apps), 11)
         for app in apps:
             with self.subTest(app=app["name"]), patch.object(deployment.subprocess, "run") as execute:
                 extra = (["--build-arg", "GIT_SHA=" + 'a' * 40, "--build-arg",
@@ -493,10 +552,10 @@ class ImageBuildCommandTests(unittest.TestCase):
                 execute.assert_not_called()
 
     def test_current_build_delegates_to_shared_command_and_preserves_return_value(self):
-        app = {"name": "flightschool"}
+        app = {"name": "foreflight-dashboard"}
         command = ["docker", "build", "--platform", "linux/amd64", "."]
         with patch.object(deployment, "image_build_command", return_value=command) as plan, patch.object(deployment, "run") as run:
-            self.assertEqual(deployment.build(app, 'b' * 40), 'aviation/flightschool:' + 'b' * 12)
+            self.assertEqual(deployment.build(app, 'b' * 40), 'aviation/foreflight-dashboard:' + 'b' * 12)
         plan.assert_called_once_with(app, 'b' * 40)
         run.assert_called_once_with(*command, cwd=deployment.IMPLEMENTATION)
 
@@ -518,16 +577,16 @@ class ImageBuildCommandTests(unittest.TestCase):
                 deployment.image_build_command({"name": name}, 'a' * 40)
         for revision in ['', 'a' * 39, 'A' * 40, 'z' * 40, None]:
             with self.subTest(revision=revision), self.assertRaises(ValueError):
-                deployment.image_build_command({"name": "flightschool"}, revision)
+                deployment.image_build_command({"name": "foreflight-dashboard"}, revision)
 
     def test_bad_image_references_cannot_add_build_options(self):
         for image in ['', '--push', 'name:bad tag', 'x;touch /tmp/state:tag', 'a' * 256 + ':tag',
                       'a/../b:tag', 'a//b:tag', 'a/:tag']:
             with self.subTest(image=image), self.assertRaises(ValueError):
-                deployment.image_build_command({"name": "flightschool"}, 'a' * 40, image=image)
+                deployment.image_build_command({"name": "foreflight-dashboard"}, 'a' * 40, image=image)
 
     def test_public_maven_requires_its_owner_and_absolute_unambiguous_path(self):
-        for name, path in [('flightschool', '/owned/maven'), ('aviation-missions-app', 'relative'),
+        for name, path in [('foreflight-dashboard', '/owned/maven'), ('aviation-missions-app', 'relative'),
                            ('aviation-missions-app', '/owned/../normal'),
                            ('aviation-missions-app', '/owned/maven\n--push')]:
             with self.subTest(name=name, path=path), self.assertRaises(ValueError):
@@ -536,7 +595,7 @@ class ImageBuildCommandTests(unittest.TestCase):
     def test_source_identity_requires_a_complete_digest(self):
         for identity in ['', 'sha256:' + 'f' * 63, 'sha256:' + 'F' * 64, '--push', 3]:
             with self.subTest(identity=identity), self.assertRaises(ValueError):
-                deployment.image_build_command({"name": "flightschool"}, 'a' * 40, source_identity=identity)
+                deployment.image_build_command({"name": "foreflight-dashboard"}, 'a' * 40, source_identity=identity)
 
 
 @unittest.skipUnless(os.environ.get('AVIATION_E2E_LEASE_TEST_IMAGE'), 'requires the isolated Flight Tracker image')

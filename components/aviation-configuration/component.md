@@ -75,3 +75,15 @@ service incomplete. Presence inputs SHALL never expose secret values.
 - **WHEN** the server field is present and optional credentials are absent
 - **THEN** SMTP is configured
 - **AND** each optional field remains reported as not configured
+
+### Requirement: Retired application defaults are not active integrations
+
+Following owner-directed Flight School retirement (#792), the built-in catalog
+SHALL omit its exclusive Google OAuth and SMTP defaults and remove School from
+the database application scope. Generic custom service definitions, optional-field
+status semantics, stored credential data and shared Google/calendar integrations
+remain supported; retirement does not migrate or delete stored provider records.
+
+#### Scenario: SMTP is a caller-supplied custom definition
+- **WHEN** a caller supplies an SMTP definition with only server required
+- **THEN** its status retains the existing optional-field semantics without requiring a retired application default.

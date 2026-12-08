@@ -5,6 +5,8 @@ kind: api
 ---
 # FlightSchool audit-record visibility
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 Owner: [#654](https://github.com/jordanhubbard/Aviation/issues/654), under #652/#442.
 
 Both the listing and individual change read SHALL retain login and admin-role

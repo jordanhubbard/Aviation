@@ -1,5 +1,7 @@
 # Aviation data in application workflows
 
+> Lifecycle note: School is retired under #792. School-specific storage and credential entries below document retained historical state, not an active service or permission to delete its data.
+
 GitHub issue [#453](https://github.com/jordanhubbard/Aviation/issues/453) owns integration
 of the source APIs in [the source inventory](aviation-data-sources.md).
 
