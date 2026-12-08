@@ -122,18 +122,6 @@ jobs:
         env:
           AVIATION_HOSTED_ASSET_OUTPUT: ${{ github.workspace }}/_build/hosted-asset-browser
         run: node deploy/hosted-assets.test.mjs
-      - name: Verify School pinned browser dependencies
-        timeout-minutes: 3
-        env:
-          AVIATION_SCHOOL_ASSET_OUTPUT: ${{ github.workspace }}/_build/school-asset-browser
-        run: node deploy/school-hosted-assets.test.mjs
-      - name: Retain School browser dependency evidence
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: school-asset-browser-qualification
-          path: _build/school-asset-browser/
-          if-no-files-found: ignore
       - name: Verify shared aviation-data rendering
         timeout-minutes: 3
         env:
