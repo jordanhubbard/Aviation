@@ -28,22 +28,13 @@ acceptance_contracts: []
 source_dependencies: []
 specification_roots:
   - component.md
+  - specs/flightschool-retirement.md
   - specs/preflight-check.md
   - specs/spec.md
-  - specs/flightschool-owner-flight-logs.md
-  - specs/flightschool-admin-flight-logs.md
-  - specs/flightschool-dashboard-evidence.md
-  - specs/flightschool-dashboard-cancellation.md
-  - specs/flightschool-admin-accounts.md
-  - specs/flightschool-aircraft-administration.md
-  - specs/flightschool-maintenance-records.md
-  - specs/flightschool-admin-bookings.md
   - specs/retained-build-qualification.md
   - specs/aircraft-weight-balance-planning.md
   - specs/aircraft-weight-balance-boundaries.md
   - specs/data/wb-reference-candidates.json
-  - specs/flightschool-booking-time-authority.md
-  - specs/flightschool-form-payload-policy.md
   - specs/gateway-request-body-framing.md
   - specs/credential-interop.md
   - specs/aviation-chat-request.md
@@ -61,23 +52,17 @@ specification_roots:
   - specs/paged-function-audit.md
   - specs/template-source-audit.md
   - specs/accident-request-lifecycle.md
-  - specs/flightschool-booking-data.md
   - specs/explanation-process-lifecycle.md
   - specs/missions-dependency-setup.md
   - specs/explanation-packaging.md
   - specs/missions-mobile-layout.md
   - specs/missions-runtime-logging.md
-  - specs/flightschool-calendar-layout.md
-  - specs/flightschool-audit-log.md
   - specs/isolated-e2e-outcome.md
   - specs/python-web-dependencies.md
   - specs/hosted-asset-fixtures.md
   - specs/flight-tracker-view.md
   - specs/flight-tracker-backend.md
   - specs/configuration-panel-layout.md
-  - specs/flightschool-checkout-grounding.md
-  - specs/flightschool-booking-availability.md
-  - specs/flightschool-recurring-management.md
 ---
 # Legacy Project Pipeline Wrapper
 
@@ -297,7 +282,7 @@ installation SHALL NOT be converted to success by a delay command.
 
 ### Requirement: Legacy credential changes remain read-only until authenticated
 
-Normal Planner, Foreflight and FlightSchool settings SHALL expose disabled write access and reject every
+Normal Planner and Foreflight settings SHALL expose disabled write access and reject every
 credential POST with a fixed unavailable response before body parsing, subprocess
 execution or credential-storage mutation, as specified by the
 [credential-authority contract](../../docs/architecture/credential-authority.md).
@@ -312,30 +297,6 @@ Common authenticated/CAS settings writes require their own admitted integration.
 - **THEN** the application returns a fixed HTTP 503 before validation or credential effects
 - **AND** no submitted value reaches subprocess arguments or error responses
 - **AND** read-only status keeps its service/field identities and declares writes disabled
-
-
-### Requirement: FlightSchool bootstrap preserves credential and fixture authority
-
-Normal images SHALL package the common Python loader and refuse enrolled bootstrap
-or status errors rather than revive environment/default credentials. Isolated
-startup SHALL select a run-owned store and synthetic encryption before seeding or
-Config import, using existing common explicit-selection and record guards. Optional redirect defaults
-SHALL NOT replace managed absence. Existing process-start configuration lifetimes
-and disabled normal HTTP writes remain as specified by the
-[credential-authority contract](../../docs/architecture/credential-authority.md).
-
-#### Scenario: An enrolled loader cannot initialize
-
-- **GIVEN** a compiled credential client and conflicting legacy environment values
-- **WHEN** provider import/bootstrap or authoritative status resolution fails
-- **THEN** startup/status refuses with fixed diagnostics before selecting legacy values
-
-#### Scenario: An isolated application starts with an empty fixture store
-
-- **GIVEN** a valid signed run and its explicitly selected private keystore path
-- **WHEN** fixture seeding and configuration initialization run
-- **THEN** only the common tagged provider and permitted fixture defaults are used
-- **AND** untagged or wrong-run records cannot become fixture credentials
 
 
 ### Requirement: Planner OpenAIP rechecks current credential authority

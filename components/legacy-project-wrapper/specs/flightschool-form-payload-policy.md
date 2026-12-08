@@ -5,6 +5,8 @@ kind: api
 ---
 # School form admission (#760)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Add date-only recurring creation without changing compatibility
 
 POST /api/v2/forms/recurring-schedules SHALL compose the existing recurring

@@ -24,10 +24,7 @@ const runtimes = {
   'aviation-accident-tracker': { processModel: 'in-process', port: 3002, readyStatus: 200,
     environment: runId => [`DATABASE_PATH=/tmp/aviation-e2e/${runId}/events.db`,
       'ENABLE_CRON=false', 'PORT=3002'] },
-  flightschool: { processModel: 'broker-child', port: 5000,
-    environment: runId => [`KEYSTORE_PATH=/tmp/aviation-e2e/${runId}/settings.keystore`,
-      `KEYSTORE_ENCRYPTION_KEY=synthetic-settings-fixture-${runId}`],
-    command: `python -m scripts.seed_e2e && exec gunicorn --bind 0.0.0.0:5000 --workers 1 'app:create_app("e2e")'` },
+
   'flight-planner': { processModel: 'broker-child', port: 8000, command: 'exec uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1' },
   'aviation-missions-app': { processModel: 'broker-child', port: 3000, command: 'exec java -jar /app/aviation-missions.jar',
     environment: runId => ['ADMIN_USERNAME=E2E Admin', `ADMIN_PASSWORD=${runId}`,
@@ -237,7 +234,7 @@ try {
       '--label', `aviation.e2e.owner=${ownerToken}`, '--label', `aviation.e2e.app=${appId}`, '--label', `aviation.e2e.lease=${JSON.stringify(lease)}`,
       '--entrypoint', deadline[0], '--tmpfs', '/tmp/aviation-e2e:rw,size=64m',
       '-p', `127.0.0.1::${launch.port}`, '-e', `AVIATION_E2E_RUN_ID=${runId}`,
-      '-e', appId === 'flightschool' ? `AVIATION_E2E_DB=/tmp/aviation-e2e/${runId}.db` : `AVIATION_E2E_DATA_DIR=/tmp/aviation-e2e/${runId}`,
+      '-e', `AVIATION_E2E_DATA_DIR=/tmp/aviation-e2e/${runId}`,
       '-e', `AVIATION_E2E_SECRET=${secret}`,
       ...(launch.environment?.(runId) ?? []).flatMap(value => ['-e', value]), imageId, ...deadline.slice(1));
     const created = ownContainer(); createdAt = created.Created;

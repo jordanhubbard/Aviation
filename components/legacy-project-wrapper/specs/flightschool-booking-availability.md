@@ -5,6 +5,8 @@ kind: api
 ---
 # FlightSchool booking availability (#759)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Keep grounding until explicit resolution
 
 FlightSchool owns current aircraft availability and school scheduling policy.

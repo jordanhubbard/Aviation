@@ -1,11 +1,15 @@
 # ADR 0003: Version School form payload admission
 
-- Status: Accepted architecture decision; implementation acceptance and delivery pending
+- Status: Superseded by owner-directed School retirement (#792); historical architecture approval retained
 - Owner approval: [Project owner direction for all open Aviation ADRs, recorded on #442](https://github.com/jordanhubbard/Aviation/issues/442#issuecomment-7452450379)
 - Approval scope: Architecture decision only; human review, independent acceptance and native qualification remain required.
 - Date: 2026-12-05
 - Decision owners: project maintainers
 - Engineering authority: [#760](https://github.com/jordanhubbard/Aviation/issues/760)
+
+The owner retired School as an experiment with no users. Its v1/v2 transition
+requirements below are historical; current removal and acceptance are tracked in
+[#792](https://github.com/jordanhubbard/Aviation/issues/792).
 
 ## Context and evidence
 

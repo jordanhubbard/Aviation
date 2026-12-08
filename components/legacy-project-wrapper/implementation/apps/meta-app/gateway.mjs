@@ -11,7 +11,7 @@ const methods = contract.requestSchema.properties.method.enum;
 const MAX_MCP_BYTES = 4 * 1024 * 1024;
 // Browser presentation is restricted to public aviation reads, never the general request API.
 const aviationDataOrigins = new Set(['flight-planner', 'weather-briefing', 'preflight-check',
-  'aviation-missions-app', 'flightschool'].map(app => `https://${app}.jordanhubbard.net`));
+  'aviation-missions-app'].map(app => `https://${app}.jordanhubbard.net`));
 function aviationDataMethod(dest) {
   if (!dest || dest.native || dest.ns !== 'planning') return null;
   const path = dest.path.split('?')[0];
@@ -260,8 +260,22 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
     return server;
   });
   const nodeMcp = toNodeHandler(mcp);
+  function retiredRequest(req) {
+    const pathname = req.url.split('?')[0];
+    let hostname;
+    try { hostname = new URL(`http://${req.headers.host}`).hostname; } catch { hostname = ''; }
+    return (contract.retiredServices || []).some(service =>
+      (service.hostname && hostname === service.hostname) ||
+      pathname === service.http || pathname.startsWith(service.http + '/'));
+  }
   async function handle(req, res) {
     const pathname = req.url.split('?')[0];
+    if (retiredRequest(req)) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('Connection', 'close');
+      sendJson(res, 410, { error: { code: 'service_retired' } });
+      return true;
+    }
     const dest = destination(req);
     if (!dest?.native && pathname === '/mcp') {
       let host, origin;
@@ -328,9 +342,10 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
     socket.once('error', () => { request?.destroy(); socket.destroy(); });
     const fail = (status, code) => {
       if (responseStarted) { socket.destroy(); return; }
-      if (!socket.destroyed) socket.end(`HTTP/1.1 ${status} Gateway Error\r\nConnection: close\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({ error: { code } })}`);
+      if (!socket.destroyed) socket.end(`HTTP/1.1 ${status} Gateway Error\r\nConnection: close\r\nContent-Type: application/json\r\n${status === 410 ? 'Cache-Control: no-store\r\n' : ''}\r\n${JSON.stringify({ error: { code } })}`);
     };
     try {
+      if (retiredRequest(req)) { fail(410, 'service_retired'); return; }
       const dest = destination(req);
       if (!dest) throw new GatewayError(404, 'unknown_api_route');
       if (req.method !== 'GET' || req.headers.upgrade?.toLowerCase() !== 'websocket') throw new GatewayError(400, 'invalid_upgrade');

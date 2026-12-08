@@ -5,6 +5,8 @@ kind: behavioral-contract
 ---
 # School aircraft administration (#771)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Preserve ownership and version existing fleet forms
 
 School owns registration, fleet persistence, rates, equipment, availability and

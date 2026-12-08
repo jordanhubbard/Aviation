@@ -1,5 +1,7 @@
 # Credential authority in service adapters
 
+> Lifecycle note: School is retired under #792. School-specific storage and credential entries below document retained historical state, not an active service or permission to delete its data.
+
 Owning issue: [#672](https://github.com/jordanhubbard/Aviation/issues/672).
 This contract extends the local credential service to the existing application
 configuration adapters. It does not introduce browser credentials or change

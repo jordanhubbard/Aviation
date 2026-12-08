@@ -11,7 +11,7 @@ PNPM := $(shell command -v pnpm >/dev/null 2>&1 && echo pnpm || (command -v core
 .PHONY: clean-node clean-python clean-clojure
 .PHONY: test-node test-go test-sdk-python test-sdk-clojure test-configuration-python test-flight-dynamics test-avionics test-g1000-python test-python test-clojure test-flight-track-analyzer
 .PHONY: test-docker-node test-docker-python test-docker-clojure
-.PHONY: run-aviation-missions run-flight-planner run-flight-school
+.PHONY: run-aviation-missions run-flight-planner
 .PHONY: run-foreflight-dashboard run-flight-tracker run-weather-briefing
 .PHONY: run-g1000-simulator
 .PHONY: run-flight-track-analyzer
@@ -36,7 +36,6 @@ help:
 	@echo "Run Applications (build + start):"
 	@echo "  make run-aviation-missions    - Run Aviation Missions App (port 8080)"
 	@echo "  make run-flight-planner       - Run Flight Planner (ports 8000+5173)"
-	@echo "  make run-flight-school        - Run Flight School demo (port 5001)"
 	@echo "  make run-foreflight-dashboard - Run ForeFlight Dashboard (port 5051)"
 	@echo "  make run-flight-tracker       - Run Flight Tracker (port 3001)"
 	@echo "  make run-weather-briefing     - Run Weather Briefing (port 3002)"
@@ -44,7 +43,7 @@ help:
 	@echo "  make run-g1000-simulator      - Run G1000 Simulator (backend + frontend)"
 	@echo "  make run-flight-track-analyzer - Run Flight Track Analyzer (port 8010)"
 	@echo "  make stop-all                 - Stop all running applications"
-	@echo "  make deploy-check             - Validate all twelve deployment definitions"
+	@echo "  make deploy-check             - Validate all eleven deployment definitions"
 	@echo "  make deploy-build APP=name    - Build a committed app image for do-host1"
 	@echo "  make deploy-dns APP=name      - Register its DNS name (DIGITALOCEAN_TOKEN_FILE required)"
 	@echo "  make deploy-app APP=name      - Build and install its systemd/Caddy service"
@@ -153,7 +152,6 @@ clean-python:
 	find . -type d -name "htmlcov" -exec rm -rf {} + 2>/dev/null || true
 	# Clean individual Python apps
 	@if [ -f apps/flight-planner/Makefile ]; then cd apps/flight-planner && $(MAKE) clean; fi
-	@if [ -f apps/flightschool/Makefile ]; then cd apps/flightschool && $(MAKE) clean; fi
 	@if [ -f apps/foreflight-dashboard/Makefile ]; then cd apps/foreflight-dashboard && $(MAKE) clean; fi
 	@echo "✅ Python artifacts cleaned"
 
@@ -194,64 +192,6 @@ test-function-audit-packet:
 	$(PNPM) exec node scripts/check_application_function_audit.cjs
 
 
-.PHONY: test-flightschool-calendar
-test-flightschool-calendar:
-	"$${AVIATION_AUDIT_PYTHON:?Select the exact audit Python}" -I -S -B apps/flightschool/tests/booking_calendar_source.py
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/booking_calendar_source.test.cjs
-
-
-.PHONY: test-flightschool-audit
-test-flightschool-audit:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/audit_log_source.py --with-client-fixture "$${AVIATION_AUDIT_LOG_FIXTURE:?Select a fresh absolute fixture output path}"
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/audit_log_source.test.cjs
-
-.PHONY: test-flightschool-checkout test-flightschool-availability test-flightschool-recurring
-test-flightschool-checkout:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/checkout_grounding_source.py
-
-test-flightschool-availability:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/booking_availability_source.py
-
-test-flightschool-recurring:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/recurring_source.py
-
-.PHONY: test-flightschool-bounded-forms
-test-flightschool-bounded-forms:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/form_admission_source.py
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/bounded_forms_source.py
-
-.PHONY: test-flightschool-dashboard
-test-flightschool-dashboard:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/dashboard_source.py
-
-.PHONY: test-flightschool-aircraft
-test-flightschool-aircraft:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/aircraft_admin_source.py
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/aircraft_admin_wire.test.mjs
-
-.PHONY: test-flightschool-aircraft-browser
-test-flightschool-aircraft-browser:
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/aircraft_admin_browser.test.mjs
-
-.PHONY: test-flightschool-admin-accounts-browser
-test-flightschool-admin-accounts-browser:
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_accounts_browser.test.mjs
-
-.PHONY: test-flightschool-admin-accounts
-test-flightschool-admin-accounts:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/admin_accounts_source.py
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_accounts_wire.test.mjs
-
-.PHONY: test-flightschool-cancellation
-test-flightschool-cancellation:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/cancellation_source.py
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/cancellation_wire.test.mjs
-
-.PHONY: test-flightschool-flight-logs
-test-flightschool-flight-logs:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/admin_flight_logs_source.py
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/owner_flight_logs_source.py
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/owner_flight_log_exports_source.py
 .PHONY: test-preflight
 test-preflight:
 	$(PNPM) exec node --test apps/preflight-check/calculations.test.mjs apps/preflight-check/state.test.mjs apps/preflight-check/state-ui.test.mjs
@@ -265,19 +205,6 @@ test-node:
 	$(PNPM) install --frozen-lockfile
 	$(MAKE) test-function-audit
 	$(MAKE) test-node-syntax
-	$(MAKE) test-flightschool-calendar
-	$(MAKE) test-flightschool-audit
-	$(MAKE) test-flightschool-checkout
-	$(MAKE) test-flightschool-availability
-	$(MAKE) test-flightschool-recurring
-	$(MAKE) test-flightschool-bounded-forms
-	$(MAKE) test-flightschool-dashboard
-	$(MAKE) test-flightschool-flight-logs
-	$(MAKE) test-flightschool-cancellation
-	$(MAKE) test-flightschool-admin-accounts
-	$(MAKE) test-flightschool-aircraft
-	$(MAKE) test-flightschool-maintenance
-	$(MAKE) test-flightschool-admin-bookings
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) exec node packages/shared-sdk/scripts/test-weight-balance-path.mjs packages/shared-sdk/dist/aviation/weight-balance-path.js
 	$(PNPM) exec node packages/shared-sdk/scripts/test-weight-balance-path.mjs packages/shared-sdk/dist-esm/aviation/weight-balance-path.js
@@ -413,13 +340,6 @@ test-python:
 		echo "   ⚠️  SKIPPED (local Python dependencies unavailable; run make test-docker separately)"; skipped=$$((skipped + 1)); \
 	fi; \
 	echo ""; \
-	echo "   Flight School:"; \
-	if [ -d apps/flightschool/venv ]; then \
-		(cd apps/flightschool && $(MAKE) test) || exit 1; ran=$$((ran + 1)); \
-	else \
-		echo "   ⚠️  SKIPPED (local Python dependencies unavailable; run make test-docker separately)"; skipped=$$((skipped + 1)); \
-	fi; \
-	echo ""; \
 	echo "   ForeFlight Dashboard:"; \
 	echo "   ⚠️  SKIPPED (container suite is available through make test-docker)"; skipped=$$((skipped + 1)); \
 	echo ""; \
@@ -480,11 +400,6 @@ test-docker-python:
 	@echo "   Flight Planner:"
 	@if [ -f apps/flight-planner/Makefile ]; then \
 		cd apps/flight-planner && $(MAKE) test-docker || echo "   ⚠️  Tests failed or not configured"; \
-	fi
-	@echo ""
-	@echo "   Flight School:"
-	@if [ -f apps/flightschool/Makefile ]; then \
-		cd apps/flightschool && $(MAKE) docker-test || echo "   ⚠️  Tests failed or not configured"; \
 	fi
 	@echo ""
 	@echo "   ForeFlight Dashboard:"
@@ -551,8 +466,6 @@ audit-python:
 	@grep -v "^-e " apps/flight-planner/requirements.txt > /tmp/flight-planner-requirements.txt
 	@./.venv-audit/bin/pip-audit -r apps/foreflight-dashboard/requirements.txt || \
 		echo "⚠️  pip-audit failed for foreflight-dashboard"
-	@./.venv-audit/bin/pip-audit -r apps/flightschool/requirements.txt || \
-		echo "⚠️  pip-audit failed for flightschool"
 	@./.venv-audit/bin/pip-audit -r /tmp/flight-planner-requirements.txt || \
 		echo "⚠️  pip-audit failed for flight-planner"
 	@echo "✅ Python audit complete"
@@ -580,12 +493,6 @@ run-flight-planner:
 	@echo "This will start the Python backend + React frontend via Docker"
 	@echo ""
 	cd apps/flight-planner && $(MAKE) dev-up
-
-run-flight-school:
-	@echo "🚀 Starting Flight School (demo mode with test data)..."
-	@echo "This will create virtual environment, install dependencies, and start the Flask server"
-	@echo ""
-	cd apps/flightschool && $(MAKE) demo
 
 run-foreflight-dashboard:
 	@echo "🚀 Starting ForeFlight Dashboard..."
@@ -644,8 +551,6 @@ stop-all:
 	@echo "Stopping Flight Planner..."
 	@cd apps/flight-planner && $(MAKE) dev-down 2>/dev/null || true
 	@echo ""
-	@echo "Stopping Flight School..."
-	@pkill -f "flask.*flightschool" 2>/dev/null || true
 	@echo ""
 	@echo "Stopping ForeFlight Dashboard..."
 	@cd apps/foreflight-dashboard && $(MAKE) stop 2>/dev/null || true
@@ -660,27 +565,6 @@ stop-all:
 	@cd apps/g1000-simulator && $(MAKE) stop 2>/dev/null || true
 	@echo ""
 	@echo "✅ All applications stopped!"
-
-.PHONY: test-flightschool-maintenance
-test-flightschool-maintenance:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/maintenance_records_source.py
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/maintenance_records_wire.test.mjs
-
-.PHONY: test-flightschool-maintenance-browser
-test-flightschool-maintenance-browser:
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/maintenance_records_browser.test.mjs
-
-.PHONY: test-flightschool-admin-bookings test-flightschool-admin-bookings-browser
-test-flightschool-admin-bookings:
-	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/admin_bookings_source.py
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_bookings_wire.test.mjs
-
-test-flightschool-admin-bookings-browser:
-	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/admin_bookings_browser.test.mjs
-
-.PHONY: test-flightschool-stream-completion
-test-flightschool-stream-completion:
-	TZ=UTC $(PNPM) exec node apps/flightschool/tests/stream_completion_control.mjs
 
 .PHONY: test-weight-balance-catalog
 test-weight-balance-catalog:

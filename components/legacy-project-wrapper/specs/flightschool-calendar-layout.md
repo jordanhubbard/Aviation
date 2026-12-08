@@ -5,6 +5,8 @@ kind: api
 ---
 # FlightSchool calendar layout and selection
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 Owner: [#716](https://github.com/jordanhubbard/Aviation/issues/716).
 This private browser UI contract adds no HTTP/MCP operation. Preserve the
 [booking data contract](flightschool-booking-data.md), including typed identity,

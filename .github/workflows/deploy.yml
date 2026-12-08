@@ -21,7 +21,6 @@ on:
           - flight-planner
           - flight-track-analyzer
           - flight-tracker
-          - flightschool
           - foreflight-dashboard
           - g1000-simulator
           - meta-app

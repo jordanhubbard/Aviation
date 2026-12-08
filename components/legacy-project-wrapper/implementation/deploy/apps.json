@@ -75,23 +75,6 @@
       }
     },
     {
-      "name": "flightschool",
-      "registry_image": "flightschool",
-      "port": 18771,
-      "container_port": 5000,
-      "health": "/health",
-      "memory_mb": 768,
-      "volumes": [
-        "data:/data",
-        "uploads:/app/app/static/uploads"
-      ],
-      "environment": {
-        "DATABASE_URL": "sqlite:////data/flightschool.db",
-        "AIRCRAFT_UPLOAD_ROOT": "/data/aircraft-uploads-v2",
-        "FLASK_ENV": "production"
-      }
-    },
-    {
       "name": "foreflight-dashboard",
       "registry_image": "aviation-foreflight-dashboard",
       "port": 18772,
@@ -138,6 +121,14 @@
       "container_port": 3003,
       "health": "/health",
       "memory_mb": 512
+    }
+  ],
+  "retiredApps": [
+    {
+      "name": "flightschool",
+      "hostname": "flightschool",
+      "port": 18771,
+      "status": 410
     }
   ]
 }

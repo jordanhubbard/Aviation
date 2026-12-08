@@ -354,3 +354,15 @@ Use `Store.backup` for a new owner-only consistent snapshot before storage chang
 retain the complete snapshot and restore only a supported schema while the writer
 is stopped. A reserved action remains uncertain after interruption. Inspect saved
 receipts and reconcile explicitly before another submission; never auto-replay it.
+
+## Retired School experiment
+
+School is absent from the active app/build/image matrix and gateway discovery.
+After the reviewed retirement source is on main and Meta App is deployed, use
+`python3 deploy/deploy.py retire --app flightschool` from the retained implementation
+to install the fixed410 School hostname and disable its exact systemd unit.
+The operation validates ingress before shutdown and refuses success if the unit
+remains active/enabled, its port still listens or its container remains running.
+It preserves `/var/lib/aviation/flightschool`, `/etc/aviation/flightschool.env`,
+uploads, images and backups. It never invokes application clean or removes data.
+Earlier School instructions in retained historical documents are superseded.

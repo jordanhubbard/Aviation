@@ -27,7 +27,6 @@ The Meta App links to pilot-facing applications in the deployed Aviation manifes
 1. **⚠️ Accident Tracker** - Accident reports and classifications
 2. **📋 Missions** - Mission management
 3. **🗺️ Flight Planner** - VFR planning
-4. **🎓 Flight School** - Booking and scheduling
 5. **📊 ForeFlight Dashboard** - Logbook analysis
 6. **📈 Flight Track Analyzer** - KML flight and touchdown analysis
 7. **✈️ Flight Tracker** - Flight tracking

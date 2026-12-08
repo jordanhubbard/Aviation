@@ -18,6 +18,10 @@ import_line='import /etc/caddy/aviation-sites/*.caddy'
 [[ "$gateway_port" =~ ^[0-9]+$ ]]
 [[ "$health" == /* && "$health" != *$'\n'* ]]
 [[ "$stage" == /tmp/aviation-"$name"-* ]]
+if [[ "$name" == flightschool ]]; then
+  echo 'Flight School is retired; active installation is refused' >&2
+  exit 1
+fi
 
 # Never replace a working app site with an unready central ingress.
 if [[ "$name" != meta-app ]]; then
@@ -51,10 +55,6 @@ ensure_secret() {
   fi
 }
 case "$name" in
-  flightschool)
-    ensure_secret SECRET_KEY
-    ensure_secret WTF_CSRF_SECRET_KEY
-    ;;
   foreflight-dashboard)
     ensure_secret SECRET_KEY
     ;;

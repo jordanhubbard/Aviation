@@ -18,15 +18,13 @@ async function listen(t, handler) {
   t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
   return `http://127.0.0.1:${server.address().port}`;
 }
-const schoolOpenapi = JSON.parse(readFileSync(new URL('../flightschool/audit-openapi.json', import.meta.url), 'utf8'));
 const domainPaths = {
   '/api/chat/openapi.json': '/chat',
   '/api/openapi.json': '/api/aircraft/{identifier}',
   '/openapi.json': '/api/navigation/{airport}',
   '/api/registration/openapi.json': '/api/registration/{registration}/position',
-  '/admin/audit-openapi.json': '/admin/audit-logs/{log_id}/changes',
 };
-const domainNamespaces = ['planning', 'avionics', 'tracking', 'chat', 'analysis', 'school'];
+const domainNamespaces = ['planning', 'avionics', 'tracking', 'chat', 'analysis'];
 async function fixture(t, options = {}) {
   const calls = [];
   const origin = await listen(t, async (req, res) => {
@@ -37,7 +35,7 @@ async function fixture(t, options = {}) {
       if (options.schemaMode === 'html') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<html>not a schema</html>'); return; }
       const path = domainPaths[req.url];
       const name = path.match(/\{([^}]+)\}/)?.[1];
-      const schema = req.url === '/admin/audit-openapi.json' ? schoolOpenapi : { openapi: '3.1.0', info: { title: path, version: '1' },
+      const schema = { openapi: '3.1.0', info: { title: path, version: '1' },
         paths: { [path]: { get: { parameters: name ? [{ name, in: 'path', required: true, schema: { type: 'string' } }] : [] } } } };
       if (options.schemaMode === 'gzip') { res.writeHead(200, { 'content-type': 'application/json', 'content-encoding': 'gzip' }); res.end(gzipSync(JSON.stringify(schema))); return; }
       sendJson(res, 200, schema); return;
@@ -58,7 +56,7 @@ async function fixture(t, options = {}) {
     if (req.url.startsWith('/api/aircraft-library/')) res.setHeader('cache-control', 'private, no-store');
     sendJson(res, 200, { path: req.url, method: req.method, body: body.toString(), auth: req.headers.authorization || null, cookie: req.headers.cookie || null });
   });
-  const gateway = createGateway({ bindings: { planning: { origin }, weather: { origin }, avionics: { origin }, tracking: { origin }, chat: { origin }, analysis: { origin }, school: { origin } }, ...options });
+  const gateway = createGateway({ bindings: { planning: { origin }, weather: { origin }, avionics: { origin }, tracking: { origin }, chat: { origin }, analysis: { origin } }, ...options });
   t.after(() => gateway.close());
   const edge = await listen(t, async (req, res) => {
     if (!(await gateway.handle(req, res))) sendJson(res, 404, { error: { code: 'unknown_api_route' } });
@@ -71,7 +69,7 @@ test('HTTP discovery owns versioned namespaces and structured API misses', async
   const api = await (await fetch(edge + '/api/v1/openapi.json')).json();
   assert.deepEqual(api.components.schemas.ServiceRequest, contract.requestSchema);
   assert.equal(Object.keys(api.paths).length, contract.services.length);
-  assert.equal(contract.services.filter(service => service.nativeHost !== false).length, 11);
+  assert.equal(contract.services.filter(service => service.nativeHost !== false).length, 10);
   for (const path of ['/api/v2/planning/api/plan', '/api/v1/missing/api/items']) {
     const response = await fetch(edge + path); assert.equal(response.status, 404); assert.match(response.headers.get('content-type'), /json/);
   }
@@ -253,8 +251,9 @@ test('every app host uses its own binding while preserving native sessions, path
   assert.equal(versioned.headers.get('location'), '/api/v1/planning/login?next=/account');
   await fetch(edge + '/api/v1/planning?root=yes', { redirect: 'manual' });
   assert.equal(seen.at(-1).url, '/?root=yes');
-  await requestAs(edge, 'flightschool.jordanhubbard.net', '/mcp');
-  assert.equal(seen.at(-1).url, '/mcp'); // Native app routes never become Meta App operations.
+  const beforeRetired = seen.length;
+  assert.equal((await requestAs(edge, 'flightschool.jordanhubbard.net', '/mcp')).status, 410);
+  assert.equal(seen.length, beforeRetired);
   assert.throws(() => createGateway({ appHosts: true }), /explicit private bindings/);
   assert.throws(() => createGateway({ appHosts: true, bindings: { ...bindings, planning: { origin: contract.services[0].direct } } }), /explicit private bindings/);
 });
@@ -397,7 +396,7 @@ test('deployment discovery admits current additive tools and rejects stale catal
   assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.avionics.describe')));
   assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.tracking.describe')));
   assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.chat.describe')));
-  assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.school.describe')));
+  assert.throws(() => assertGatewayTools(tools.filter(tool => tool.name !== 'v1.planning.describe')));
   const drifted = structuredClone(tools);
   drifted.find(tool => tool.name === 'v1.planning.request').inputSchema = { type: 'object' };
   assert.throws(() => assertGatewayTools(drifted));
@@ -420,7 +419,7 @@ test('aviation browser CORS scopes origins, read methods and headers without ser
   assert.match(response.headers.get('vary'), /Origin/);
   assert.equal(calls.at(-1).headers.authorization, undefined); assert.equal(calls.at(-1).headers.cookie, undefined);
   assert.equal(calls.at(-1).body.toString(), '{"airports":["KOAK","KSFO"]}');
-  for (const app of ['flight-planner', 'weather-briefing', 'flightschool', 'aviation-missions-app']) {
+  for (const app of ['flight-planner', 'weather-briefing', 'aviation-missions-app']) {
     const get = await fetch(edge + '/api/v1/planning/api/aviation-data/sources', { headers: { origin: `https://${app}.jordanhubbard.net` } });
     assert.equal(get.headers.get('access-control-allow-origin'), `https://${app}.jordanhubbard.net`);
   }
@@ -429,6 +428,7 @@ test('aviation browser CORS scopes origins, read methods and headers without ser
   const count = calls.length;
   for (const headers of [
     { origin: 'https://evil.example', 'access-control-request-method': 'POST' },
+    { origin: 'https://flightschool.jordanhubbard.net', 'access-control-request-method': 'POST' },
     { origin, 'access-control-request-method': 'DELETE' },
     { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'authorization' },
   ]) assert.equal((await fetch(edge + path, { method: 'OPTIONS', headers })).status, 403);
@@ -487,7 +487,7 @@ test('cached NMS CORS admits only the three public GET operations and strips cre
     const before = calls.length;
     const options = await fetch(url, { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'GET' } });
     assert.equal(options.status, 204); assert.equal(calls.length, before); assert.equal(options.headers.get('access-control-allow-methods'), 'GET');
-    for (const app of ['flight-planner', 'weather-briefing', 'preflight-check', 'aviation-missions-app', 'flightschool']) {
+    for (const app of ['flight-planner', 'weather-briefing', 'preflight-check', 'aviation-missions-app']) {
       const allowed = `https://${app}.jordanhubbard.net`;
       const response = await fetch(url, { headers: { origin: allowed, authorization: 'Bearer synthetic-private', cookie: 'aviation_planning_session=synthetic-private' } });
       assert.equal(response.status, 200); assert.equal(response.headers.get('access-control-allow-origin'), allowed);
@@ -569,80 +569,68 @@ test('tracking missing-position result agrees across direct HTTP, v1 HTTP and ac
   assert.equal(tool.structuredContent.status, 200); assert.deepEqual(JSON.parse(tool.structuredContent.body), body);
 });
 
-// School-specific transport fixtures: business admission is exercised by the
-// actual Python route/model tests; these upstreams verify unchanged forwarding.
-test('school audit discovery and operation responses preserve both credential boundaries', async t => {
-  const values = [
-    { id: 'list', path: '/admin/audit-logs?before=51', status: 200, type: 'text/html', body: '<h2>Audit Logs</h2>', role: 'admin' },
-    { id: 'invalid-cursor', path: '/admin/audit-logs?before=0', status: 400, type: 'text/html', body: 'Invalid audit cursor.', role: 'admin' },
-    { id: 'duplicate-cursor', path: '/admin/audit-logs?before=1&before=2', status: 400, type: 'text/html', body: 'Invalid audit cursor.', role: 'admin' },
-    { id: 'changes', path: '/admin/audit-logs/1/changes', status: 200, body: JSON.stringify({ changes: { label: '<img> " café' } }), role: 'admin' },
-    { id: 'invalid-id', path: '/admin/audit-logs/01/changes', status: 404, body: JSON.stringify({ error: 'Audit record not found.' }), role: 'admin' },
-    { id: 'missing', path: '/admin/audit-logs/99/changes', status: 404, body: JSON.stringify({ error: 'Audit record not found.' }), role: 'admin' },
-    { id: 'too-large', path: '/admin/audit-logs/2/changes', status: 413, body: JSON.stringify({ error: "Changes exceed this viewer's limit." }), role: 'admin' },
-    { id: 'malformed', path: '/admin/audit-logs/3/changes', status: 422, body: JSON.stringify({ error: 'Audit changes cannot be displayed.' }), role: 'admin' },
-    { id: 'unavailable', path: '/admin/audit-logs/4/changes', status: 503, body: JSON.stringify({ error: 'Audit changes are unavailable.' }), role: 'admin' },
-    { id: 'anonymous', path: '/admin/audit-logs', status: 401, type: 'text/html', body: 'Authentication required', role: null },
-    { id: 'member', path: '/admin/audit-logs/1/changes', status: 302, type: 'text/html', body: 'Admin role required', role: 'member', extra: { location: '/' } },
-    { id: 'rate', path: '/admin/audit-logs/1/changes', status: 429, body: JSON.stringify({ error: 'synthetic upstream rate limit' }), role: 'admin', extra: { 'retry-after': '9' } },
-    { id: 'method', path: '/admin/audit-logs/1/changes', method: 'POST', status: 405, type: 'text/html', body: 'Method not allowed', role: 'admin', extra: { allow: 'GET, HEAD, OPTIONS' } },
-    { id: 'head', path: '/admin/audit-logs/1/changes', method: 'HEAD', status: 200, body: '', role: 'admin' },
-    { id: 'options', path: '/admin/audit-logs/1/changes', method: 'OPTIONS', status: 200, body: '', role: null, extra: { allow: 'GET, HEAD, OPTIONS' } },
-  ];
-  const cases = new Map(values.map(value => [value.id, value]));
-  const observed = [];
-  const origin = await listen(t, (req, res) => {
-    if (req.url === '/admin/audit-openapi.json') { sendJson(res, 200, schoolOpenapi); return; }
-    const value = cases.get(req.headers['x-school-qualification-case']);
-    if (!value) { sendJson(res, 200, { path: req.url, method: req.method }); return; }
-    const expectedCookie = value.role ? `session=school-${value.role}` : undefined;
-    if (req.url !== value.path || req.method !== (value.method || 'GET') || req.headers.cookie !== expectedCookie || req.headers.authorization !== undefined) {
-      sendJson(res, 418, { error: 'qualification upstream request differs' }); return;
+
+test('retired School is absent from HTTP and MCP discovery and cannot reach an upstream', async t => {
+  const { edge, calls } = await fixture(t);
+  const catalog = await (await fetch(edge + '/api/v1/services')).json();
+  assert(!catalog.services.some(service => service.app === 'flightschool'));
+  const schema = await (await fetch(edge + '/api/v1/openapi.json')).json();
+  assert(!Object.keys(schema.paths).some(path => /^\/api\/v[12]\/school(?:\/|-|$)/.test(path)));
+  for (const prefix of ['/api/v1/school', '/api/v2/school-forms']) {
+    for (const method of ['GET', 'HEAD', 'POST', 'DELETE', 'OPTIONS']) {
+      const response = await fetch(edge + prefix + '/admin/users?retirement=1', {
+        method, ...(method === 'POST' ? { body: 'invalid%form', headers: { 'content-type': 'application/x-www-form-urlencoded' } } : {}),
+      });
+      assert.equal(response.status, 410);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      if (method !== 'HEAD') assert.deepEqual(await response.json(), { error: { code: 'service_retired' } });
     }
-    observed.push(value.id);
-    res.writeHead(value.status, { 'content-type': value.type || 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...value.extra });
-    res.end(value.body);
-  });
-  const gateway = createGateway({ bindings: { school: { origin } } });
-  t.after(() => gateway.close());
-  const edge = await listen(t, (req, res) => gateway.handle(req, res));
-  const service = (await (await fetch(edge + '/api/v1/services')).json()).services.find(value => value.namespace === 'school');
-  assert.deepEqual(service.openapi, { path: '/admin/audit-openapi.json', http: '/api/v1/school/admin/audit-openapi.json', resource: 'aviation://v1/school/openapi', describeTool: 'v1.school.describe' });
-  assert.deepEqual(await (await fetch(edge + service.openapi.http)).json(), schoolOpenapi);
-  const client = new Client({ name: 'school-qualification', version: '1' });
-  await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp'), { requestInit: { headers: { authorization: 'Bearer transport-only', cookie: 'meta=transport-only' } } }));
-  t.after(() => client.close());
-  assert.deepEqual(JSON.parse((await client.readResource({ uri: service.openapi.resource })).contents[0].text), schoolOpenapi);
-  assert.deepEqual(JSON.parse((await client.callTool({ name: service.openapi.describeTool, arguments: {} })).content[0].text), schoolOpenapi);
-  for (const value of values) {
-    const headers = { 'x-school-qualification-case': value.id };
-    const cookie = value.role ? `session=school-${value.role}` : undefined;
-    const direct = await fetch(origin + value.path, { method: value.method || 'GET', redirect: 'manual', headers: { ...headers, ...(cookie ? { cookie } : {}) } });
-    const body = await direct.text();
-    assert.equal(direct.status, value.status);
-    const http = await fetch(edge + '/api/v1/school' + value.path, { method: value.method || 'GET', redirect: 'manual', headers: { ...headers, cookie: 'aviation_tracking_session=other; ' + (cookie ? 'aviation_school_' + cookie : 'session=unscoped-must-not-pass') } });
-    assert.equal(http.status, direct.status, value.id); assert.equal(await http.text(), body, value.id);
-    const mcp = await client.callTool({ name: 'v1.school.request', arguments: { method: value.method || 'GET', path: value.path, headers: { ...headers, ...(cookie ? { cookie } : {}) } } });
-    assert.equal(mcp.structuredContent.status, direct.status, value.id);
-    assert.equal(mcp.structuredContent.bodyEncoding, 'utf8'); assert.equal(mcp.structuredContent.body, body, value.id);
-    for (const name of ['content-type', 'cache-control', 'x-content-type-options', 'retry-after', 'allow']) {
-      const expected = direct.headers.get(name);
-      assert.equal(http.headers.get(name), expected, value.id + ':' + name);
-      assert.equal(mcp.structuredContent.headers[name] || null, expected, value.id + ':' + name);
-    }
-    if (value.extra?.location) {
-      assert.equal(http.headers.get('location'), '/api/v1/school/');
-      assert.equal(mcp.structuredContent.headers.location, '/api/v1/school/');
-    }
+    assert.equal((await fetch(edge + prefix + '?root=yes')).status, 410);
   }
-  assert.equal(observed.length, values.length * 3);
-  const legacy = await fetch(edge + '/api/v1/school/legacy-unlisted-ui');
-  assert.deepEqual(await legacy.json(), { path: '/legacy-unlisted-ui', method: 'GET' });
-  const legacyMcp = await client.callTool({ name: 'v1.school.request', arguments: { path: '/legacy-unlisted-ui' } });
-  assert.equal(legacyMcp.structuredContent.status, 200);
-  assert.deepEqual(JSON.parse(legacyMcp.structuredContent.body), { path: '/legacy-unlisted-ui', method: 'GET' });
+  assert.equal((await requestAs(edge, 'flightschool.jordanhubbard.net', '/auth/login')).status, 410);
+  assert.equal((await fetch(edge + '/api/v1/schoolish/health')).status, 404);
+  const client = new Client({ name: 'retirement-qualification', version: '1' });
+  await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp')));
+  t.after(() => client.close());
+  assert(!(await client.listTools()).tools.some(tool => /school/.test(tool.name)));
+  assert(!(await client.listResources()).resources.some(resource => /school/.test(resource.uri)));
+  for (const name of ['v1.school.request', 'v1.school.describe', 'v2.school-forms.request', 'v2.school-forms.describe']) {
+    let refused = false;
+    try { refused = (await client.callTool({ name, arguments: {} })).isError === true; }
+    catch (error) { assert(error instanceof Error); refused = true; }
+    assert(refused, `Retired tool was accepted: ${name}`);
+  }
+  for (const uri of ['aviation://v1/school/openapi', 'aviation://v2/school-forms/openapi']) {
+    await assert.rejects(client.readResource({ uri }));
+  }
+  assert((await client.listTools()).tools.some(tool => tool.name === 'v1.planning.request'));
+  assert.equal(calls.length, 0);
+  assert.equal((await fetch(edge + '/api/v1/planning/health')).status, 200);
+  assert.equal(calls.length, 1);
 });
 
+test('retired mutation refuses before receiving its declared request body', async t => {
+  const { edge, calls } = await fixture(t);
+  const result = await new Promise((resolve, reject) => {
+    const request = httpRequest(new URL('/api/v1/school/admin/user/create', edge), {
+      method: 'POST', headers: { 'content-length': String(32 * 1024 * 1024), 'content-type': 'application/x-www-form-urlencoded' },
+    }, response => {
+      let body = '';
+      response.setEncoding('utf8');
+      response.on('data', chunk => { body += chunk; });
+      response.on('end', () => resolve({ status: response.statusCode, body, headers: response.headers }));
+      response.on('error', reject);
+    });
+    const timer = setTimeout(() => { request.destroy(); reject(new Error('Retired request waited for a body')); }, 5000);
+    t.after(() => { clearTimeout(timer); request.destroy(); });
+    request.on('error', reject);
+    request.flushHeaders();
+  });
+  assert.equal(result.status, 410);
+  assert.equal(result.headers.connection, 'close');
+  assert.deepEqual(JSON.parse(result.body), { error: { code: 'service_retired' } });
+  assert.equal(calls.length, 0);
+});
 
 test('tracking cached projection discovery and transport parity preserve v1 and registration', async t => {
   const schema = JSON.parse(readFileSync(new URL('../flight-tracker/tracking-openapi.json', import.meta.url), 'utf8'));
@@ -705,4 +693,38 @@ test('tracking cached projection discovery and transport parity preserve v1 and 
   const legacy = await client.callTool({ name: 'v1.tracking.request', arguments: { path: '/legacy-unlisted' } });
   assert.deepEqual(JSON.parse(legacy.structuredContent.body), { legacy: '/legacy-unlisted' });
   assert.equal(calls, values.length * 3 + 2);
+});
+
+test('retired prefixes and hostname reject WebSocket upgrades before any upstream', { timeout: 5000 }, async t => {
+  const calls = [];
+  const provider = createServer((_req, res) => { calls.push('http'); res.writeHead(426); res.end(); });
+  provider.on('upgrade', (_req, socket) => { calls.push('upgrade'); socket.end('HTTP/1.1 426 Upgrade Required\r\nConnection: close\r\nContent-Length: 0\r\n\r\n'); });
+  provider.listen(0, '127.0.0.1'); await once(provider, 'listening');
+  t.after(() => provider.close());
+  const origin = `http://127.0.0.1:${provider.address().port}`;
+  const bindings = Object.fromEntries(contract.services.map(service => [service.namespace, { origin, websocketOrigin: origin, basePath: service.upstreamBasePath || '' }]));
+  const gateway = createGateway({ bindings, appHosts: true });
+  t.after(() => gateway.close());
+  const server = createServer();
+  server.on('upgrade', (req, socket, head) => gateway.upgrade(req, socket, head));
+  server.listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => server.close());
+  for (const [host, path] of [
+    ['flightschool.jordanhubbard.net', '/api/v1/avionics/ws'],
+    ['meta-app.jordanhubbard.net', '/api/v1/school/ws'],
+    ['meta-app.jordanhubbard.net', '/api/v2/school-forms/ws'],
+  ]) await t.test(host + path, async () => {
+    const response = await new Promise((resolve, reject) => {
+      const req = httpRequest({ hostname: '127.0.0.1', port: server.address().port, path,
+        headers: { host, connection: 'Upgrade', upgrade: 'websocket' } }, res => {
+        const chunks = []; res.on('data', chunk => chunks.push(chunk));
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString() }));
+      });
+      req.on('error', reject); req.end();
+    });
+    assert.equal(response.status, 410);
+    assert.equal(response.headers['cache-control'], 'no-store');
+    assert.equal(response.headers.connection, 'close');
+    assert.deepEqual(JSON.parse(response.body), { error: { code: 'service_retired' } });
+    assert.equal(calls.length, 0);
+  });
 });

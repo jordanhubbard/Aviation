@@ -12,6 +12,20 @@ The application, package, asset, harness, and top-level ownership map is in the
 the retained implementation remains release authority until each public boundary is
 regeneratively qualified and transferred.
 
+## Current owner scope
+
+G1000-specific development, simulator/native/physical qualification and deployment
+are frozen. General-purpose SDKs, trip planning, W&B planning and capabilities
+applicable across aircraft remain the active priority. Preserve the retained G1000
+consumer and the compatibility checks required by shared changes; its unfinished
+feature or platform acceptance must not become a new dependency for those priorities.
+Frozen work remains deferred, not completed.
+
+The owner has also retired School as an unused experiment with no users; removal
+and deployed acceptance are tracked in
+[#792](https://github.com/jordanhubbard/Aviation/issues/792). Current application
+membership comes from the deployment catalog, rather than historical counts below.
+
 ## Target architecture
 
 `aviation-sdk` is the distribution and compatibility surface, not one monolithic
@@ -70,5 +84,5 @@ carry an explicit removal checkpoint.
    application consumers before closing this boundary.
 7. [ ] `aviation.ui`, `aviation.config`, and integration infrastructure: reusable UI,
    configuration, secrets, explanation, E2E isolation, and external-service adapters.
-8. [ ] Migrate all eleven applications, delete superseded local implementations, and
+8. [ ] Migrate the active application scope, respecting the frozen G1000 boundary, delete superseded local implementations, and
    prove dependency and behavior parity before retiring the legacy wrapper.

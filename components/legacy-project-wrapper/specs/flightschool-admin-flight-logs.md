@@ -5,6 +5,8 @@ kind: api
 ---
 # FlightSchool admin flight logs (#757)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Restore the retained list and View interaction
 
 The retained FlightSchool application owns flight-log visibility. GET

@@ -5,6 +5,8 @@ kind: behavioral-contract
 ---
 # Admin account management (#770)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Version account mutations without concealing legacy debt
 
 The owning School application SHALL extend the existing school-forms-v2 service

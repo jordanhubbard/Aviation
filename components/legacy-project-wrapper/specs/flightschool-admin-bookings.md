@@ -5,6 +5,8 @@ kind: behavioral-contract
 ---
 # Administrator booking records (#774)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Own administrator admission explicitly
 
 School owns administrator booking records, current availability and reservation

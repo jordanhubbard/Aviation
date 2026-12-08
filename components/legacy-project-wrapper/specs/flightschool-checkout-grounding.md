@@ -5,6 +5,8 @@ kind: api
 ---
 # FlightSchool checkout squawk grounding (#756)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Preserve the described checkout squawk's grounding selection
 
 The FlightSchool application owns its existing session-authenticated, CSRF-protected

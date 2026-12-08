@@ -19,6 +19,7 @@ type Vectors = {
   catalog: Array<{ id: string; category: string; fields: Array<[string, string, boolean, boolean]>; appScope: string[] }>
   filterCases: Array<{ appId: string; expectedIds: string[] }>
   lookupCases: Array<{ id: string; expectedId: string | null }>
+  statusDefinitions: ServiceDefinitionInput[]
   statusCases: Array<{ serviceId: string; configuredKeys: string[]; expected: unknown }>
 }
 
@@ -89,7 +90,7 @@ describe('aviation.configuration Component conformance', () => {
   }
   for (const vector of contract.statusCases) {
     it(`builds ${vector.serviceId} status`, () => {
-      const service = getServiceById(vector.serviceId)
+      const service = getServiceById(vector.serviceId) ?? getServiceById(vector.serviceId, normalizeServiceCatalog(contract.statusDefinitions))
       expect(service).toBeDefined()
       expect(buildServiceStatus(service!, vector.configuredKeys)).toEqual(vector.expected)
     })

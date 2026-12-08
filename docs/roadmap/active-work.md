@@ -1,5 +1,7 @@
 # GitHub work index
 
+Current owner scope: G1000-specific development, qualification and deployment are frozen, preserving the existing application. General-purpose SDKs, trip planning, W&B and capabilities shared across aircraft remain the priority. [#792 — Retire Flight School](https://github.com/jordanhubbard/Aviation/issues/792) supersedes the School-specific work indexed below; those historical entries do not authorize further School feature development. Retirement qualification, independent review, CI and deployed decommission/readback remain pending. Persistent data, credentials and historical evidence must be preserved.
+
 - [#730 — Native Analyzer shutdown evidence](https://github.com/jordanhubbard/Aviation/issues/730): owning private contract in `components/legacy-project-wrapper/specs/isolated-e2e-outcome.md`. Preserve actual broker/worker/SSH outcomes and independent manager cleanup; source, finite controls, native packaged acceptance, review and delivery remain pending.
 - [#717 — Truthful common-broker shutdown](https://github.com/jordanhubbard/Aviation/issues/717): decision-explanation broker and SDK foreground private process contracts; composed consumer and synthetic process controls, unchanged deadline, review and delivery pending.
 - [#642 — Bounded Chat context selection](https://github.com/jordanhubbard/Aviation/issues/642): Component-owned `specs/aviation-chat-context.md`; packaged async helper, descriptor/publication checks and synthetic/image acceptance; original audit/native/runtime gates remain separate.

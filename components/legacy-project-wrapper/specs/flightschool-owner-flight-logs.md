@@ -5,6 +5,8 @@ kind: behavioral-contract
 ---
 # Owner flight-log reads and exports (#764)
 
+> Historical School contract: superseded by owner-directed retirement (#792). This is no longer active application authority.
+
 ### Requirement: Real owner history and deliberate detail reads
 
 GET /auth/flight-logs SHALL display actual FlightLog rows whose user_id matches

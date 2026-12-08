@@ -168,32 +168,6 @@ export const SERVICE_REGISTRY: ServiceDefinition[] = [
     appScope: ['foreflight-dashboard'],
   },
   {
-    id: 'google-oauth',
-    name: 'Google OAuth',
-    description: 'Google authentication for flight school and calendar',
-    category: 'auth',
-    docsUrl: 'https://console.cloud.google.com/',
-    fields: [
-      { key: 'client_id', label: 'Client ID', description: 'Google OAuth client ID', required: true, secret: false, envVar: 'GOOGLE_CLIENT_ID' },
-      { key: 'client_secret', label: 'Client Secret', description: 'Google OAuth client secret', required: true, secret: true, envVar: 'GOOGLE_CLIENT_SECRET' },
-      { key: 'redirect_uri', label: 'Redirect URI', description: 'OAuth redirect URI', required: false, secret: false, envVar: 'GOOGLE_REDIRECT_URI' },
-    ],
-    appScope: ['flightschool'],
-  },
-  {
-    id: 'smtp',
-    name: 'Email (SMTP)',
-    description: 'Email notifications for flight school',
-    category: 'monitoring',
-    fields: [
-      { key: 'server', label: 'SMTP Server', description: 'Mail server hostname', required: true, secret: false, envVar: 'MAIL_SERVER' },
-      { key: 'port', label: 'Port', description: 'SMTP port (default: 587)', required: false, secret: false, envVar: 'MAIL_PORT' },
-      { key: 'username', label: 'Username', description: 'SMTP username', required: false, secret: false, envVar: 'MAIL_USERNAME' },
-      { key: 'password', label: 'Password', description: 'SMTP password', required: false, secret: true, envVar: 'MAIL_PASSWORD' },
-    ],
-    appScope: ['flightschool'],
-  },
-  {
     id: 'sentry',
     name: 'Sentry',
     description: 'Error tracking and monitoring',
@@ -222,7 +196,7 @@ export const SERVICE_REGISTRY: ServiceDefinition[] = [
     fields: [
       { key: 'url', label: 'Database URL', description: 'Connection string (e.g. postgresql://user:pass@host/db)', required: false, secret: true, envVar: 'DATABASE_URL' }
     ],
-    appScope: ['flightschool', 'foreflight-dashboard', 'flight-planner'],
+    appScope: ['foreflight-dashboard', 'flight-planner'],
   },
   {
     id: 'redis',

@@ -33,12 +33,6 @@ scrape_configs:
       - targets: ['host.docker.internal:5000']
     metrics_path: '/metrics'
 
-  # Flightschool
-  - job_name: 'flightschool'
-    static_configs:
-      - targets: ['host.docker.internal:5001']
-    metrics_path: '/metrics'
-
   # ForeFlight Dashboard
   - job_name: 'foreflight-dashboard'
     static_configs:
