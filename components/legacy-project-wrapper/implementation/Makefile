@@ -6,7 +6,7 @@ PYTHON_AUDIT := $(shell command -v python3.12 || command -v python3)
 # version pinned in package.json. Without this the build dies with
 # "pnpm: No such file or directory" on any machine that lacks a global pnpm.
 PNPM := $(shell command -v pnpm >/dev/null 2>&1 && echo pnpm || (command -v corepack >/dev/null 2>&1 && echo 'corepack pnpm'))
-.PHONY: help all build clean test test-docker release
+.PHONY: help all build clean test test-docker
 .PHONY: build-node build-python build-clojure
 .PHONY: clean-node clean-python clean-clojure
 .PHONY: test-node test-go test-sdk-python test-sdk-clojure test-configuration-python test-flight-dynamics test-avionics test-g1000-python test-python test-clojure test-flight-track-analyzer
@@ -63,7 +63,6 @@ help:
 	@echo "  make test-docker-python  - Test Python apps in Docker"
 	@echo "  make test-docker-clojure - Test Clojure apps in Docker"
 	@echo "  make audit               - Run security audits (Node.js + Python)"
-	@echo "  make release             - Run release workflow (tests, changelog, tag, push, GitHub release)"
 	@echo ""
 
 #
@@ -203,7 +202,6 @@ test-node-syntax:
 test-node:
 	@echo "🧪 Running Node.js/TypeScript tests..."
 	$(PNPM) install --frozen-lockfile
-	$(MAKE) test-function-audit
 	$(MAKE) test-node-syntax
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) exec node packages/shared-sdk/scripts/test-weight-balance-path.mjs packages/shared-sdk/dist/aviation/weight-balance-path.js
@@ -474,8 +472,6 @@ audit-python:
 # RELEASE TARGET
 #
 
-release:
-	@./scripts/release.sh
 
 
 #

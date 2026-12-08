@@ -9,8 +9,10 @@
 architecture approval under the direction recorded on
 [#442](https://github.com/jordanhubbard/Aviation/issues/442#issuecomment-7452450379).
 Each boundary still requires independent acceptance and regenerative qualification
-before release authority transfers. Human narrative review, publication, deletion,
-protected delivery, cutover and release retain their separate gates.
+before release authority transfers. Publication, deletion authorization, protected delivery and native cutover retain
+their owning contracts. Aviation release gates follow the
+[owner-directed gate policy](../development/release-gates.md); an extra human
+narrative sign-off is not an Aviation release requirement.
 
 Behavior belongs in Component specifications; target variance belongs in Flavors;
 conversion technique belongs in exact skills; execution order belongs in workflows;

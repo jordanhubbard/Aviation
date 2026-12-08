@@ -93,3 +93,5 @@ managed-Chromium runner and the verification required before changing it.
 - [Credential authority](architecture/credential-authority.md): atomic aliases, revocations, shared settings and isolated fixture boundaries.
 
 - [Missions build-tool provenance](development/missions-build-tools.md): pinned launcher/JAR digests and bounded installation failures.
+
+The [release gate inventory](development/release-gates.md) lists every active CI job/step, release and deployment check, scoped native/operational acceptance, attributable findings and removed duplicate or ineffective gates.

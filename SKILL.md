@@ -119,3 +119,15 @@ Use the project definition's `documentation_roots`. Start with the
 [project guide](docs/README.md). `litai project validate` checks that declared
 documentation and onboarding links remain current. Do not copy detailed protocols
 into this entry point.
+
+## Aviation release gate policy
+
+For Aviation landing and releases, follow [the release gate inventory and policy](docs/development/release-gates.md).
+It owns the project's gate set and supersedes inherited requests to repeat already
+qualified suites, collect another equivalent review, or make unrelated native,
+provider, hardware, phone or whole-roadmap completion block an Aviation release.
+Use the declared GitHub CI target for `litai release check`; do not repeat its
+successful exact-revision checks through a second local or fleet gate. Gate
+removals in that policy are owner-directed, not test waivers for a failed candidate.
+Native promotion/cutover claims still require their own scoped contract; do not
+claim them from a retained application release or alter historical evidence.

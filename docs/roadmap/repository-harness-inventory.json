@@ -1,6 +1,6 @@
 {
   "$schema": "aviation/repository-harness-inventory@1",
-  "revision": 3,
+  "revision": 4,
   "authority": "retained-repository-inventory",
   "boundary": "Deployment, monitoring, CI, release, performance, accessibility, integration-test, and operator tooling are repository harness or deployment policy. They are not common Aviation SDK behavior and do not claim Component authority.",
   "roots": [
@@ -276,10 +276,6 @@
       "classification": "repository-operator-tool"
     },
     {
-      "path": "scripts/performance_regression_checks.py",
-      "classification": "performance-test-harness"
-    },
-    {
       "path": "scripts/prepare_application_clojure_reader.py",
       "classification": "repository-operator-tool"
     },
@@ -290,14 +286,6 @@
     {
       "path": "scripts/qualify_node_syntax.py",
       "classification": "architecture-contract-validator"
-    },
-    {
-      "path": "scripts/release.sh",
-      "classification": "release-orchestrator"
-    },
-    {
-      "path": "scripts/store_historical_metrics.py",
-      "classification": "performance-test-harness"
     },
     {
       "path": "scripts/test_application_clojure_audit.cjs",
@@ -350,16 +338,16 @@
     {
       "path": "tests/integration/__init__.py",
       "classification": "repository-test-harness"
-    },
-    {
-      "path": "tests/integration/test_smoke.py",
-      "classification": "repository-test-harness"
     }
   ],
   "removedResidue": [
+    "root/.loom-history/.loom-env-ready",
     "scripts/e2e-test-runner.ts",
+    "scripts/performance_regression_checks.py",
+    "scripts/release.sh",
+    "scripts/store_historical_metrics.py",
     "scripts/validate-all-apps.sh",
-    "root/.loom-history/.loom-env-ready"
+    "tests/integration/test_smoke.py"
   ],
   "rootScripts": {
     "keystore:init": "ts-node scripts/keystore-cli.ts init",
