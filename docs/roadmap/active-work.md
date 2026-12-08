@@ -24,6 +24,8 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#800 — Inventory and simplify release gates](https://github.com/jordanhubbard/Aviation/issues/800): owns the complete release-gate inventory, historical findings, removal of redundant/ineffective gates and publication of the revised policy. See [the inventory](../development/release-gates.md).
+
 - [#753 — Readable shared settings panel](https://github.com/jordanhubbard/Aviation/issues/753): wrapper-owned `specs/configuration-panel-layout.md` preserves complete literal settings text, card containment and keyboard interactions at 320px; actual built G1000 and long-content fixture, review, source/CI and deployed acceptance remain issue-owned.
 
 - [#747 — Exact hosted asset fixtures](https://github.com/jordanhubbard/Aviation/issues/747): owning `specs/hosted-asset-fixtures.md` removes normal-host asset dependencies from private browser qualification; original native failures and acceptance remain in GitHub.

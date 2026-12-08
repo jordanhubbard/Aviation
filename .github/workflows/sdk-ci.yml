@@ -43,9 +43,6 @@ jobs:
         working-directory: components/legacy-project-wrapper/implementation
     steps:
       - uses: actions/checkout@v7
-      - name: Validate workspace package and build graph
-        working-directory: .
-        run: python scripts/check_workspace_package_graph.py
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -214,7 +211,6 @@ jobs:
           pnpm --filter @aviation/g1000-protocols run test
           pnpm --filter @aviation/g1000-rendering run test
           pnpm --filter @aviation/ui-framework run test
-          pnpm --filter @aviation/meta-app run test
           pnpm --filter @aviation/weather-briefing run test
 
   python:

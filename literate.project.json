@@ -128,5 +128,12 @@
     "patch_authority": "strict",
     "writers": [],
     "branch_gc_minimum_age_days": 7
-  }
+  },
+  "ci_targets": [
+    {
+      "schema": "urn:literate-ai:schema:v2:ci-target-preference",
+      "target": "github",
+      "mode": "serial"
+    }
+  ]
 }

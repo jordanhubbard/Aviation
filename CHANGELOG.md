@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Release workflow: inventory gates and historical findings, remove dummy/duplicate CI and the competing legacy publisher, and reuse exact-revision hosted CI instead of rerunning the release test suite locally.
+
 - Aviation suite: retire the unused Flight School experiment, including launcher, service discovery and deployment targets; preserve its stored data and historical evidence (#792).
 
 - Flight School qualification: supply real synthetic flight-log, recurring and isolated photo records; verify JSON/image responses, owner CSV/PDF downloads and saved waitlist requests in the complete packaged route sweep, preserving missing-record refusals and normal cleanup (#757).

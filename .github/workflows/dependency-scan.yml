@@ -41,19 +41,6 @@ jobs:
           ignore-unfixed: true
           severity: 'CRITICAL,HIGH'
 
-  # Snyk — requires SNYK_TOKEN secret
-  # To enable: add SNYK_TOKEN to repo Settings → Secrets → Actions
-  # Get a token at https://app.snyk.io/account
-  snyk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Run Snyk to check for vulnerabilities
-        uses: snyk/actions/node@master
-        continue-on-error: true   # non-blocking until SNYK_TOKEN is configured
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-
   node-audit:
     name: Node workspace audit (including development tools)
     runs-on: ubuntu-latest
