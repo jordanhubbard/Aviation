@@ -30,6 +30,19 @@ ingress = importlib.util.module_from_spec(ingress_spec)
 ingress_spec.loader.exec_module(ingress)
 
 
+class WeightBalanceDeploymentTests(unittest.TestCase):
+    def test_standalone_app_keeps_the_credential_port_reserved_and_no_duplicate_data_mount(self):
+        config, apps = deployment.load_manifest()
+        app = next(item for item in apps if item['name'] == 'weight-balance')
+        self.assertEqual(app['port'], 18779)
+        self.assertFalse(app.get('volumes'))
+        self.assertEqual(next(item for item in apps if item['name'] == 'flight-planner')['volumes'], ['data:/app/data'])
+        conflicting = json.loads(json.dumps(config))
+        next(item for item in conflicting['apps'] if item['name'] == 'weight-balance')['port'] = 18778
+        with self.assertRaisesRegex(ValueError, 'duplicate name, hostname, port or registry image'):
+            deployment._validate_build_catalog(conflicting, deployment.IMPLEMENTATION)
+
+
 class HealthyResponse:
     status = 200
 

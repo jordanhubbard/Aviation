@@ -142,6 +142,15 @@
         "explanation",
         "feedback"
       ]
+    },
+    "weight-balance": {
+      "kind": "screens",
+      "ids": [
+        "workspace",
+        "privacy",
+        "explanation",
+        "feedback"
+      ]
     }
   }
 }

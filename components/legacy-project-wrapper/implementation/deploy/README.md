@@ -366,3 +366,20 @@ remains active/enabled, its port still listens or its container remains running.
 It preserves `/var/lib/aviation/flightschool`, `/etc/aviation/flightschool.env`,
 uploads, images and backups. It never invokes application clean or removes data.
 Earlier School instructions in retained historical documents are superseded.
+
+
+### Standalone weight and balance
+
+`weight-balance` is a separately built application at
+`https://weight-balance.jordanhubbard.net/` (loopback 18779). It shares the
+maintained W&B UI and relays its declared API operations to the existing private
+Flight Planner service. No database copy, credential provisioning or owner-record
+promotion occurs. The existing private-library Bearer token remains required;
+public metadata and process health do not grant aircraft-record access.
+
+Build/deploy the new app and updated Meta App through the normal commands above.
+The latter publishes the launcher, host binding, service catalog, OpenAPI and MCP
+registration. Existing planning integrations remain in place. `/weight-balance`
+loads directly on the new host. DNS uses the existing scoped DigitalOcean token
+file; TLS remains Caddy-managed. Verify DNS, certificate validation, exact app
+revision, private denial/readback and desktop/mobile UI before declaring delivery.

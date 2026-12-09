@@ -29,7 +29,7 @@ await ensureBrowserRuntime();
 const appId = process.argv[2];
 if (!['aviation-accident-tracker', 'aviation-chat', 'preflight-check', 'meta-app',
   'weather-briefing', 'flight-tracker', 'g1000-simulator', 'foreflight-dashboard',
-  'flight-planner', 'flight-track-analyzer', 'aviation-missions-app'].includes(appId)) {
+  'flight-planner', 'flight-track-analyzer', 'aviation-missions-app', 'weight-balance'].includes(appId)) {
   throw new Error(`No remote E2E screen adapter for ${appId || '(missing app)'}`);
 }
 const inventory = JSON.parse(readFileSync(new URL('../../../../verification/remote-e2e.json', import.meta.url), 'utf8'));
@@ -1575,6 +1575,36 @@ if (appId === 'aviation-missions-app') {
     });
   } finally { await browser.close(); }
   console.log(`remote E2E passed: ${appId} (${baseUrl}); isolated browser closed`);
+} else if (appId === 'weight-balance') {
+  if (!isolatedHost || !process.env.AVIATION_E2E_RUN_ID) throw new Error('W&B E2E requires an isolated signed runtime');
+  const browser = traceE2EBrowser(await launchOwnedBrowser(chromium, { headless: true, ...(executable ? { executablePath: executable } : {}) }), appId, process.env.AVIATION_E2E_TRACE_DIR);
+  try {
+    await withApplicationRun(secret, async run => {
+      const context = await browser.newContext(browserContextOptions);
+      const page = await context.newPage();
+      await installIsolatedPageAssets(page);
+      run.onCleanup(async () => { await context.close(); });
+      await runDeclaredScreens(['workspace', 'privacy', 'explanation'], [
+        { id: 'workspace', dataMode: 'native', visit: async () => { await page.goto(baseUrl + '/weight-balance', { waitUntil: 'networkidle' }); },
+          verify: async () => {
+            await page.getByRole('heading', { name: 'Aviation Weight & Balance', exact: true }).waitFor();
+            if (!await page.getByRole('button', { name: 'Connect', exact: true }).isDisabled()) throw new Error('Connection must require an explicit key');
+            const library = await page.getByRole('link', { name: 'Open aircraft document library' }).getAttribute('href');
+            if (library !== 'https://flight-planner.jordanhubbard.net/aircraft-library') throw new Error('Document library integration changed');
+          } },
+        { id: 'privacy', dataMode: 'native', visit: async () => {}, verify: async () => {
+            const marker = 'isolated-private-key-' + run.id;
+            await page.getByLabel('Library access key').fill(marker);
+            if (await page.getByLabel('Library access key').getAttribute('type') !== 'password') throw new Error('Private key is unmasked');
+            if (await page.evaluate(value => JSON.stringify({ ...localStorage, ...sessionStorage }).includes(value), marker)) throw new Error('Private key persisted');
+            await page.reload({ waitUntil: 'networkidle' });
+            if (await page.getByLabel('Library access key').inputValue()) throw new Error('Private key survived reload');
+          } },
+        explanationScreen(page, run, explanationApi(), 'excluded from general explanations'),
+      ]);
+    });
+  } finally { await browser.close(); }
+  console.log(`remote E2E passed: ${appId} (${baseUrl}); private records untouched`);
 } else if (appId === 'preflight-check') {
   if (!isolatedHost || !process.env.AVIATION_E2E_RUN_ID) throw new Error('Preflight E2E requires an isolated signed runtime');
   const browser = traceE2EBrowser(await launchOwnedBrowser(chromium, { headless: true, ...(executable ? { executablePath: executable } : {}) }), appId, process.env.AVIATION_E2E_TRACE_DIR);

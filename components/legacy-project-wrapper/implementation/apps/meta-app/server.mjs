@@ -12,7 +12,7 @@ const explanation = createExplanationRuntime('meta-app');
 const apps = new Set([
   'aviation-accident-tracker', 'aviation-chat', 'aviation-missions-app', 'flight-planner',
   'flight-track-analyzer', 'flight-tracker', 'foreflight-dashboard',
-  'g1000-simulator', 'meta-app', 'weather-briefing', 'preflight-check',
+  'g1000-simulator', 'meta-app', 'weather-briefing', 'preflight-check', 'weight-balance',
 ]);
 const hostnames = new Map([...apps].map(app => [app === 'flight-track-analyzer' ? 'kmlab' : app, app]));
 const requests = new Map();
