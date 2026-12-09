@@ -411,7 +411,7 @@ Owner request and acceptance authority:
 [#803](https://github.com/jordanhubbard/Aviation/issues/803).
 The independent W&B web entry, canonical private-record service facade and
 `weight-balance.jordanhubbard.net` deployment are in progress. See the owning
-[Component specification](../../components/legacy-project-wrapper/specs/weight-balance-web-application.md).
-DNS registration used the owner-provided existing DigitalOcean token file; public resolution and TLS require deployed readback. No aircraft data or
+Component specification `components/legacy-project-wrapper/specs/weight-balance-web-application.md`.
+DNS registration used the owner-provided existing DigitalOcean token file; system resolution is verified; TLS still requires deployed readback. No aircraft data or
 source-review state is changed by this extraction. Required review, CI, browser,
 DNS/TLS and deployed authorization/readback acceptance remain open.
