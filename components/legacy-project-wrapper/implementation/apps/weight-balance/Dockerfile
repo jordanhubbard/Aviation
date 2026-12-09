@@ -22,6 +22,7 @@ COPY --from=build /runtime/explanation /opt/aviation/explanation
 COPY --from=build /workspace/apps/flight-planner/frontend/dist-weight-balance /app/weight-balance/public
 RUN mv public/weight-balance.html public/index.html
 COPY apps/weight-balance/server.mjs ./server.mjs
+COPY apps/weight-balance/explanation-openapi.json ./explanation-openapi.json
 RUN printf '%s\n' "$GIT_SHA" > revision.txt
 USER node
 EXPOSE 8080

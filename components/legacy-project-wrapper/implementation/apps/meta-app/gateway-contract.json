@@ -544,6 +544,66 @@
           "security": "none",
           "maxRequestBytes": 0,
           "maxResponseBytes": 4194304
+        },
+        {
+          "method": "GET",
+          "path": "/api/explain/config",
+          "operationId": "weight_balance_explanation_config",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1explain~1config/get",
+          "security": "shared-sdk-application-and-callback-policy",
+          "maxRequestBytes": 0,
+          "maxResponseBytes": 262144,
+          "owner": "@aviation/ai-explainer"
+        },
+        {
+          "method": "GET",
+          "path": "/api/explain/widget.js",
+          "operationId": "weight_balance_explanation_widget",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1explain~1widget.js/get",
+          "security": "shared-sdk-application-and-callback-policy",
+          "maxRequestBytes": 0,
+          "maxResponseBytes": 262144,
+          "owner": "@aviation/ai-explainer"
+        },
+        {
+          "method": "POST",
+          "path": "/api/explain",
+          "operationId": "weight_balance_explanation_submit",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1explain/post",
+          "security": "shared-sdk-application-and-callback-policy",
+          "maxRequestBytes": 262144,
+          "maxResponseBytes": 262144,
+          "owner": "@aviation/ai-explainer"
+        },
+        {
+          "method": "POST",
+          "path": "/api/explain/callback",
+          "operationId": "weight_balance_explanation_callback",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1explain~1callback/post",
+          "security": "shared-sdk-application-and-callback-policy",
+          "maxRequestBytes": 524288,
+          "maxResponseBytes": 262144,
+          "owner": "@aviation/ai-explainer"
+        },
+        {
+          "method": "GET",
+          "path": "/api/explain/requests/{request_id}",
+          "operationId": "weight_balance_explanation_state",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1explain~1requests~1{request_id}/get",
+          "security": "WBExplanationToken",
+          "maxRequestBytes": 0,
+          "maxResponseBytes": 262144,
+          "owner": "@aviation/ai-explainer"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/explain/requests/{request_id}",
+          "operationId": "weight_balance_explanation_delete",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1explain~1requests~1{request_id}/delete",
+          "security": "WBExplanationToken",
+          "maxRequestBytes": 0,
+          "maxResponseBytes": 262144,
+          "owner": "@aviation/ai-explainer"
         }
       ],
       "weightBalanceLimits": {

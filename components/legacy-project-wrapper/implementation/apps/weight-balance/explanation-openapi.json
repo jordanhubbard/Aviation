@@ -1,0 +1,895 @@
+{
+  "paths": {
+    "/api/explain/config": {
+      "get": {
+        "operationId": "weight_balance_explanation_config",
+        "tags": [
+          "Shared explanation interface"
+        ],
+        "description": "Provider availability only; no credential values.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Provider availability only; no credential values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "available"
+                  ],
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Application, per-request capability or isolated signature refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request not found or fixture interface disabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate completion, expired or missing fixture state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Shared SDK body bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Shared SDK request or pending-capacity bound reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explanation broker or provider unavailable/unconfigured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Shared SDK deadline exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aviation-owner": "@aviation/ai-explainer: runtime.ts, explainerRoute.ts, protocol.ts"
+      }
+    },
+    "/api/explain/widget.js": {
+      "get": {
+        "operationId": "weight_balance_explanation_widget",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Maintained shared browser widget.",
+            "content": {
+              "application/javascript": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Application, per-request capability or isolated signature refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request not found or fixture interface disabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate completion, expired or missing fixture state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Shared SDK body bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Shared SDK request or pending-capacity bound reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explanation broker or provider unavailable/unconfigured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Shared SDK deadline exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/explain": {
+      "post": {
+        "operationId": "weight_balance_explanation_submit",
+        "tags": [
+          "Shared explanation interface"
+        ],
+        "description": "Explicitly queue a bounded explanation; no automatic retry.",
+        "security": [],
+        "responses": {
+          "202": {
+            "description": "Explicitly queue a bounded explanation; no automatic retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationTicket"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Application, per-request capability or isolated signature refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request not found or fixture interface disabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate completion, expired or missing fixture state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Shared SDK body bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Shared SDK request or pending-capacity bound reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explanation broker or provider unavailable/unconfigured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Shared SDK deadline exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aviation-owner": "@aviation/ai-explainer: runtime.ts, explainerRoute.ts, protocol.ts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WBExplanationInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/explain/callback": {
+      "post": {
+        "operationId": "weight_balance_explanation_callback",
+        "tags": [
+          "Shared explanation interface"
+        ],
+        "description": "Provider callback authenticated by the shared SDK request/nonce binding.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Provider callback authenticated by the shared SDK request/nonce binding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok",
+                    "status"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Application, per-request capability or isolated signature refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request not found or fixture interface disabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate completion, expired or missing fixture state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Shared SDK body bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Shared SDK request or pending-capacity bound reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explanation broker or provider unavailable/unconfigured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Shared SDK deadline exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aviation-owner": "@aviation/ai-explainer: runtime.ts, explainerRoute.ts, protocol.ts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WBExplanationCallback"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/explain/requests/{request_id}": {
+      "parameters": [
+        {
+          "name": "request_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "x-aviation-maxUtf8Bytes": 128
+          }
+        }
+      ],
+      "get": {
+        "operationId": "weight_balance_explanation_state",
+        "tags": [
+          "Shared explanation interface"
+        ],
+        "description": "Read one owned request using its per-request capability.",
+        "security": [
+          {
+            "WBExplanationToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read one owned request using its per-request capability.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Application, per-request capability or isolated signature refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request not found or fixture interface disabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate completion, expired or missing fixture state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Shared SDK body bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Shared SDK request or pending-capacity bound reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explanation broker or provider unavailable/unconfigured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Shared SDK deadline exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aviation-owner": "@aviation/ai-explainer: runtime.ts, explainerRoute.ts, protocol.ts"
+      },
+      "delete": {
+        "operationId": "weight_balance_explanation_delete",
+        "tags": [
+          "Shared explanation interface"
+        ],
+        "description": "Clear one owned ephemeral explanation request.",
+        "security": [
+          {
+            "WBExplanationToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Clear one owned ephemeral explanation request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "deleted"
+                  ],
+                  "properties": {
+                    "deleted": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Application, per-request capability or isolated signature refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request not found or fixture interface disabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate completion, expired or missing fixture state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Shared SDK body bound exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Shared SDK request or pending-capacity bound reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explanation broker or provider unavailable/unconfigured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Shared SDK deadline exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WBExplanationError"
+                }
+              }
+            }
+          }
+        },
+        "x-aviation-owner": "@aviation/ai-explainer: runtime.ts, explainerRoute.ts, protocol.ts"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "WBExplanationInput": {
+        "type": "object",
+        "required": [
+          "context"
+        ],
+        "properties": {
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "x-aviation-maxUtf8Bytes": 16384
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "x-aviation-maxUtf8Bytes": 2048,
+            "default": "Explain this decision using the supplied facts."
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 12,
+            "default": [],
+            "items": {
+              "type": "object",
+              "required": [
+                "role",
+                "content"
+              ],
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "content": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096,
+                  "x-aviation-maxUtf8Bytes": 4096
+                }
+              }
+            }
+          }
+        },
+        "x-aviation-totalUtf8Bytes": 32768,
+        "description": "Normalized by the shared ai-explainer protocol; only the static private-safe context is supplied by this application."
+      },
+      "WBExplanationTicket": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "accessToken",
+          "status",
+          "expiresAt",
+          "pollAfterMs"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "x-aviation-maxUtf8Bytes": 128
+          },
+          "accessToken": {
+            "type": "string",
+            "description": "Opaque per-request capability; never a library credential."
+          },
+          "status": {
+            "const": "queued"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pollAfterMs": {
+            "type": "number"
+          }
+        }
+      },
+      "WBExplanationState": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "status",
+          "expiresAt"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "x-aviation-maxUtf8Bytes": 128
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "completed"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "x-aviation-maxUtf8Bytes": 65536
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "x-aviation-maxUtf8Bytes": 128
+          }
+        }
+      },
+      "WBExplanationCallback": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "result",
+          "completedAt",
+          "metadata"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "x-aviation-maxUtf8Bytes": 128
+          },
+          "result": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "x-aviation-maxUtf8Bytes": 65536
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "minLength": 24,
+            "maxLength": 24
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "x-aviation-maxUtf8Bytes": 128
+          },
+          "metadata": {
+            "type": "object",
+            "required": [
+              "aviation_app_id",
+              "aviation_callback_nonce"
+            ],
+            "properties": {
+              "aviation_app_id": {
+                "const": "weight-balance"
+              },
+              "aviation_callback_nonce": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "description": "The shared SDK verifies request ownership, callback nonce and completion state; structural validity grants no authorization."
+      },
+      "WBExplanationError": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "WBExplanationToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Aviation-Explain-Token",
+        "description": "Per-request shared SDK capability; independent of aircraft-library Bearer authorization."
+      }
+    }
+  }
+}

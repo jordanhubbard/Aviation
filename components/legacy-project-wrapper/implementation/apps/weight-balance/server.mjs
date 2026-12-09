@@ -18,6 +18,9 @@ const PRIVATE = {
   "referrer-policy": "no-referrer",
 };
 const MAX_REQUEST = 1_000_000;
+const explanationSchema = JSON.parse(
+  readFileSync(new URL("./explanation-openapi.json", import.meta.url)),
+);
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -74,12 +77,13 @@ function body(request) {
   });
 }
 
-// The deployed origin is fixed. Injection is private to isolated synthetic tests;
-// no HTTP parameter, browser value or environment variable can select a provider.
+// The aircraft provider origin is fixed; constructor injection is for isolated tests.
+// The separate explanation origin is the existing launcher-owned loopback broker.
 export function createWeightBalanceApp({
   upstreamOrigin = planning.direct,
   staticRoot = resolve(directory, "public"),
   revision = "development",
+  brokerOrigin = process.env.AVIATION_EXPLAIN_BROKER_URL,
 } = {}) {
   const gateway = createGateway({
     services: [planning],
@@ -87,6 +91,30 @@ export function createWeightBalanceApp({
     appHosts: false,
     timeoutMs: 180_000,
   });
+  let broker;
+  if (brokerOrigin) {
+    const url = new URL(brokerOrigin);
+    if (
+      url.protocol !== "http:" ||
+      !["127.0.0.1", "[::1]"].includes(url.hostname) ||
+      !url.port ||
+      url.username ||
+      url.password ||
+      url.pathname !== "/" ||
+      url.search ||
+      url.hash
+    ) {
+      throw new Error(
+        "explanation broker must be the declared loopback origin",
+      );
+    }
+    broker = createGateway({
+      services: [service],
+      bindings: { "weight-balance": { origin: url.origin } },
+      appHosts: false,
+      timeoutMs: 180_000,
+    });
+  }
   const server = createServer(
     { maxHeaderSize: 16384 },
     async (request, response) => {
@@ -144,6 +172,7 @@ export function createWeightBalanceApp({
             throw new Error("schema_unavailable");
           const selected = {};
           for (const operation of paths) {
+            if (operation.path.startsWith("/api/explain")) continue;
             if (["/api/health", "/api/openapi.json"].includes(operation.path))
               continue;
             const definition =
@@ -210,20 +239,39 @@ export function createWeightBalanceApp({
               description: service.description,
             },
             servers: [{ url: service.direct }],
-            paths: selected,
-            components: upstream.components,
+            paths: { ...selected, ...explanationSchema.paths },
+            components: {
+              ...upstream.components,
+              schemas: {
+                ...upstream.components.schemas,
+                ...explanationSchema.components.schemas,
+              },
+              securitySchemes: {
+                ...upstream.components.securitySchemes,
+                ...explanationSchema.components.securitySchemes,
+              },
+            },
           });
           return;
         }
         if (pathname.startsWith("/api/")) {
+          const explanationPath =
+            pathname === "/api/explain" || pathname.startsWith("/api/explain/");
+          if (explanationPath && !broker) {
+            json(response, 503, {
+              error: { code: "explanation_broker_unavailable" },
+            });
+            return;
+          }
           const allowed = paths.filter((operation) =>
             operation.match.test(pathname),
           );
-          if (!allowed.length) {
+          if (!explanationPath && !allowed.length) {
             json(response, 404, { error: { code: "operation_not_found" } });
             return;
           }
           if (
+            !explanationPath &&
             !allowed.some((operation) => operation.method === request.method)
           ) {
             json(
@@ -256,10 +304,20 @@ export function createWeightBalanceApp({
           }
           const bytes = await body(request);
           const headers = {};
-          for (const name of ["authorization", "content-type", "accept"])
+          for (const name of explanationPath
+            ? [
+                "content-type",
+                "accept",
+                "x-aviation-application",
+                "x-aviation-explain-token",
+                "x-aviation-test-run",
+                "x-aviation-test-expires",
+                "x-aviation-test-signature",
+              ]
+            : ["authorization", "content-type", "accept"])
             if (request.headers[name]) headers[name] = request.headers[name];
-          const result = await gateway.invoke(
-            "planning",
+          const result = await (explanationPath ? broker : gateway).invoke(
+            explanationPath ? "weight-balance" : "planning",
             {
               path: request.url,
               method: request.method,
@@ -354,6 +412,7 @@ export function createWeightBalanceApp({
       server.closeAllConnections();
       await new Promise((accept) => server.close(accept));
       await gateway.close();
+      if (broker) await broker.close();
     },
   };
 }

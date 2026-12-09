@@ -44,3 +44,25 @@ discovery, desktop/mobile browser checks and exact-revision deployed DNS/TLS,
 health, authorization and record readbacks. Public health is process/UI health,
 not an assertion of upstream availability or flight eligibility. A saved
 candidate profile remains a candidate; this extraction grants no flight approval.
+
+
+## Shared explanation and isolated fixture boundary
+
+The existing broker-child launcher injects `AVIATION_EXPLAIN_BROKER_URL` into the
+child. Accept only an explicit HTTP loopback origin with a port and no userinfo,
+path, query or fragment. Delegate `/api/explain` and its descendants through the
+same bounded/cancelled gateway transport. Keep library Bearer credentials and
+cookies out of that broker channel. Forward only content negotiation, the shared
+application/capability headers and the existing run/expiry/HMAC fixture headers.
+The shared SDK retains request, nonce, application, body, rate and lifetime policy.
+
+Publish the public shared-interface operations and their request/response/security
+schemas in the service OpenAPI document and gateway operation catalog. Their
+schema owner is `@aviation/ai-explainer` (`protocol.ts`, `explainerRoute.ts`).
+`/api/explain/__e2e/fixtures` POST, `/api/explain/__e2e/status` GET and
+`/api/explain/__e2e/runs/{run_id}` GET/DELETE belong only to the existing isolated
+SDK fixture profile: a fixed app/run, unexpired HMAC headers, fixture tagging and
+zero-residual cleanup are required. They are not public production operations.
+The SDK does not install them without the isolated run configuration. Validate
+unsigned refusal and signed seed/cleanup through the real shared runtime before
+repeating packaged browser acceptance. Never add fixture flags to deployed units.

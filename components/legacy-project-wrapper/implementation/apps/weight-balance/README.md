@@ -35,3 +35,11 @@ identify the exact image revision but do not assert upstream availability.
 The normal suite explanation/feedback wrapper remains in use. All W&B content
 is private and excluded from the general explanation context; keys and records
 are not persisted in browser/offline storage or emitted in application logs.
+
+
+The child forwards the shared `/api/explain` interface to the existing launcher's
+in-container HTTP loopback broker. It preserves the SDK's application, capability
+and signed test headers while excluding the private-library Authorization header.
+The service document publishes the common public operations. Signed fixture
+endpoints stay owned by the SDK's isolated test profile and are absent in
+production. No provider or library credential is embedded in public assets.
