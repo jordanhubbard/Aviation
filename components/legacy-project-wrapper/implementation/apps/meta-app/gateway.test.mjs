@@ -69,7 +69,7 @@ test('HTTP discovery owns versioned namespaces and structured API misses', async
   const api = await (await fetch(edge + '/api/v1/openapi.json')).json();
   assert.deepEqual(api.components.schemas.ServiceRequest, contract.requestSchema);
   assert.equal(Object.keys(api.paths).length, contract.services.length);
-  assert.equal(contract.services.filter(service => service.nativeHost !== false).length, 10);
+  assert.equal(contract.services.filter(service => service.nativeHost !== false).length, 11);
   for (const path of ['/api/v2/planning/api/plan', '/api/v1/missing/api/items']) {
     const response = await fetch(edge + path); assert.equal(response.status, 404); assert.match(response.headers.get('content-type'), /json/);
   }
