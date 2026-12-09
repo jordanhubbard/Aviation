@@ -731,7 +731,7 @@ test('retired prefixes and hostname reject WebSocket upgrades before any upstrea
 
 test('standalone W&B facade preserves private HTTP/MCP and signed explanation broker ownership', async t => {
   const { createWeightBalanceApp } = await import('../weight-balance/server.mjs');
-  const { createExplanationRuntime } = await import('@aviation/ai-explainer/runtime');
+  const { createExplanationRuntime } = await import('@aviation/ai-explainer');
   const { withE2ERun, seedRemoteFixture } = await import('@aviation/shared-sdk/e2e');
   const secret = 'isolated-weight-balance-broker-fixture-secret';
   const declared = contract.services.find(service => service.namespace === 'weight-balance');
