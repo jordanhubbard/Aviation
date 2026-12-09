@@ -373,8 +373,10 @@ Earlier School instructions in retained historical documents are superseded.
 `weight-balance` is a separately built application at
 `https://weight-balance.jordanhubbard.net/` (loopback 18779). It shares the
 maintained W&B UI and relays its declared API operations to the existing private
-Flight Planner service. No database copy, credential provisioning or owner-record
-promotion occurs. The existing private-library Bearer token remains required;
+Flight Planner service. No database copy or owner-record promotion occurs.
+Enroll the new app through the existing `deploy/credentials.py` workflow before
+its first install; its compiled service identity remains private to deployment.
+This does not copy the library key into the app. The caller's existing private-library Bearer token remains required;
 public metadata and process health do not grant aircraft-record access.
 
 Build/deploy the new app and updated Meta App through the normal commands above.
@@ -383,3 +385,6 @@ registration. Existing planning integrations remain in place. `/weight-balance`
 loads directly on the new host. DNS uses the existing scoped DigitalOcean token
 file; TLS remains Caddy-managed. Verify DNS, certificate validation, exact app
 revision, private denial/readback and desktop/mobile UI before declaring delivery.
+The installer starts a first-time private provider before checking its gateway
+health route, then requires that route before publishing the Caddy site. Existing
+providers retain the early ingress check; failed post-start checks roll back.

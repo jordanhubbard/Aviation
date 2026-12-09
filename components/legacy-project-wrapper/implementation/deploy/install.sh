@@ -23,15 +23,20 @@ if [[ "$name" == flightschool ]]; then
   exit 1
 fi
 
-# Never replace a working app site with an unready central ingress.
-if [[ "$name" != meta-app ]]; then
+check_gateway() {
   read -r site_host _ < "$stage/site.caddy"
   curl --fail --silent --show-error --max-time 10 -D "$stage/gateway-health.headers" -o /dev/null \
-    -H "Host: $site_host" "http://127.0.0.1:${gateway_port}${health}"
+    -H "Host: $site_host" "http://127.0.0.1:${gateway_port}${health}" || return
   if ! grep -Eqi $'^x-aviation-gateway: v1\r?$' "$stage/gateway-health.headers"; then
     echo "Deploy the central Meta App ingress before $name" >&2
-    exit 1
+    return 1
   fi
+}
+
+# Preserve the early guard for an existing provider. A first installation has no
+# upstream yet; its gateway route is checked after startup, before public cutover.
+if [[ "$name" != meta-app ]] && sudo test -e "$unit_path"; then
+  check_gateway
 fi
 
 sudo install -d -m 755 /etc/caddy/aviation-sites /etc/aviation
@@ -105,6 +110,9 @@ done
 if ! "$ready"; then
   echo "${name} did not become healthy on port ${port}" >&2
   false
+fi
+if [[ "$name" != meta-app ]]; then
+  check_gateway
 fi
 sudo systemctl reload caddy
 trap - ERR
