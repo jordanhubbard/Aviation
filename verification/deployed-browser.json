@@ -38,6 +38,10 @@
     },
     "weather-briefing": {
       "rootText": "Aviation Weather Briefing"
+    },
+    "weight-balance": {
+      "rootText": "Weight & balance",
+      "interaction": "weight-balance-workspace"
     }
   }
 }

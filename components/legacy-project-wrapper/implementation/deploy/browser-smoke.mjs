@@ -74,6 +74,15 @@ try {
           throw new Error(`Meta App destinations differ from deployment manifest: missing=${missing.join(', ')} count=${links.length}/${expected.length}`);
         }
       }
+      if (app.name === 'weight-balance') {
+        await page.getByRole('heading', { name: 'Aviation Weight & Balance', exact: true }).waitFor();
+        const key = page.getByLabel('Library access key');
+        if (await key.getAttribute('type') !== 'password' || await key.inputValue()) throw new Error('Private connection must start empty and masked');
+        if (!await page.getByRole('button', { name: 'Connect', exact: true }).isDisabled()) throw new Error('An empty key must not connect');
+        const deep = await page.goto(new URL('/weight-balance', url).href, { waitUntil: 'networkidle' });
+        if (!deep || deep.status() !== 200) throw new Error('Weight and balance deep link failed');
+        await page.getByLabel('Library access key').waitFor();
+      }
       if (app.name === 'aviation-missions-app') {
         const completed = page.getByRole('button', { name: /Completed/i }).first();
         await completed.waitFor({ timeout: 10_000 });

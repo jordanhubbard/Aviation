@@ -32,6 +32,7 @@ specification_roots:
   - specs/preflight-check.md
   - specs/spec.md
   - specs/retained-build-qualification.md
+  - specs/weight-balance-web-application.md
   - specs/aircraft-weight-balance-planning.md
   - specs/aircraft-weight-balance-boundaries.md
   - specs/data/wb-reference-candidates.json

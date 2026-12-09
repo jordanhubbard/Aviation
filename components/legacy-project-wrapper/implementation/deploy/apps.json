@@ -121,6 +121,13 @@
       "container_port": 3003,
       "health": "/health",
       "memory_mb": 512
+    },
+    {
+      "name": "weight-balance",
+      "port": 18779,
+      "container_port": 8080,
+      "health": "/api/health",
+      "memory_mb": 512
     }
   ],
   "retiredApps": [

@@ -121,3 +121,6 @@ temp/
 
 # Disposable virtualenv snapshots contain host-local editable paths.
 .venv-lockfile.txt
+
+# Standalone W&B browser artifact (built from the shared maintained UI).
+components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/dist-weight-balance/

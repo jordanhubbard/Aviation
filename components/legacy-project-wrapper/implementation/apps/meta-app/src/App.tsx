@@ -103,6 +103,16 @@ const appLinks: AppLink[] = [
     sourceUrl: `${repoBaseUrl}/weather-briefing`,
   },
   {
+    id: 'weight-balance',
+    title: 'Weight & Balance',
+    tabTitle: 'Weight & Balance',
+    description: 'Plan aircraft loading, find capable aircraft and manage private weight-and-balance records.',
+    icon: '⚖️',
+    localUrl: 'http://localhost:18779',
+    productionUrl: 'https://weight-balance.jordanhubbard.net/',
+    sourceUrl: `${repoBaseUrl}/weight-balance`,
+  },
+  {
     id: 'preflight-check',
     title: 'GA Preflight Check',
     tabTitle: 'Preflight',

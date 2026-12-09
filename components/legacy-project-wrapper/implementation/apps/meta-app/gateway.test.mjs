@@ -69,7 +69,7 @@ test('HTTP discovery owns versioned namespaces and structured API misses', async
   const api = await (await fetch(edge + '/api/v1/openapi.json')).json();
   assert.deepEqual(api.components.schemas.ServiceRequest, contract.requestSchema);
   assert.equal(Object.keys(api.paths).length, contract.services.length);
-  assert.equal(contract.services.filter(service => service.nativeHost !== false).length, 10);
+  assert.equal(contract.services.filter(service => service.nativeHost !== false).length, 11);
   for (const path of ['/api/v2/planning/api/plan', '/api/v1/missing/api/items']) {
     const response = await fetch(edge + path); assert.equal(response.status, 404); assert.match(response.headers.get('content-type'), /json/);
   }
@@ -726,5 +726,74 @@ test('retired prefixes and hostname reject WebSocket upgrades before any upstrea
     assert.equal(response.headers.connection, 'close');
     assert.deepEqual(JSON.parse(response.body), { error: { code: 'service_retired' } });
     assert.equal(calls.length, 0);
+  });
+});
+
+test('standalone W&B facade preserves private HTTP/MCP and signed explanation broker ownership', async t => {
+  const { createWeightBalanceApp } = await import('../weight-balance/server.mjs');
+  const { createExplanationRuntime } = await import('@aviation/ai-explainer');
+  const { withE2ERun, seedRemoteFixture } = await import('@aviation/shared-sdk/e2e');
+  const secret = 'isolated-weight-balance-broker-fixture-secret';
+  const declared = contract.services.find(service => service.namespace === 'weight-balance');
+  await withE2ERun(secret, async run => {
+    const runtime = createExplanationRuntime('weight-balance', { environment: { AVIATION_E2E_RUN_ID: run.id, AVIATION_E2E_SECRET: secret } });
+    t.after(() => runtime.close());
+    const brokerCalls = [];
+    const brokerOrigin = await listen(t, (request, response) => {
+      brokerCalls.push({ path: request.url, headers: { ...request.headers } });
+      if (!runtime.handle(request, response)) sendJson(response, 404, { error: 'fixture-only' });
+    });
+    const provider = await listen(t, (request, response) => {
+      if (request.url === '/api/openapi.json') {
+        const paths = {};
+        for (const operation of declared.operations.filter(operation => operation.path.startsWith('/api/aircraft-library/weight-balance/'))) {
+          (paths[operation.path] ||= {})[operation.method.toLowerCase()] = { operationId: operation.operationId, security: [{ HTTPBearer: [] }], responses: { 200: { description: 'isolated fixture' } } };
+        }
+        sendJson(response, 200, { openapi: '3.1.0', info: { title: 'isolated canonical library', version: '1' }, paths, components: { schemas: {}, securitySchemes: { HTTPBearer: { type: 'http', scheme: 'bearer' } } } }); return;
+      }
+      if (request.headers.authorization !== 'Bearer isolated-library') { sendJson(response, 401, { detail: 'authentication required' }); return; }
+      sendJson(response, 200, { items: [], next_offset: null, catalog_revision: 1 });
+    });
+    assert.throws(() => createWeightBalanceApp({ upstreamOrigin: provider, brokerOrigin: 'https://example.com' }), /loopback/);
+    const app = createWeightBalanceApp({ upstreamOrigin: provider, brokerOrigin, revision: 'isolated' });
+    app.server.listen(0, '127.0.0.1'); await once(app.server, 'listening');
+    t.after(() => app.close());
+    const origin = `http://127.0.0.1:${app.server.address().port}`;
+    const headers = run.headersFor('weight-balance');
+    assert.equal((await fetch(origin + '/api/explain/__e2e/status')).status, 403);
+    await seedRemoteFixture(run, { appId: 'weight-balance', baseUrl: origin, fetch }, 'explanation', run.tag({ app_id: 'weight-balance' }), '/api/explain');
+    const config = await fetch(origin + '/api/explain/config', { headers: { ...headers, authorization: 'Bearer must-not-reach-broker' } });
+    assert.equal(config.status, 200); assert.equal((await config.json()).available, true);
+    const observed = brokerCalls.findLast(call => call.path === '/api/explain/config');
+    assert.equal(observed.headers.authorization, undefined);
+    assert.equal(observed.headers['x-aviation-test-run'], run.id);
+    const submitted = await fetch(origin + '/api/explain', { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ context: 'Private aircraft records are excluded from general explanations.', question: 'Explain the loading concepts.' }) });
+    assert.equal(submitted.status, 202); const ticket = await submitted.json();
+    assert.ok((await fetch(origin + '/api/explain/requests/' + ticket.requestId, { headers })).status >= 400);
+    const ownedHeaders = { ...headers, 'X-Aviation-Explain-Token': ticket.accessToken };
+    const state = await fetch(origin + '/api/explain/requests/' + ticket.requestId, { headers: ownedHeaders });
+    assert.equal(state.status, 200); assert.match((await state.json()).explanation, /SDK fixture explanation/);
+    assert.equal((await fetch(origin + '/api/explain/requests/' + ticket.requestId, { method: 'DELETE', headers: ownedHeaders })).status, 200);
+    const gateway = createGateway({ services: [declared], bindings: { 'weight-balance': { origin } }, appHosts: false });
+    const edge = await listen(t, async (request, response) => { if (!await gateway.handle(request, response)) sendJson(response, 404, {}); });
+    const client = new Client({ name: 'standalone-wb-fixture', version: '1' });
+    await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp'), { requestInit: { headers: { authorization: 'Bearer transport-only' } } }));
+    try {
+      const { tools } = await client.listTools();
+      assert.ok(tools.some(tool => tool.name === 'v1.weight-balance.describe'));
+      const path = '/api/aircraft-library/weight-balance/records?kind=tail';
+      const denied = await client.callTool({ name: 'v1.weight-balance.request', arguments: { path } });
+      assert.equal(denied.structuredContent.status, 401);
+      const authorized = { path, headers: { authorization: 'Bearer isolated-library' } };
+      const tool = await client.callTool({ name: 'v1.weight-balance.request', arguments: authorized });
+      const http = await fetch(edge + '/api/v1/weight-balance' + path, { headers: authorized.headers });
+      assert.equal(http.status, tool.structuredContent.status);
+      assert.deepEqual(await http.json(), JSON.parse(tool.structuredContent.body));
+      const resource = await client.readResource({ uri: 'aviation://v1/weight-balance/openapi' });
+      const schema = JSON.parse(resource.contents[0].text);
+      assert.ok(schema.paths['/api/explain'].post);
+      assert.ok(schema.components.securitySchemes.WBExplanationToken);
+      assert.ok(schema.paths['/api/aircraft-library/weight-balance/records'].get);
+    } finally { await client.close(); await gateway.close(); }
   });
 });

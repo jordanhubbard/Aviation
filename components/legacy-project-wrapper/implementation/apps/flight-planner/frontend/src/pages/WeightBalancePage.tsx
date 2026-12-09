@@ -19,7 +19,7 @@ interface Draft {
 type Session=ReturnType<typeof catalogSession>
 const entryKey=(kind:WBKind,id='new')=>kind+'/'+id
 
-export default function WeightBalancePage() {
+export default function WeightBalancePage({documentLibraryHref='/aircraft-library'}:{documentLibraryHref?:string}={}) {
   const theme=useTheme()
   const [view,setView]=useState<'planner'|'records'|'discovery'>('planner')
   const [key,setKey]=useState('');const [connectionOpen,setConnectionOpen]=useState(true);const [session,setSession]=useState<Session|null>(null)
@@ -175,7 +175,7 @@ export default function WeightBalancePage() {
   }}>
     <header className="wb-heading"><div><Typography component="h2" variant="h4">Weight & balance</Typography>
       <p>Aircraft, loading limits and planning assumptions.</p></div><span className="wb-badge">General aviation · up to 8 seats</span></header>
-    <div className="wb-context"><p>Keep individual aircraft records, sourced observations and planning estimates distinct.</p><Link to="/aircraft-library">Open aircraft document library</Link></div>
+    <div className="wb-context"><p>Keep individual aircraft records, sourced observations and planning estimates distinct.</p><Link to={documentLibraryHref}>Open aircraft document library</Link></div>
     <section className="wb-card" aria-labelledby="wb-connect-title"><h2 id="wb-connect-title">Private library connection</h2>
       {(!session||connectionOpen)&&<div className="wb-inline"><div className="wb-field"><label htmlFor="wb-key">Library access key</label>
         <input id="wb-key" type="password" autoComplete="off" value={key} disabled={busy} onChange={e=>{setKey(e.target.value);epoch.current++;active.current?.close();active.current=null;setSession(null);setRows([]);setNext(null);setConnectionError('')}} aria-describedby="wb-key-help"/>

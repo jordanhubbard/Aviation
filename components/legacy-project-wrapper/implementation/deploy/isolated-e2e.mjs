@@ -11,6 +11,7 @@ import { createE2ERunId, parseE2ERunId, createE2ELease, classifyE2ELease, e2eNam
 
 const appId = process.argv[2];
 const runtimes = {
+  'weight-balance': { processModel: 'broker-child', port: 8080, readyPath: '/api/health', readyStatus: 200 },
   'preflight-check': { processModel: 'broker-static', port: 8080, readyPath: '/', readyStatus: 200 },
   'flight-tracker': { processModel: 'in-process', port: 3001 },
   'g1000-simulator': { processModel: 'broker-child', port: 8000, readyPath: '/api/health', readyStatus: 200,

@@ -1698,6 +1698,92 @@
         }
       ],
       "gaps": []
+    },
+    {
+      "id": "weight-balance",
+      "persistence": [
+        {
+          "id": "private-ui-session",
+          "medium": "browser-memory and upstream canonical private library",
+          "location": "Maintained W&B React session; durable records stay in Flight Planner aircraft-library/library.sqlite3",
+          "schema": "aviation/wb-records@1 and existing record revision/review contracts; no local durable store or offline cache",
+          "migration": "none; no aircraft records copied, re-imported or promoted",
+          "backup": "Canonical service operator retains existing backups; this app creates none",
+          "rollback": "Roll back the application image; canonical aircraft records remain untouched",
+          "classification": "application-private-ephemeral-state",
+          "testOracle": "server.test.mjs, WeightBalanceApp.test.tsx, maintained WeightBalancePage tests and isolated desktop/mobile acceptance",
+          "evidence": [
+            {
+              "path": "apps/weight-balance/server.mjs",
+              "contains": [
+                "planning.direct",
+                "private, no-store"
+              ]
+            },
+            {
+              "path": "apps/flight-planner/frontend/src/WeightBalanceApp.tsx",
+              "contains": [
+                "data-aviation-private",
+                "excluded from general explanations"
+              ]
+            }
+          ]
+        }
+      ],
+      "credentials": [
+        {
+          "id": "library-bearer",
+          "provider": "Explicit caller key forwarded to the canonical aircraft-library service",
+          "namespace": "aircraft-library",
+          "keys": [
+            "Authorization"
+          ],
+          "precedence": "Page-memory caller header only; no administrative credential injection, cookie authentication or server fallback",
+          "missingBehavior": "Canonical401; private records remain inaccessible",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/weight-balance/server.mjs",
+              "contains": [
+                "authorization",
+                "content-type",
+                "accept"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shared-explanation-boundary",
+          "provider": "Maintained loopback explanation broker and per-request capability",
+          "namespace": "weight-balance",
+          "keys": [
+            "AVIATION_EXPLAIN_BROKER_URL",
+            "X-Aviation-Explain-Token"
+          ],
+          "precedence": "Broker origin injected by existing launcher; explicit request-capability and signed fixture headers forwarded independently of the library Bearer",
+          "missingBehavior": "Unavailable broker503; missing/invalid capabilities refused by shared SDK; fixture endpoints absent outside isolated runs",
+          "classification": "application-private-credential-adapter",
+          "evidence": [
+            {
+              "path": "apps/weight-balance/server.mjs",
+              "contains": [
+                "AVIATION_EXPLAIN_BROKER_URL",
+                "x-aviation-explain-token"
+              ]
+            },
+            {
+              "path": "apps/weight-balance/Dockerfile",
+              "contains": [
+                "explanation/dist/run.js",
+                "weight-balance"
+              ]
+            }
+          ]
+        }
+      ],
+      "gaps": [
+        "Source review, exact CI, packaged browser/security acceptance and deployed DNS/TLS/authenticated record readbacks remain separately admitted; no flight-use approval is implied."
+      ]
     }
   ]
 }
