@@ -551,7 +551,7 @@ class ImageBuildCommandTests(unittest.TestCase):
 
     def test_all_catalog_defaults_preserve_existing_exact_commands_without_execution(self):
         apps = json.loads(deployment.MANIFEST.read_text())["apps"]
-        self.assertEqual(len(apps), 11)
+        self.assertEqual(len(apps), 12)
         for app in apps:
             with self.subTest(app=app["name"]), patch.object(deployment.subprocess, "run") as execute:
                 extra = (["--build-arg", "GIT_SHA=" + 'a' * 40, "--build-arg",
