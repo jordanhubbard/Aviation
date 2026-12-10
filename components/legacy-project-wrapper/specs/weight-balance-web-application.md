@@ -37,6 +37,9 @@ Deploy through the application's manifest, exact image revision, systemd,
 loopback publication, Meta App ingress and Caddy HTTPS. Register DNS through the
 existing DigitalOcean workflow, refusing a conflicting record. Preserve the
 canonical database and both owner-provided aircraft profiles without alteration.
+For a first install, start the private provider before requiring its gateway health
+route, and prove that route before public Caddy cutover. Preserve the early ingress
+guard for existing services and rollback on a failed post-start routing check.
 
 Acceptance includes focused service and frontend tests, synthetic upstream
 success/refusal/error/revision/rate-limit checks, real gateway HTTP/MCP/schema

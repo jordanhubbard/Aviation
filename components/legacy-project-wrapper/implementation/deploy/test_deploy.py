@@ -12,6 +12,7 @@ import urllib.request
 import uuid
 import importlib.util
 import subprocess
+import sys
 import shlex
 import tempfile
 import unittest
@@ -28,6 +29,101 @@ spec.loader.exec_module(deployment)
 ingress_spec = importlib.util.spec_from_file_location('aviation_ingress', Path(__file__).with_name('ingress.py'))
 ingress = importlib.util.module_from_spec(ingress_spec)
 ingress_spec.loader.exec_module(ingress)
+
+
+class FirstInstallTests(unittest.TestCase):
+    def exercise(self, *, existing=False, gateway_ready=True, gateway_marker=True):
+        temporary = tempfile.TemporaryDirectory(prefix='aviation-weight-balance-', dir='/tmp')
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        stage = root / 'stage'
+        stage.mkdir()
+        (stage / 'service.unit').write_text('new unit\n')
+        (stage / 'site.caddy').write_text('weight-balance.example.test {\n}\n')
+        (stage / 'volumes.txt').write_text('')
+        for directory in ['etc/caddy/aviation-sites', 'etc/systemd/system', 'etc/aviation', 'var/lib/aviation', 'bin']:
+            (root / directory).mkdir(parents=True, exist_ok=True)
+        caddyfile = root / 'etc/caddy/Caddyfile'
+        caddyfile.write_text('original Caddy configuration\n')
+        unit = root / 'etc/systemd/system/aviation-weight-balance.service'
+        site = root / 'etc/caddy/aviation-sites/weight-balance.caddy'
+        if existing:
+            unit.write_text('old unit\n')
+            site.write_text('old site\n')
+            (root / 'provider-ready').touch()
+        helper = root / 'bin/fixture'
+        helper.write_text('#!' + sys.executable + '\n' + r'''
+import json, os, pathlib, sys
+name=pathlib.Path(sys.argv[0]).name
+args=sys.argv[1:]
+root=pathlib.Path(os.environ['INSTALL_FIXTURE'])
+if name=='sudo':
+    os.execvp(args[0], args)
+with (root/'events.jsonl').open('a') as stream:
+    stream.write(json.dumps([name, *args])+'\n')
+if name=='systemctl':
+    if args[0]=='restart': (root/'provider-ready').touch()
+    if args[0]=='stop': (root/'provider-ready').unlink(missing_ok=True)
+elif name=='curl':
+    gateway=':18774/' in args[-1]
+    ready=(root/'provider-ready').exists() and (not gateway or os.environ['GATEWAY_READY']=='1')
+    if not ready: sys.exit(22)
+    if '-D' in args:
+        marker='x-aviation-gateway: v1\r\n' if os.environ['GATEWAY_MARKER']=='1' else ''
+        pathlib.Path(args[args.index('-D')+1]).write_text('HTTP/1.1 200 OK\r\n'+marker)
+''')
+        helper.chmod(0o755)
+        for command in ['sudo', 'systemctl', 'curl', 'caddy']:
+            (root / 'bin' / command).symlink_to(helper)
+        script = Path(__file__).with_name('install.sh').read_text()
+        for path in ['/etc/caddy', '/etc/systemd/system', '/etc/aviation', '/var/lib/aviation']:
+            script = script.replace(path, str(root / path.lstrip('/')))
+        # Only filesystem destinations change. Actual control flow and commands run.
+        result = subprocess.run(
+            ['bash', '-s', '--', 'weight-balance', '18779', '/api/health', str(stage), '18774', '-'],
+            input=script, text=True, capture_output=True, timeout=10,
+            env={**os.environ, 'PATH': str(root / 'bin') + os.pathsep + os.environ['PATH'],
+                 'INSTALL_FIXTURE': str(root), 'GATEWAY_READY': '1' if gateway_ready else '0',
+                 'GATEWAY_MARKER': '1' if gateway_marker else '0'},
+        )
+        events = [json.loads(line) for line in (root / 'events.jsonl').read_text().splitlines()] if (root / 'events.jsonl').exists() else []
+        return result, root, unit, site, caddyfile, events
+
+    def test_first_provider_starts_before_gateway_route_and_public_cutover(self):
+        result, _, unit, site, _, events = self.exercise()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(unit.read_text(), 'new unit\n')
+        self.assertIn('weight-balance.example.test', site.read_text())
+        start = events.index(['systemctl', 'restart', 'aviation-weight-balance.service'])
+        route = next(i for i, event in enumerate(events) if event[0] == 'curl' and ':18774/' in event[-1])
+        publish = events.index(['systemctl', 'reload', 'caddy'])
+        self.assertLess(start, route)
+        self.assertLess(route, publish)
+
+    def test_failed_first_gateway_route_rolls_back_unpublished_provider(self):
+        result, _, unit, site, caddyfile, events = self.exercise(gateway_ready=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Rolling back configuration', result.stderr)
+        self.assertFalse(unit.exists())
+        self.assertFalse(site.exists())
+        self.assertEqual(caddyfile.read_text(), 'original Caddy configuration\n')
+        self.assertIn(['systemctl', 'stop', 'aviation-weight-balance.service'], events)
+
+    def test_existing_provider_is_preserved_when_early_gateway_check_fails(self):
+        result, _, unit, site, caddyfile, events = self.exercise(existing=True, gateway_ready=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(unit.read_text(), 'old unit\n')
+        self.assertEqual(site.read_text(), 'old site\n')
+        self.assertEqual(caddyfile.read_text(), 'original Caddy configuration\n')
+        self.assertFalse(any(event[0] == 'systemctl' for event in events))
+
+    def test_http_success_without_gateway_identity_rolls_back(self):
+        result, _, unit, site, _, _ = self.exercise(gateway_marker=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Deploy the central Meta App ingress', result.stderr)
+        self.assertIn('Rolling back configuration', result.stderr)
+        self.assertFalse(unit.exists())
+        self.assertFalse(site.exists())
 
 
 class WeightBalanceDeploymentTests(unittest.TestCase):
