@@ -28,6 +28,48 @@ Standard aviation color schemes for VFR/MVFR/IFR/LIFR conditions:
 - Icon generation (wind barbs, circles, airplanes)
 - Flight category validation
 
+## ChatPanel recovery (#645)
+
+Import `ChatPanel` from `@aviation/ui-framework/chat` with the existing `userId`,
+`appId`, `apiBaseUrl` and optional `conversationId` props. The proxy URL must be an
+absolute HTTP(S) URL without credentials/query/fragment. The loaded page keeps
+separate state for the canonical proxy/user/app/conversation tuple; omitted,
+empty and literal default conversation IDs keep their existing alias. Supplied
+user IDs are application scope, not authenticated ownership.
+
+Drafts remain visible while sending. Failed/uncertain delivery protects the sent
+text separately from subsequent draft edits and blocks another send until explicit
+restore/discard. Restore cannot overwrite a different draft. No send is replayed
+automatically. Stop, identity switch and unmount request cancellation for the owned
+operation; state remains pending until underlying fetch/read/cancel settlement.
+Abort-ignoring late responses cannot publish into another scope. No hard deadline,
+remote rollback or provider-quiescence guarantee is made.
+
+State survives panel remounts and prop switches within this loaded page, without
+disk/localStorage/sessionStorage writes. Reload/close loses it. At most32 scopes
+and8MiB deterministic UTF8 charges are admitted, including protected drafts,
+uncertain copies and worst-case active settlement. Visible history is at most20
+turns/512KiB, separate from protected work. A full new scope is disabled with an
+explicit capacity notice; growth refusal keeps the old draft. Same-connection
+saved conversation controls expose selectable copies and confirmed local clear;
+clear confirmations reject newer entry versions and active operations. Other
+proxy/user/app groups are never listed. Local clear does not clear server history.
+
+Drafts admit32768 UTF16 code units; serialized requests admit100KiB before fetch.
+Replies use256KiB/8192-read bounded streaming, strict UTF8/JSON and actual own
+content<=64KiB with bounded optional metadata. HTTP error bodies are canceled
+unread, errors stay fixed, redirects are disabled and a30s abort request stays
+active through reads. Server empty/retained/unknown memory status is visible;
+recognized server memory expires after30 idle minutes. Local displayed history is
+not silently replayed to rebuild server context.
+
+Local source qualification passes the exact package compiler and102 UI tests,
+including34 state and16 ChatPanel DOM methods. The emitted ESM public entry passes
+six static-render assertion groups with no network calls. These are controlled
+DOM/static-render checks; actual browser rendering, independent review, external
+consumers/provider/runtime, full lifecycle/current receipt, CI and delivery remain
+open. No real provider/account/history is used by these fixtures.
+
 ## Installation
 
 Within the monorepo, this package is referenced via `workspace:*` in dependent `package.json` files and installed automatically by `pnpm install` at the repo root.

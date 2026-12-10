@@ -3,16 +3,28 @@ import cors from 'cors';
 import { createSecretLoader } from '@aviation/keystore';
 import { createHealthReport, createOpenClawClient } from '@aviation/shared-sdk';
 import { loadAppContext } from './context';
-import { getHistory, appendTurn } from './memory';
+import { beginHistory, HISTORY_LIMITS, type HistoryOperation } from './memory';
 import { createExplanationRuntime } from '@aviation/ai-explainer';
 import { tagTestData, verifyE2EHeaders } from '@aviation/shared-sdk/e2e';
 
 const app = express();
-app.use(cors({ origin: true }));
+app.use(cors({ origin: true, exposedHeaders: ['X-Aviation-History-Policy', 'X-Aviation-History-State'] }));
 const explanation = createExplanationRuntime('aviation-chat');
 const isolatedRun = process.env.AVIATION_E2E_RUN_ID;
 app.use(explanation.middleware);
-app.use(express.json());
+app.use(express.json({ limit: 100 * 1024 }));
+app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const type = error && typeof error === 'object' ? (error as { type?: unknown }).type : undefined;
+  if (type === 'entity.too.large') return res.status(413).json({ error: 'JSON body too large' });
+  if (type === 'charset.unsupported' || type === 'encoding.unsupported') {
+    return res.status(415).json({ error: 'Unsupported JSON encoding' });
+  }
+  if (type === 'entity.parse.failed' || type === 'request.aborted' || type === 'request.size.invalid') {
+    return res.status(400).json({ error: 'Invalid JSON body' });
+  }
+  console.error('Aviation chat request failed');
+  return res.status(500).json({ error: 'Chat request failed' });
+});
 app.use((req, res, next) => {
   try {
     const runId = verifyE2EHeaders('aviation-chat', req.headers, process.env.AVIATION_E2E_SECRET);
@@ -86,16 +98,32 @@ interface ChatBody {
   conversationId?: string;
 }
 
+function validIdentity(value: unknown, allowEmpty = false): value is string {
+  return typeof value === 'string' && value.length <= 256
+    && (value.trim().length > 0 || (allowEmpty && value === ''))
+    && !/[\u0000-\u001f\u007f]/u.test(value);
+}
+
+function chatBody(value: unknown): ChatBody | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const body = value as Record<string, unknown>;
+  if (!['userId', 'appId', 'message'].every(key => Object.prototype.hasOwnProperty.call(body, key))
+    || !validIdentity(body.userId) || !validIdentity(body.appId)
+    || typeof body.message !== 'string' || !body.message.trim() || body.message.length > 32768
+    || (Object.prototype.hasOwnProperty.call(body, 'conversationId') && !validIdentity(body.conversationId, true))) return undefined;
+  return { userId: body.userId, appId: body.appId, message: body.message,
+    conversationId: body.conversationId as string | undefined };
+}
+
 app.post('/chat', async (req, res) => {
+  let operation: HistoryOperation | undefined;
   try {
-    const { userId, appId, message } = req.body as ChatBody;
-    if (!userId || !appId || !message || typeof message !== 'string') {
-      res.status(400).json({
-        error: 'Missing or invalid body: userId, appId, and message (string) are required',
-      });
+    const body = chatBody(req.body);
+    if (!body) {
+      res.status(400).json({ error: 'Invalid chat request' });
       return;
     }
-    const conversationId = typeof req.body.conversationId === 'string' ? req.body.conversationId : undefined;
+    const { userId, appId, message, conversationId } = body;
 
     if (res.locals.e2eRunId) {
       // Exercise the public chat contract without calling the gateway or writing memory.
@@ -114,8 +142,23 @@ app.post('/chat', async (req, res) => {
       return;
     }
 
-    const appContextPrefix = loadAppContext(appId);
-    const history = getHistory(userId, appId, conversationId);
+    let appContextPrefix: string;
+    try { appContextPrefix = loadAppContext(appId); }
+    catch {
+      console.error('Aviation chat context unavailable');
+      res.status(500).json({ error: 'App context unavailable' });
+      return;
+    }
+    res.setHeader('X-Aviation-History-Policy', 'ephemeral; idle-seconds=1800');
+    const admission = beginHistory(userId, appId, message, conversationId);
+    if (admission.status !== 'ready') {
+      res.status(admission.status === 'busy' ? 409 : 503).json({ error:
+        admission.status === 'busy' ? 'Chat conversation busy' : 'Chat history capacity unavailable' });
+      return;
+    }
+    operation = admission.operation;
+    const history = operation.history;
+    res.setHeader('X-Aviation-History-State', history.length ? 'retained' : 'empty');
 
     const client = createOpenClawClient({ baseUrl, apiKey });
     const result = await client.sendMessage({
@@ -127,14 +170,18 @@ app.post('/chat', async (req, res) => {
       history: history.length ? history : undefined,
     });
 
-    appendTurn(userId, appId, 'user', message, conversationId);
-    appendTurn(userId, appId, 'assistant', result.content, conversationId);
+    if (typeof result?.content !== 'string' || Buffer.byteLength(result.content, 'utf8') > HISTORY_LIMITS.replyBytes) {
+      res.status(502).json({ error: 'Invalid chat response' });
+      return;
+    }
+    operation.commit(result.content);
 
     res.json({ content: result.content, model: result.model, finishReason: result.finishReason });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error('/chat error:', message);
-    res.status(500).json({ error: message });
+  } catch {
+    console.error('Aviation chat request failed');
+    res.status(500).json({ error: 'Chat request failed' });
+  } finally {
+    operation?.cancel();
   }
 });
 

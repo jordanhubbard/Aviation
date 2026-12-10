@@ -1,5 +1,13 @@
 # Shared SDK Migration Audit: aviation-missions-app
 
+> **Historical January14 assessment.** Current source now includes the shared
+> Clojure SDK path in `backend/project.clj`, composes `aviation.explanation` in
+> `backend/src/aviation_missions/core.clj` and registers browser decision context
+> through `/api/explain/widget.js` in `frontend/resources/public/index.html`.
+> The older no-SDK/no-external-integration conclusions below are preserved as
+> historical rationale, not current architecture or runtime acceptance. Current
+> source/reader and dependency boundaries are tracked in Aviation #648/#442.
+
 > Tracker note: work and review now live in [GitHub Issues](https://github.com/jordanhubbard/Aviation/issues). Legacy task references below are historical provenance.
 
 **Date**: 2026-01-14

@@ -172,13 +172,39 @@ test-flight-track-analyzer:
 	$(MAKE) -C apps/flight-track-analyzer test
 
 
+.PHONY: test-function-audit
+test-function-audit:
+	$(PNPM) exec node --test --test-concurrency=1 scripts/test_application_function_audit.cjs scripts/test_application_mixed_audit.cjs scripts/test_application_python_audit.cjs scripts/test_application_roots_audit.cjs scripts/test_application_clojure_audit.cjs scripts/test_application_paged_audit.cjs scripts/test_application_template_audit.cjs
+	python3 -I -S -B scripts/test_prepare_application_clojure_reader.py
+	python3 -I -S -B scripts/test_application_template_ast.py
+	python3 -I -S -B scripts/test_prepare_application_template_reader.py
+	$(PNPM) exec node scripts/check_application_function_audit.cjs
+
+.PHONY: test-flightschool-calendar
+test-flightschool-calendar:
+	"$${AVIATION_AUDIT_PYTHON:?Select the exact audit Python}" -I -S -B apps/flightschool/tests/booking_calendar_source.py
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/booking_calendar_source.test.cjs
+
+.PHONY: test-flightschool-audit
+test-flightschool-audit:
+	"$${AVIATION_FLIGHTSCHOOL_TEST_PYTHON:?Select the disposable FlightSchool test Python}" -I -B apps/flightschool/tests/audit_log_source.py --with-client-fixture "$${AVIATION_AUDIT_LOG_FIXTURE:?Select a fresh absolute fixture output path}"
+	TZ=UTC $(PNPM) exec node --test apps/flightschool/tests/audit_log_source.test.cjs
+
+.PHONY: test-preflight
+test-preflight:
+	$(PNPM) exec node --test apps/preflight-check/calculations.test.mjs apps/preflight-check/state.test.mjs apps/preflight-check/state-ui.test.mjs
+
 test-node:
 	@echo "🧪 Running Node.js/TypeScript tests..."
 	$(PNPM) install --frozen-lockfile
+	$(MAKE) test-function-audit
+	$(MAKE) test-flightschool-calendar
+	$(MAKE) test-flightschool-audit
 	$(PNPM) --filter @aviation/shared-sdk run build
 	$(PNPM) --filter @aviation/nav-data run build
 	$(PNPM) --filter @aviation/keystore run build
 	$(PNPM) --filter @aviation/ai-explainer run build
+	$(MAKE) test-preflight
 	@# Ask pnpm to resolve each package's test binary from the workspace. This
 	@# keeps the root test command portable across fresh and retained checkouts.
 	@ran=0; skipped=0; \
@@ -198,6 +224,9 @@ test-node:
 	done; \
 	echo "  Testing apps/meta-app..."; \
 	$(PNPM) --filter @aviation/meta-app run test || exit 1; \
+	ran=$$((ran + 1)); \
+	echo "  Testing apps/aviation-chat..."; \
+	$(PNPM) --filter @aviation/aviation-chat run test || exit 1; \
 	ran=$$((ran + 1)); \
 	if [ $$ran -eq 0 ]; then \
 		echo "⚠️  Node.js/TypeScript tests SKIPPED ($$skipped suites unavailable)"; \

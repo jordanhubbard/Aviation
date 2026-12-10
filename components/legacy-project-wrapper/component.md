@@ -5,6 +5,25 @@ display_name: Legacy Project Pipeline Wrapper
 profiles:
   - application
   - adoption-shim
+specification_roots:
+  - component.md
+  - specs/flight-tracker.md
+  - specs/flight-tracker-view.md
+  - specs/preflight-check.md
+  - specs/application-function-audit.md
+  - specs/multi-root-audit.md
+  - specs/analyzer-navigation.md
+  - specs/accident-request-lifecycle.md
+  - specs/template-source-audit.md
+  - specs/flightschool-booking-data.md
+  - specs/flightschool-audit-log.md
+  - specs/paged-function-audit.md
+  - specs/clojure-function-audit.md
+  - specs/aviation-chat-request.md
+  - specs/aviation-chat-context.md
+  - specs/aviation-chat-history.md
+  - specs/openclaw-transport.md
+  - specs/chat-panel-recovery.md
 sample: false
 provides:
   - name: legacy.pipeline
@@ -28,6 +47,24 @@ acceptance_contracts: []
 source_dependencies: []
 ---
 # Legacy Project Pipeline Wrapper
+
+### Requirement: Keep chat conversation scopes unambiguous
+
+Aviation Chat's process-local history SHALL distinguish the complete
+`(userId, appId, conversationId)` tuple even when identifiers contain separators,
+quotes or Unicode. Omitted, empty and literal `default` conversation IDs retain
+their existing default-conversation alias. Each admitted scope retains at most the existing last
+twenty turns within the global capacity and idle-expiry policy in
+`specs/aviation-chat-history.md`; an update in another scope SHALL NOT change
+unexpired turns.
+This is application-owned conversation state, not authenticated ownership of
+caller-supplied identities or a common aviation-domain capability.
+
+#### Scenario: Distinct tuples have the same colon-joined spelling
+
+- **WHEN** user `pilot:weather`, app `chat`, conversation `default` stores a turn
+- **THEN** user `pilot`, app `weather`, conversation `chat:default` has no such turn
+- **AND** the original complete tuple can still retrieve its own turn
 
 This Component exposes the quarantined project's proven pipeline through the
 top-level `litai.harness.mk` boundary. Proven stages (direct baseline ran) are
@@ -167,3 +204,12 @@ original METARs, TAF context, observation ages, excluded stations and uncertaint
 - **THEN** HTTP/MCP, SDK and weather clients show a suspicious-report finding with
   traceable evidence and preserve the original METAR
 - **AND** stale, missing or insufficient evidence never validates that report
+
+Flight Tracker behavior is specified in the named
+[Flight Tracker application boundary](specs/flight-tracker.md).
+
+Flight Tracker presentation is specified in the named
+[view boundary](specs/flight-tracker-view.md).
+
+Preflight Check persistence is specified in its
+[browser-state boundary](specs/preflight-check.md).

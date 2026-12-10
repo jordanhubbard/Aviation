@@ -3,13 +3,17 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { launchOwnedBrowser } from '../../../deploy/browser-runner.mjs';
 let server, child, base, browser;
 process.once('exit',()=>{if(child?.exitCode===null)child.kill('SIGTERM');});
 const issued='2026-11-16T00:00:00Z';
 const hostile='<img src=x onerror="window.providerExecuted=true">';
+// Keep screenshots from concurrent or repeated qualifications separate.
+const screenshots=mkdtempSync(join(process.env.AVIATION_BROWSER_ARTIFACT_ROOT || tmpdir(),'weather-briefing-'));
 before(async () => {
   server=createServer((req,res)=>{
     const u=new URL(req.url,'http://fixture'), code=u.searchParams.get('airport'), taf=u.pathname==='/taf';
@@ -54,6 +58,7 @@ for(const [name,viewport] of [['desktop',{width:1280,height:900}],['mobile',{wid
  const page=await pageFor(t,viewport);
  assert.equal(await page.locator('input[name="forecast-day"]').count(),0);
  const card=page.locator('#station-list .station-card').filter({has:page.getByRole('heading',{name:'KSFO',exact:true})});
+ assert.match(await card.innerText(),/METAR category: UNKNOWN/);
  await card.locator('details').filter({hasText:'TAF forecast'}).locator('summary').click();
  await card.getByText('TAF KSFO',{exact:false}).waitFor();
  assert.match(await card.innerText(),/Valid 2026-11-16T00:00:00.000Z/);
@@ -63,12 +68,13 @@ for(const [name,viewport] of [['desktop',{width:1280,height:900}],['mobile',{wid
  await page.getByRole('button',{name:'Get Briefing'}).click();
  await page.locator('#briefing-output').getByText('TAF forecast:',{exact:false}).waitFor();
  assert.match(await page.locator('#briefing-output').innerText(),/METAR observation:/);
+ assert.match(await page.locator('#briefing-output').innerText(),/Category: UNKNOWN/);
  assert.match(await page.locator('#briefing-output').innerText(),/Observed 2026-11-15T23:56:00.000Z/);
  assert.equal(await page.locator('#briefing-output').evaluate(el=>el.getBoundingClientRect().top<innerHeight),true);
  assert.equal(await page.locator('.airport-selector-card').evaluate(el=>getComputedStyle(el).position!=='sticky'||el.getBoundingClientRect().bottom<document.getElementById('briefing-output').getBoundingClientRect().top),true);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
- await page.screenshot({path:`/tmp/aviation-legacy-taf-${name}.png`,fullPage:true});
- await page.screenshot({path:`/tmp/aviation-legacy-taf-${name}-viewport.png`});
+ await page.screenshot({path:join(screenshots,`legacy-taf-${name}.png`),fullPage:true});
+ await page.screenshot({path:join(screenshots,`legacy-taf-${name}-viewport.png`)});
  // A custom station with a provider failure still renders the usable METAR briefing.
  await page.locator('#station-input').fill('KOAK');await page.locator('#station-input').blur();
  await page.getByRole('button',{name:'Get Briefing'}).click();

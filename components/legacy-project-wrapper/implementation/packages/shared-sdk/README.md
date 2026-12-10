@@ -235,6 +235,34 @@ decisions, and application presentation remain adapter or consumer responsibilit
 
 ### OpenClaw in-app chat (server-side)
 
+The server adapter uses fixed bounded admission under #644. Configured HTTP(S)
+base URLs admit no userinfo/query/fragment and are limited to2048 code units; keys
+are nonempty/control-free and at most8192 code units. Model/identity labels are
+bounded actual strings. Requests preserve system/context/history/user order, with
+20 history turns,128KiB UTF8 per turn/message,64KiB context and4MiB serialized JSON
+limits. Invalid input refuses before fetch; the adapter never reads credentials
+or environment itself.
+
+Credentialed fetch disables redirects. Response streams admit at most256KiB
+actual decoded bytes and8192 read attempts into one fixed buffer. Declared length
+is only an additional early refusal, never a replacement for actual byte counting.
+Only UTF8 JSON media and one completion choice are admitted; missing/non-string
+content is failure, while an actual empty string remains valid. Content is limited
+to64KiB UTF8, model to256 and finish_reason to64 UTF16 code units without controls.
+Unknown fields are discarded. HTTP error bodies are canceled without being read.
+Error messages contain fixed categories/optional safe numeric status, without
+provider text, dependency exceptions or credential/URL diagnostics. No retry occurs.
+
+Each loaded SDK module admits32 active sends across its client instances. A30s
+AbortController deadline requests cancellation throughout fetch/read; optional
+`timeoutMs` can shorten it within integer1..30000. This is not a hard settlement or
+remote-side deadline. An unsettled fetch/read/cancel retains its slot; abort-ignoring
+late results cannot publish. Cleanup waits for cancellation settlement and releases
+the reader/timer. Noncooperative work may hold bounded capacity until settlement
+or process restart. Transport failure never proves the provider did no work and
+never authorizes automatic replay. Real provider compatibility, independent review
+and runtime/consumer/delivery acceptance remain open.
+
 The SDK provides an OpenClaw client for the aviation-chat proxy or app backends. **Do not use from the browser** (API key must stay server-side).
 
 - The **aviation-chat proxy** reads Gateway URL and API key from **environment variables first** (for Railway and other deployments), then keystore. See `apps/aviation-chat/README.md` and `docs/OPENCLAW_CHAT.md`.

@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const { WeatherBriefingService } = require('../dist/service.js');
 const source = { provider: 'Synthetic test provider', url: 'https://example.invalid', retrieved_at_utc: '2026-11-16T00:00:00Z' };
 const product = (name, station = 'KSFO') => ({ status: 'available', source, reports: [{ icaoId: station,
-  ...(name === 'metar' ? { rawOb: `${station} 152356Z 27005KT 10SM FEW020 18/12 A2992`, reportTime: source.retrieved_at_utc, obsTime: 1794786960 } :
+  ...(name === 'metar' ? { rawOb: `${station} 152356Z 27005KT 10SM BKN050 18/12 A2992`, reportTime: source.retrieved_at_utc, obsTime: 1794786960 } :
     { rawTAF: `TAF ${station} 160000Z 1600/1700 P6SM\n FM160600 26008KT BKN030`, issueTime: source.retrieved_at_utc,
       validTimeFrom: 1794787200, validTimeTo: 1794873600 }) }] });
 function fixture(reports = async (name, code) => product(name, code)) {
@@ -14,6 +14,36 @@ function fixture(reports = async (name, code) => product(name, code)) {
     notamClient: { fetchByIcao: async code => { calls.push(code); return []; } } });
   return { service, calls };
 }
+for (const example of [
+  { report: '10SM FEW020', category: 'UNKNOWN', warnings: [] },
+  { report: 'BKN050', category: 'UNKNOWN', warnings: [] },
+  { report: '10SM OVC000', category: 'LIFR', warnings: ['Low ceiling (0 ft).'] },
+  { report: '0SM BKN050', category: 'LIFR', warnings: ['Reduced visibility (0.0 SM).'] },
+  { report: '10SM BKN050', category: 'VFR', warnings: [] },
+]) {
+  test(`shared weather inputs remain missing or zero: ${example.report}`, async () => {
+    const raw = `KSFO 231200Z 00000KT ${example.report} 10/08 A3000`;
+    const { service } = fixture(async (name, code) => {
+      const result = product(name, code);
+      if (name === 'metar') result.reports[0].rawOb = raw;
+      return result;
+    });
+    const station = await service.getStationSnapshot('KSFO');
+    assert.equal(station.metar, raw);
+    assert.equal(station.category, example.category);
+    assert.deepEqual(station.warnings, example.warnings);
+    const [summary] = await service.getStationSummaries(['KSFO']);
+    assert.equal(summary.category, example.category);
+    const text = await service.generateBriefing('KSFO');
+    assert.ok(text.includes(`Category: ${example.category}`));
+    assert.ok(text.includes(raw));
+    if (example.category === 'UNKNOWN') {
+      assert.equal(station.ceiling_ft, example.report === 'BKN050' ? 5000 : undefined);
+      assert.match(station.recommendation, /Insufficient data/);
+    }
+  });
+}
+
 test('station/list/text preserve METARs and expose original TAFs, source times and map metadata', async () => {
   const { service } = fixture();
   const station = await service.getStationSnapshot('ksfo');

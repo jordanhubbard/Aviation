@@ -244,7 +244,7 @@ export class WeatherBriefingService extends BackgroundService {
       const raw = metarReports.reports[0]?.rawOb;
       const metar = typeof raw === 'string' && raw.trim() ? raw : null;
       const parsed = metar ? parseMetar(metar) : {};
-      const category = metar ? flightCategory(parsed.visibility_sm ?? null, parsed.ceiling_ft ?? 10000) : 'UNKNOWN';
+      const category = metar ? flightCategory(parsed.visibility_sm ?? null, parsed.ceiling_ft ?? null) : 'UNKNOWN';
       const now = new Date();
       if (!this.airportCache.has(code) && this.airportCache.size >= 256) {
         const oldest = this.airportCache.keys().next().value;

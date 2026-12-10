@@ -6,6 +6,52 @@ index, not an independently maintained task list. Use `gh issue` and `gh pr`.
 
 ## Current work and requests
 
+- [#654 — FlightSchool audit-log visibility and safe change viewing](https://github.com/jordanhubbard/Aviation/issues/654): source candidate adds authorized bounded summary/change reads, deliberate older navigation and fenced literal change viewing. Isolated SQLite/route/template and client checks pass; preserve original fixture failures and the separate producer/consumer receipts. Next: independent review and admitted real database/browser/runtime/lifecycle/platform/CI/current-receipt/delivery gates in the issue.
+
+- [#653 — FlightSchool booking block identity and script-safe data](https://github.com/jordanhubbard/Aviation/issues/653): owns the route/calendar resource-shape mismatch, selection redraw and plain-JSON inline-script boundary found during #652 source review. See the issue for isolated fixture evidence and remaining independent review and full acceptance/delivery gates.
+
+- [#652 — Inspect FlightSchool template source](https://github.com/jordanhubbard/Aviation/issues/652): owns isolated exact Jinja AST reading, literal/generated executable distinctions, opaque image identities and complete declared source admission. The v7 source candidate covers complete declared membership and separates literal candidates from pending template code coverage. See the issue for adversarial/source gates and remaining generated/semantic/domain, independent review and runtime/lifecycle/CI/delivery work.
+
+- [#651 — Reconcile Flight Track Analyzer history routes](https://github.com/jordanhubbard/Aviation/issues/651): owns initial/explicit/history route consistency and per-flight pattern-altitude selection. Source candidate unifies bounded routes, revokes cross-flight targets and fences delayed selection writes. See the issue for controlled checks, current static admission, independent review and actual browser/runtime/lifecycle/CI/delivery gates.
+
+- [#650 — Inspect four compatible source packets](https://github.com/jordanhubbard/Aviation/issues/650): owns the complete declared Flight Track Analyzer, ForeFlight Dashboard, G1000 Simulator and Meta App roots under v6. See the issue for source evidence and remaining generated/semantic/domain/review/runtime/lifecycle/CI/delivery gates; FlightSchool remains separate.
+
+- [#649 — Compose bounded source-audit parts](https://github.com/jordanhubbard/Aviation/issues/649): owns complete Flight Planner source admission and separate opaque Python-cache observations. See the issue for source qualification, independent review and broader lifecycle/current-receipt/CI/delivery gates.
+
+- [#648 — Admit Clojure reader-form audit](https://github.com/jordanhubbard/Aviation/issues/648): owns exact parser artifacts, isolated bounded source reading, explicit function/quoted forms and literal HTML candidates across the complete declared Missions roots. See the issue for source qualification, independent review and broader lifecycle/current-receipt/CI/delivery gates.
+
+- [#647 — Fence Accident Tracker UI read lifetimes](https://github.com/jordanhubbard/Aviation/issues/647): owns current request/target fences, explicit citation/modal handover and controlled read-lifecycle regressions. See the issue for final frontend/build/static qualification and independent/browser/provider/lifecycle/current-receipt/CI/delivery gates.
+
+- [#646 — Admit complete multi-root application source](https://github.com/jordanhubbard/Aviation/issues/646): v4 source candidate admits explicit disjoint directory/file roots and keeps SQL/GraphQL/OpenAPI contracts visibly unanalyzed. The initial Accident Tracker packet has55 declared files; all124 controls plus12-app state and41-file harness inventories pass. Independent review and broader lifecycle/current-receipt/CI/delivery remain open.
+
+- [#644 — Bound OpenClaw SDK transport admission](https://github.com/jordanhubbard/Aviation/issues/644): local SDK dual builds/77 focused tests, Chat86 Vitest plus14 Node/9 Python methods and14 emitted CJS/ESM assertion groups pass; bounded streams/schema, redirects, active capacity and cancellation/settlement are source-qualified. Independent review/provider/runtime/lifecycle/CI/delivery remain open.
+
+- [#645 — Preserve bounded ChatPanel state and uncertain drafts](https://github.com/jordanhubbard/Aviation/issues/645): authored bounded in-page protected drafts/uncertainty, origin-token and stale-clear fences, strict reply intake and explicit server-memory UI. Exact compiler/all102 UI tests and six emitted ESM static-render groups pass; admitted browser rendering, independent review and real consumer/runtime/CI/delivery remain open.
+
+- [#643 — Bound Chat history and concurrent requests](https://github.com/jordanhubbard/Aviation/issues/643): local source bounds charged global storage and idle expiry, returns detached snapshots and reserves one operation per tuple. Build/all78 app methods plus14 Node/9 Python context methods pass; independent review and consumer/runtime/lifecycle/CI/delivery acceptance remain open.
+
+- [#637 — Preserve Preflight browser state](https://github.com/jordanhubbard/Aviation/issues/637): bounded non-destructive restoration, strict risk booleans and visible storage failure handling; local23-case source check passes, with mixed-root/browser/review/delivery acceptance open.
+
+- [#638 — Invalidate stale loading results](https://github.com/jordanhubbard/Aviation/issues/638): local source distinguishes blank loading inputs from explicit zero, revokes stale results/reference context and fences explanation reuse; maintained37-case checks, browser/source admission and broader acceptance remain separately recorded.
+
+- [#639 — Admit mixed browser source roots](https://github.com/jordanhubbard/Aviation/issues/639): local v2 admission preserves all five Preflight HTML/CSS/JS members with explicit unanalyzed CSS and external/runtime proof limits;71 controls qualify that mixed-root contract; the v3 checkpoint covers four slices/eight pending apps; #646 adds the fifth-slice checkpoint; #648 extends the packet with Clojure/Missions admission. Independent review and broader acceptance remain open.
+
+- [#640 — Bind syntax checks to module grammar](https://github.com/jordanhubbard/Aviation/issues/640): the identified Omni module caller now passes six maintained methods on selected/default Node carriers, with invalid-input and non-execution controls. Ambiguous-file behavior, wider caller/context inventory, historical adoption and independent review remain open.
+
+- [#641 — Admit typed Chat requests and fixed errors](https://github.com/jordanhubbard/Aviation/issues/641): local build/all51 app methods and71 audit controls pass; independent review/real consumers and broader acceptance remain open. Context-file/global-history/provider-schema work stays separate.
+
+- [#642 — Confine and bound Chat context reads](https://github.com/jordanhubbard/Aviation/issues/642): the complete four-file source tree now passes v3 Python AST admission and99 controls on host/Linux. Runtime-reader checks retain their prior53/14/9 scope. Independent review and actual image/consumer/runtime/CI/delivery remain open.
+
+- [#635 — Contain provider labels in desktop/mobile views](https://github.com/jordanhubbard/Aviation/issues/635): retain the measured table overflow and literal-label wrapping/readability correction. Final browser admission remains blocked by #636 despite passing behavior assertions.
+
+- [#636 — Chrome metadata custody admission](https://github.com/jordanhubbard/Aviation/issues/636): determine why the selected executable change-time changes with unchanged content/other identity fields, or qualify an approved alternative carrier. Preserve refused attempts; do not weaken guards, strip provenance or repeat unchanged runs.
+
+- [#633 — Provider aircraft identity and ground-state admission](https://github.com/jordanhubbard/Aviation/issues/633): require normalized six-hex aircraft IDs, actual boolean ground state and bounded optional labels, with provider-to-tracking regressions. Parent #442 and broader provider/age/memory acceptance remain open.
+
+- [#634 — Provider tooltip labels as text](https://github.com/jordanhubbard/Aviation/issues/634): replace the HTML-capable Leaflet string sink with text/DOM content, preserving map/table display conversions and qualifying the served browser path. Label bounds alone do not establish safe rendering.
+
+- [#630 — Unambiguous chat conversation scopes](https://github.com/jordanhubbard/Aviation/issues/630): retain application-private history under the complete user/app/conversation tuple, including separator-bearing identifiers, with the existing default alias and twenty-turn retention. The parent #442 application duplication audit remains open.
+
 - [#503 — Activate provided NMS access](https://github.com/jordanhubbard/Aviation/issues/503): use the owner-authorized staging source, preserve source environment and all existing data, seed from the retained all-class AIXM response, then admit live coordinated deltas, shared consumers and hosted desktop/mobile acceptance. Production-host authentication is not a prerequisite for this selected feed.
 
 - [#607 — Owned browser shutdown recurrence](https://github.com/jordanhubbard/Aviation/issues/607): [native macOS close contract](../development/browser-ci.md#macos-regular-chromium-termination-607-recurrence). PR#615deployment exposed two graceful-close timeouts and ownedSIGKILL recoveries despite successful startup targets. Preserve prior passing evidence and all new native controls. Qualify regular Chromium selection, owned native termination and observed-exit validation through all local, fresh-process, CI and deployment gates before closure.

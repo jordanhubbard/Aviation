@@ -75,3 +75,25 @@ Config is resolved **env first, then keystore**, so a key vault is optional when
 
 - **CLAUDE.md** (recommended) or **AI_CONTEXT.md** at each app root.
 - Same content format; the proxy checks both names. Use one consistently per app.
+
+
+## Browser drafts and delivery recovery (#645)
+
+ChatPanel now protects in-page drafts and separately retained uncertain sends
+across prop switches/remounts. It does not write browser/disk storage, so reload or
+page close loses this state. Same-connection saved conversations expose selectable
+copies and explicit, version-fenced local clear controls. Never use local clear
+as a substitute for clearing server history. Fixed feedback blocks automatic
+replay and explains unknown delivery; restore/discard is explicit.
+
+Visible history is limited to20 turns/512KiB, with32 scopes/8MiB charged globally
+including protected/active work. Capacity refusal preserves existing drafts.
+Only the selected proxy/user/app/conversation scope can receive its operation's
+completion; old owner cleanup cannot cancel newer work. Stop/deadline requests
+wait for actual fetch/read/cancel settlement. UI status distinguishes recognized
+server empty/retained context from unknown policy and explains30-minute idle
+expiry. Local visible history is not automatically replayed after a server reset.
+
+The102-case UI source gate and emitted ESM static-render checks pass locally.
+Actual browser rendering/independent review and real consumers/runtime/CI/delivery
+remain open under #645. See packages/ui-framework/README.md for the bounded API.

@@ -298,8 +298,56 @@ jobs:
       - name: Install the committed workspace dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Set up the exact Python AST audit parser
+        id: audit-python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15.2'
+          update-environment: false
+
+      - name: Set up Java for the isolated Clojure reader
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare checksum-bound Clojure reader artifacts
+        run: python scripts/prepare_application_clojure_reader.py --directory "$RUNNER_TEMP/aviation-clojure-reader"
+
+      - name: Prepare checksum-bound template reader artifacts
+        run: python scripts/prepare_application_template_reader.py --directory "$RUNNER_TEMP/aviation-template-reader"
+
+      - name: Check source and embedded-function audit drift
+        env:
+          AVIATION_AUDIT_PYTHON: ${{ steps.audit-python.outputs.python-path }}
+        run: AVIATION_AUDIT_JAVA="$JAVA_HOME/bin/java" AVIATION_AUDIT_CLOJURE_HOME="$RUNNER_TEMP/aviation-clojure-reader" AVIATION_AUDIT_TEMPLATE_HOME="$RUNNER_TEMP/aviation-template-reader" make test-function-audit
+
       - name: Build every Node workspace consumer
         run: pnpm --recursive --workspace-concurrency=1 --if-present run build
+
+      - name: Check FlightSchool booking data and calendar
+        env:
+          AVIATION_AUDIT_PYTHON: ${{ steps.audit-python.outputs.python-path }}
+          AVIATION_AUDIT_TEMPLATE_HOME: ${{ runner.temp }}/aviation-template-reader
+        run: make test-flightschool-calendar
+
+      - name: Set up Python for isolated FlightSchool audit fixtures
+        id: flightschool-fixture-python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14.7'
+          update-environment: false
+
+      - name: Prepare the isolated FlightSchool audit environment
+        run: |
+          "${{ steps.flightschool-fixture-python.outputs.python-path }}" -m venv "$RUNNER_TEMP/flightschool-audit-fixture"
+          "$RUNNER_TEMP/flightschool-audit-fixture/bin/python" -m pip install --require-hashes --only-binary=:all: -r apps/flightschool/tests/audit_requirements.txt
+
+      - name: Check FlightSchool audit records and change viewing
+        env:
+          AVIATION_FLIGHTSCHOOL_TEST_PYTHON: ${{ runner.temp }}/flightschool-audit-fixture/bin/python
+          AVIATION_AUDIT_LOG_FIXTURE: ${{ runner.temp }}/flightschool-audit-client.json
+        run: make test-flightschool-audit
 
       - name: Install Chromium for aviation data browser acceptance
         run: pnpm exec playwright install --with-deps chromium

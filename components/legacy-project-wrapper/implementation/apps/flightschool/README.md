@@ -10,6 +10,27 @@ A Flask-based web application for managing a flight school's operations, includi
 
 ## Quick start
 
+For isolated admin audit checks, install the hash-locked
+`tests/audit_requirements.txt` into a new disposable Python environment with
+`pip install --require-hashes --only-binary=:all: -r tests/audit_requirements.txt`.
+From the retained workspace, run `make test-flightschool-audit` with
+`AVIATION_FLIGHTSCHOOL_TEST_PYTHON` selecting that environment's interpreter and
+`AVIATION_AUDIT_LOG_FIXTURE` selecting a fresh absolute output file in an existing
+private directory. The producer refuses to replace an existing file. The client
+checks the artifact's source identities before using it. These tests use a new
+in-memory database and a synthetic admin shell; they do not import this app or
+read existing databases/accounts. See [#654](https://github.com/jordanhubbard/Aviation/issues/654)
+for the retained startup failures and remaining browser/runtime/review gates.
+
+The isolated booking/calendar checks run from the retained workspace with
+`make test-flightschool-calendar`. Select the existing exact interpreter through
+`AVIATION_AUDIT_PYTHON` and the checksum-bound parser wheels through
+`AVIATION_AUDIT_TEMPLATE_HOME`, as described in the monorepo's static application
+audit guide. These checks exercise synthetic data, one template expression and a
+controlled DOM; they do not start Flask, access a database or create bookings.
+Issue [#653](https://github.com/jordanhubbard/Aviation/issues/653) retains the
+independent review and real browser/runtime/delivery gates.
+
 1. **Navigate to the application directory**:
    ```bash
    # From the monorepo root

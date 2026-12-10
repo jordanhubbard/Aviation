@@ -244,12 +244,11 @@ def create_booking():
             'title': f"{booking.instructor.full_name} - Booked"
         })
     
-    import json
     return render_template(
         'booking/book.html', 
         form=form, 
         current_time=format_datetime(now),
-        booking_blocks=json.dumps(booking_blocks)
+        booking_blocks=booking_blocks
     )
 
 

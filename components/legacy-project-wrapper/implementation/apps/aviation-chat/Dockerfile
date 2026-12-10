@@ -1,6 +1,7 @@
 FROM node:24-alpine
 
 WORKDIR /app
+RUN apk add --no-cache python3
 RUN corepack enable
 
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./

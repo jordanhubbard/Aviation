@@ -21,6 +21,11 @@ import { createFlightTrackerServer } from '../src/index.ts';
 import { signE2EHeaders, tagTestData } from '@aviation/shared-sdk/e2e';
 import { request } from 'node:http';
 
+// Lifecycle fixtures must not read the operator's real credential store.
+vi.mock('@aviation/keystore', () => ({
+  createSecretLoader: () => ({ get: () => undefined }),
+}));
+
 // ---------------------------------------------------------------------------
 // Fixture helpers
 // ---------------------------------------------------------------------------
@@ -133,6 +138,7 @@ describe('FlightTrackerService', () => {
   let service: FlightTrackerService;
 
   beforeEach(() => {
+    vi.stubEnv('FLIGHT_TRACK_DEMO', '1'); // This suite explicitly exercises the weather-route samples.
     service = makeService();
     // Default: OpenSky returns an empty state list (no flights, no errors)
     (global as any).fetch.mockResolvedValue(makeFetchResponse(makeOpenSkyPayload([])));
@@ -143,6 +149,7 @@ describe('FlightTrackerService', () => {
     if (st.status === 'running') {
       await service.stop();
     }
+    vi.unstubAllEnvs();
   });
 
   // -------------------------------------------------------------------------
@@ -340,10 +347,10 @@ describe('FlightTrackerService', () => {
       expect(states[0].icao24).toBe('aaa111');
     });
 
-    it('should return empty array when payload has no states key', async () => {
+    it('should return unavailable when payload has no states key', async () => {
       (global as any).fetch.mockResolvedValueOnce(makeFetchResponse({}));
       const states = await (service as any).fetchOpenSkyStates();
-      expect(states).toHaveLength(0);
+      expect(states).toBeNull();
     });
 
     it('should pass bounding-box query params when bounds provided', async () => {
@@ -361,23 +368,13 @@ describe('FlightTrackerService', () => {
       expect(calledUrl).toContain('lomax=-60');
     });
 
-    it('should include Basic auth header when credentials are set via env', async () => {
-      const savedUser = process.env.OPENSKY_USERNAME;
-      const savedPass = process.env.OPENSKY_PASSWORD;
-      process.env.OPENSKY_USERNAME = 'testuser';
-      process.env.OPENSKY_PASSWORD = 'testpass';
-
-      (global as any).fetch.mockResolvedValueOnce(
-        makeFetchResponse(makeOpenSkyPayload([]))
-      );
-
-      await (service as any).fetchOpenSkyStates();
-
-      const calledOpts: any = (global as any).fetch.mock.calls[0][1];
-      expect(calledOpts.headers.Authorization).toMatch(/^Basic /);
-
-      process.env.OPENSKY_USERNAME = savedUser;
-      process.env.OPENSKY_PASSWORD = savedPass;
+    it('should refuse legacy Basic credentials without a request', async () => {
+      vi.stubEnv('OPENSKY_CLIENT_ID', ''); vi.stubEnv('OPENSKY_CLIENT_SECRET', '');
+      vi.stubEnv('OPENSKY_USERNAME', 'synthetic-old-user'); vi.stubEnv('OPENSKY_PASSWORD', 'synthetic-old-password');
+      try {
+        await expect((service as any).fetchOpenSkyStates()).rejects.toThrow('OpenSky OAuth credentials required');
+        expect((global as any).fetch).not.toHaveBeenCalled();
+      } finally { vi.unstubAllEnvs(); }
     });
 
     it('should throw on non-429 HTTP error', async () => {
@@ -390,11 +387,11 @@ describe('FlightTrackerService', () => {
   // Rate-limit back-off
   // -------------------------------------------------------------------------
   describe('Rate-limit back-off', () => {
-    it('should return empty array and set throttle on 429 response', async () => {
+    it('should return unavailable and set throttle on 429 response', async () => {
       (global as any).fetch.mockResolvedValueOnce(makeRateLimitResponse(30));
 
       const states = await (service as any).fetchOpenSkyStates();
-      expect(states).toHaveLength(0);
+      expect(states).toBeNull();
       expect((service as any).liveThrottleUntil).toBeGreaterThan(Date.now());
     });
 
@@ -518,34 +515,34 @@ describe('FlightTrackerService', () => {
       (service as any).maxTrackPoints = 3;
       await service.start();
 
-      const vector = makeStateVector({ icao24: 'ghi789', latitude: 37.0, longitude: -122.0 });
+      const vector = makeStateVector({ icao24: 'abc789', latitude: 37.0, longitude: -122.0 });
       (global as any).fetch.mockResolvedValue(
         makeFetchResponse(makeOpenSkyPayload([vector]))
       );
       await (service as any).refreshLiveFlights();
-      service.trackAircraft('ghi789');
+      service.trackAircraft('abc789');
 
       for (let i = 0; i < 5; i++) {
         (service as any).updateTrackedAircraft();
       }
 
       const aircraft = service.getTrackedAircraft()
-        .find((a: any) => a.icao24 === 'ghi789');
+        .find((a: any) => a.icao24 === 'abc789');
       expect(aircraft?.history.length).toBeLessThanOrEqual(3);
     });
 
     it('should remove aircraft via untrackAircraft', async () => {
       await service.start();
 
-      const vector = makeStateVector({ icao24: 'jkl012' });
+      const vector = makeStateVector({ icao24: 'abc012' });
       (global as any).fetch.mockResolvedValueOnce(
         makeFetchResponse(makeOpenSkyPayload([vector]))
       );
       await (service as any).refreshLiveFlights();
-      service.trackAircraft('jkl012');
+      service.trackAircraft('abc012');
       expect(service.getTrackedAircraft()).toHaveLength(1);
 
-      service.untrackAircraft('jkl012');
+      service.untrackAircraft('abc012');
       expect(service.getTrackedAircraft()).toHaveLength(0);
     });
   });
@@ -587,8 +584,8 @@ describe('FlightTrackerService', () => {
       await service.start();
 
       const vectors = [
-        makeStateVector({ icao24: 'a1', latitude: 37.0, longitude: -122.0 }),
-        makeStateVector({ icao24: 'b2', latitude: 50.0, longitude: 10.0 }),
+        makeStateVector({ icao24: 'aaaa01', latitude: 37.0, longitude: -122.0 }),
+        makeStateVector({ icao24: 'bbbb02', latitude: 50.0, longitude: 10.0 }),
       ];
       (global as any).fetch.mockResolvedValueOnce(
         makeFetchResponse(makeOpenSkyPayload(vectors))
@@ -603,8 +600,8 @@ describe('FlightTrackerService', () => {
       await service.start();
 
       const vectors = [
-        makeStateVector({ icao24: 'a1', latitude: 37.0, longitude: -122.0 }),
-        makeStateVector({ icao24: 'b2', latitude: 50.0, longitude: 10.0 }),
+        makeStateVector({ icao24: 'aaaa01', latitude: 37.0, longitude: -122.0 }),
+        makeStateVector({ icao24: 'bbbb02', latitude: 50.0, longitude: 10.0 }),
       ];
       (global as any).fetch.mockResolvedValueOnce(
         makeFetchResponse(makeOpenSkyPayload(vectors))
@@ -614,7 +611,7 @@ describe('FlightTrackerService', () => {
       const bounds = { lamin: 30, lomin: -130, lamax: 45, lomax: -100 };
       const flights = service.getLiveFlights(bounds);
       expect(flights).toHaveLength(1);
-      expect(flights[0].icao24).toBe('a1');
+      expect(flights[0].icao24).toBe('aaaa01');
     });
   });
 
@@ -656,13 +653,13 @@ describe('FlightTrackerService', () => {
     });
 
     it('trackAircraft should return true when aircraft is in live map', async () => {
-      const vector = makeStateVector({ icao24: 'lmn345' });
+      const vector = makeStateVector({ icao24: 'abc345' });
       (global as any).fetch.mockResolvedValueOnce(
         makeFetchResponse(makeOpenSkyPayload([vector]))
       );
       await (service as any).refreshLiveFlights();
 
-      const result = service.trackAircraft('lmn345');
+      const result = service.trackAircraft('abc345');
       expect(result).toBe(true);
       expect(service.getTrackedAircraft()).toHaveLength(1);
     });

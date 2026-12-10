@@ -5,7 +5,8 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node -e \"require('node:fs').copyFileSync('src/context-reader.py','dist/context-reader.py')\"",
+    "test": "npm run build && vitest run && node --test tests/context.check.cjs && python3 -I -S tests/context-reader.check.py",
     "start": "node dist/index.js",
     "dev": "tsc --watch",
     "clean": "rm -rf dist"
@@ -28,6 +29,7 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.6",
     "@types/node": "^25.5.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
   }
 }

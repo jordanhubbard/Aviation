@@ -81,12 +81,17 @@ make start
 - **Documentation**: OpenAPI/Swagger specification
 - **Testing**: Clojure.test with comprehensive test suite
 
-#### Frontend (ClojureScript + Reagent)
-- **Framework**: Reagent (ClojureScript React wrapper)
-- **Build Tool**: Shadow-CLJS for compilation and hot reloading
-- **State Management**: Reagent atoms with reactive updates
-- **HTTP Client**: cljs-http for API communication
+#### Frontend (Pure JavaScript)
+- **Implementation**: `frontend/resources/public/js/app.js` and static HTML/CSS
+- **Build Tool**: No frontend compilation step; the container copies the public resources
+- **State Management**: Application-owned JavaScript and DOM controls
+- **HTTP Client**: Fetch calls to the application API
+- **Shared integration**: `/api/explain/widget.js` registers current mission context; backend explanation routing composes the shared Clojure SDK
 - **UI Framework**: Custom dark theme with responsive design
+
+The older `SHARED_SDK_AUDIT.md` is a historical assessment; its no-SDK conclusion
+predates the current explanation integration. Static source admission does not
+establish live explanation, database, browser or deployment acceptance (#648).
 
 #### Infrastructure
 - **Containerization**: Multi-stage Docker builds for optimization

@@ -1,6 +1,11 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, request
+from flask import Blueprint, render_template, flash, redirect, url_for, request, jsonify, make_response
 from flask_login import login_required, current_user
-from app.models import User, Aircraft, Booking, MaintenanceRecord, MaintenanceType, RecurringBooking, Squawk
+from app.models import User, Aircraft, Booking, MaintenanceRecord, MaintenanceType, RecurringBooking, Squawk, AuditLog
+from sqlalchemy import Text, cast, func
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import joinedload, load_only
+import json
+import re
 from datetime import datetime, timedelta
 from app.services.educational_enhancements import get_performance_tracking_data, get_knowledge_tests_data, get_achievements_data
 from app import db
@@ -123,8 +128,78 @@ def squawks():
 @login_required
 @admin_required
 def audit_logs():
-    """Display audit logs."""
-    return render_template('admin/audit_logs.html')
+    """Read one bounded summary page; changes are a separate deliberate read."""
+    cursors = request.args.getlist('before')
+    if len(cursors) > 1 or (cursors and (
+        not re.fullmatch(r'[1-9][0-9]{0,18}', cursors[0]) or int(cursors[0]) > 9223372036854775807
+    )):
+        return _audit_response('Invalid audit cursor.', 400)
+    try:
+        query = AuditLog.query.options(
+            load_only(AuditLog.id, AuditLog.user_id, AuditLog.action, AuditLog.table_name,
+                      AuditLog.record_id, AuditLog.created_at),
+            joinedload(AuditLog.user).load_only(User.id, User.first_name, User.last_name)
+        ).order_by(AuditLog.id.desc())
+        if cursors:
+            query = query.filter(AuditLog.id < int(cursors[0]))
+        rows = query.limit(51).all()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return _audit_response(render_template('admin/audit_logs.html', logs=[],
+                               audit_error=True, next_before=None), 503)
+    logs = rows[:50]
+    return _audit_response(render_template('admin/audit_logs.html', logs=logs,
+                           audit_error=False, next_before=logs[-1].id if len(rows) > 50 else None))
+
+
+def _audit_response(value, status=200):
+    response = make_response(value, status)
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
+@admin_bp.route('/audit-logs/<int:log_id>/changes')
+@login_required
+@admin_required
+def audit_log_changes(log_id):
+    if not 0 < log_id <= 9223372036854775807:
+        return _audit_response(jsonify(error='Audit record not found.'), 404)
+    try:
+        # SQL bounds the projection before Python/JSON hydration. One extra
+        # character witnesses overflow; never present a truncated audit payload.
+        row = AuditLog.query.with_entities(
+            func.substr(cast(AuditLog.changes, Text), 1, 16385)
+        ).filter(AuditLog.id == log_id).one_or_none()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return _audit_response(jsonify(error='Audit changes are unavailable.'), 503)
+    if row is None:
+        return _audit_response(jsonify(error='Audit record not found.'), 404)
+    raw = row[0]
+    if raw is not None and (len(raw) > 16384 or len(raw.encode('utf-8')) > 65536):
+        return _audit_response(jsonify(error="Changes exceed this viewer's limit."), 413)
+    try:
+        changes = None if raw is None else json.loads(raw)
+        pending, visited = [(changes, 0)], 0
+        while pending:
+            value, depth = pending.pop()
+            visited += 1
+            if visited > 8192 or depth > 64:
+                return _audit_response(jsonify(error="Changes exceed this viewer's limit."), 413)
+            if isinstance(value, dict):
+                pending.extend((item, depth + 1) for item in value.values())
+            elif isinstance(value, list):
+                pending.extend((item, depth + 1) for item in value)
+        encoded = json.dumps({'changes': changes}, ensure_ascii=True, allow_nan=False,
+                             separators=(',', ':'))
+    except (ValueError, TypeError, RecursionError, OverflowError):
+        return _audit_response(jsonify(error='Audit changes cannot be displayed.'), 422)
+    if len(encoded.encode('utf-8')) > 131072:
+        return _audit_response(jsonify(error="Changes exceed this viewer's limit."), 413)
+    response = _audit_response(encoded)
+    response.mimetype = 'application/json'
+    return response
 
 
 @admin_bp.route('/weather-minima')

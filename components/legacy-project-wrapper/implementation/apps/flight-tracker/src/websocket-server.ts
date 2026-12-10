@@ -1,15 +1,17 @@
-import { WebSocketServer, WebSocket } from 'ws';
+import { WebSocketServer, WebSocket, RawData } from 'ws';
 
 interface WebSocketMessage {
   type: string;
-  payload: any;
+  payload?: unknown;
 }
 
 export class FlightWebSocketServer {
   private wss: WebSocketServer;
 
-  constructor(port: number) {
-    this.wss = new WebSocketServer({ port });
+  private closing: Promise<void> | undefined;
+
+  constructor(port: number, host?: string) {
+    this.wss = new WebSocketServer({ port, host });
     this.setupConnectionHandler();
   }
 
@@ -17,12 +19,23 @@ export class FlightWebSocketServer {
     this.wss.on('connection', (ws: WebSocket) => {
       console.log('Client connected');
 
-      ws.on('message', (message: string) => {
-        console.log(`Received message => ${message}`);
-        this.handleMessage(ws, JSON.parse(message));
+      ws.on('message', (message: RawData) => {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(message.toString());
+        } catch {
+          ws.close(1003, 'Invalid Flight Tracker message');
+          return;
+        }
+        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)
+          || !('type' in parsed) || typeof parsed.type !== 'string') {
+          ws.close(1003, 'Invalid Flight Tracker message');
+          return;
+        }
+        this.handleMessage(ws, parsed as WebSocketMessage);
       });
 
-      ws.send(JSON.stringify({ type: 'SYSTEM_STATUS', message: 'Connected to Flight Tracker' }));
+      ws.send(JSON.stringify({ type: 'CONNECTION_STATUS', source: 'transport', message: 'Connected to Flight Tracker WebSocket transport' }));
     });
   }
 
@@ -44,8 +57,18 @@ export class FlightWebSocketServer {
         // Handle system status message
         break;
       default:
-        console.warn(`Unknown message type: ${message.type}`);
+        console.warn('Unknown Flight Tracker message type');
     }
+  }
+
+  public close(): Promise<void> {
+    if (!this.closing) {
+      this.closing = new Promise<void>((resolve, reject) => {
+        this.wss.clients.forEach((client) => client.terminate());
+        this.wss.close((error) => error ? reject(error) : resolve());
+      });
+    }
+    return this.closing;
   }
 
   public broadcast(data: any) {

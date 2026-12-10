@@ -114,18 +114,54 @@
           "id": "conversation-history",
           "medium": "memory",
           "location": "process memory",
-          "schema": "last 10 user/assistant pairs per conversation",
+          "schema": "at most20 turns per complete tuple;128 scopes/8MiB charged UTF8 globally including reservations;3MiB per scope;30-minute idle expiry; omitted/empty/default aliases",
           "migration": "not applicable",
           "backup": "not applicable",
           "rollback": "restart clears state",
           "classification": "application-private-ephemeral-state",
-          "testOracle": "application tests",
+          "testOracle": "apps/aviation-chat/tests/memory.test.ts and request.test.ts: tuple/snapshot/expiry/exact byte admission, reservations, atomic pair settlement and real HTTP overlap/disconnect/failure",
           "evidence": [
             {
               "path": "apps/aviation-chat/README.md",
               "contains": [
                 "Conversation history is kept in memory",
                 "No persistence across restarts"
+              ]
+            },
+            {
+              "path": "apps/aviation-chat/tests/memory.test.ts",
+              "contains": [
+                "different tuples with the same colon-joined spelling retain separate history",
+                "rolling twenty-turn retention remains independent between scopes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chat-panel-drafts",
+          "medium": "memory",
+          "location": "loaded ui-framework ChatPanel module in the page",
+          "schema": "canonical proxy/user/app/conversation tuple;32 scopes/8MiB charged including protected draft/uncertainty/active reservation;20 visible turns/512KiB; fresh-version confirmed clear",
+          "migration": "not applicable; no browser or disk persistence",
+          "backup": "not applicable; user can select/copy protected drafts",
+          "rollback": "page reload/close loses state; local clear does not clear server history",
+          "classification": "application-private-ephemeral-state",
+          "testOracle": "packages/ui-framework/src/chat/__tests__/state.test.ts and panel.test.tsx: scoped recovery, capacity, uncertain settlement, late identity completion, safe rendering and stale-clear fences",
+          "evidence": [
+            {
+              "path": "packages/ui-framework/src/chat/state.ts",
+              "contains": [
+                "export function createChatStore",
+                "expectedVersion !== e.view.version",
+                "const payload = JSON.stringify"
+              ]
+            },
+            {
+              "path": "packages/ui-framework/src/chat/ChatPanel.tsx",
+              "contains": [
+                "Saved conversations in this app",
+                "Restore uncertain message",
+                "reloading or closing the page loses them."
               ]
             }
           ]
@@ -156,7 +192,13 @@
           ]
         }
       ],
-      "gaps": []
+      "gaps": [
+        "Supplied request identities do not establish authenticated ownership",
+        "Context-reader source has bounded descriptor and static Python admission; independent review and production image/consumer/runtime qualification remain open",
+        "Global history/snapshot/concurrency source checks pass locally under #643; independent review, real consumers/runtime and full lifecycle/CI/delivery remain open",
+        "OpenClaw SDK bounded stream/schema/cancellation-request source checks pass under #644; actual provider compatibility, independent review/consumer/runtime/full lifecycle/CI/delivery remain open",
+        "ChatPanel bounded in-page recovery/state/identity source passes102 UI methods under #645; actual browser rendering/independent review/consumers/runtime/CI/delivery remain open; reload loses local drafts"
+      ]
     },
     {
       "id": "aviation-missions-app",
@@ -784,6 +826,27 @@
               ]
             }
           ]
+        },
+        {
+          "id": "opensky-token-cache",
+          "medium": "memory",
+          "location": "one private token record per service instance",
+          "schema": "OpenSkyAuth CachedToken",
+          "migration": "not applicable",
+          "backup": "not applicable; tokens are never persisted",
+          "rollback": "clear/stop/start invalidates private cache",
+          "classification": "application-private-ephemeral-state",
+          "testOracle": "tests/opensky-auth.test.ts",
+          "evidence": [
+            {
+              "path": "apps/flight-tracker/src/opensky-auth.ts",
+              "contains": [
+                "#cached: CachedToken | undefined",
+                "reset(): void",
+                "#lifetime = {}"
+              ]
+            }
+          ]
         }
       ],
       "credentials": [
@@ -796,16 +859,26 @@
             "FLIGHTAWARE_API_KEY",
             "AVIATIONSTACK_API_KEY",
             "OPENSKY_USERNAME",
-            "OPENSKY_PASSWORD"
+            "OPENSKY_PASSWORD",
+            "OPENSKY_CLIENT_ID",
+            "OPENSKY_CLIENT_SECRET"
           ],
           "precedence": "flight-tracker keystore, then environment for OpenSky",
-          "missingBehavior": "demo or anonymous-provider mode",
+          "missingBehavior": "anonymous only when no OpenSky credentials are configured; partial or legacy-only OpenSky credentials fail explicitly",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
               "path": "apps/flight-tracker/src/service.ts",
               "contains": [
                 "createSecretLoader('flight-tracker')",
+                "new OpenSkyAuth"
+              ]
+            },
+            {
+              "path": "apps/flight-tracker/src/opensky-auth.ts",
+              "contains": [
+                "OPENSKY_CLIENT_ID",
+                "OPENSKY_CLIENT_SECRET",
                 "OPENSKY_USERNAME",
                 "OPENSKY_PASSWORD"
               ]
@@ -1097,12 +1170,12 @@
           "id": "profile-and-risk-review",
           "medium": "browser-local-storage",
           "location": "aviation-preflight-profile-v1 and aviation-preflight-risk-v1",
-          "schema": "versioned key names with JSON payloads",
-          "migration": "invalid JSON is cleared",
+          "schema": "v1 key names; bounded exact JSON shapes, finite profile numbers and strict boolean risk flags",
+          "migration": "valid legacy values retained; unreadable/invalid records remain untouched and are not restored",
           "backup": "browser-managed",
-          "rollback": "clear the affected keys",
+          "rollback": "explicit valid save/review edit or profile Clear only; an older client may still clear invalid records",
           "classification": "application-private-runtime-state",
-          "testOracle": "browser application tests",
+          "testOracle": "Node storage admission and actual app-module VM wiring with real SDK; actual browser acceptance remains open",
           "evidence": [
             {
               "path": "apps/preflight-check/public/app.js",
@@ -1110,6 +1183,16 @@
                 "aviation-preflight-profile-v1",
                 "aviation-preflight-risk-v1",
                 "localStorage"
+              ]
+            },
+            {
+              "path": "apps/preflight-check/public/browser-state.mjs",
+              "contains": [
+                "decodeProfile",
+                "decodeRisk",
+                "readSaved",
+                "writeSaved",
+                "clearSaved"
               ]
             }
           ]
@@ -1137,7 +1220,11 @@
         }
       ],
       "credentials": [],
-      "gaps": []
+      "gaps": [
+        "Cross-tab writes remain last-writer-wins",
+        "Actual browser storage/persistence acceptance and independent review remain open",
+        "issue638 source invalidates stale calculation publication and requires explicit flight loading; actual-browser and broader acceptance remain open"
+      ]
     },
     {
       "id": "weather-briefing",

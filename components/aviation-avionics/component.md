@@ -12,7 +12,13 @@ provides:
     interface:
       uri: interfaces/avionics.md
       pin: null
-requires: []
+requires:
+  - requirement_id: navigation-geometry
+    capability: aviation.navigation
+    version_range: ">=0.1,<1"
+    dependency_kind: runtime
+    optional: false
+    constraints: []
 authoring_inputs:
   - kind: specification-to-source-skill
     uri: skills/specification-to-source/portable-application-implementation/SKILL.md
@@ -37,6 +43,10 @@ drawing primitives, marker-beacon geometry, audio-panel state, transponder state
 deterministic PFD/MFD render pipelines. It does not own
 simulator stepping, network connection lifecycle, frontend stores, application page
 composition, radio hardware I/O, or physical-device I/O.
+
+Flight-plan route distance and initial-bearing helpers delegate coordinate
+validation and geodesy to `aviation.navigation`. Segment/leg ordering and the
+handling of absent waypoint coordinates remain with the flight-plan adapter.
 
 The public surface is defined by `interfaces/avionics.md`. TypeScript realizations must
 pass `acceptance/avionics.md` against `acceptance/vectors.json` without network access

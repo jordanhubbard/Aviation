@@ -2,6 +2,60 @@
 
 ## Unreleased
 
+- FlightSchool: add bounded admin audit pages with deliberate older navigation,
+  separate bounded change reads and literal text viewing; distinguish empty,
+  unavailable, missing and oversized data while fencing late selections (#654).
+  Isolated source/SQLite/DOM checks remain separate from independent review and
+  real database/browser/runtime/lifecycle/CI/delivery acceptance.
+
+- FlightSchool: align calendar blocks with the route's resource type/id, repaint
+  when the selected aircraft/instructor changes, and serialize structured booking
+  data safely inside the script (#653). Real browser/runtime and delivery gates
+  remain open; missing audit-log visibility and safe change viewing are tracked
+  separately (#654).
+
+- Static source audit: add v7 complete FlightSchool membership with ordered Jinja observations, separate literal script/handler candidates and opaque image identities; retain pending template/generated function coverage explicitly (#652).
+
+- Static source audit: prepare an isolated checksum-bound Jinja grammar reader with explicit unresolved output/reference and normalized-fragment evidence; FlightSchool executable-fragment and full packet admission remain pending (#652).
+
+- Flight Track Analyzer: reconcile browser history with top-level/detail navigation, keep pattern-altitude targets on their own flight, and fence delayed fleet/bootstrap selection writes without replaying mutations (#651).
+
+- Static source audit: include complete declared Flight Track Analyzer, ForeFlight Dashboard, G1000 Simulator and Meta App roots using existing bounded v6 admission; leave FlightSchool's Jinja-generated coverage pending and track the analyzer navigation gap separately (#650, #651).
+
+- #649: Bound composed static source audits and report paired Python cache
+  candidates separately without executing them or asserting source equivalence.
+
+- Static source audit: add checksum-bound Clojure reader-form and literal-HTML admission with disabled target evaluation, explicit quoted/macro/runtime limits and separate artifact preparation; retain complete Missions source roots and correct historical frontend/SDK documentation (#648).
+
+- Accident Tracker: fence superseded filter, suggestion, citation, detail and sync reads; cancel owned debounce/poll work, clear stale filter results/errors and hand citation/modal ownership over explicitly without replaying work (#647).
+
+- Static source audit: retain complete disjoint server/browser roots and standalone entries with shared bounds; expose SQL/GraphQL/OpenAPI contracts as unanalyzed and include the Accident Tracker packet without inferring runtime or behavioral acceptance (#646).
+
+- Static source audit: add exact CPython AST admission for complete Python-containing roots, preserving raw-byte, protocol and final-read guards; restore the complete Chat slice while leaving runtime/semantic proof separate (#642).
+
+- Aviation Chat: package an isolated Python descriptor reader for bounded context files, reject linked/changed/invalid sources and surface fixed context-unavailable errors; Python static and production-runtime acceptance remain open (#642).
+
+- Aviation Chat: validate bounded request identity/message types before application effects and return fixed parser/dependency errors without exposing exception details or retrying uncertain operations (#641).
+
+- Flight Tracker: retire the unused React bootstrap with its absent App target, preserving the implemented TypeScript server entry and complete audit membership (#442).
+
+- Static function audit: admit complete mixed JavaScript/HTML/CSS roots, count HTML scripts/handlers and retain explicit opaque-asset/runtime limits with unchanged read fences (#639).
+
+- Preflight Check: preserve unreadable saved profile/review records, validate bounded legacy data and surface storage failures without erasing the current form (#637).
+- Preflight Check: require explicit flight-loading values, revoke stale results after relevant edits and use only current calculated results in explanations (#638).
+
+- Flight Tracker: render tooltip labels as literal text and wrap long map/table labels within desktop and mobile views (#634, #635).
+
+- Flight Tracker: reject malformed provider aircraft IDs and non-boolean ground states, normalize tracking identities and bound optional labels (#633).
+
+- G1000 flight-plan exchange: use common navigation for route distance, bearing and altitude conversion; reject invalid complete coordinate pairs while preserving gaps and route ordering (#442).
+
+- Weather adapters: preserve missing ceilings as unknown in Weather Briefing and Flight Tracker, retain reported zero visibility/ceiling/wind values, and add service and client regressions (#442).
+
+- Architecture audit: guard reviewed TypeScript and embedded browser function counts against source drift, with explicit pending coverage for other applications (#442).
+
+- Aviation Chat: keep distinct user, application and conversation IDs in separate memory scopes even when identifiers contain separators, preserving default conversations and twenty-turn retention (#630).
+
 - Aircraft library: recognize independently paired figure/sheet dates in coordinated sentences under a new validation generation, retaining historical policies and source-bound repairs (#612).
 
 - Keep owned Chromium recovery available after native SIGTERM and honor the explicit worker browser path consistently (#625).
