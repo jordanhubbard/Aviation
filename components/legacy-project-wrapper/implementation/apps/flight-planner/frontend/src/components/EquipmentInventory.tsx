@@ -55,8 +55,16 @@ export default function EquipmentInventory({
           {draft.description && <Typography>{draft.description}</Typography>}
           {draft.source && <Typography variant="body2">Source worksheet {draft.source.worksheet}</Typography>}
           {draft.rows.length > 0 ? (
-            <TableContainer>
-              <Table size="small" aria-label={`Equipment for ${registration}`}>
+            <TableContainer tabIndex={0} role="region" aria-label="Scrollable equipment inventory">
+              <Table
+                size="small"
+                aria-label={`Equipment for ${registration}`}
+                sx={{
+                  '& .MuiTableCell-root': { minWidth: 112, maxWidth: 320 },
+                  '& .MuiTableCell-head': { overflowWrap: 'normal', whiteSpace: 'nowrap' },
+                  '& .MuiTableCell-root:last-child': { minWidth: 72 },
+                }}
+              >
                 <TableHead>
                   <TableRow>
                     {draft.columns.map((_, i) => <TableCell key={i} scope="col">{name(i)}</TableCell>)}
