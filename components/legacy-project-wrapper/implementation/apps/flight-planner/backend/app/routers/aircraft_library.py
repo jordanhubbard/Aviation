@@ -1086,4 +1086,6 @@ def install(app, *, store=None, models=None, worker_enabled=True):
     app.include_router(router)
     from .weight_balance import install as install_weight_balance
     install_weight_balance(app, store_factory=storage)
+    from .aircraft_equipment import install as install_equipment
+    install_equipment(app, store_factory=storage)
     return state

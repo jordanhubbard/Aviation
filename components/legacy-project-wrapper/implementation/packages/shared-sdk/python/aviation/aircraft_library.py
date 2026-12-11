@@ -317,3 +317,27 @@ from .weight_balance_calculation import WBMissionSearchRequest,WBMissionSearchPa
 from .weight_balance_calculation import WBSourceDiscoveryInput,WBSourceDiscoveryJobRequest,WBSourceDiscoveryPlan,WBSourceDiscoveryJob,WBSourceDiscoveryJobPage
 
 from .weight_balance_calculation import WBCandidatePreviewRequest,WBCandidatePreview
+
+
+class AircraftEquipmentClient:
+    """Caller supplies authenticated transport relative to /api/aircraft-library."""
+
+    def __init__(self, transport):
+        self._request = transport
+
+    @staticmethod
+    def _path(registration):
+        normalized = registration.strip().upper()
+        if not re.fullmatch(r"[A-Z0-9][A-Z0-9-]{0,11}", normalized):
+            raise ValueError("Invalid aircraft registration")
+        return f"/equipment/{normalized}"
+
+    def get(self, registration):
+        return self._request(self._path(registration))
+
+    def put(self, registration, inventory, expected_revision):
+        return self._request(
+            self._path(registration),
+            method="PUT",
+            json={"inventory": inventory, "expected_revision": expected_revision},
+        )

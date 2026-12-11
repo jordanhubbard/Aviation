@@ -347,3 +347,50 @@ export class AircraftLibraryOCRClient {
 
 export * from './weight-balance-records.js';
 export * from './weight-balance-client.js';
+
+export type AircraftEquipmentCell = string | number | boolean | null;
+export interface AircraftEquipmentInventory {
+  description: string;
+  source: { sha256: string; worksheet: string; header_row: number } | null;
+  columns: string[];
+  rows: { source_row: number | null; cells: AircraftEquipmentCell[] }[];
+}
+
+export interface AircraftEquipmentRecord {
+  registration: string;
+  revision: number;
+  updated_at: string;
+  inventory: AircraftEquipmentInventory;
+}
+
+export class AircraftEquipmentClient {
+  constructor(private readonly request: AircraftLibraryTransport) {}
+
+  private path(registration: string): string {
+    const normalized = registration.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9-]{0,11}$/.test(normalized))
+      throw new Error("Invalid aircraft registration");
+    return "/equipment/" + encodeURIComponent(normalized);
+  }
+
+  async get(registration: string): Promise<AircraftEquipmentRecord> {
+    return (await this.request(this.path(registration), {
+      cache: "no-store",
+      redirect: "error",
+    })) as AircraftEquipmentRecord;
+  }
+
+  async put(
+    registration: string,
+    inventory: AircraftEquipmentInventory,
+    expected_revision: number,
+  ): Promise<AircraftEquipmentRecord> {
+    return (await this.request(this.path(registration), {
+      method: "PUT",
+      cache: "no-store",
+      redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ expected_revision, inventory }),
+    })) as AircraftEquipmentRecord;
+  }
+}

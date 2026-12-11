@@ -138,3 +138,31 @@ bounded source reader, issued receipts and actual loading snapshot in one query-
 transaction. It has no listener/public operation, normal-account factory, provider
 or approval authority. Public calculator composition retains its separate
 registration, schema, client and acceptance obligations.
+
+## Tail-specific equipment inventory
+
+Flight Planner's Aircraft Library owns installed-equipment inventory in its existing
+private SQLite database. An exact, normalized registration selects one independent
+inventory. The inventory has ordered columns and typed scalar cells, including
+blanks. Additional rows and columns apply to the selected registration. Source
+rows can keep their workbook SHA-256, worksheet and row position. Equipment
+data remains owner-maintained inventory and has no automatic effect on W&B
+configuration, calculations, document retrieval or generated answers.
+
+The Aircraft Library offers an explicit equipment load and revision-checked save.
+Private `GET` and `PUT` at `/api/aircraft-library/equipment/{registration}` share the
+library Bearer credential and `private, no-store` behavior. GET returns 404 for
+an absent inventory. PUT with expected revision 0 creates it. Each replacement
+requires the last observed revision and writes atomically. Stale writes return 409.
+Clients must read back an unconfirmed write before resubmitting.
+The request bound is 1,000,000 bytes, the serialized inventory bound is 900,000
+bytes, and each inventory supports up to 64 columns and 1,000 rows. Each process
+admits at most 240 reads and 60 writes per minute for this router. The planning
+namespace publishes both operations in its service OpenAPI and gateway catalog,
+including MCP describe/resource discovery and explicit downstream authorization.
+
+An operator can convert an XLSX inventory locally. The destination registration
+must match the designated spreadsheet cell. Nonempty source rows and columns
+are retained, including continuation rows and populated columns with blank
+headings. Blank cells remain null and typed date cells are written in ISO format.
+The source workbook and converted production payload stay private.
