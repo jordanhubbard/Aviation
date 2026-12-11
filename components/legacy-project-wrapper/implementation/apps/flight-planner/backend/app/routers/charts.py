@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import hashlib
 import secrets
 from typing import Any, Literal
@@ -12,6 +11,9 @@ from fastapi.responses import FileResponse, Response
 from fastapi.security import HTTPBearer
 from fastapi.routing import APIRoute
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
+
+from ..services.aircraft_library import credentials
 
 from ..services.charts import Charts, ChartError
 from ..services.aircraft_library.discovery import AcquisitionError
@@ -116,10 +118,10 @@ def install(app, *, store=None):
         return selected[0]
 
     async def operator(request: Request):
-        expected = os.environ.get("AVIATION_CHARTS_TOKEN") or os.environ.get(
-            "AIRCRAFT_LIBRARY_TOKEN", ""
+        expected = await run_in_threadpool(
+            credentials.operator_token, credentials.CHART_TOKEN, credentials.LIBRARY_TOKEN
         )
-        if len(expected) < 32:
+        if expected is None:
             raise HTTPException(503, "Chart cache management requires an operator credential")
         if not secrets.compare_digest(
             request.headers.get("authorization", "").encode(), ("Bearer " + expected).encode()

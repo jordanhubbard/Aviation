@@ -400,7 +400,7 @@ def test_private_typed_http_discovery_and_retrieval_preserve_distinct_provenance
 
     store, identifier = library
     values = ready(store, identifier)
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", "t" * 40)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: "t" * 40)
     app = FastAPI()
     install(app, store=store, models=Models({}), worker_enabled=False)
     client = TestClient(app)
@@ -656,7 +656,7 @@ def test_http_and_python_sdk_roundtrip_reviewed_presentation(library, monkeypatc
     values = ready(
         store, identifier, text=text, presentation=presentation(text, ["Throttle -- IDLE."])
     )
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", "t" * 40)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: "t" * 40)
     app = FastAPI()
     install(app, store=store, models=Models({}), worker_enabled=False)
     client = TestClient(app)

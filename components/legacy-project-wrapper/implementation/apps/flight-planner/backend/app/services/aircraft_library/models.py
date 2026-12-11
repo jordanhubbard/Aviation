@@ -16,12 +16,16 @@ import unicodedata
 from urllib.parse import urlsplit
 
 import httpx
+from aviation.credentials import CredentialError
+
+from . import credentials
 
 from .store import Store, now
 from .diagnostics import (
     ValidationTrace,
     candidate as diagnostic_candidate,
     digest as diagnostic_digest,
+    redact as diagnostic_redact,
 )
 
 
@@ -140,7 +144,7 @@ class Models:
         env = os.environ if environment is None else environment
         self.base = env.get("AIRCRAFT_LIBRARY_LLM_BASE_URL", "").rstrip("/")
         self.model = env.get("AIRCRAFT_LIBRARY_LLM_MODEL", "")
-        self.key = env.get("AIRCRAFT_LIBRARY_LLM_API_KEY", "")
+        self._fixture_key = None if environment is None else environment.get(credentials.MODEL_KEY, "")
         trace_root = env.get("AIRCRAFT_LIBRARY_VALIDATION_TRACE_DIR", "")
         if not isinstance(trace_root, str):
             raise ValueError("Validation trace directory must be an absolute path or unset")
@@ -257,7 +261,7 @@ class Models:
         if self.validation_trace is None:
             return
         try:
-            self.validation_trace_status = self.validation_trace.write(value, secrets=(self.key,))
+            self.validation_trace_status = self.validation_trace.write(value, secrets=(self._fixture_key or "",))
         except Exception:
             # Diagnostic failures must neither admit bad claims nor replace the
             # original evidence-validation failure with a filesystem/path error.
@@ -266,7 +270,11 @@ class Models:
     def post(self, path, payload):
         if not self.base:
             raise ModelUnavailable("Configure the aircraft library LLM endpoint and model")
-        headers = {"Authorization": "Bearer " + self.key} if self.key else {}
+        try:
+            key = credentials.current_secret(credentials.MODEL_KEY) if self._fixture_key is None else self._fixture_key
+        except (CredentialError, OSError):
+            raise ModelUnavailable("Aircraft library model credential is unavailable") from None
+        headers = {"Authorization": "Bearer " + key} if key else {}
         try:
             with httpx.Client(
                 transport=self.transport,
@@ -281,7 +289,9 @@ class Models:
                         "Aircraft library model response exceeded the byte limit"
                     )
                 try:
-                    return response.json()
+                    value = response.json()
+                    # Remove the operation's credential before handing provider output to diagnostics.
+                    return diagnostic_redact(value, (key,)) if key and self._fixture_key is None else value
                 except ValueError as error:
                     raise ModelUnavailable(
                         "Aircraft library model provider returned invalid JSON"

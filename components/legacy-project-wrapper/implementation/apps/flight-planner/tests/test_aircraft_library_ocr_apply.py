@@ -282,7 +282,7 @@ def test_authenticated_typed_preview_apply_search_and_history_http(library, monk
     from aviation.aircraft_library import AircraftLibraryOCRClient
 
     store, identifier = library
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", "o" * 40)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: "o" * 40)
     app = FastAPI()
     install(app, store=store, models=Models({}), worker_enabled=False)
     client = TestClient(app)

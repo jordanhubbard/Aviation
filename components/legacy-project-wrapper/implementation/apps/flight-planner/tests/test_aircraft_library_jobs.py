@@ -76,7 +76,7 @@ def test_queue_page_bounds_do_not_allow_unbounded_reads(store, limit, offset):
 
 def test_private_job_listing_omits_large_bodies_but_keeps_authenticated_details(store, monkeypatch):
     token = "synthetic-library-job-fixture-token"
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", token)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: token)
     document = put(store)
     job = store.create_job("index", {"document_id": document["id"]})
     store.finish_job(job["id"], result={"result_marker": "x" * 1_000_000})

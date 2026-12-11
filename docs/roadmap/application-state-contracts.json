@@ -783,34 +783,34 @@
         },
         {
           "id": "private-aircraft-library",
-          "provider": "operator-environment",
-          "namespace": "aircraft-library",
+          "provider": "central-credential-service",
+          "namespace": "flight-planner",
           "keys": [
             "AIRCRAFT_LIBRARY_TOKEN",
             "AIRCRAFT_LIBRARY_LLM_API_KEY",
             "AIRCRAFT_LIBRARY_BRAVE_SEARCH_KEY"
           ],
-          "precedence": "explicit server environment; UI supplies its library bearer credential only in request headers",
+          "precedence": "central-only operation-time resolution; UI supplies its library bearer credential only in request headers",
           "missingBehavior": "private routes unavailable without a 32-character library credential; unconfigured generation/search remains explicitly unavailable while authenticated original/page search works",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
               "path": "apps/flight-planner/backend/app/routers/aircraft_library.py",
               "contains": [
-                "AIRCRAFT_LIBRARY_TOKEN",
+                "credentials.operator_token",
                 "compare_digest"
               ]
             },
             {
               "path": "apps/flight-planner/backend/app/services/aircraft_library/models.py",
               "contains": [
-                "AIRCRAFT_LIBRARY_LLM_API_KEY"
+                "credentials.MODEL_KEY"
               ]
             },
             {
               "path": "apps/flight-planner/backend/app/services/aircraft_library/discovery.py",
               "contains": [
-                "AIRCRAFT_LIBRARY_BRAVE_SEARCH_KEY"
+                "credentials.SEARCH_KEY"
               ]
             }
           ]
@@ -845,20 +845,20 @@
         },
         {
           "id": "chart-cache-management",
-          "provider": "operator-environment",
-          "namespace": "faa-charts",
+          "provider": "central-credential-service",
+          "namespace": "flight-planner",
           "keys": [
             "AVIATION_CHARTS_TOKEN",
             "AIRCRAFT_LIBRARY_TOKEN"
           ],
-          "precedence": "dedicated chart bearer credential then aircraft-library credential; server-side acquisition never forwards caller credential",
+          "precedence": "central atomic chart token then library token for never-managed chart keys; server-side acquisition never forwards caller credential",
           "missingBehavior": "management unavailable without credential of at least 32 characters; cached FAA reference reads public",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
               "path": "apps/flight-planner/backend/app/routers/charts.py",
               "contains": [
-                "AVIATION_CHARTS_TOKEN",
+                "credentials.CHART_TOKEN",
                 "compare_digest",
                 "await operator(request)"
               ]
@@ -867,8 +867,8 @@
         },
         {
           "id": "private-performance-credential",
-          "provider": "operator-environment-with-explicit-browser-bearer",
-          "namespace": "aircraft-library",
+          "provider": "central-credential-service",
+          "namespace": "flight-planner",
           "keys": [
             "AIRCRAFT_LIBRARY_TOKEN"
           ],

@@ -340,6 +340,9 @@ class VerifyTests(unittest.TestCase):
             self.assertIn('src=/var/lib/aviation/flight-planner/data,dst=/app/data', unit)
             self.assertNotIn('FAA_NMS_CLIENT_', unit)
             self.assertNotIn('nms-production.env', unit)
+            for key in ("AIRCRAFT_LIBRARY_TOKEN", "AVIATION_CHARTS_TOKEN",
+                        "AIRCRAFT_LIBRARY_LLM_API_KEY", "AIRCRAFT_LIBRARY_BRAVE_SEARCH_KEY"):
+                self.assertIn(f"--env {key}=", unit)
             self.assertEqual((target / 'volumes.txt').read_text().splitlines(), ['data', 'nms'])
 
     def test_nms_worker_uses_one_private_environment_cache_and_same_revision_image(self):

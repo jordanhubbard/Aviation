@@ -249,3 +249,22 @@ readiness; missing/revoked/short tokens report false, while authority failures
 return fixed503 without provider access. No existing admitted operation is
 cancelled or replayed when a token changes. Vendor credentials, confirmation,
 action fingerprints, idempotency and operational approval gates are unchanged.
+
+## Aircraft Library and chart operator authorization
+
+The Aircraft Library, equipment inventory, W&B, and sourced performance use the
+current `AIRCRAFT_LIBRARY_TOKEN` from the enrolled `flight-planner` credential
+namespace. An explicit bearer remains mandatory. Missing or revoked credentials,
+unavailable authority, a conflicting client identity and isolated runs refuse
+private operations before reading protected data. Normal services have no
+environment or legacy-file fallback for this credential.
+
+Chart management resolves `AVIATION_CHARTS_TOKEN` followed by
+`AIRCRAFT_LIBRARY_TOKEN` in one atomic lookup. Only a never-managed chart key
+lets selection proceed to the library alias. Public chart reads are unchanged.
+Library model and Brave Search credentials resolve before their provider effects.
+Optional explicitly configured keyless providers remain compatible with
+never-managed absence. Managed revocation and store errors prevent outbound
+requests rather than activating a keyless or alternate provider. Isolated runs
+refuse access to normal credentials. The operator uses the existing private
+credential administration channel with no public credential read endpoint.

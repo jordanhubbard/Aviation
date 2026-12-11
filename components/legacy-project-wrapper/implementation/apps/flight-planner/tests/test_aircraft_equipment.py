@@ -33,7 +33,7 @@ INITIAL = {
 
 @pytest.fixture
 def app_client(tmp_path, monkeypatch):
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", AUTH["Authorization"][7:])
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: AUTH["Authorization"][7:])
     app = FastAPI(openapi_url="/api/openapi.json")
     store = Store(tmp_path)
     install(app, store=store, worker_enabled=False)

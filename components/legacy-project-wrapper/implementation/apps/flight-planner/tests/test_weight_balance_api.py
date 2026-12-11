@@ -38,8 +38,10 @@ class CatalogHTTPTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.directory=Path(self.temp.name)/'library';self.effects=[];self.stores=[]
-        self.env=patch.dict(os.environ,{'AIRCRAFT_LIBRARY_TOKEN':TOKEN,'AIRCRAFT_LIBRARY_DIR':str(self.directory)})
+        self.env=patch.dict(os.environ,{'AIRCRAFT_LIBRARY_DIR':str(self.directory)})
         self.env.start();self.addCleanup(self.env.stop)
+        auth=patch.object(library.credentials,'operator_token',return_value=TOKEN)
+        auth.start();self.addCleanup(auth.stop)
         def acquire(path):
             self.assertEqual(Path(path),self.directory)
             value=Store(path);self.stores.append(value);return value
@@ -74,7 +76,7 @@ class CatalogHTTPTests(unittest.TestCase):
         for value,status in [('',401),('Bearer wrong',401)]:
             response=self.client.post(PREFIX+'/records',content=b'{broken',headers={'authorization':value,'content-type':'application/json'})
             self.assertEqual(response.status_code,status);self.assertIn('no-store',response.headers['cache-control'])
-        with patch.dict(os.environ,{'AIRCRAFT_LIBRARY_TOKEN':''}):
+        with patch.object(library.credentials,'operator_token',return_value=None):
             response=self.client.post(PREFIX+'/records',content=b'{broken')
             self.assertEqual(response.status_code,503)
         self.assertFalse(self.directory.exists());self.assertFalse(self.stores)

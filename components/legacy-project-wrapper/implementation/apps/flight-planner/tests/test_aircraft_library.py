@@ -551,7 +551,7 @@ def test_generated_artifact_cannot_resurrect_old_aircraft_applicability(store):
 
 def test_private_api_upload_search_original_and_openapi(store, monkeypatch):
     token = "a" * 40
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", token)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: token)
     app = FastAPI()
     install(app, store=store, models=Models({}), worker_enabled=False)
     client = TestClient(app)
@@ -590,7 +590,7 @@ def test_private_api_upload_search_original_and_openapi(store, monkeypatch):
     schema = app.openapi()
     assert path + "/ask" in schema["paths"]
     assert schema["paths"][path + "/ask"]["post"]["security"]
-    monkeypatch.delenv("AIRCRAFT_LIBRARY_TOKEN")
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: None)
     assert client.get(path + "/capabilities", headers=headers).status_code == 503
 
 

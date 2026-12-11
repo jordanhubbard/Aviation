@@ -548,8 +548,9 @@ Every body/parameter is validated before acquiring storage. Unknown/repeated que
 parameters and nonempty GET/DELETE bodies are refused, preserving the declared
 parameter location rather than silently ignoring a conflicting body. No catalog request
 initializes a model provider or starts a worker. Library startup behavior stays
-separate. All operations require configured `AIRCRAFT_LIBRARY_TOKEN` (minimum 32
-characters); absent configuration is 503 and absent/wrong Bearer is 401 before body
+separate. All operations require the current `flight-planner/AIRCRAFT_LIBRARY_TOKEN`
+from the local Aviation credential store (minimum 32 characters). Unavailable
+authority returns 503 and absent/wrong Bearer returns 401 before body
 parsing, rate admission or storage. Responses retain private no-store/nosniff.
 The existing 1,000,000-byte request boundary applies, with the catalog's stricter
 128KiB finite per-record validation. List responses are dynamically paginated to

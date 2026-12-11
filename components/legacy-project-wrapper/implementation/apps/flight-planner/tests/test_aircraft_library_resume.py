@@ -213,7 +213,7 @@ def test_private_http_preserves_successful_distillation_and_failed_embedding(sou
     job = store.create_job("index", {"document_id": identifier})
     assert Worker(store, StageProvider(embedding_fails=True)).run_one()
     token = "synthetic-private-stage-fixture-key"
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", token)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: token)
     app = FastAPI()
     install(app, store=store, models=Models({}), worker_enabled=False)
     with TestClient(app) as client:
