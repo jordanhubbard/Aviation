@@ -95,14 +95,19 @@ def test_mounted_library_rotation_revocation_and_isolation(authority, tmp_path, 
 def test_chart_selection_is_atomic_and_revocation_fences_library_alias(authority):
     set_state, calls = authority
     app = FastAPI()
-    install_charts(app)
+    install_charts(app, store=object())
     client = TestClient(app)
-    assert client.post(CHART_PATH, headers=auth(FIRST), content=b"invalid").status_code == 422
+
+    def request(token):
+        return client.post(CHART_PATH, headers={**auth(token), "Content-Type": "application/json"},
+                           content=b"{")
+
+    assert request(FIRST).status_code == 422
     set_state({credentials.LIBRARY_TOKEN: FIRST, credentials.CHART_TOKEN: CHART})
-    assert client.post(CHART_PATH, headers=auth(FIRST), content=b"invalid").status_code == 401
-    assert client.post(CHART_PATH, headers=auth(CHART), content=b"invalid").status_code == 422
+    assert request(FIRST).status_code == 401
+    assert request(CHART).status_code == 422
     set_state({credentials.LIBRARY_TOKEN: FIRST, credentials.CHART_TOKEN: None})
-    assert client.post(CHART_PATH, headers=auth(FIRST), content=b"invalid").status_code == 503
+    assert request(FIRST).status_code == 503
     assert [json.loads(line) for line in calls.read_text().splitlines()] == [
         [credentials.CHART_TOKEN, credentials.LIBRARY_TOKEN]
     ] * 4

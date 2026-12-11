@@ -316,9 +316,9 @@ PDF previews include paging/zoom; GeoTIFFs use their declared projection for map
 Only the main chart body inside the FAA neatline is accurately georeferenced.
 
 An operator first refreshes FAA catalogs and downloads selected originals. Enter
-the central `AVIATION_CHARTS_TOKEN` in the management panel. An inventory with no
-managed chart token can use `AIRCRAFT_LIBRARY_TOKEN` instead. A revoked chart
-token blocks that alias too. It stays in page memory and mutation headers.
+the central `AVIATION_CHARTS_TOKEN` in the management panel. If the chart token
+has never been managed, the panel also accepts `AIRCRAFT_LIBRARY_TOKEN`. Revoking
+the chart token blocks that alias too. It stays in page memory and mutation headers.
 No periodic source polling runs on startup. Public readers can browse the synchronized
 catalog and cached government reference files without the management credential.
 
