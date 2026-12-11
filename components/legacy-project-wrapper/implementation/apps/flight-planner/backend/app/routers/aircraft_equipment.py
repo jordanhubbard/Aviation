@@ -40,7 +40,10 @@ def install(app, *, store_factory, limiter=None):
     )
     policy = {
         "x-aviation-private": True,
-        "x-aviation-limits": {"requestBytes": 1_000_000, "inventoryBytes": equipment.MAX_BYTES},
+        "x-aviation-limits": {"requestBytes": 1_000_000, "responseBytes": 1_000_000,
+                              "inventoryBytes": equipment.MAX_BYTES},
+        "x-aviation-write-policy": {"automaticRetry": False,
+                                    "recovery": "Read back inventory before retrying a write"},
         "x-aviation-rate-limits": {"windowSeconds": 60, "reads": 240, "writes": 60,
                                   "scope": "per-process per-equipment-router single-operator"},
     }

@@ -119,5 +119,7 @@ def test_registered_openapi(app_client):
         assert entry["path"] == path
         assert entry["method"].lower() == method
         assert operation["security"] == [{"HTTPBearer": []}]
+        assert operation["x-aviation-limits"]["responseBytes"] == entry["maxResponseBytes"]
+        assert operation["x-aviation-write-policy"]["automaticRetry"] is False
         assert {"401", "404", "409", "413", "422", "429", "503"} <= set(operation["responses"])
     assert "requestBody" in schema["paths"][path]["put"]
