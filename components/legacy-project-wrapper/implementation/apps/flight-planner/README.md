@@ -504,3 +504,17 @@ Analyzer UI/application handoffs, linked-basis/additive correction rules, broade
 original-manual examples, actual MCP parity, reviewed deployment and hosted
 acceptance remain unfinished. The legacy caller-supplied table endpoint retains
 its existing PA/OAT bounds, minimum rectangular grid and no-extrapolation behavior.
+
+### Installed equipment
+
+In **Aircraft document library**, open the library with your existing access key,
+enter the aircraft registration and select **Load equipment**. Add columns, add
+or edit equipment rows, and select **Save inventory** to commit that revision.
+
+For an existing XLSX list, convert it offline with `uv run --with openpyxl python
+scripts/equipment_inventory_import.py WORKBOOK REGISTRATION --sheet SHEET
+--registration-cell CELL --header-row ROW` from the Flight Planner directory.
+Add `--description-cell CELL` to retain the workbook's aircraft description,
+or `--expected-revision REVISION` when preparing a deliberate replacement.
+Send the resulting JSON securely to the equipment PUT documented in Flight
+Planner's OpenAPI. The importer only prepares JSON and makes no API calls.

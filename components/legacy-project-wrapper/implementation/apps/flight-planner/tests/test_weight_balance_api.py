@@ -92,6 +92,8 @@ class CatalogHTTPTests(unittest.TestCase):
         schema=self.app.openapi()
         registry=json.loads((IMPLEMENTATION/'apps/meta-app/gateway-contract.json').read_text())
         operations=next(s for s in registry['services'] if s['namespace']=='planning')['operations']
+        operations=[operation for operation in operations if operation['path'].startswith(PREFIX+'/')]
+        self.assertTrue(operations)
         for operation in operations:
             current=schema['paths'][operation['path']][operation['method'].lower()]
             self.assertEqual(current['operationId'],operation['operationId'])

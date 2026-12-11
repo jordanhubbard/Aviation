@@ -1,3 +1,5 @@
+import EquipmentInventory from '../components/EquipmentInventory'
+import { AircraftEquipmentClient, type AircraftEquipmentInventory, type AircraftEquipmentRecord } from '@aviation/shared-sdk/aviation/aircraft-library'
 import BlankPageReview from '../components/BlankPageReview'
 import OCRReview from '../components/OCRReview'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -168,6 +170,7 @@ export default function AircraftLibraryPage() {
   const [caps, setCaps] = useState<Capabilities | null>(null)
   const [code, setCode] = useState('C172')
   const [registration, setRegistration] = useState('')
+  const [equipment, setEquipment] = useState<{ registration: string; record: AircraftEquipmentRecord | null } | null>(null)
   const [draft, setDraft] = useState(initial)
   const [editing, setEditing] = useState<string | null>(null)
   const [tails, setTails] = useState('')
@@ -212,6 +215,7 @@ export default function AircraftLibraryPage() {
     setBusy(false)
     setError('')
     setDocuments([])
+    setEquipment(null)
     setHistories({})
     setHistorical(null)
     setAnswer(null)
@@ -245,7 +249,7 @@ export default function AircraftLibraryPage() {
         } catch {
           /* generic status remains visible */
         }
-        throw new Error(message)
+        throw Object.assign(new Error(message), { status: response.status })
       }
       const value = binary ? await response.blob() : await response.json()
       if (controller.signal.aborted)
@@ -295,6 +299,25 @@ export default function AircraftLibraryPage() {
     }
     if (current === generation.current) setDocuments(result.documents)
   }
+  async function loadEquipment() {
+    const current = generation.current
+    const tail = registration.trim().toUpperCase()
+    let record: AircraftEquipmentRecord | null = null
+    try {
+      record = await new AircraftEquipmentClient(request).get(tail)
+    } catch (error) {
+      if (!(error instanceof Error && 'status' in error && error.status === 404)) throw error
+    }
+    if (current === generation.current) setEquipment({ registration: tail, record })
+  }
+
+  async function saveEquipment(inventory: AircraftEquipmentInventory, revision: number) {
+    const current = generation.current
+    if (!equipment || equipment.registration !== registration.trim().toUpperCase()) return
+    const record = await new AircraftEquipmentClient(request).put(equipment.registration, inventory, revision)
+    if (current === generation.current) setEquipment({ registration: record.registration, record })
+  }
+
   async function loadHistory(id: string, offset = 0) {
     const current = generation.current
     const value = (await request(
@@ -599,7 +622,19 @@ export default function AircraftLibraryPage() {
             <Button disabled={busy} onClick={() => void act(refresh)}>
               Load documents
             </Button>
+            <Button disabled={busy || !registration.trim()} onClick={() => void act(loadEquipment)}>
+              Load equipment
+            </Button>
           </Stack>
+          {equipment && equipment.registration === registration.trim().toUpperCase() && (
+            <EquipmentInventory
+              key={`${equipment.registration}:${equipment.record?.revision ?? 0}`}
+              registration={equipment.registration}
+              record={equipment.record}
+              busy={busy}
+              save={(inventory, revision) => void act(() => saveEquipment(inventory, revision))}
+            />
+          )}
           <Typography variant="body2">
             Types in this library:{' '}
             {caps.types.map((t) => `${t.icao} (${t.documents})`).join(', ') || 'none yet'}

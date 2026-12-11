@@ -85,6 +85,10 @@ class Store:
                 )
             connection.executescript("""
                 PRAGMA journal_mode=WAL;
+                CREATE TABLE IF NOT EXISTS equipment_inventory (
+                    registration TEXT PRIMARY KEY, revision INTEGER NOT NULL,
+                    updated_at TEXT NOT NULL, inventory TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS documents (
                     id TEXT PRIMARY KEY, sha256 TEXT NOT NULL, icao TEXT NOT NULL,
                     metadata TEXT NOT NULL, created_at TEXT NOT NULL,

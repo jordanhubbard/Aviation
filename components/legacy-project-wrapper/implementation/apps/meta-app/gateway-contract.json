@@ -53,6 +53,24 @@
       "operations": [
         {
           "method": "GET",
+          "path": "/api/aircraft-library/equipment/{registration}",
+          "operationId": "aircraft_equipment_get",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1equipment~1{registration}/get",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 0,
+          "maxResponseBytes": 1000000
+        },
+        {
+          "method": "PUT",
+          "path": "/api/aircraft-library/equipment/{registration}",
+          "operationId": "aircraft_equipment_put",
+          "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1equipment~1{registration}/put",
+          "security": "HTTPBearer",
+          "maxRequestBytes": 1000000,
+          "maxResponseBytes": 1000000
+        },
+        {
+          "method": "GET",
           "path": "/api/aircraft-library/weight-balance/schemas",
           "operationId": "weight_balance_record_schemas",
           "openapiOperation": "/api/openapi.json#/paths/~1api~1aircraft-library~1weight-balance~1schemas/get",
