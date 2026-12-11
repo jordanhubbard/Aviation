@@ -253,7 +253,7 @@ def test_review_rollback_lease_fencing_and_history_integrity(legacy):
 
 def test_authenticated_typed_api_and_conflicts(legacy, monkeypatch):
     store, identifier = legacy
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", "b" * 40)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: "b" * 40)
     app = FastAPI()
     install(app, store=store, models=Models({}), worker_enabled=False)
     client = TestClient(app)

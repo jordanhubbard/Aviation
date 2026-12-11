@@ -221,7 +221,7 @@ def test_private_http_sdk_discovery_and_coverage_are_synchronized(library, monke
     from aviation.aircraft_library import AircraftLibraryOCRClient
 
     store, identifier = library
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", "t" * 40)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: "t" * 40)
     app = FastAPI()
     install(app, store=store, models=Models({}), worker_enabled=False)
     client = TestClient(app)

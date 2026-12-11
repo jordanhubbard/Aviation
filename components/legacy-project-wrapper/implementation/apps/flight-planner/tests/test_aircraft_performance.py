@@ -402,7 +402,7 @@ def test_multidimensional_kernel_and_legacy_bilinear_boundaries():
 def test_private_http_review_calculation_and_openapi(source, monkeypatch):
     library, document = source
     token = "s" * 40
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", token)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: token)
     app = FastAPI()
     install(app, library=library)
     client = TestClient(app)
@@ -604,7 +604,7 @@ def test_future_database_schema_and_index_corruption_are_rejected(source):
 
 def test_private_errors_are_not_cacheable(source, monkeypatch):
     library, _ = source
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", "s" * 40)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: "s" * 40)
     app = FastAPI()
     install(app, library=library)
     client = TestClient(app)

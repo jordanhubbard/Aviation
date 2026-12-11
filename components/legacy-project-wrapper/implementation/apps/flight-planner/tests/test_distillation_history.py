@@ -168,7 +168,7 @@ def test_history_api_auth_schemas_and_immutable_content(store, monkeypatch):
     doc = put(store)
     revision = archive(store, doc["id"])
     other = put(store, icao="SR22")
-    monkeypatch.setenv("AIRCRAFT_LIBRARY_TOKEN", "private-history-token-" + "x" * 32)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: "private-history-token-" + "x" * 32)
     app = FastAPI()
     install(app, store=store, models=Models({}), worker_enabled=False)
     path = f"/api/aircraft-library/documents/{doc['id']}/distillations"

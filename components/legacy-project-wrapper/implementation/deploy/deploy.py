@@ -338,6 +338,11 @@ def render(app: dict, revision: str, dest: Path, tracking_key: dict | None = Non
             raise ValueError(f"unsafe environment for {name}: {key}")
         docker_args += ["--env", f"{key}={value}"]
     docker_args += ["--env-file", f"/etc/aviation/{name}.env"]
+    if name == "flight-planner":
+        # The library and charts resolve these only through the enrolled store.
+        for key in ("AIRCRAFT_LIBRARY_TOKEN", "AVIATION_CHARTS_TOKEN",
+                    "AIRCRAFT_LIBRARY_LLM_API_KEY", "AIRCRAFT_LIBRARY_BRAVE_SEARCH_KEY"):
+            docker_args += ["--env", f"{key}="]
     for volume in app.get("volumes", []):
         source, target = volume.split(":", 1)
         docker_args += ["--mount", f"type=bind,src=/var/lib/aviation/{name}/{source},dst={target}"]
