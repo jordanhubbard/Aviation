@@ -83,7 +83,7 @@
     "runner_identity": {
       "schema": "urn:literate-ai:schema:v1:content-identity",
       "algorithm": "sha256",
-      "digest": "21a69372fdc75f50ef67f1f8fbe16f20501cc30aee99abb3c54a9a0e53512dae"
+      "digest": "7a27192ee268a73bb845f918824f4c58d05e65751440564b7c0e29ed2ab65f57"
     },
     "required_evidence_kinds": [
       "build-result",
@@ -105,6 +105,13 @@
     "+flavor://literate-ai/package-pip",
     "+flavor://literate-ai/os-macos",
     "+flavor://legacy-adoption/build-legacy-shim"
+  ],
+  "ci_targets": [
+    {
+      "schema": "urn:literate-ai:schema:v2:ci-target-preference",
+      "target": "github",
+      "mode": "serial"
+    }
   ],
   "mcp_roots": [
     "mcps"
@@ -128,12 +135,5 @@
     "patch_authority": "strict",
     "writers": [],
     "branch_gc_minimum_age_days": 7
-  },
-  "ci_targets": [
-    {
-      "schema": "urn:literate-ai:schema:v2:ci-target-preference",
-      "target": "github",
-      "mode": "serial"
-    }
-  ]
+  }
 }
