@@ -43,13 +43,6 @@
               "inlineBodies": 0
             },
             {
-              "path": "backend/src/api/swagger.ts",
-              "sha256": "96083b0169caeb337b4c92e6ed533af68850f62161a26856d0565fa5f47bbbd3",
-              "kind": "script",
-              "sourceBodies": 0,
-              "inlineBodies": 0
-            },
-            {
               "path": "backend/src/app.ts",
               "sha256": "74f78dc89bb42c493997ad8c229d52c2cc3f9f0a6adb5a10143802e906cc39a8",
               "kind": "script",
