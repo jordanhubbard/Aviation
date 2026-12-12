@@ -5,7 +5,7 @@ import {
   FlightCategory,
   fetchMetarRaw,
   parseMetar,
-  flightCategory,
+  interpretMetarCategory,
   recommendationForCategory,
   warningsForConditions,
 } from '@aviation/shared-sdk';
@@ -458,7 +458,7 @@ export class FlightTrackerService extends BackgroundService {
         // Fetch METAR
         const metar = await fetchMetarRaw(icao);
         
-        if (!metar) {
+        if (!metar?.trim()) {
           console.log(`   ⚠️  No METAR available for ${icao}`);
           continue;
         }
@@ -466,19 +466,9 @@ export class FlightTrackerService extends BackgroundService {
         // Parse METAR
         const parsed = parseMetar(metar);
 
-        // Determine flight category
-        const category = flightCategory(
-          parsed.visibility_sm || null,
-          parsed.ceiling_ft || 10000 // Assume high ceiling if not reported
-        );
-
-        // Get recommendation and warnings
+        const { category, visibility_sm, ceiling_ft } = interpretMetarCategory(metar);
         const recommendation = recommendationForCategory(category);
-        const warnings = warningsForConditions(
-          parsed.visibility_sm || null,
-          parsed.ceiling_ft || null,
-          parsed.wind_speed_kt || null
-        );
+        const warnings = warningsForConditions(visibility_sm, ceiling_ft, parsed.wind_speed_kt ?? null);
 
         // Cache the conditions
         this.airportCache.set(icao, {
