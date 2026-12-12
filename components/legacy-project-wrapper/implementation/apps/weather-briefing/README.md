@@ -10,6 +10,7 @@ not a complete flight briefing or authorization to fly.
 | Endpoint | Response |
 | --- | --- |
 | `GET /health` | Process/service health; not a provider availability guarantee |
+| `GET /openapi.json` | Public read operation schemas |
 | `GET /station?code=KSFO` | `{ "station": WeatherStation }` |
 | `GET /stations?region=us` | `{ "region": "us", "stations": WeatherStation[] }` |
 | `GET /briefing?station=KSFO` | Plain text with separate METAR and TAF sections |
@@ -37,7 +38,11 @@ Existing `code`, `category`, `metar` (raw string/null), `recommendation`, and
 - `updatedAt`: UTC refresh time. Report issue/validity and provider retrieval
   timestamps remain separately available and are displayed explicitly.
 
-Category, recommendations and warnings use METAR observations only. A TAF never
+Category, recommendations and warnings use METAR observations only. A report
+without usable sky-condition information has category UNKNOWN. A report that
+explicitly indicates no category-limiting ceiling can still use its visibility
+for classification. The station response omits unreported numerical ceiling and
+visibility. A TAF never
 substitutes for a missing observation. A failed refresh never presents the old
 METAR as current. Text briefings label products, full raw text, source, issue,
 retrieval and TAF validity. NOTAM retrieval still depends on the shared SDK's
@@ -53,6 +58,11 @@ published validity instead of a multi-day forecast selector.
 The same endpoints are exposed by Meta App at `/api/v1/weather/station`,
 `/api/v1/weather/stations`, and `/api/v1/weather/briefing`, with the same query
 parameters. MCP uses `v1.weather.request` with the service-relative `path`.
+Read `/api/v1/weather/openapi.json`, MCP resource `aviation://v1/weather/openapi`,
+or call `v1.weather.describe` for discovery. These are public reads with
+no Weather Briefing credential requirement. MCP responses are limited to
+4 MiB. Weather calls share per-station work and bounded region concurrency.
+
 Middleware preserves the JSON fields and text; it does not invent forecasts or
 convert TAFs into observed flight categories. UI report strings enter text nodes,
 and selection changes abort/discard stale responses.

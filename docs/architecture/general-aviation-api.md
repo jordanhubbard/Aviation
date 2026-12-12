@@ -43,6 +43,21 @@ edition/page/applicability as unverified input authority; infer no wind, runway,
 surface, slope or weight corrections and never describe synthetic test grids as
 published aircraft data.
 
+## Weather Briefing reads
+
+Weather Briefing owns the public read-only station, region and plain-text
+briefing operations in the existing Weather v1 namespace. It uses the shared
+`aviation.weather` METAR category interpreter. An observation with unavailable
+sky conditions reports UNKNOWN. Explicit no-ceiling observations can be
+classified without exposing a fabricated numerical ceiling. Raw METARs,
+TAFs and provider provenance remain available independently.
+
+Weather Briefing publishes `/openapi.json` on its direct service and
+`/api/v1/weather/openapi.json` through Meta App. MCP exposes the same schema
+as `aviation://v1/weather/openapi` and through `v1.weather.describe`. The
+existing `v1.weather.request` routes requests to the same owning handlers.
+Discovery makes no provider calls.
+
 ## Route terminal forecasts
 
 Tracked in GitHub issue #447. Flight Planner route weather cards show TAFs alongside

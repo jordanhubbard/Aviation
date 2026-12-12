@@ -256,3 +256,21 @@ and its demo frames; this requirement does not activate or merge protocols.
 - **WHEN** the legacy helper receives a malformed/oversized or invalid envelope
 - **THEN** it returns null without input-bearing diagnostics
 - **AND** a structurally valid opaque payload remains unknown until a caller validator accepts it
+
+### Requirement: Preserve reported airport weather observations
+
+The retained Flight Tracker airport overlay SHALL use the shared METAR
+interpretation for flight category and warning inputs. Reported zero visibility,
+ceiling and wind remain observations. Missing sky data or an unavailable layer
+shall remain unknown. An explicit report of clear sky or only non-ceiling layers
+is valid without a fabricated ceiling height. An unavailable or blank report
+SHALL leave any earlier cached airport conditions intact. Category and warnings
+use the same visibility and ceiling observations. This is an application-private
+weather cache and diagnostic boundary; existing provider cadence and public
+Flight Tracker HTTP and MCP operations retain their contracts.
+
+#### Scenario: A report contains a surface ceiling or omits sky data
+
+- **WHEN** an admitted report contains OVC000 or VV000, or omits sky observations
+- **THEN** reported zero reaches category and warnings as zero
+- **AND** missing sky information remains unknown rather than an assumed ceiling

@@ -14,6 +14,7 @@ import {
   getPressureLevelForecast,
   flightCategory,
   parseMetar,
+  interpretMetarCategory,
   toWeatherData,
   warningsForConditions,
 } from '../weather/index.js';
@@ -152,6 +153,12 @@ describe('aviation.weather Component conformance', () => {
         Object.keys(vector.expected).map((key) => [key, (parsed as any)[key] ?? null]),
       );
       expect(actual).toEqual(vector.expected);
+    });
+  }
+
+  for (const vector of contract.metarCategories) {
+    it(`METAR category: ${vector.id}`, () => {
+      expect(interpretMetarCategory(vector.raw)).toEqual(vector.expected);
     });
   }
 
