@@ -1502,3 +1502,37 @@ def test_ambiguous_reasoning_configuration_is_rejected(thinking):
     with pytest.raises(ValueError, match="not both"):
         Models({"AIRCRAFT_LIBRARY_LLM_ENABLE_THINKING": thinking,
                 "AIRCRAFT_LIBRARY_LLM_REASONING_EFFORT": "low"})
+
+
+@pytest.mark.parametrize("configured", [None, "600"])
+def test_query_embedding_read_timeout_leaves_indexing_and_chat_limits_intact(configured):
+    seen = []
+
+    def provider(request):
+        seen.append((request.url.path, request.extensions["timeout"]))
+        raise httpx.ReadTimeout("private-provider-value", request=request)
+
+    environment = {
+        "AIRCRAFT_LIBRARY_LLM_BASE_URL": "https://models.example/v1",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODEL": "retriever",
+    }
+    if configured:
+        environment["AIRCRAFT_LIBRARY_MODEL_READ_TIMEOUT_SECONDS"] = configured
+    models = Models(environment, transport=httpx.MockTransport(provider))
+
+    with pytest.raises(ModelUnavailable, match="configured read limit 10 seconds") as failure:
+        models.embed(["question"], input_type="query")
+    assert "private-provider-value" not in str(failure.value)
+
+    expected = float(configured or "120")
+    for invoke in (lambda: models.embed(["passage"]), lambda: models.post("/chat/completions", {})):
+        with pytest.raises(ModelUnavailable, match=f"configured read limit {expected:g} seconds"):
+            invoke()
+
+    assert [path for path, _ in seen] == ["/v1/embeddings", "/v1/embeddings", "/v1/chat/completions"]
+    assert [timeout["read"] for _, timeout in seen] == [10, expected, expected]
+    assert all(
+        {name: value for name, value in timeout.items() if name != "read"}
+        == {"connect": 10, "write": 30, "pool": 10}
+        for _, timeout in seen
+    )
