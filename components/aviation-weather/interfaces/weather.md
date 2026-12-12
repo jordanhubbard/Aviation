@@ -7,6 +7,7 @@ may use idiomatic names while preserving these operations and units.
 | --- | --- |
 | Parse METAR | Extract wind, visibility, Fahrenheit temperature, and lowest ceiling |
 | Classify conditions | Return VFR/MVFR/IFR/LIFR/UNKNOWN from visibility and ceiling |
+| Interpret METAR category | Classify reported sky conditions and return nullable observed visibility and ceiling |
 | Recommend and warn | Produce deterministic category guidance and threshold warnings |
 | Normalize provider weather | Convert provider payloads to the common airport-weather shape |
 | Fetch observations | Normalize stations, bound requests, and expose provider failures |
@@ -32,6 +33,27 @@ order is a breaking interface change.
 
 Observation acquisition accepts raw reports with optional `METAR` or `SPECI`
 prefixes, matches the following station token, and preserves the complete raw report.
+
+## METAR category interpretation
+
+TypeScript `interpretMetarCategory(raw)` and Python `interpret_metar_category(raw)`
+return `{category, visibility_sm, ceiling_ft}`. Visibility and ceiling fields
+are null when a corresponding numeric observation is unavailable. The
+classifier reads the observation body before `RMK` and ignores a terminal
+`=`. It requires a station and observation time, allows a `METAR` or
+`SPECI` prefix, and returns unknown when the report is a `NIL` or exceeds
+4096 UTF-16 code units.
+
+A valid numeric BKN, OVC or VV layer supplies the lowest reported ceiling.
+Valid FEW/SCT layers alone and explicit CLR, SKC, NSC or NCD report no
+category-limiting ceiling. That case classifies from visibility alone and
+leaves the numeric ceiling null. CAVOK without conflicting sky or visibility
+tokens establishes VFR and leaves both exact measurements null. Missing or
+malformed sky data returns UNKNOWN. Missing supported visibility also
+returns UNKNOWN unless CAVOK supplies the categorical observation.
+
+The numeric-only classifier keeps its existing contract for null inputs.
+The interpreter is pure and does not modify or fetch the report.
 
 ## AWC JSON acquisition
 

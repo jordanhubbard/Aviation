@@ -51,6 +51,7 @@ from .metar import (
     fetch_metar_raw,
     fetch_metar_raws,
     parse_metar,
+    interpret_metar_category,
 )
 
 # OpenWeatherMap
@@ -99,6 +100,7 @@ __all__ = [
     "fetch_metar_raw",
     "fetch_metar_raws",
     "parse_metar",
+    "interpret_metar_category",
     # OpenWeatherMap
     "OpenWeatherMapError",
     "get_openweathermap_current",

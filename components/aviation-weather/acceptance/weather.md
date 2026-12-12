@@ -23,6 +23,13 @@ required binding. Acceptance never contacts an external weather provider.
 - **WHEN** the shared visibility and ceiling cases are classified
 - **THEN** every binding returns the declared category
 
+### Scenario: Reported no ceiling and unavailable sky data differ
+
+- **WHEN** the METAR category vectors include observed ceilings, explicit
+  no-ceiling groups, missing inputs, contradictory groups or remarks
+- **THEN** both bindings return the declared category and nullable observed
+  measurements without inventing a numerical observation
+
 ### Scenario: Operational warnings are deterministic
 
 - **WHEN** visibility, ceiling, and wind cross warning thresholds
