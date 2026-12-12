@@ -826,7 +826,7 @@
             },
             {
               "path": "backend/app/routers/airspace.py",
-              "sha256": "7e3e361c43c998b8dc3b101c95909802426fbe9ca368f430434ab64f0697621f",
+              "sha256": "e5274306be53fbee912ef27301c7b89292fea9983e5bc96efa76062e1ec4097c",
               "kind": "python",
               "sourceBodies": 3
             },

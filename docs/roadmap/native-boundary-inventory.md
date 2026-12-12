@@ -295,6 +295,16 @@ frontend Airspeed Tape now derives its C172 arcs and Vne marker from the qualifi
 `aviation.aircraft` operating profile; scale, trend, styling, and presentation remain
 application code.
 
+### Flight Planner nearby airspace radius
+
+The registered `GET /api/airspace/nearby` route accepts a radius in nautical
+miles. Flight Planner must use the public `aviation.navigation` conversion
+before building its meter-based projected search buffer. The application owns
+the projection, feature intersection, source order, result limit and GeoJSON
+response. Fractional nautical-mile input retains the existing boundary
+behavior. An empty airspace source returns an empty feature collection and
+requires no conversion. See [#842](https://github.com/jordanhubbard/Aviation/issues/842).
+
 ## Cross-cutting authority to classify
 
 | Boundary and proposed owner | Evidence | Provisional classification and open question |
