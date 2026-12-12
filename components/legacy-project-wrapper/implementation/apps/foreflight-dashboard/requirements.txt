@@ -9,7 +9,7 @@ python-multipart==0.0.31
 python-dotenv==1.2.2
 
 # Database
-sqlalchemy==2.0.48
+sqlalchemy==2.1.10
 
 # Data processing and validation
 pandas==3.0.2
