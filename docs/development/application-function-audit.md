@@ -2,26 +2,26 @@
 
 Status: partial. The owning issues are [#650](https://github.com/jordanhubbard/Aviation/issues/650) and [#442](https://github.com/jordanhubbard/Aviation/issues/442); the reader contracts also retain #639, #646, #648, #649 and #652. Artifact transport is tracked in #708.
 
-The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) admits the complete declared source unions of all twelve applications: 708 authored files and 5,076,170 bytes. This is current membership, byte identity and bounded syntax/reader evidence. A declared union is not a discovered whole-product dependency graph, and static counts are not semantic, domain, generated-code or runtime proof. Historical unpublished packets remain historical. The #774 refresh adds the owned administrator-booking module and shared booking table, updates seven existing School entries, and preserves the accumulated maintenance, aircraft, account, scheduling, log and cancellation witnesses. The other eleven application entries remain unchanged from parent `78e27dbcbaaff03fb2426deaf08ff171f167935a`; #647 records the earlier Accident Tracker ownership and keyboard refresh.
+The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) records the complete declared source unions of twelve applications. The current packet admits 608 authored files and 4,350,183 bytes. The reconciled Flight Tracker slice adds the OAuth adapter and removes the unused React entry. The census establishes declared membership, byte identity and bounded syntax and reader observations. Whole-product dependency discovery, generated-code coverage, and semantic, domain and runtime acceptance require separate evidence.
 
-FlightSchool remains in `pendingTemplateApplications`: its 90 templates and 27 opaque image identities are included, but generated function/execution coverage remains unproved. Current template observations include 472 unparsed candidates and 3,330 unclassified fragments; these do not become zero executable coverage. All repository-wide, semantic, behavioral and generated-completeness flags remain false.
+The current catalog includes the standalone Weight and Balance server. Flight Planner's declared frontend roots contain its shared browser implementation. The standalone OpenAPI document and runtime behavior have separate qualification. The retired FlightSchool application and its template observations are recorded in the historical entries below.
 
-The packet records 5,896 ordinary source bodies, 63 literal inline bodies and 156 Clojure reader function forms as separate categories. Counts are syntax observations, not numbers of behaviors. Zero opaque cache observations describes the qualified checkout only; it does not establish that other checkouts contain no caches.
+The census records 6,476 ordinary source bodies, 63 literal inline bodies and 156 Clojure reader function forms as separate syntax observations. The qualified checkout had zero opaque cache observations.
 
 | Application | Authored files |
 | --- | ---: |
 | aviation-accident-tracker | 57 |
 | aviation-chat | 6 |
 | aviation-missions-app | 15 |
-| flight-planner | 263 |
+| flight-planner | 325 |
 | flight-track-analyzer | 23 |
 | flight-tracker | 12 |
-| flightschool | 164 |
 | foreflight-dashboard | 27 |
 | g1000-simulator | 120 |
 | meta-app | 13 |
-| preflight-check | 4 |
+| preflight-check | 5 |
 | weather-briefing | 4 |
+| weight-balance | 1 |
 
 Exact selectors and per-file kinds/hashes/counts are declared in the packet. CSS, SQL/GraphQL/YAML contracts, image identities, external resources, macro expansion and template context retain their explicitly unproved boundaries.
 
