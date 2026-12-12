@@ -815,7 +815,7 @@
             },
             {
               "path": "backend/app/routers/aircraft_library.py",
-              "sha256": "6c52ed6a57be698dd77e174129f4d99a79a79e90da91ee31839b1211086d7aae",
+              "sha256": "f886f677d504552427cefdb9d609b848aa5f6ea314d7c9949d208e9334acde9b",
               "kind": "python",
               "sourceBodies": 46
             },
@@ -851,7 +851,7 @@
             },
             {
               "path": "backend/app/routers/charts.py",
-              "sha256": "6130600a9204e4171c7df259de86664429d58665586e3cd62904ac47f58183f4",
+              "sha256": "a49b5c3c6f0ce656277a01efed0f20f667f25a03644c8f85c20d58a423961251",
               "kind": "python",
               "sourceBodies": 20
             },
@@ -1121,9 +1121,9 @@
             },
             {
               "path": "backend/app/services/aircraft_library/discovery.py",
-              "sha256": "4248c2db01b3d9a75075fd8b2b65b0f67a60cb419ea65fdc175fe8ddded0fa93",
+              "sha256": "1220a53c5c209e1c46df275610b70400b7b838115780c6ab1b002c89a69b7f63",
               "kind": "python",
-              "sourceBodies": 14
+              "sourceBodies": 15
             },
             {
               "path": "backend/app/services/aircraft_library/identity.py",
@@ -1133,7 +1133,7 @@
             },
             {
               "path": "backend/app/services/aircraft_library/models.py",
-              "sha256": "cc89835c68f2930a7ca19556d9e750642a48dac8bb5d5327342f066c06b31da7",
+              "sha256": "ae5b9a8b8d17909ad62d299ce0ae86ebf52e0400e4fe04303561a9e5bf217bd5",
               "kind": "python",
               "sourceBodies": 120
             },
@@ -1169,7 +1169,7 @@
             },
             {
               "path": "backend/app/services/aircraft_library/store.py",
-              "sha256": "a752ac6a7fd2ff7afb2ab4b42e99122277996efdc6a8788c7c40ff6907729d91",
+              "sha256": "4bea6886faf3520c6827bec1bf989a419dd1ac688ab7783232911ddaccc6f3e2",
               "kind": "python",
               "sourceBodies": 39
             },
@@ -2360,16 +2360,16 @@
           "files": [
             {
               "path": "frontend/src/pages/AircraftLibraryPage.test.tsx",
-              "sha256": "a4b1367888dd00b4295bf72fbef6043d973650495e0f7a78e8ec2d20c61ec1d2",
+              "sha256": "8a5accc27036b92246e0d9b9cad0409c918a67aab78f9dd55b6b5f35181003a1",
               "kind": "script",
-              "sourceBodies": 35,
+              "sourceBodies": 38,
               "inlineBodies": 0
             },
             {
               "path": "frontend/src/pages/AircraftLibraryPage.tsx",
-              "sha256": "0ec439365d29786724e7afe3304339fc14d25a20afde00f16df371980b42a057",
+              "sha256": "2b0ebd83300b37865db8941b9c6965f94f69fbb81607556d1eaaee120dbe8dcb",
               "kind": "script",
-              "sourceBodies": 115,
+              "sourceBodies": 120,
               "inlineBodies": 0
             },
             {
@@ -2492,7 +2492,7 @@
             },
             {
               "path": "frontend/src/pages/WeightBalancePage.tsx",
-              "sha256": "1371801b0a32b490235f3c1116eded7cf7120a66e7f5ffd171ed9574cc694431",
+              "sha256": "7f65faf06c2c2c053fa434e08a28cd1b399e3e1f27060bec6e3d30405afbd85b",
               "kind": "script",
               "sourceBodies": 68,
               "inlineBodies": 0
@@ -2787,6 +2787,57 @@
             {
               "path": "frontend/src/vite-env.d.ts",
               "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+              "kind": "script",
+              "sourceBodies": 0,
+              "inlineBodies": 0
+            }
+          ]
+        },
+        {
+          "id": "source-4",
+          "files": [
+            {
+              "path": "backend/app/routers/aircraft_equipment.py",
+              "sha256": "78b7a3ed7f0fbf3c6eac3b6b8f38e71b02ecaf2ce9e8518823c23ddac0ba6f9e",
+              "kind": "python",
+              "sourceBodies": 4
+            },
+            {
+              "path": "backend/app/services/aircraft_library/credentials.py",
+              "sha256": "671881248931835ce5501c259edef292d4c81a45486eb59d7094c9d25f21b48d",
+              "kind": "python",
+              "sourceBodies": 2
+            },
+            {
+              "path": "backend/app/services/aircraft_library/equipment.py",
+              "sha256": "26b864c9aec5ef1e3ca55fbfd89361f533f5086a26cb450275fd2b7fd32b0551",
+              "kind": "python",
+              "sourceBodies": 3
+            },
+            {
+              "path": "frontend/src/WeightBalanceApp.test.tsx",
+              "sha256": "12b24a7baf2e0b168adc2ee288b21cfaf16b793284e1b36969772406fb5e291a",
+              "kind": "script",
+              "sourceBodies": 8,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/WeightBalanceApp.tsx",
+              "sha256": "752ce733e6722d882ff693cf364d83ebc6539bd78523524be0a27a5948ad7cc3",
+              "kind": "script",
+              "sourceBodies": 3,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/EquipmentInventory.tsx",
+              "sha256": "623d5c4f35b5aed1f1af4e52cdf744c688334e8cad920996ff3b5951a901d727",
+              "kind": "script",
+              "sourceBodies": 20,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/weight-balance-main.tsx",
+              "sha256": "562f6a0482cbddde6c34530130be31a3bb3029b6b7c52d8a0b3738b631f47eac",
               "kind": "script",
               "sourceBodies": 0,
               "inlineBodies": 0
@@ -4216,7 +4267,7 @@
             },
             {
               "path": "server.mjs",
-              "sha256": "86b824b4fee81bc81e5ee5e0a6d090ba8ecbd2fe10e3468521c45f5a07c07066",
+              "sha256": "88ed58fcd1af120576bf1c9052b0dbee16ae614f47d276aadba4c784b7b765d9",
               "kind": "script",
               "sourceBodies": 16,
               "inlineBodies": 0
@@ -4229,7 +4280,7 @@
             },
             {
               "path": "src/App.tsx",
-              "sha256": "3029da8057ad2bf954ce4262b6ff10a6f4e4e3dd2c7e6256a94b4a1f87c635c9",
+              "sha256": "ddcf49f06833885bfeb7e543a0bcc5891eec02b95460faf55216f078537dbf23",
               "kind": "script",
               "sourceBodies": 18,
               "inlineBodies": 0
@@ -4359,6 +4410,30 @@
               "sha256": "0b64b29e22730e4098a80e5141911fd0b2bba1e4732df224355da8b99e31db83",
               "kind": "script",
               "sourceBodies": 36,
+              "inlineBodies": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "apps/weight-balance",
+      "status": "self-reviewed-static-slice",
+      "roots": [
+        {
+          "path": "server.mjs",
+          "kind": "file"
+        }
+      ],
+      "parts": [
+        {
+          "id": "source-1",
+          "files": [
+            {
+              "path": "server.mjs",
+              "sha256": "a8e52cf4281a49ba627c5d05fca199e57f361b94ae107d0613b52740e8bcadf5",
+              "kind": "script",
+              "sourceBodies": 25,
               "inlineBodies": 0
             }
           ]
