@@ -849,6 +849,9 @@ importers:
 
   packages/g1000-protocols:
     dependencies:
+      '@aviation/shared-sdk':
+        specifier: workspace:*
+        version: link:../shared-sdk
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

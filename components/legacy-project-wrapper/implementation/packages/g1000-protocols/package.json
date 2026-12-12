@@ -10,6 +10,7 @@
     "dev": "tsc --watch"
   },
   "dependencies": {
+    "@aviation/shared-sdk": "workspace:*",
     "typescript": "^5.9.3"
   },
   "devDependencies": {
