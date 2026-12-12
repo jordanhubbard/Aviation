@@ -1,3 +1,8 @@
+---
+name: Standalone weight and balance web application
+summary: Define the standalone planning workspace, its private record boundary, and deployment acceptance.
+kind: behavioral-contract
+---
 # Standalone weight-and-balance web application
 
 Owner request: Aviation #803. Serve the maintained W&B workspace as an independent
