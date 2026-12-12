@@ -171,13 +171,21 @@ describe('FlightTrackerService', () => {
         const pending = new Promise<object>((resolve, reject) => {
           finish = value => mode === 'rejection' ? reject(new Error('Synthetic poll unavailable')) : resolve(value);
         });
-        (global as any).fetch.mockReturnValueOnce(pending);
-        const calls = (global as any).fetch.mock.calls.length;
+        const requests = vi.mocked(fetch);
+        const admitted = new Promise<AbortSignal | null | undefined>(resolve => {
+          requests.mockImplementationOnce((_url, init) => {
+            resolve(init?.signal);
+            return pending as Promise<Response>;
+          });
+        });
+        const calls = requests.mock.calls.length;
         (live[0] as () => void)();
-        expect((global as any).fetch.mock.calls.length).toBe(calls + 1);
+        const signal = await admitted;
+        expect(requests).toHaveBeenCalledTimes(calls + 1);
         let stopped = false;
         closing = service.stop().then(() => { stopped = true; });
         await new Promise<void>(resolve => setImmediate(resolve));
+        expect(signal?.aborted).toBe(true);
         expect(stopped).toBe(false);
         finish(makeFetchResponse(makeOpenSkyPayload([])));
         await closing;
@@ -389,25 +397,15 @@ describe('FlightTrackerService', () => {
       expect(calledUrl).toContain('lomax=-60');
     });
 
-    it('should include Basic auth header when credentials are set via env', async () => {
-      const savedUser = process.env.OPENSKY_USERNAME;
-      const savedPass = process.env.OPENSKY_PASSWORD;
-      process.env.OPENSKY_USERNAME = 'testuser';
-      process.env.OPENSKY_PASSWORD = 'testpass';
-
-      (global as any).fetch.mockResolvedValueOnce(
-        makeFetchResponse(makeOpenSkyPayload([]))
-      );
-
-      await (service as any).fetchOpenSkyStates();
-
-      const calledOpts: any = (global as any).fetch.mock.calls[0][1];
-      expect(calledOpts.headers.Authorization).toMatch(/^Basic /);
-
-      if (savedUser === undefined) delete process.env.OPENSKY_USERNAME;
-      else process.env.OPENSKY_USERNAME = savedUser;
-      if (savedPass === undefined) delete process.env.OPENSKY_PASSWORD;
-      else process.env.OPENSKY_PASSWORD = savedPass;
+    it('refuses legacy Basic credentials without an OAuth pair', async () => {
+      vi.stubEnv('OPENSKY_USERNAME', 'fixture-user');
+      vi.stubEnv('OPENSKY_PASSWORD', 'fixture-password');
+      try {
+        await expect((service as any).fetchOpenSkyStates()).rejects.toThrow('OpenSky OAuth credentials required');
+        expect(global.fetch).not.toHaveBeenCalled();
+      } finally {
+        vi.unstubAllEnvs();
+      }
     });
 
     it('should throw on non-429 HTTP error', async () => {

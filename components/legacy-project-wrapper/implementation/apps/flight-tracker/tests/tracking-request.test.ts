@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFlightTrackerServer } from '../src/index.ts';
 import { FlightTrackerService } from '../src/service';
 
-vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined }) }));
+vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined, resolve: () => ({ managed: false }) }) }));
 let service: FlightTrackerService;
 let server: Server;
 let track: ReturnType<typeof vi.spyOn>;

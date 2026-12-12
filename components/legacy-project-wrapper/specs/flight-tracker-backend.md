@@ -33,6 +33,30 @@ duplicate-identity policy or qualify browser rendering.
 - **THEN** it is absent from the admitted live snapshot and cannot be newly tracked
 - **AND** a valid padded uppercase identity is selectable through the lowercase tracking API
 
+### Requirement: Bind authenticated OpenSky reads to current OAuth authority
+
+The application-private OpenSky adapter SHALL resolve the current server-side
+`OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET` pair through Aviation's
+credential resolver. A managed missing or revoked value, partial pair, or
+Basic-only configuration SHALL refuse without transport. Anonymous reads
+require a wholly unconfigured credential scope. The public cached tracking
+HTTP and MCP contract retains its existing operation schemas and authorization.
+
+Exchange the pair only at the fixed OpenSky HTTPS token endpoint using form
+encoding. Send a validated Bearer token only to the fixed state-vector
+endpoint. Refuse redirects. Bound the token body to 65,536 bytes and 8,192
+reads, require a positive finite expiry, and refresh before expiration.
+Revalidate the pair before publishing a fetched token. An authenticated 401
+may refresh and retry the GET once while valid credentials remain. It SHALL
+never retry anonymously. Stop and transient clear SHALL invalidate the
+owned feed and token. Late replies SHALL NOT publish after invalidation.
+
+#### Scenario: A managed credential is revoked before a subsequent poll
+
+- **WHEN** a configured client's secret is revoked
+- **THEN** the adapter ignores stale fallback values, releases its old token
+  and makes no token or feed request for that poll
+
 ### Requirement: Own plugin startup and cleanup
 
 Plugin registration SHALL be synchronous and SHALL NOT invoke initialize/destroy

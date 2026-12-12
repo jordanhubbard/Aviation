@@ -299,6 +299,21 @@ MIT
 - [weather-briefing](../weather-briefing/) - AI-powered weather briefings
 - [flight-planner](../flight-planner/) - VFR flight planning
 
+### OpenSky access
+
+Flight Tracker's existing state-vector reads use [OpenSky OAuth client credentials](https://openskynetwork.github.io/opensky-api/rest.html#authentication)
+for authenticated access. Configure `OPENSKY_CLIENT_ID` and
+`OPENSKY_CLIENT_SECRET` in the server-side `flight-tracker` credential scope.
+The central resolver governs both values and rejects managed revocation or
+absence. An entirely unconfigured service can still use anonymous access.
+A partial pair or Basic-only configuration refuses before a provider request.
+
+The adapter keeps the OAuth token in memory, rechecks the credential pair
+before reusing it, and refreshes early. After an authenticated 401 it allows
+one refresh and GET retry. The adapter preserves the existing poll cadence
+and cached HTTP/MCP reads. Provider and account acceptance are tracked
+separately from the synthetic qualification.
+
 ### Track a tail number on a map
 
 Open /track on the Flight Tracker origin. Enter a tail number and, under

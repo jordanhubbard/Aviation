@@ -6,7 +6,7 @@ import { convert, speedConvert } from '@aviation/shared-sdk/aviation/navigation'
 import { createFlightTrackerServer } from '../src/index.ts';
 import { FlightTrackerService, type FlightState } from '../src/service';
 
-vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined }) }));
+vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined, resolve: () => ({ managed: false }) }) }));
 let service: FlightTrackerService;
 let server: Server;
 let port: number;

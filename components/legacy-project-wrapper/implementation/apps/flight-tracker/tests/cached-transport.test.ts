@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { FlightTrackerService } from '../src/service';
 import { createFlightTrackerServer } from '../src/index.ts';
 
-vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined }) }));
+vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined, resolve: () => ({ managed: false }) }) }));
 const metaRequire = createRequire(new URL('../../meta-app/package.json', import.meta.url));
 const { createGateway, sendJson } = await import('../../meta-app/gateway.mjs');
 const { Client, StreamableHTTPClientTransport } = await import(pathToFileURL(metaRequire.resolve('@modelcontextprotocol/client')).href);
@@ -161,7 +161,7 @@ it.each([false, true])('projects admitted provider records through real HTTP/gat
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ states: {} })));
     await (service as any).refreshLiveFlights(); await compare();
-    expect(warning).toHaveBeenCalledWith('⚠️  Unable to refresh live flights:', expect.objectContaining({ message: 'Invalid Flight Tracker provider response' }));
+    expect(warning).toHaveBeenCalledExactlyOnceWith('Invalid Flight Tracker provider response');
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ states: [] })));
     await (service as any).pollLiveFlights(); await compare();
     expect(service.getLiveFlights()).toEqual([]); expect(service.getTrackedAircraft()[0]).toMatchObject({ isActive: false, history });
