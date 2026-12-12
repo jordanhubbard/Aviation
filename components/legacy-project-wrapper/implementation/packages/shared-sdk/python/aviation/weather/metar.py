@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 from fractions import Fraction
@@ -11,6 +12,7 @@ import httpx
 
 from .cache import weather_cache
 from .awc import AWC_DATA_URL
+from .flight_category import flight_category
 
 _WIND_RE = re.compile(
     r"\b(?P<dir>\d{3}|VRB)(?P<speed>\d{2,3})(?:G(?P<gust>\d{2,3}))?KT\b"
@@ -180,3 +182,49 @@ def parse_metar(raw: str) -> Dict[str, Any]:
     if altimeter:
         result["altimeter_inhg"] = int(altimeter.group("value")) / 100
     return result
+
+
+def interpret_metar_category(raw: str) -> Dict[str, Any]:
+    """Classify reported sky conditions without inventing a numerical ceiling."""
+    unavailable = {"category": "UNKNOWN", "visibility_sm": None, "ceiling_ft": None}
+    if len(raw) > 4096 or len(raw.encode("utf-16-le", errors="surrogatepass")) > 8192:
+        return unavailable
+    body = re.split(r"\s+RMK(?:\s|$)", raw.strip(), maxsplit=1)[0].rstrip().removesuffix("=")
+    if not re.match(r"^(?:(?:METAR|SPECI)\s+)?[A-Z][A-Z0-9]{3}\s+[0-9]{6}Z(?:\s|$)", body):
+        return unavailable
+    tokens = body.split()
+    if "NIL" in tokens:
+        return unavailable
+    visibility = parse_metar(body)["visibility_sm"]
+    if visibility is not None and not math.isfinite(visibility):
+        return unavailable
+
+    result = {**unavailable, "visibility_sm": visibility}
+    sky = [
+        token for token in tokens
+        if re.match(r"^(?:FEW|SCT|BKN|OVC|VV|CLR|SKC|NSC|NCD|CAVOK)", token)
+    ]
+    if not sky:
+        return result
+    if sky == ["CAVOK"]:
+        explicit_visibility = visibility is not None or any(
+            re.fullmatch(r"[0-9]{4}(?:NDV)?", token) for token in tokens
+        )
+        return result if explicit_visibility else {**result, "category": "VFR"}
+    if len(sky) == 1 and sky[0] in {"CLR", "SKC", "NSC", "NCD"}:
+        return {**result, "category": flight_category(visibility_sm=visibility, ceiling_ft=math.inf)}
+
+    ceilings = []
+    for token in sky:
+        layer = re.fullmatch(r"(?:(FEW|SCT|BKN|OVC)([0-9]{3})(?:CB|TCU)?|VV([0-9]{3}))", token)
+        if layer is None:
+            return result
+        if layer[1] not in {"FEW", "SCT"}:
+            ceilings.append(int(layer[2] or layer[3]) * 100)
+    ceiling = min(ceilings) if ceilings else None
+    classification_ceiling = ceiling if ceiling is not None else math.inf
+    return {
+        "category": flight_category(visibility_sm=visibility, ceiling_ft=classification_ceiling),
+        "visibility_sm": visibility,
+        "ceiling_ft": ceiling,
+    }

@@ -29,6 +29,9 @@ before(async () => {
         qualifying_neighbors:0,ifr_neighbors:0,policy:{},source:{},errors:[],limitations:['Not a sensor diagnosis.'],truncated:false});return;
     }
     const data = report(name, code);
+    if (code === 'KPAO' && name === 'metar') {
+      data.reports[0].rawOb = 'KPAO 160000Z 00000KT 10SM 18/12 A2992';
+    }
     if ((code === 'KSJC' && name === 'taf') || (code === 'KSEA' && name === 'metar')) { data.status = 'no_reports'; data.reports = []; }
     if (code === 'KJFK') data.source = null;
     sendJson(res, 200, data);
@@ -44,6 +47,34 @@ before(async () => {
   await client.connect(new StreamableHTTPClientTransport(new URL(publicOrigin+'/mcp')));
 });
 after(async () => { await client?.close(); await gateway?.close(); for (const s of [edge,server,provider]) if (s) await close(s); delete process.env.AVIATION_WEATHER_API_BASE_URL; });
+test('weather schema discovery agrees across the catalog, HTTP and MCP', async () => {
+  const providerCalls = providerHeaders.length;
+  const catalog = await (await fetch(publicOrigin + '/api/v1/services')).json();
+  const weather = catalog.services.find(service => service.namespace === 'weather');
+  assert.equal(weather.openapi.http, '/api/v1/weather/openapi.json');
+  const transport = await (await fetch(publicOrigin + '/api/v1/openapi.json')).json();
+  assert.ok(transport.paths['/api/v1/weather/{path}']);
+
+  const direct = await (await fetch(origin + '/openapi.json')).json();
+  const proxied = await (await fetch(publicOrigin + weather.openapi.http)).json();
+  assert.deepEqual(proxied, direct);
+  assert.deepEqual(direct.security, []);
+  assert.deepEqual(Object.keys(direct.paths), ['/station', '/stations', '/briefing', '/openapi.json']);
+  assert.ok(direct.components.schemas.Station.properties.category.enum.includes('UNKNOWN'));
+
+  const { resources } = await client.listResources();
+  assert.ok(resources.some(resource => resource.uri === weather.openapi.resource));
+  const resource = await client.readResource({ uri: weather.openapi.resource });
+  assert.deepEqual(JSON.parse(resource.contents[0].text), direct);
+  const { tools } = await client.listTools();
+  assert.ok(tools.some(tool => tool.name === weather.openapi.describeTool));
+  assert.ok(tools.some(tool => tool.name === weather.mcpTool));
+  const described = await client.callTool({ name: weather.openapi.describeTool, arguments: {} });
+  assert.equal(described.isError ?? false, false);
+  assert.deepEqual(JSON.parse(described.content[0].text), direct);
+  assert.equal((await fetch(publicOrigin + weather.openapi.http, { method: 'POST' })).status, 405);
+  assert.equal(providerHeaders.length, providerCalls);
+});
 test('real station/list handlers preserve complete weather payloads through HTTP and MCP', async () => {
   const path = '/station?code=ksfo';
   const direct = await (await fetch(origin+path)).json();
@@ -69,6 +100,22 @@ test('partial failures, no TAF, TAF without METAR and invalid provider schemas r
   assert.equal((await one('KSJC')).taf.status, 'no_reports'); assert.equal((await one('KSJC')).partial, false);
   assert.equal((await one('KSEA')).metar, null); assert.equal((await one('KSEA')).taf.status, 'available');
   assert.equal((await one('KJFK')).metar_reports.status, 'unavailable'); assert.equal((await one('KJFK')).partial, true);
+});
+test('unreported sky conditions stay unknown through HTTP, gateway and MCP', async () => {
+  const path = '/station?code=KPAO';
+  const direct = await (await fetch(origin + path)).json();
+  const proxied = await (await fetch(publicOrigin + '/api/v1/weather' + path)).json();
+  const mcp = await client.callTool({ name: 'v1.weather.request', arguments: { path } });
+  assert.equal(mcp.isError, false);
+  assert.deepEqual(proxied, direct);
+  assert.deepEqual(JSON.parse(mcp.structuredContent.body), direct);
+  assert.equal(direct.station.category, 'UNKNOWN');
+  assert.equal(Object.hasOwn(direct.station, 'ceiling_ft'), false);
+  assert.equal(direct.station.metar, 'KPAO 160000Z 00000KT 10SM 18/12 A2992');
+  assert.equal(direct.station.metar_reports.source.provider, 'Synthetic NOAA adapter');
+  const briefing = await (await fetch(publicOrigin + '/api/v1/weather/briefing?station=KPAO')).text();
+  assert.match(briefing, /Category: UNKNOWN/);
+  assert.match(briefing, /KPAO 160000Z 00000KT 10SM 18\/12 A2992/);
 });
 test('text briefing is unmodified through HTTP and MCP and contains both source time domains', async () => {
   const path='/briefing?station=KSFO&days=7';

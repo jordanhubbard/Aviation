@@ -2,7 +2,7 @@ import {
   parseMetar,
   MetarConsistencyClient,
   type MetarConsistencyReport,
-  flightCategory,
+  interpretMetarCategory,
   recommendationForCategory,
   warningsForConditions,
   type FlightCategory,
@@ -244,7 +244,11 @@ export class WeatherBriefingService extends BackgroundService {
       const raw = metarReports.reports[0]?.rawOb;
       const metar = typeof raw === 'string' && raw.trim() ? raw : null;
       const parsed = metar ? parseMetar(metar) : {};
-      const category = metar ? flightCategory(parsed.visibility_sm ?? null, parsed.ceiling_ft ?? 10000) : 'UNKNOWN';
+      const { category, visibility_sm, ceiling_ft } = metar
+        ? interpretMetarCategory(metar)
+        : { category: 'UNKNOWN' as const, visibility_sm: null, ceiling_ft: null };
+      delete parsed.visibility_sm;
+      delete parsed.ceiling_ft;
       const now = new Date();
       if (!this.airportCache.has(code) && this.airportCache.size >= 256) {
         const oldest = this.airportCache.keys().next().value;
@@ -252,10 +256,12 @@ export class WeatherBriefingService extends BackgroundService {
       }
       this.airportCache.set(code, { ...parsed, code, icao: code, name: airport?.name || code,
         latitude: airport?.latitude ?? null, longitude: airport?.longitude ?? null,
+        ...(visibility_sm === null ? {} : { visibility_sm }),
+        ...(ceiling_ft === null ? {} : { ceiling_ft }),
         metar, metar_reports: metarReports, taf,
         partial: [metarReports, taf].some(p => p.status === 'unavailable'), category,
         recommendation: recommendationForCategory(category),
-        warnings: metar ? warningsForConditions(parsed.visibility_sm ?? null, parsed.ceiling_ft ?? null, parsed.wind_speed_kt ?? null) : [],
+        warnings: metar ? warningsForConditions(visibility_sm, ceiling_ft, parsed.wind_speed_kt ?? null) : [],
         updatedAt: now.toISOString(), lastUpdated: now,
       });
     })();

@@ -24,6 +24,26 @@ test('station/list/text preserve METARs and expose original TAFs, source times a
   const text = await service.generateBriefing('KSFO', 7);
   for (const part of ['METAR observation:', 'Observed 2026-11-15T23:56:00.000Z', 'TAF forecast:', 'Valid 2026-', 'Retrieved 2026-', '\n FM160600', 'does not extend published TAF validity', 'NOTAMs: No matching supplied records']) assert.ok(text.includes(part), part);
 });
+test('complete METARs and incomplete sky reports retain distinct categories', async () => {
+  for (const [sky, category, ceiling] of [
+    ['', 'UNKNOWN', undefined],
+    ['FEW020', 'VFR', undefined],
+    ['OVC000', 'LIFR', 0],
+  ]) {
+    const { service } = fixture(async (name, code) => {
+      const result = product(name, code);
+      if (name === 'metar') result.reports[0].rawOb = [code, '152356Z', '27005KT', '10SM', sky, '18/12', 'A2992'].filter(Boolean).join(' ');
+      return result;
+    });
+    const station = await service.getStationSnapshot('KSFO');
+    assert.equal(station.category, category);
+    assert.equal(station.ceiling_ft, ceiling);
+    assert.equal(station.metar, station.metar_reports.reports[0].rawOb);
+    assert.deepEqual(station.metar_reports.source, source);
+    assert.equal((await service.getStationSummaries(['KSFO']))[0].category, category);
+    assert.match(await service.generateBriefing('KSFO'), new RegExp('Category: ' + category));
+  }
+});
 test('TAF failure and no-report states preserve METAR; missing METAR preserves TAF', async () => {
   for (const status of ['unavailable', 'no_reports']) {
     const { service } = fixture(async (name, code) => name === 'taf' ? { status, reports: [], source } : product(name, code));

@@ -375,7 +375,13 @@
       "mcpTool": "v1.weather.request",
       "direct": "https://weather-briefing.jordanhubbard.net",
       "description": "Legacy weather briefings and station/list responses with METAR observations, TAF forecasts, UTC validity, source metadata and independent product availability.",
-      "healthPath": "/health"
+      "healthPath": "/health",
+      "openapi": {
+        "path": "/openapi.json",
+        "http": "/api/v1/weather/openapi.json",
+        "resource": "aviation://v1/weather/openapi",
+        "describeTool": "v1.weather.describe"
+      }
     },
     {
       "namespace": "weight-balance",
