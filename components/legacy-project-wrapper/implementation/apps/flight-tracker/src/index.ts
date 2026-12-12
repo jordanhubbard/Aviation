@@ -8,7 +8,7 @@ import {
   createHealthReport,
   installNodeProcessErrorReporting,
 } from "@aviation/shared-sdk";
-import { FlightTrackerService } from "./service";
+import { configuredDemoMode, FlightTrackerService } from "./service";
 import { FlightWebSocketServer } from "./websocket-server";
 import { DataPublisher } from "./data-publisher";
 import { convert, speedConvert } from '@aviation/shared-sdk/aviation/navigation';
@@ -723,6 +723,7 @@ export function createFlightTrackerServer(
  */
 async function main() {
   const testRun = configuredTestRun(process.env);
+  const demoMode = configuredDemoMode(process.env);
   const trackingEnvironment = { ...process.env };
   if (!testRun && trackingEnvironment.AVIATION_CREDENTIAL_CLIENT) {
     trackingEnvironment.AVIATION_TRACKING_BEARER = new CredentialStoreClient({ expectedService: 'flight-tracker' }).getSecret('AVIATION_TRACKING_BEARER');
@@ -744,7 +745,8 @@ async function main() {
 
   let wsServer: FlightWebSocketServer | undefined;
   let dataPublisher: DataPublisher | undefined;
-  if (!testRun) {
+  if (demoMode && !testRun) {
+    console.warn('[DEMO] Synthetic Flight Tracker WebSocket listening on loopback port 8080.');
     wsServer = new FlightWebSocketServer(8080);
     dataPublisher = new DataPublisher(wsServer);
     dataPublisher.startPublishing();

@@ -133,6 +133,7 @@ describe('FlightTrackerService', () => {
   let service: FlightTrackerService;
 
   beforeEach(() => {
+    vi.stubEnv('FLIGHT_TRACK_DEMO', undefined);
     service = makeService();
     // Default: OpenSky returns an empty state list (no flights, no errors)
     (global as any).fetch.mockResolvedValue(makeFetchResponse(makeOpenSkyPayload([])));
@@ -143,6 +144,7 @@ describe('FlightTrackerService', () => {
     if (st.status === 'running') {
       await service.stop();
     }
+    vi.unstubAllEnvs();
   });
 
   // -------------------------------------------------------------------------
@@ -197,10 +199,9 @@ describe('FlightTrackerService', () => {
       }
     });
 
-    it('should have demo flights after start', async () => {
+    it('should start with no synthetic flights by default', async () => {
       await service.start();
-      const flights = service.getTrackedFlights();
-      expect(flights.length).toBeGreaterThan(0);
+      expect(service.getTrackedFlights()).toEqual([]);
     });
 
     it('should reject double-start', async () => {
@@ -208,20 +209,24 @@ describe('FlightTrackerService', () => {
       await expect(service.start()).rejects.toThrow();
     });
 
-    it('should have UAL123 demo flight', async () => {
+    it('should label the UAL123 demo flight after opting in', async () => {
+      vi.stubEnv('FLIGHT_TRACK_DEMO', '1');
+      service = makeService();
       await service.start();
       const flights = service.getTrackedFlights();
       const ual = flights.find((f) => f.callsign === 'UAL123');
-      expect(ual).toBeDefined();
+      expect(ual?.source).toBe('demo');
       expect(ual?.origin).toBe('KSFO');
       expect(ual?.destination).toBe('KJFK');
     });
 
-    it('should have DAL456 demo flight', async () => {
+    it('should label the DAL456 demo flight after opting in', async () => {
+      vi.stubEnv('FLIGHT_TRACK_DEMO', '1');
+      service = makeService();
       await service.start();
       const flights = service.getTrackedFlights();
       const dal = flights.find((f) => f.callsign === 'DAL456');
-      expect(dal).toBeDefined();
+      expect(dal?.source).toBe('demo');
       expect(dal?.origin).toBe('KATL');
       expect(dal?.destination).toBe('KLAX');
     });

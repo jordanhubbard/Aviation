@@ -5,6 +5,32 @@ kind: api
 ---
 # Flight Tracker application boundary
 
+### Requirement: Keep the standalone demo private and explicit
+
+Flight Tracker SHALL enable its standalone demo only for
+`FLIGHT_TRACK_DEMO=1` in its ordinary entry point. An absent value or
+`0` disables it. Other values SHALL fail before service startup. Signed
+fixture startup SHALL leave the demo and provider inactive. The provider HTTP
+operations retain their existing registration and authorization.
+
+The private WebSocket SHALL listen only on loopback port 8080 and SHALL
+have no public gateway or MCP operation. Its connection status SHALL identify
+transport. All five synthetic frame types SHALL identify `source: "demo"`
+and `synthetic: true`. Sample routes and their logs SHALL identify demo
+provenance. Repeated starts SHALL reuse one timer set; stop SHALL clear all its
+timers and settle the owned listener and peers.
+
+The inbound transport SHALL accept bounded text JSON envelopes with a string
+`type`. The limit is 4096 bytes per message. Invalid JSON, invalid
+envelopes and binary messages SHALL close their peer with code 1003. Oversized
+messages SHALL close their peer with code 1009. Diagnostics SHALL omit frame
+contents. Inbound messages SHALL NOT mutate tracked data.
+
+#### Scenario: Opted-in transport receives a malformed frame
+
+- **WHEN** a local demo peer sends a malformed frame while a second peer is connected
+- **THEN** the invalid peer closes and the other continues receiving labeled demo frames
+
 ### Requirement: Admit provider aircraft identity and ground-state types
 
 OpenSky rows SHALL have a string ICAO24 of at most64 UTF-16 code units before

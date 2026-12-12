@@ -28,22 +28,27 @@ make start
 npm install
 ```
 
-### API Keys (Optional)
+### Provider access and synthetic demo
 
-For production flight data, configure API keys:
+Ordinary startup monitors the live provider without seeding sample routes or
+starting the synthetic WebSocket. See [OpenSky access](#opensky-access) for
+provider configuration. Missing provider credentials do not enable demo mode.
 
-```bash
-# FlightAware API
-npm run keystore set flight-tracker FLIGHTAWARE_API_KEY "your-key"
+Use `FLIGHT_TRACK_DEMO=1 make start` to opt into the standalone demo.
+An absent value or `0` leaves it disabled. Other values are rejected before
+startup. Signed test instances leave the demo and live provider inactive.
 
-# AviationStack API
-npm run keystore set flight-tracker AVIATIONSTACK_API_KEY "your-key"
+The opt-in WebSocket binds only `127.0.0.1:8080` on the Flight Tracker host.
+It is a private local demo transport. Meta App's public tracking namespace
+continues to expose the existing HTTP operations. Each demo frame carries
+`source: "demo"` and `synthetic: true`. The greeting is
+`CONNECTION_STATUS` with `source: "transport"`. Demo routes carry
+`source: "demo"` and appear with `[DEMO]` in the status log.
 
-# Other flight data APIs
-npm run keystore set flight-tracker FLIGHT_API_KEY "your-key"
-```
-
-**Note:** The application will run in demo mode without API keys, using sample flights.
+The listener accepts text JSON objects with a string `type`, up to 4096
+bytes per message. Malformed or binary frames close their peer with code 1003.
+An over-limit message closes its peer with code 1009. The inbound frames do
+not update Flight Tracker data.
 
 ## Usage
 

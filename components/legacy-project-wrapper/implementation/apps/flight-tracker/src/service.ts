@@ -24,6 +24,13 @@ function providerLabel(value: unknown, maximum: number, fallback: string): strin
   return value.trim() || fallback;
 }
 
+export function configuredDemoMode(environment: NodeJS.ProcessEnv): boolean {
+  const value = environment.FLIGHT_TRACK_DEMO;
+  if (value === undefined || value === '0') return false;
+  if (value === '1') return true;
+  throw new Error('Invalid Flight Tracker demo configuration');
+}
+
 interface TestSource { is_test_data?: true; test_run_id?: string }
 function sourceTagged<T extends object>(source: TestSource, record: T): T {
   return source.is_test_data === true ? tagTestData(parseE2ERunId(source.test_run_id), record) : record;
@@ -34,6 +41,7 @@ function sourceTagged<T extends object>(source: TestSource, record: T): T {
  */
 interface FlightInfo {
   callsign: string;
+  source?: 'demo';
   origin: string;
   destination: string;
   altitude?: number;
@@ -159,6 +167,7 @@ export class FlightTrackerService extends BackgroundService {
     if (this.pluginOwners.length) throw new Error('Flight Tracker plugin cleanup failed');
     this.pluginCleanupFailed = false;
   }
+  private readonly demoMode = configuredDemoMode(process.env);
   private timerLifetime = {};
   private secrets = createSecretLoader('flight-tracker');
   private readonly openSkyAuth = new OpenSkyAuth(name => this.secrets.resolve(name));
@@ -190,18 +199,7 @@ export class FlightTrackerService extends BackgroundService {
     const lifetime = this.timerLifetime = {};
     try {
       await this.initializePlugins();
-      // Get API keys from keystore (optional for demo)
-      const flightApiKey = this.secrets.get('FLIGHT_API_KEY');
-      const flightAwareKey = this.secrets.get('FLIGHTAWARE_API_KEY');
-      const aviationStackKey = this.secrets.get('AVIATIONSTACK_API_KEY');
-
-      if (!flightApiKey && !flightAwareKey && !aviationStackKey) {
-        console.warn('⚠️  No flight API keys found. Running in demo mode.');
-        console.warn('Add keys with: npm run keystore set flight-tracker FLIGHT_API_KEY "your-key"');
-      }
-
-      // Add some demo flights for demonstration
-      this.addDemoFlights();
+      if (this.demoMode) this.addDemoFlights();
 
       // Start polling for weather data
       this.intervalId = setInterval(() => {
@@ -261,6 +259,7 @@ export class FlightTrackerService extends BackgroundService {
   private addDemoFlights(): void {
     this.trackedFlights.set('UAL123', {
       callsign: 'UAL123',
+      source: 'demo',
       origin: 'KSFO',
       destination: 'KJFK',
       altitude: 35000,
@@ -269,13 +268,14 @@ export class FlightTrackerService extends BackgroundService {
 
     this.trackedFlights.set('DAL456', {
       callsign: 'DAL456',
+      source: 'demo',
       origin: 'KATL',
       destination: 'KLAX',
       altitude: 38000,
       speed: 480,
     });
 
-    console.log(`📊 Tracking ${this.trackedFlights.size} flights`);
+    console.log(`[DEMO] Tracking ${this.trackedFlights.size} flights`);
   }
 
   /**
@@ -537,7 +537,7 @@ export class FlightTrackerService extends BackgroundService {
       const origin = this.airportCache.get(flight.origin);
       const dest = this.airportCache.get(flight.destination);
 
-      console.log(`\n✈️  ${flight.callsign}: ${flight.origin} → ${flight.destination}`);
+      console.log(`\n✈️  ${flight.source === 'demo' ? '[DEMO] ' : ''}${flight.callsign}: ${flight.origin} → ${flight.destination}`);
       
       if (flight.altitude && flight.speed) {
         console.log(`   Altitude: ${flight.altitude}ft, Speed: ${flight.speed}kts`);
