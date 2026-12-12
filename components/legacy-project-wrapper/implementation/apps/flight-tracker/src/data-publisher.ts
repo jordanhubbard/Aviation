@@ -60,6 +60,8 @@ export class DataPublisher {
   }
 
   public startPublishing() {
+    if (this.flightStateInterval !== null) return;
+
     // FLIGHT_STATE at 20Hz (50ms interval)
     this.flightStateInterval = setInterval(() => {
       this.publishFlightState();
@@ -87,11 +89,16 @@ export class DataPublisher {
   }
 
   public stopPublishing() {
-    if (this.flightStateInterval) clearInterval(this.flightStateInterval);
-    if (this.pfdInterval) clearInterval(this.pfdInterval);
-    if (this.mfdInterval) clearInterval(this.mfdInterval);
-    if (this.navInterval) clearInterval(this.navInterval);
-    if (this.systemStatusInterval) clearInterval(this.systemStatusInterval);
+    if (this.flightStateInterval !== null) clearInterval(this.flightStateInterval);
+    this.flightStateInterval = null;
+    if (this.pfdInterval !== null) clearInterval(this.pfdInterval);
+    this.pfdInterval = null;
+    if (this.mfdInterval !== null) clearInterval(this.mfdInterval);
+    this.mfdInterval = null;
+    if (this.navInterval !== null) clearInterval(this.navInterval);
+    this.navInterval = null;
+    if (this.systemStatusInterval !== null) clearInterval(this.systemStatusInterval);
+    this.systemStatusInterval = null;
   }
 
   private publishFlightState() {
@@ -109,7 +116,7 @@ export class DataPublisher {
       geoAltitude: 35000,
       verticalRate: 0,
     };
-    this.wsServer.broadcast({ type: 'FLIGHT_STATE', payload: flightState });
+    this.wsServer.broadcast({ type: 'FLIGHT_STATE', source: 'demo', synthetic: true, payload: flightState });
   }
 
   private publishPFDUpdate() {
@@ -121,7 +128,7 @@ export class DataPublisher {
       pitch: 2,
       roll: 0,
     };
-    this.wsServer.broadcast({ type: 'PFD_UPDATE', payload: pfdUpdate });
+    this.wsServer.broadcast({ type: 'PFD_UPDATE', source: 'demo', synthetic: true, payload: pfdUpdate });
   }
 
   private publishMFDUpdate() {
@@ -131,7 +138,7 @@ export class DataPublisher {
       waypoints: [],
       traffic: [],
     };
-    this.wsServer.broadcast({ type: 'MFD_UPDATE', payload: mfdUpdate });
+    this.wsServer.broadcast({ type: 'MFD_UPDATE', source: 'demo', synthetic: true, payload: mfdUpdate });
   }
 
   private publishNAVUpdate() {
@@ -142,7 +149,7 @@ export class DataPublisher {
       estimatedTimeEnroute: 3600,
       crossTrackError: 0,
     };
-    this.wsServer.broadcast({ type: 'NAV_UPDATE', payload: navUpdate });
+    this.wsServer.broadcast({ type: 'NAV_UPDATE', source: 'demo', synthetic: true, payload: navUpdate });
   }
 
   private publishSystemStatus() {
@@ -153,6 +160,6 @@ export class DataPublisher {
       fuelRemaining: 5000,
       engineStatus: 'normal',
     };
-    this.wsServer.broadcast({ type: 'SYSTEM_STATUS', payload: systemStatus });
+    this.wsServer.broadcast({ type: 'SYSTEM_STATUS', source: 'demo', synthetic: true, payload: systemStatus });
   }
 }
