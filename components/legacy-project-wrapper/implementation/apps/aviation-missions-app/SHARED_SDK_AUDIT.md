@@ -1,5 +1,12 @@
 # Shared SDK Migration Audit: aviation-missions-app
 
+> **Historical assessment from January 14, 2026.** The current
+> [Missions architecture](README.md#technology-stack) includes the shared
+> Clojure SDK. The backend loads `aviation.explanation` and the browser registers
+> mission context with the explanation widget. The assessment below records the
+> application before that integration. See [issue #648](https://github.com/jordanhubbard/Aviation/issues/648)
+> for source-audit evidence.
+
 > Tracker note: work and review now live in [GitHub Issues](https://github.com/jordanhubbard/Aviation/issues). Legacy task references below are historical provenance.
 
 **Date**: 2026-01-14
