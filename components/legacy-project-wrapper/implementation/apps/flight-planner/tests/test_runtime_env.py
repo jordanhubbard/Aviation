@@ -68,7 +68,7 @@ def test_packaged_workspaces_support_cold_links_without_hiding_api_or_asset_erro
     (static / "index.html").write_text(shell)
     (static / "assets" / "probe.txt").write_text("static asset")
     monkeypatch.setattr(application, "__file__", str(backend / "app" / "__init__.py"))
-    monkeypatch.delenv("AIRCRAFT_LIBRARY_TOKEN", raising=False)
+    monkeypatch.delenv("AVIATION_CREDENTIAL_CLIENT", raising=False)
     with TestClient(application.create_app(settings)) as hosted:
         for path in (
             "/",
@@ -99,7 +99,7 @@ def test_packaged_workspaces_support_cold_links_without_hiding_api_or_asset_erro
 
 def test_api_only_factory_does_not_claim_missing_frontend_artifacts(monkeypatch, tmp_path):
     monkeypatch.setattr(application, "__file__", str(tmp_path / "backend" / "app" / "__init__.py"))
-    monkeypatch.delenv("AIRCRAFT_LIBRARY_TOKEN", raising=False)
+    monkeypatch.delenv("AVIATION_CREDENTIAL_CLIENT", raising=False)
     with TestClient(application.create_app(settings)) as hosted:
         assert hosted.get("/api/health").status_code == 200
         assert hosted.get("/offline").status_code == 404

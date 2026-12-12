@@ -37,7 +37,7 @@ async def main():
     actual_store=library.Store
     token='owned-wb-live-fixture-not-a-real-780-key'
     capability=secrets.token_hex(24)
-    os.environ['AIRCRAFT_LIBRARY_TOKEN']=token
+    library.credentials.operator_token=lambda *keys: token
     os.environ['AIRCRAFT_LIBRARY_DIR']=str(root/'library')
     state=dict(store_acquisitions=0,forbidden_effects=0,clock=100.0,unconfirm_next=False,committed_uncertainties=0)
     holder=dict(store=None,seeded=False,flight_seeded=False,unavailable_calculation=False,unavailable_search=False,unavailable_candidates=False,exhaust_candidates=False)

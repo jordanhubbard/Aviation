@@ -88,6 +88,16 @@ beforeEach(() => {
           types: [{ icao: 'C172', documents: 1 }],
           search: { configured: false, provider: null },
         }
+      else if (path.endsWith('/equipment/N100AB')) {
+        const write = init?.method === 'PUT' ? JSON.parse(String(init.body)) : null
+        body = {
+          registration: 'N100AB', revision: write ? 2 : 1, updated_at: '2026-12-10',
+          inventory: write?.inventory ?? {
+            description: '', source: null, columns: ['Item', ''],
+            rows: [{ source_row: null, cells: ['Radio', true] }],
+          },
+        }
+      }
       else if (path.includes('/documents?')) body = documentsResponse ?? { documents: [document] }
       else if (path.includes('/jobs?'))
         body = { jobs: [], next_offset: null, total: 0, offset: 0, limit: 20 }
@@ -360,4 +370,33 @@ it('shows oversized page context as unresolved even after primary batches finish
     screen.getByText(/Complete page context remains unresolved for physical pages 8, 12/),
   ).toBeVisible()
   expect(screen.getByText(/Cross-passage context remains unresolved/)).toBeVisible()
+})
+
+it('adds an equipment column and row for the selected tail and clears it on tail change', async () => {
+  await open()
+  const registration = screen.getByLabelText('Aircraft registration (optional)')
+  fireEvent.change(registration, { target: { value: 'N100AB' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Load equipment' }))
+  await screen.findByText('Radio')
+  expect(screen.getByText('Column 2')).toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText('New column name'), { target: { value: 'Status' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Add column' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Add equipment row' }))
+  fireEvent.change(screen.getByLabelText('Item'), { target: { value: 'GPS' } })
+  fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Installed' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Keep row' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Save inventory' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Save inventory' })).toBeDisabled())
+  const writes = seen.filter(({ init }) => init?.method === 'PUT')
+  expect(writes).toHaveLength(1)
+  expect(writes[0].path).toContain('/equipment/N100AB')
+  expect(JSON.parse(String(writes[0].init?.body))).toMatchObject({
+    expected_revision: 1,
+    inventory: {
+      columns: ['Item', '', 'Status'],
+      rows: [{ cells: ['Radio', true, null] }, { cells: ['GPS', null, 'Installed'] }],
+    },
+  })
+  fireEvent.change(registration, { target: { value: 'N101AB' } })
+  expect(screen.queryByText('GPS')).not.toBeInTheDocument()
 })

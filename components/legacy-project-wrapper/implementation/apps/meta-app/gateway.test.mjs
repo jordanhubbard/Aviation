@@ -797,3 +797,49 @@ test('standalone W&B facade preserves private HTTP/MCP and signed explanation br
     } finally { await client.close(); await gateway.close(); }
   });
 });
+
+test('planning equipment GET and PUT keep authorization, privacy and MCP parity', async t => {
+  const resourcePath = '/api/aircraft-library/equipment/{registration}';
+  const path = '/api/aircraft-library/equipment/N100AB';
+  const planning = contract.services.find(service => service.namespace === 'planning');
+  const schema = { openapi: '3.1.0', paths: { [resourcePath]: { get: {}, put: {} } } };
+  const synthetic = { registration: 'N100AB', revision: 1, inventory: { columns: ['Radio'], rows: [] } };
+  const origin = await listen(t, async (req, res) => {
+    if (req.url === planning.openapi.path) return sendJson(res, 200, schema);
+    assert.equal(req.url, path);
+    res.setHeader('cache-control', 'private, no-store');
+    if (req.headers.authorization !== 'Bearer isolated-equipment') return sendJson(res, 401, { detail: 'Credential required' });
+    if (req.method === 'PUT') {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      if (JSON.parse(Buffer.concat(chunks)).expected_revision !== 0) return sendJson(res, 409, { detail: 'Stale revision' });
+    }
+    sendJson(res, 200, synthetic);
+  });
+  const gateway = createGateway({ services: [planning], bindings: { planning: { origin } }, appHosts: false });
+  t.after(() => gateway.close());
+  const edge = await listen(t, async (req, res) => { if (!await gateway.handle(req, res)) sendJson(res, 404, {}); });
+  const client = new Client({ name: 'equipment-fixture', version: '1' });
+  await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp')));
+  try {
+    const catalog = await (await fetch(edge + '/api/v1/services')).json();
+    assert.deepEqual(catalog.services[0].operations.filter(entry => entry.path === resourcePath).map(entry => entry.method), ['GET', 'PUT']);
+    const resource = await client.readResource({ uri: planning.openapi.resource });
+    assert.deepEqual(JSON.parse(resource.contents[0].text), schema);
+    const description = await client.callTool({ name: planning.openapi.describeTool, arguments: {} });
+    assert.deepEqual(JSON.parse(description.content[0].text), schema);
+    for (const [method, status, auth, body] of [
+      ['GET', 401, false], ['GET', 200, true], ['PUT', 200, true, { expected_revision: 0 }],
+      ['PUT', 409, true, { expected_revision: 12 }],
+    ]) {
+      const headers = auth ? { authorization: 'Bearer isolated-equipment' } : {};
+      if (body) headers['content-type'] = 'application/json';
+      const response = await fetch(edge + planning.http + path, { method, headers, body: body && JSON.stringify(body) });
+      const tool = await client.callTool({ name: planning.mcpTool, arguments: { method, path, headers, ...(body ? { body: JSON.stringify(body) } : {}) } });
+      assert.equal(response.status, status);
+      assert.equal(tool.structuredContent.status, status);
+      assert.match(response.headers.get('cache-control'), /no-store/);
+      assert.deepEqual(await response.json(), JSON.parse(tool.structuredContent.body));
+    }
+  } finally { await client.close(); }
+});

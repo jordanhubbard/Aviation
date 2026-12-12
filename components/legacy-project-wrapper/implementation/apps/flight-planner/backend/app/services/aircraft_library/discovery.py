@@ -14,6 +14,9 @@ from urllib.parse import parse_qsl, urljoin, urlsplit, urlunsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
+from aviation.credentials import CredentialError
+
+from . import credentials
 
 from .pdf import MAX_PDF_BYTES
 from .store import Store, icao
@@ -195,7 +198,7 @@ class Search:
         self.maximum_results = maximum_results
         self.web = web or PublicWeb()
         env = os.environ if environment is None else environment
-        self.key = env.get("AIRCRAFT_LIBRARY_BRAVE_SEARCH_KEY", "")
+        self._fixture_key = None if environment is None else environment.get(credentials.SEARCH_KEY, "")
         self.endpoint = env.get("AIRCRAFT_LIBRARY_SEARCH_URL", "")
         if self.endpoint:
             parsed = urlsplit(self.endpoint)
@@ -210,10 +213,20 @@ class Search:
             ):
                 raise ValueError("Search endpoint must use HTTPS, or HTTP on loopback")
 
+    def _search_key(self):
+        try:
+            return credentials.current_secret(credentials.SEARCH_KEY) if self._fixture_key is None else self._fixture_key
+        except (CredentialError, OSError):
+            raise AcquisitionError("Manual search credential unavailable") from None
+
     def capabilities(self):
+        try:
+            key = self._search_key()
+        except AcquisitionError:
+            return {"configured": False, "provider": None}
         return {
-            "configured": bool(self.key or self.endpoint),
-            "provider": "Brave Search" if self.key else "SearXNG" if self.endpoint else None,
+            "configured": bool(key or self.endpoint),
+            "provider": "Brave Search" if key else "SearXNG" if self.endpoint else None,
         }
 
     def _json(self, client, url, **options):
@@ -234,12 +247,13 @@ class Search:
             return json.loads(content)
 
     def query(self, query):
-        if self.key:
+        key = self._search_key()
+        if key:
             try:
                 with httpx.Client(timeout=30, trust_env=False, follow_redirects=False) as client:
                     data = self._json(client,
                         "https://api.search.brave.com/res/v1/web/search",
-                        headers={"X-Subscription-Token": self.key},
+                        headers={"X-Subscription-Token": key},
                         params={"q": query, "count": 20},
                     )
                     records = data.get("web", {}).get("results", [])

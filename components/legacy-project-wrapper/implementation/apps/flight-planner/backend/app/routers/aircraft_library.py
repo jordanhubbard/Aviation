@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from starlette.concurrency import run_in_threadpool
 
 from ..services.aircraft_library import pdf
+from ..services.aircraft_library import credentials
 from ..services.aircraft_library import ocr_reviews
 from ..services.aircraft_library import transcriptions
 from ..services.aircraft_library import source_limits
@@ -38,8 +39,8 @@ class PrivateRoute(APIRoute):
                 "Cache-Control": "private, no-store",
                 "X-Content-Type-Options": "nosniff",
             }
-            expected = os.environ.get("AIRCRAFT_LIBRARY_TOKEN", "")
-            if len(expected) < 32:
+            expected = await run_in_threadpool(credentials.operator_token, credentials.LIBRARY_TOKEN)
+            if expected is None:
                 raise HTTPException(
                     503, "Aircraft library access is not configured", headers=private_headers
                 )
@@ -654,7 +655,7 @@ def install(app, *, store=None, models=None, worker_enabled=True):
         return current
 
     def start():
-        if len(os.environ.get("AIRCRAFT_LIBRARY_TOKEN", "")) >= 32 and worker_enabled:
+        if worker_enabled and credentials.operator_token(credentials.LIBRARY_TOKEN) is not None:
             library()
             state["worker"] = Worker(state["store"], state["models"])
             state["worker"].start()
@@ -665,7 +666,7 @@ def install(app, *, store=None, models=None, worker_enabled=True):
 
     @asynccontextmanager
     async def lifespan(_):
-        start()
+        await run_in_threadpool(start)
         try:
             yield
         finally:
@@ -1086,4 +1087,6 @@ def install(app, *, store=None, models=None, worker_enabled=True):
     app.include_router(router)
     from .weight_balance import install as install_weight_balance
     install_weight_balance(app, store_factory=storage)
+    from .aircraft_equipment import install as install_equipment
+    install_equipment(app, store_factory=storage)
     return state

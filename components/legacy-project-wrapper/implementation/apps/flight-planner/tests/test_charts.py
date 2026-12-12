@@ -152,7 +152,7 @@ def test_unsafe_zip_does_not_replace_receipt(store, name):
 
 
 def test_api_auth_precedes_body_parse_and_pinned_binary_headers(store, monkeypatch):
-    monkeypatch.setenv("AVIATION_CHARTS_TOKEN", "x" * 32)
+    monkeypatch.setattr("app.services.aircraft_library.credentials.operator_token", lambda *keys: "x" * 32)
     app = FastAPI()
     install(app, store=store)
     client = TestClient(app)

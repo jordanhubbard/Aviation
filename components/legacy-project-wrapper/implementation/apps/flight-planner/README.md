@@ -167,8 +167,11 @@ and extraction completeness. General references and another registration's aircr
 documents remain separate in search. Metadata and associations can be corrected explicitly
 without replacing originals; changes invalidate previous generated distillations.
 
-Configure a separate private library access key of at least 32 characters in
-`AIRCRAFT_LIBRARY_TOKEN`. Unconfigured routes return unavailable and never become public.
+Provision a private library access key of at least 32 characters as
+`flight-planner/AIRCRAFT_LIBRARY_TOKEN` in the [Aviation credential store](../../../../../docs/architecture/credential-service.md).
+The enrolled Planner resolves it for each authentication attempt. The operator uses
+the existing private credential administration channel to provision or retrieve
+the key. Missing, revoked or unavailable credentials make these routes unavailable.
 The UI holds this key in page memory only; API clients send `Authorization: Bearer ...`.
 Do not put access or provider keys in URLs. `AIRCRAFT_LIBRARY_DIR` defaults to
 `/app/data/aircraft-library`; back up this whole private directory (including SQLite and
@@ -176,8 +179,9 @@ originals) consistently while stopped (or use a consistent SQLite backup), and r
 
 Text search and extractive section indexes work without a model. To enable generation, set
 `AIRCRAFT_LIBRARY_LLM_BASE_URL` to an OpenAI-compatible API base,
-`AIRCRAFT_LIBRARY_LLM_MODEL` to an explicit model and, when required,
-`AIRCRAFT_LIBRARY_LLM_API_KEY`. `AIRCRAFT_LIBRARY_EMBEDDING_MODEL` independently enables
+`AIRCRAFT_LIBRARY_LLM_MODEL` to an explicit model. Keep any required
+`AIRCRAFT_LIBRARY_LLM_API_KEY` and `AIRCRAFT_LIBRARY_BRAVE_SEARCH_KEY` in the
+same central namespace. Providers resolve credentials for each outbound operation. `AIRCRAFT_LIBRARY_EMBEDDING_MODEL` independently enables
 semantic vectors at the same endpoint. Provider keys stay server-side. Retrieved page
 excerpts are sent to the configured model when requesting answers/distillations; embedding
 requests send indexed passages. The service labels the configured model and validates returned
@@ -311,9 +315,10 @@ old. Failed or stale checks remain visible without removing cached originals.
 PDF previews include paging/zoom; GeoTIFFs use their declared projection for map tiles.
 Only the main chart body inside the FAA neatline is accurately georeferenced.
 
-An operator first refreshes FAA catalogs and downloads selected originals. Set
-`AVIATION_CHARTS_TOKEN` to at least 32 characters (or reuse `AIRCRAFT_LIBRARY_TOKEN`);
-enter it in the management panel. It stays in page memory and mutation headers.
+An operator first refreshes FAA catalogs and downloads selected originals. Enter
+the central `AVIATION_CHARTS_TOKEN` in the management panel. If the chart token
+has never been managed, the panel also accepts `AIRCRAFT_LIBRARY_TOKEN`. Revoking
+the chart token blocks that alias too. It stays in page memory and mutation headers.
 No periodic source polling runs on startup. Public readers can browse the synchronized
 catalog and cached government reference files without the management credential.
 
@@ -504,3 +509,17 @@ Analyzer UI/application handoffs, linked-basis/additive correction rules, broade
 original-manual examples, actual MCP parity, reviewed deployment and hosted
 acceptance remain unfinished. The legacy caller-supplied table endpoint retains
 its existing PA/OAT bounds, minimum rectangular grid and no-extrapolation behavior.
+
+### Installed equipment
+
+In **Aircraft document library**, open the library with your existing access key,
+enter the aircraft registration and select **Load equipment**. Add columns, add
+or edit equipment rows, and select **Save inventory** to commit that revision.
+
+For an existing XLSX list, convert it offline with `uv run --with openpyxl python
+scripts/equipment_inventory_import.py WORKBOOK REGISTRATION --sheet SHEET
+--registration-cell CELL --header-row ROW` from the Flight Planner directory.
+Add `--description-cell CELL` to retain the workbook's aircraft description,
+or `--expected-revision REVISION` when preparing a deliberate replacement.
+Send the resulting JSON securely to the equipment PUT documented in Flight
+Planner's OpenAPI. The importer only prepares JSON and makes no API calls.

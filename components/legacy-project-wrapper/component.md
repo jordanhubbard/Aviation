@@ -336,3 +336,7 @@ Chat context selection is specified in the
 Planner's public/private W&B boundaries are specified in
 `specs/aircraft-weight-balance-boundaries.md`; full behavior is in
 `specs/aircraft-weight-balance-planning.md`.
+
+Flight Planner's Aircraft Library owns private installed-equipment inventories by
+registration. Its authenticated equipment operations are exposed in the existing
+planning HTTP and MCP namespace under the same downstream library credential.
