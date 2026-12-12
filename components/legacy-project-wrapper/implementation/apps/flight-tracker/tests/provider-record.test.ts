@@ -152,3 +152,61 @@ it('refuses overflowing coordinates through the actual JSON decoding path', asyn
   vi.mocked(fetch).mockResolvedValueOnce(new Response(body)); await internal.pollLiveFlights();
   expect(service.getLiveFlights()).toEqual([]);
 });
+
+it.each([
+  { status: 429, headers: { 'Retry-After': '300' } },
+  { status: 429, headers: { 'Retry-After': '150', 'X-Rate-Limit-Retry-After-Seconds': '300' } },
+  { status: 503, headers: { 'Retry-After': 'Fri, 04 Dec 2026 00:05:00 GMT' } },
+] as { status: number; headers: Record<string, string> }[])(
+'honors Retry-After beyond the local backoff cap for %j', async ({ status, headers }) => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    const start = new Date('2026-12-04T00:00:00Z');
+    vi.setSystemTime(start);
+    const elapsed = vi.spyOn(performance, 'now').mockReturnValue(0);
+    const calls = vi.mocked(fetch).mock.calls.length;
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status, headers }));
+    await internal.refreshLiveFlights();
+
+    vi.setSystemTime(start.getTime() + 600_000);
+    elapsed.mockReturnValue(121_000);
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ states: [] })));
+    await internal.refreshLiveFlights();
+    expect(fetch).toHaveBeenCalledTimes(calls + 1);
+
+    elapsed.mockReturnValue(300_000);
+    await internal.refreshLiveFlights();
+    expect(fetch).toHaveBeenCalledTimes(calls + 2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it.each(['Infinity', '-1', '1e309', '0x10', 'garbage'])(
+  'falls back to the local cooldown for invalid provider delay %s', async delay => {
+    const elapsed = vi.spyOn(performance, 'now').mockReturnValue(0);
+    const calls = vi.mocked(fetch).mock.calls.length;
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(new Response(null, { status: 429, headers: { 'Retry-After': delay } }))
+      .mockResolvedValueOnce(new Response('{"states":[]}'));
+    await internal.refreshLiveFlights();
+    elapsed.mockReturnValue(14_999);
+    await internal.refreshLiveFlights();
+    expect(fetch).toHaveBeenCalledTimes(calls + 1);
+    elapsed.mockReturnValue(15_000);
+    await internal.refreshLiveFlights();
+    expect(fetch).toHaveBeenCalledTimes(calls + 2);
+  },
+);
+
+it.each([
+  ['FLIGHT_LIVE_POLL_MS', '0'],
+  ['FLIGHT_LIVE_MIN_FETCH_MS', 'NaN'],
+  ['FLIGHT_LIVE_BACKOFF_MS', '0'],
+  ['FLIGHT_LIVE_MAX_BACKOFF_MS', '2147483648'],
+  ['FLIGHT_TRACK_MAX_POINTS', '10001'],
+])('refuses invalid polling configuration %s', (name, value) => {
+  vi.stubEnv(name, value);
+  expect(() => new FlightTrackerService({ name: 'invalid-fixture', enabled: true }))
+    .toThrow('Invalid Flight Tracker numeric configuration: ' + name);
+});
