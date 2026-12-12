@@ -30,7 +30,7 @@ requests
 # Route planning / geospatial (from xctry-planner)
 pandas
 geopandas
-shapely>=2.0
+shapely>=2.2.0
 
 # Shared SDK (local package)
 -e ../../packages/shared-sdk/python
