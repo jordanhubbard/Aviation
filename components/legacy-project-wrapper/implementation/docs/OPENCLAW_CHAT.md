@@ -4,7 +4,7 @@ Apps in the Aviation monorepo can offer an in-app chat so users can ask OpenClaw
 
 ## Architecture
 
-- **Frontend:** Each app embeds the shared `ChatPanel` component from `@aviation/ui-framework` (or `@aviation/ui-framework/chat`). The component sends messages to the aviation-chat proxy; no API key is exposed in the browser.
+- **Frontend:** An app can embed the shared `ChatPanel` component from `@aviation/ui-framework` (or `@aviation/ui-framework/chat`). The component sends messages to the aviation-chat proxy; no API key is exposed in the browser.
 - **Proxy:** The `apps/aviation-chat` service receives `POST /chat` with `{ userId, appId, message, conversationId? }`, loads the app's **CLAUDE.md** (or **AI_CONTEXT.md**), and calls the OpenClaw Gateway via the shared-sdk client. Conversation history is kept in memory per (userId, appId, conversationId).
 - **Context:** Per-app **CLAUDE.md** (or **AI_CONTEXT.md**) at the app root describes what the app does, main features, and key concepts so OpenClaw can give app-specific advice without reading the repo.
 
@@ -27,49 +27,34 @@ Apps in the Aviation monorepo can offer an in-app chat so users can ask OpenClaw
 
 ## Configuring the proxy
 
-The proxy resolves config **environment variables first**, then **keystore**. So on Railway (or any platform without a key vault), set the env vars below; locally you can use the keystore as fallback.
+Chat resolves gateway endpoint and token groups on each request through the
+[Aviation credential authority](../../../../docs/architecture/credential-authority.md).
+Managed values take precedence. Managed absence, revocation or a lookup error
+blocks compatibility fallback. An entirely never-managed group can still use
+the local keystore and environment settings. The
+[proxy configuration reference](../apps/aviation-chat/README.md#configuration)
+lists the endpoint and token aliases used on local and hosted deployments.
+Keep the credentials in the server-side service scope.
 
-### Environment variables (Railway / deploy)
+By default the proxy selects `apps/<appId>/CLAUDE.md` before
+`AI_CONTEXT.md` under `process.cwd()/apps`. Operators can set `APPS_ROOT`
+to select another context root. The [context contract](../apps/aviation-chat/README.md#app-context-files)
+covers file priority, refusal and reader limits.
 
-- **Gateway URL:**  
-  - `OPENCLAW_BASE_URL` – full URL (e.g. `https://openclaw.example.com`), or  
-  - `OPENCLAW_GATEWAY_HOST` – hostname only (e.g. `openclaw.up.railway.app`); URL is built as `OPENCLAW_GATEWAY_SCHEME://OPENCLAW_GATEWAY_HOST` (default scheme `https`).  
-  - Optional: `OPENCLAW_GATEWAY_SCHEME` (e.g. `https`).
-- **Gateway auth:** one of  
-  - `OPENCLAW_API_KEY`  
-  - `OPENCLAW_GATEWAY_TOKEN`  
-  - `OPENCLAW_GATEWAY_PASSWORD`
+## Conversation state and recovery
 
-### Keystore (local / fallback)
+The proxy keeps bounded ephemeral history for the supplied user, app and
+conversation tuple. Inactive history expires after 30 minutes. The
+[server history contract](../apps/aviation-chat/README.md#memory)
+defines capacity, reservation, and reply semantics.
 
-For service name `aviation-chat`:
-
-```bash
-npm run keystore set aviation-chat OPENCLAW_API_KEY "your-openclaw-gateway-token"
-npm run keystore set aviation-chat OPENCLAW_BASE_URL "https://openclaw.example.com"
-```
-
-Or use `OPENCLAW_GATEWAY_TOKEN` / `OPENCLAW_GATEWAY_PASSWORD` and `OPENCLAW_GATEWAY_URL`. The proxy checks env first, then keystore.
-
-### App context path
-
-By default the proxy reads `apps/<appId>/CLAUDE.md` or `AI_CONTEXT.md` under `process.cwd()/apps`. Override with `APPS_ROOT` if needed (e.g. in Docker/Railway).
-
-## Memory
-
-The proxy keeps the last 10 user/assistant pairs per (userId, appId, conversationId) and sends them as `history` to OpenClaw so multi-turn conversations work. Pass an optional `conversationId` from the frontend to scope conversations (e.g. per tab or thread). No persistence across proxy restarts.
-
-## Railway deployment
-
-On Railway (and similar platforms) the proxy has no access to a local keystore. Set these **environment variables** in the Railway service for `aviation-chat`:
-
-| Variable | Description |
-|----------|-------------|
-| `OPENCLAW_GATEWAY_HOST` | OpenClaw Gateway hostname (e.g. `openclaw.up.railway.app`), or use `OPENCLAW_BASE_URL` for the full URL |
-| `OPENCLAW_GATEWAY_SCHEME` | Optional; `https` (default) or `http` when using `OPENCLAW_GATEWAY_HOST` |
-| `OPENCLAW_API_KEY` | Gateway auth token/password (or `OPENCLAW_GATEWAY_TOKEN` / `OPENCLAW_GATEWAY_PASSWORD`) |
-
-Config is resolved **env first, then keystore**, so a key vault is optional when env vars are set.
+ChatPanel keeps drafts and uncertain messages in the loaded page. A failed
+send may have reached the gateway. Restore or discard the uncertain copy
+explicitly before sending again. A restore preserves any different draft you
+already have. Saved conversations in the same connection expose selectable
+copies. Clearing a local conversation leaves server history untouched. Closing
+or reloading the page loses its local state. See
+[ChatPanel recovery and page lifetime](../packages/ui-framework/README.md#chatpanel-recovery-and-page-lifetime).
 
 ## File convention
 

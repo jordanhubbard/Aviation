@@ -41,9 +41,11 @@ string with non-whitespace content and at most 32768 UTF-16 code units; multilin
 messages are supported. The decoded JSON body is limited to 100 KiB. Unknown fields
 are ignored. These bounds do not authenticate the caller or bound global memory.
 
-A successful response contains the current provider's `content`, `model` and
-`finishReason` fields when present. Those values remain opaque JSON; strict
-provider-response validation is tracked separately under #644.
+A successful response contains string `content` and optional string `model`
+and `finishReason` fields. The server-side SDK bounds and validates the
+provider response before the proxy commits it to local history. See
+[OpenClaw transport](../../../specs/openclaw-transport.md) for the consumed
+fields and stream limits.
 
 Invalid requests return fixed JSON 400 errors before context, history or gateway
 effects. Malformed JSON returns400, decoded-body overflow 413 and unsupported

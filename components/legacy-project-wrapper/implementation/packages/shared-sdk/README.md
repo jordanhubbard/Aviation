@@ -235,30 +235,32 @@ decisions, and application presentation remain adapter or consumer responsibilit
 
 ### OpenClaw in-app chat (server-side)
 
-The SDK provides an OpenClaw client for the aviation-chat proxy or app backends. **Do not use from the browser** (API key must stay server-side).
-
-- The **aviation-chat proxy** reads Gateway URL and API key from **environment variables first** (for Railway and other deployments), then keystore. See `apps/aviation-chat/README.md` and `docs/OPENCLAW_CHAT.md`.
-- When calling the client yourself, pass `baseUrl` and `apiKey` (from env or keystore). Call `sendMessage({ message, userId, appId, appContextPrefix?, conversationId?, history? })`.
-- The proxy loads each app's `CLAUDE.md` (or `AI_CONTEXT.md`) and passes it as `appContextPrefix` so OpenClaw can give app-specific advice.
+Use the [Aviation Chat proxy](../../apps/aviation-chat/README.md#configuration)
+for browser clients. The proxy owns per-request gateway configuration and
+credential lookup. Server integrations that call this SDK directly supply an
+absolute HTTP(S) gateway URL and an API key resolved by their own credential
+authority. Keep the key server-side.
 
 ```typescript
-import { createOpenClawClient } from '@aviation/shared-sdk';
-import { createSecretLoader } from '@aviation/keystore';
+import { createOpenClawClient, type OpenClawClientConfig } from '@aviation/shared-sdk';
 
-// Prefer env (e.g. Railway), then keystore
-const secrets = createSecretLoader('aviation-chat');
-const baseUrl = process.env.OPENCLAW_BASE_URL ?? secrets.get('OPENCLAW_BASE_URL') ?? 'http://localhost:31415';
-const apiKey = process.env.OPENCLAW_API_KEY ?? process.env.OPENCLAW_GATEWAY_TOKEN ?? secrets.get('OPENCLAW_API_KEY') ?? secrets.get('OPENCLAW_GATEWAY_TOKEN');
-
-const client = createOpenClawClient({ baseUrl, apiKey });
-const result = await client.sendMessage({
-  message: 'How do I add a fuel stop?',
-  userId: 'user-123',
-  appId: 'flight-planner',
-  appContextPrefix: claudeMdContent,
-});
-console.log(result.content);
+async function askOpenClaw(config: OpenClawClientConfig, appContextPrefix: string) {
+  const client = createOpenClawClient(config);
+  return client.sendMessage({
+    message: 'How do I add a fuel stop?',
+    userId: 'user-123',
+    appId: 'flight-planner',
+    appContextPrefix,
+  });
+}
 ```
+
+The SDK validates requests before sending and bounds the streamed reply to
+256 KiB. It admits a string `content` up to 64 KiB, including an empty string,
+and optional bounded `model` and `finishReason` strings. A deadline requests
+cancellation through response reading. It does not establish remote settlement.
+Errors expose fixed diagnostics and the SDK does not replay a send. See the
+[transport contract](../../../specs/openclaw-transport.md) for admission limits.
 
 ## Installation
 
