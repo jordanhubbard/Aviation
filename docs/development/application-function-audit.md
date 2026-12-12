@@ -2,7 +2,7 @@
 
 Status: partial. The owning issues are [#650](https://github.com/jordanhubbard/Aviation/issues/650) and [#442](https://github.com/jordanhubbard/Aviation/issues/442); the reader contracts also retain #639, #646, #648, #649 and #652. Artifact transport is tracked in #708.
 
-The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) records the complete declared source unions of twelve applications. The #815 census verified 608 authored files and 4,340,667 bytes in a clean source checkout. The census establishes declared membership, byte identity and bounded syntax and reader observations. Whole-product dependency discovery, generated-code coverage, and semantic, domain and runtime acceptance require separate evidence.
+The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) records the complete declared source unions of twelve applications. The current census verifies 607 authored files and 4,340,521 bytes after the Flight Tracker scaffold removal tracked by #806. The census establishes declared membership, byte identity and bounded syntax and reader observations. Whole-product dependency discovery, generated-code coverage, and semantic, domain and runtime acceptance require separate evidence.
 
 The current catalog includes the standalone Weight and Balance server. Flight Planner's declared frontend roots contain its shared browser implementation. The standalone OpenAPI document and runtime behavior have separate qualification. The retired FlightSchool application and its template observations are recorded in the historical entries below.
 
@@ -15,7 +15,7 @@ The census records 6,460 ordinary source bodies, 63 literal inline bodies and 15
 | aviation-missions-app | 15 |
 | flight-planner | 325 |
 | flight-track-analyzer | 23 |
-| flight-tracker | 12 |
+| flight-tracker | 11 |
 | foreflight-dashboard | 27 |
 | g1000-simulator | 120 |
 | meta-app | 13 |

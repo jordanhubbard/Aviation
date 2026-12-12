@@ -3059,13 +3059,6 @@
               "inlineBodies": 0
             },
             {
-              "path": "src/index.js",
-              "sha256": "056f91bc6b0ecfe1b31bd3db4d9a5cc38067f35417f5bf4b2b4011ec68eddbf3",
-              "kind": "script",
-              "sourceBodies": 0,
-              "inlineBodies": 0
-            },
-            {
               "path": "src/index.ts",
               "sha256": "f410d479ccffd607cc62b5da8d4ff3138eee90dcc3b08f32d3e0c20a06057810",
               "kind": "script",
