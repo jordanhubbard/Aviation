@@ -1133,7 +1133,7 @@
             },
             {
               "path": "backend/app/services/aircraft_library/models.py",
-              "sha256": "ae5b9a8b8d17909ad62d299ce0ae86ebf52e0400e4fe04303561a9e5bf217bd5",
+              "sha256": "e035d4b9faefcb6584fd357609532dcdf0df08a841b8c1ec7c9697b736c75698",
               "kind": "python",
               "sourceBodies": 120
             },
