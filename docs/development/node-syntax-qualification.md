@@ -24,7 +24,7 @@ The initial inspection used clean source `503a7a792` (tree-identical to accepted
 | Analyzer Makefile and `app/static/*.js` | Explicit module stdin, established by its HTML module entry and imports/exports | Require the private qualifier before successful static/build acceptance; missing Node is unavailable |
 | `scripts/qualify_node_syntax.py` | Required explicit module/CommonJS argument; selected sources are passed through stdin | Current private qualification interface, with bounded valid/invalid controls and no package-type inference |
 | `verification/source-promotions/service-health/baseline/package.json` | Bare `node --check src/index.js`; source uses `module.exports`, package has no `type` | Pinned promotion baseline: preserve its bytes and original evidence. Its historical command is not credited as current grammar qualification; no historical command replay or baseline rewrite is performed here |
-| `skills/specification-to-source/javascript-portable-json-application/SKILL.md` and local-service-health mirror | Framework-owned guidance contains bare `node --check` | Copied authority remains unchanged. Explicit grammar/context needs upstream disposition; this project change does not claim that guidance is repaired |
+| `skills/specification-to-source/javascript-portable-json-application/SKILL.md` and local-service-health mirror | Framework-owned guidance contains bare `node --check` | Aviation still carries the older copied guidance. Upstream delivered explicit grammar and package-context admission in [Literate AI #541](https://github.com/jordanhubbard/literate-ai/pull/541); see the adoption status below |
 | Separate `jordanhubbard/codex-ios` recording-origin test | Explicit module stdin over the actual inspector, with existing valid/nonexecution and invalid controls | Separate owner/repository; local source review is not Aviation CI/publication evidence |
 | `scripts/check_application_function_audit.cjs` | Pinned TypeScript syntax census, not Node `--check` | Separate bounded AST evidence; does not establish Node runtime-language validity or effective package grammar |
 
@@ -103,4 +103,23 @@ PYCODE
 
 Selected and manifest membership use `git ls-tree` names filtered by Python `fnmatchcase`. Candidate membership uses Git pathspec matching and strips the revision prefix; no general equivalence of those matching rules is assumed. No sorting, deduplication or mutable-index membership is substituted. Additional syntax/context searches used `(--input-type|--check|checkSyntax|syntaxCheck|check_syntax|syntax_check|NODE_OPTIONS|execArgv)` over the selected boundary.
 
-`.literate/` is excluded from this process inventory; known copied-framework guidance is separately classified above. Other filename patterns, dependency interiors, generated output, untracked/private operator artifacts, external command vectors and historical commands were not exhaustively enumerated. The review does not establish transitive computed-command coverage or retroactively qualify earlier source/tool environments. #640 remains open for upstream guidance disposition and any further required evidence; its immutable promotion baseline and copied authority remain unchanged.
+`.literate/` is excluded from this process inventory; known copied-framework guidance is separately classified above. Other filename patterns, dependency interiors, generated output, untracked/private operator artifacts, external command vectors and historical commands were not exhaustively enumerated. The review does not establish transitive computed-command coverage or retroactively qualify earlier source/tool environments. #640 remains open for Aviation's adoption of the corrected guidance and its applicable qualification.
+
+## Upstream delivery and Aviation adoption
+
+Literate AI closed [#536](https://github.com/jordanhubbard/literate-ai/issues/536)
+after merging #541 at `d86b226e90bf26e4539cba7a5ddb930bd0b8e029`. On that
+revision, skill 1.4.13 requires the intended CommonJS or ECMAScript module grammar,
+the effective package context, and bounded, nonexecuting positive and negative
+controls. The same skill blob `4771f842dd025621cd42bfe3dfffb6983fc81d82`
+is present at the later upstream revision
+`fce79f7de9dac722e11a9bb20db7b26e5f5fbd93`, which passed
+[upstream CI](https://github.com/jordanhubbard/literate-ai/actions/runs/49014245926).
+The merge revision's own CI run was cancelled; the successful run is bound to
+the later revision.
+
+Aviation's copied skill remains version 1.4.10 with the earlier instruction.
+Replacing the copy requires a coordinated Standard adoption and qualification.
+The maintained Analyzer qualifier from [#711](https://github.com/jordanhubbard/Aviation/pull/711)
+already uses explicit grammar locally. The native service-health copy and the
+immutable promotion baseline still carry their historical evidence.
