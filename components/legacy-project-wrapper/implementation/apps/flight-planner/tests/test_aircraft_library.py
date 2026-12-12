@@ -1,9 +1,12 @@
 """Original-backed acceptance for the private aircraft document service."""
 
+import asyncio
+import gzip
 from io import BytesIO
 import json
 from pathlib import Path
 import sys
+import time
 
 import httpx
 import pytest
@@ -13,7 +16,7 @@ from pypdf import PdfReader, PdfWriter
 from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
-from app.services.aircraft_library import pdf
+from app.services.aircraft_library import models as model_service, pdf
 from app.services.aircraft_library.store import Store, metadata
 from app.services.aircraft_library.models import (
     Models,
@@ -1536,3 +1539,122 @@ def test_query_embedding_read_timeout_leaves_indexing_and_chat_limits_intact(con
         == {"connect": 10, "write": 30, "pool": 10}
         for _, timeout in seen
     )
+
+class QueryEmbeddingStream(httpx.SyncByteStream, httpx.AsyncByteStream):
+    def __init__(self, chunks, *, pause=0):
+        self.chunks = chunks
+        self.pause = pause
+        self.yielded = 0
+        self.closed = False
+
+    def __iter__(self):
+        for chunk in self.chunks:
+            time.sleep(self.pause)
+            self.yielded += 1
+            yield chunk
+
+    async def __aiter__(self):
+        for chunk in self.chunks:
+            await asyncio.sleep(self.pause)
+            self.yielded += 1
+            yield chunk
+
+    def close(self):
+        self.closed = True
+
+    async def aclose(self):
+        self.closed = True
+
+
+def test_query_embedding_deadline_closes_slow_body_without_retry(monkeypatch):
+    monkeypatch.setattr(model_service, "_QUERY_EMBEDDING_TRANSPORT_BUDGET", 0.25)
+    stream = QueryEmbeddingStream(
+        [b'{"data":', b'[{"index":0,', b'"embedding":[1]}]}'], pause=0.12,
+    )
+    calls = []
+
+    def provider(request):
+        calls.append(request.url.path)
+        return httpx.Response(200, stream=stream)
+
+    models = Models({
+        "AIRCRAFT_LIBRARY_LLM_BASE_URL": "https://models.example/v1",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODEL": "retriever",
+    }, transport=httpx.MockTransport(provider))
+
+    with pytest.raises(ModelUnavailable, match="query embedding transport deadline"):
+        models.embed(["question"], input_type="query")
+
+    assert calls == ["/v1/embeddings"]
+    assert stream.yielded < len(stream.chunks)
+    assert stream.closed
+
+
+def test_query_embedding_stops_reading_when_body_exceeds_limit(monkeypatch):
+    monkeypatch.setattr(model_service, "_MODEL_RESPONSE_LIMIT", 20)
+    stream = QueryEmbeddingStream(
+        [b'{"data":[{"index":0,', b'"embedding":[1', b']}]}'],
+    )
+    models = Models({
+        "AIRCRAFT_LIBRARY_LLM_BASE_URL": "https://models.example/v1",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODEL": "retriever",
+    }, transport=httpx.MockTransport(lambda request: httpx.Response(200, stream=stream)))
+
+    with pytest.raises(ModelUnavailable, match="exceeded the byte limit"):
+        models.embed(["question"], input_type="query")
+
+    assert stream.yielded == 2
+    assert stream.closed
+
+
+def test_query_embedding_rejects_encoded_body_before_reading():
+    stream = QueryEmbeddingStream([gzip.compress(b'{"data":[{"index":0,"embedding":[1]}]}')])
+    requests = []
+
+    def provider(request):
+        requests.append(request.headers["Accept-Encoding"])
+        return httpx.Response(200, headers={"Content-Encoding": "gzip"}, stream=stream)
+
+    models = Models({
+        "AIRCRAFT_LIBRARY_LLM_BASE_URL": "https://models.example/v1",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODEL": "retriever",
+    }, transport=httpx.MockTransport(provider))
+
+    with pytest.raises(ModelUnavailable, match="unsupported response encoding"):
+        models.embed(["question"], input_type="query")
+
+    assert requests == ["identity"]
+    assert stream.yielded == 0
+    assert stream.closed
+
+def test_query_embedding_deadline_preserves_scoped_full_text_fallback(store, monkeypatch):
+    monkeypatch.setattr(model_service, "_QUERY_EMBEDDING_TRANSPORT_BUDGET", 0.15)
+    selected = put(store)
+    other = put(store, "Takeoff ground roll appears in a different manual.")
+    stream = QueryEmbeddingStream(
+        [b'{"data":', b'[{"index":0,', b'"embedding":[1,0]}]}'], pause=0.08,
+    )
+    calls = []
+
+    def provider(request):
+        payload = json.loads(request.content)
+        calls.append(payload["input_type"])
+        if payload["input_type"] == "query":
+            return httpx.Response(200, stream=stream)
+        return httpx.Response(200, json={
+            "data": [{"index": i, "embedding": [1.0, 0.0]} for i in range(len(payload["input"]))],
+        })
+
+    models = Models({
+        "AIRCRAFT_LIBRARY_LLM_BASE_URL": "https://models.example/v1",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODEL": "retriever",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODE": "query_passage",
+    }, transport=httpx.MockTransport(provider))
+    index_vectors(store, [selected["id"], other["id"]], models)
+
+    hits, warnings = retrieve(store, models, "C172", "takeoff ground roll", document_ids=[selected["id"]])
+
+    assert hits and {hit["document_id"] for hit in hits} == {selected["id"]}
+    assert warnings == ["Embedding provider unavailable; using full-text retrieval"]
+    assert calls.count("query") == 1
+    assert stream.closed

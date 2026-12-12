@@ -2,7 +2,7 @@
 
 Status: partial. The owning issues are [#650](https://github.com/jordanhubbard/Aviation/issues/650) and [#442](https://github.com/jordanhubbard/Aviation/issues/442); the reader contracts also retain #639, #646, #648, #649 and #652. Artifact transport is tracked in #708.
 
-The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) records the complete declared source unions of twelve applications. The maintained packet admits 608 authored files and 4,341,060 source bytes after the aircraft-library retrieval change. The census establishes declared membership, byte identity and bounded syntax and reader observations. Whole-product dependency discovery, generated-code coverage, and semantic, domain and runtime acceptance require separate evidence.
+The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) records the complete declared source unions of twelve applications. The maintained packet admits 608 authored files and 4,342,755 source bytes after the aircraft-library retrieval change. The census establishes declared membership, byte identity and bounded syntax and reader observations. Whole-product dependency discovery, generated-code coverage, and semantic, domain and runtime acceptance require separate evidence.
 
 The current catalog includes the standalone Weight and Balance server. Flight Planner's declared frontend roots contain its shared browser implementation. The standalone OpenAPI document and runtime behavior have separate qualification. The retired FlightSchool application and its template observations are recorded in the historical entries below.
 
