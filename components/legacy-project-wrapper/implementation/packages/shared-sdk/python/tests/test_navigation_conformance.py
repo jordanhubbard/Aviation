@@ -10,6 +10,7 @@ from _conformance_contract import load_conformance_contract
 CONTRACT = load_conformance_contract("navigation")
 
 OPERATIONS = {
+    "meters_to_feet": lambda meters: navigation.convert.meters_to_feet(meters),
     "distance_nm": navigation.distance_nm,
     "segment_distance_nm": lambda *args: navigation.project_point_to_segment_nm(*args)[
         0

@@ -11,6 +11,7 @@ changing units or conventions.
 | Headings | normalize, reciprocal, true/magnetic conversion, shortest signed difference, weighted circular mean, runway designator |
 | Wind | correction angle, corrected heading, ground speed, head/crosswind components from wind-from direction/speed or east/north wind velocity |
 | Time/speed/distance | solve any missing value from the other two; format duration; planning IAS/TAS and ISA Mach conversion |
+| Unit conversion | convert finite elevation in metres to feet with signed below-sea-level values preserved |
 | Fuel | consumption, flight fuel, range/endurance, configurable and VFR/IFR reserve, mass/volume |
 | Performance altitude | pressure altitude, ISA temperature, density altitude |
 

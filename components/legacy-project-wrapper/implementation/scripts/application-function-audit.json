@@ -1605,7 +1605,7 @@
             },
             {
               "path": "backend/app/services/terrain_service.py",
-              "sha256": "ed5fe7beec96243aed3d965b0184a9ae1d040cd94ff005a83039438ffd9537b8",
+              "sha256": "c6c29b1ea368ec2337436717eed0578c2804d1048e161f069c299005e20fefa4",
               "kind": "python",
               "sourceBodies": 13
             },

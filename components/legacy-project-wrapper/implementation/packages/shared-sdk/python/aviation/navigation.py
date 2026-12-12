@@ -776,6 +776,11 @@ class Convert:
     """Unit conversion utilities."""
 
     @staticmethod
+    def meters_to_feet(meters: float) -> float:
+        """Match the TypeScript navigation conversion for terrain display values."""
+        return meters * 3.28084
+
+    @staticmethod
     def nm_to_km(nm: float) -> float:
         return nm * 1.852
 

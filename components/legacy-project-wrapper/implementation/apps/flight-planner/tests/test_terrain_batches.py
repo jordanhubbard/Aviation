@@ -77,3 +77,32 @@ def test_profile_and_maximum_include_high_terrain_in_later_batches(monkeypatch):
     assert [p[:2] for p in profile] == points
     assert profile[75][2] == pytest.approx(3280.84)
     assert terrain.max_elevation_ft_along_points(iter(points)) == pytest.approx(3280.84)
+
+
+
+@pytest.mark.parametrize("provider", ["open-meteo", "opentopography"])
+def test_all_feet_entry_points_use_navigation_conversion(monkeypatch, provider):
+    points = [(1.0, 2.0), (3.0, 4.0), (5.0, 6.0)]
+    samples = [-10.0, 0.0, None]
+    values_by_point = dict(zip(points, samples))
+    monkeypatch.setattr(terrain, "_terrain_provider", lambda: provider)
+    monkeypatch.setattr(terrain, "_get_elevation_m_opentopography",
+                        lambda lat, lon, demtype: values_by_point[lat, lon])
+    monkeypatch.setattr(terrain, "_get_elevation_m_open_meteo",
+                        lambda lat, lon: values_by_point[lat, lon])
+    monkeypatch.setattr(terrain, "_fetch_open_meteo_elevations_m",
+                        lambda requested: [values_by_point[point] for point in requested])
+
+    # A distinct conversion result proves the four paths use the SDK binding.
+    from aviation.navigation import convert
+
+    monkeypatch.setattr(convert, "meters_to_feet", lambda meters: meters * 4, raising=False)
+    expected = [(1.0, 2.0, -40.0), (3.0, 4.0, 0.0), (5.0, 6.0, None)]
+    assert terrain.get_elevation_m(*points[0]) == -10.0
+    assert terrain.get_elevation_ft(*points[0]) == -40.0
+    assert terrain.max_elevation_ft_along_points([points[0], points[2]]) == -40.0
+    assert terrain.elevation_profile(points) == expected
+    profile, source = terrain.profile_with_source(points)
+    assert profile == expected
+    assert source["provider"] == {"open-meteo": "Open-Meteo", "opentopography": "OpenTopography"}[provider]
+    assert source["elevation_units"] == "feet MSL"

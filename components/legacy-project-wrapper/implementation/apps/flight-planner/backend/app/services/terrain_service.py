@@ -7,6 +7,8 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 
 import httpx
 
+from aviation.navigation import convert
+
 
 class TerrainServiceError(RuntimeError):
     pass
@@ -273,7 +275,7 @@ def get_elevation_ft(lat: float, lon: float, demtype: str = "SRTMGL1") -> Option
     elev_m = get_elevation_m(lat, lon, demtype=demtype)
     if elev_m is None:
         return None
-    return elev_m * 3.28084
+    return convert.meters_to_feet(elev_m)
 
 
 def max_elevation_ft_along_points(
@@ -292,7 +294,7 @@ def max_elevation_ft_along_points(
                 continue
             if max_m is None or v > max_m:
                 max_m = v
-        return (max_m * 3.28084) if max_m is not None else None
+        return (convert.meters_to_feet(max_m)) if max_m is not None else None
 
     max_ft: Optional[float] = None
     for lat, lon in pts:
@@ -313,7 +315,7 @@ def elevation_profile(
     if provider != "opentopography":
         elev_m = _fetch_open_meteo_elevations_m(points)
         for (lat, lon), em in zip(points, elev_m, strict=False):
-            out.append((lat, lon, (em * 3.28084) if em is not None else None))
+            out.append((lat, lon, (convert.meters_to_feet(em)) if em is not None else None))
         return out
 
     for lat, lon in points:
@@ -338,7 +340,7 @@ def profile_with_source(points, demtype="SRTMGL1"):
     else:
         values = _fetch_open_meteo_elevations_m(points)
         name, url, dataset = "Open-Meteo", "https://open-meteo.com/en/docs/elevation-api", "Provider elevation DEM"
-    samples = [(lat, lon, value * 3.28084 if value is not None else None)
+    samples = [(lat, lon, convert.meters_to_feet(value) if value is not None else None)
                for (lat, lon), value in zip(points, values, strict=True)]
     return samples, {"provider": name, "url": url, "dataset": dataset,
                      "served_at_utc": datetime.now(timezone.utc).isoformat(),

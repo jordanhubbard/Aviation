@@ -53,6 +53,11 @@ tolerance.
 - **THEN** every realization uses the WGS-84 semi-major axis and recovers the original
   coordinate within the declared tolerance
 
+### Scenario: Terrain samples across sea level
+
+- **WHEN** a finite terrain elevation in metres is converted to feet
+- **THEN** the bindings preserve its sign and zero using the existing conversion factor
+
 ### Scenario: Heading wrap and runway numbering agree
 
 - **WHEN** headings cross north or lie on a runway-number rounding tie
