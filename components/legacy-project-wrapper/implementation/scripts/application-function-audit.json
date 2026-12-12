@@ -933,12 +933,6 @@
               "sourceBodies": 2
             },
             {
-              "path": "backend/app/routers/route_planning.py",
-              "sha256": "c1bfef357efcb67c72f6d4d01a88bd4a16cc59a0b5abcc369b349905bfe3d62a",
-              "kind": "python",
-              "sourceBodies": 7
-            },
-            {
               "path": "backend/app/routers/settings.py",
               "sha256": "c20037f2ab635409466c090de788735579a020750191345e0512bed9ac3c86d2",
               "kind": "python",
