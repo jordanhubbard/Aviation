@@ -4,10 +4,13 @@ import asyncio
 import gzip
 from io import BytesIO
 import json
+import socket
 from pathlib import Path
 import sys
+import threading
 import time
 
+import anyio
 import httpx
 import pytest
 from fastapi import FastAPI
@@ -1658,3 +1661,37 @@ def test_query_embedding_deadline_preserves_scoped_full_text_fallback(store, mon
     assert warnings == ["Embedding provider unavailable; using full-text retrieval"]
     assert calls.count("query") == 1
     assert stream.closed
+
+def test_query_embedding_deadline_returns_to_http_worker_before_resolver_cleanup(monkeypatch):
+    monkeypatch.setattr(model_service, "_QUERY_EMBEDDING_TRANSPORT_BUDGET", 0.2)
+    release_resolver = threading.Event()
+    resolver_finished = threading.Event()
+    lookups = []
+
+    def slow_resolver(host, *_args, **_kwargs):
+        assert host in {"embedding-fixture.invalid", b"embedding-fixture.invalid"}
+        lookups.append(host)
+        release_resolver.wait(0.8)
+        resolver_finished.set()
+        raise socket.gaierror(socket.EAI_NONAME, "Synthetic resolver failure")
+
+    monkeypatch.setattr(socket, "getaddrinfo", slow_resolver)
+    models = Models({
+        "AIRCRAFT_LIBRARY_LLM_BASE_URL": "https://embedding-fixture.invalid",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODEL": "retriever",
+    })
+
+    def invoke_query():
+        with pytest.raises(ModelUnavailable, match="query embedding transport deadline"):
+            models.embed(["question"], input_type="query")
+        return resolver_finished.is_set()
+
+    async def run_http_worker():
+        try:
+            return await anyio.to_thread.run_sync(invoke_query)
+        finally:
+            release_resolver.set()
+
+    assert not anyio.run(run_http_worker)
+    assert len(lookups) == 1
+    assert resolver_finished.is_set()

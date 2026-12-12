@@ -17,6 +17,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 import httpx
+from anyio import fail_after, from_thread
 from aviation.credentials import CredentialError
 
 from . import credentials
@@ -274,7 +275,7 @@ class Models:
 
     async def _read_query_response(self, path, payload, headers, timeout, budget):
         headers = {**headers, "Accept-Encoding": "identity"}
-        async with asyncio.timeout(budget):
+        with fail_after(budget):
             async with httpx.AsyncClient(
                 transport=self.transport, timeout=timeout, follow_redirects=False, trust_env=False,
             ) as client:
@@ -309,7 +310,15 @@ class Models:
         timeout = httpx.Timeout(read_limit, connect=10, write=30, pool=10)
         try:
             if is_query:
-                body = asyncio.run(self._read_query_response(path, payload, headers, timeout, read_limit))
+                args = (path, payload, headers, timeout, read_limit)
+                try:
+                    from_thread.check_cancelled()
+                except RuntimeError:
+                    body = asyncio.run(self._read_query_response(*args))
+                else:
+                    # Keep resolver cleanup with the application's loop instead of
+                    # joining a private executor before the HTTP worker can return.
+                    body = from_thread.run(self._read_query_response, *args)
             else:
                 with httpx.Client(
                     transport=self.transport, timeout=timeout, follow_redirects=False, trust_env=False,

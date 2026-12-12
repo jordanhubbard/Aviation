@@ -99,8 +99,10 @@ registration, variant, revision and document scope. An empty scope uses
 full-text retrieval immediately, without exposing the question to the embedding
 provider. When matching vectors exist, interactive query embedding transport
 has one ten-second budget covering the request, response headers, and response
-body. The provider is asked for an identity-encoded response, which is read
-incrementally up to 8 MiB. Timing and size failures use the existing
+body. The synchronous HTTP route runs the transport on the application's event
+loop so a timed-out system hostname lookup cannot delay the request while the
+resolver settles. The provider is asked for an identity-encoded response,
+which is read incrementally up to 8 MiB. Timing and size failures use the existing
 provider-unavailable warning and scoped full-text fallback with no retry.
 Credential lookup and answer generation have their own lifetimes. Passage
 indexing and chat retain the configured model read limit.
