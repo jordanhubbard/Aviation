@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { FlightTrackerService } from '../src/service';
 
-vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined }) }));
+vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined, resolve: () => ({ managed: false }) }) }));
 let service: FlightTrackerService;
 let internal: any;
 function vector(id: unknown = 'abc123', ground: unknown = false): unknown[] {
@@ -119,7 +119,7 @@ it('preserves cached rows and fixed errors for malformed successful envelopes', 
     await internal.refreshLiveFlights(); expect(service.getLiveFlights()).toEqual(before);
   }
   expect(errors).toHaveBeenCalledTimes(7);
-  for (const call of errors.mock.calls) expect((call[1] as Error).message).toBe('Invalid Flight Tracker provider response');
+  for (const call of errors.mock.calls) expect(call).toEqual(['Invalid Flight Tracker provider response']);
 });
 
 it('does not turn a provider cooldown into an admitted empty snapshot', async () => {

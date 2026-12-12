@@ -2,7 +2,7 @@ import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { FlightTrackerService } from '../src/service';
 import type { G1000Plugin } from '../src/plugin-interface';
 
-vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined }) }));
+vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined, resolve: () => ({ managed: false }) }) }));
 let service: FlightTrackerService;
 beforeEach(() => {
   vi.useFakeTimers();
