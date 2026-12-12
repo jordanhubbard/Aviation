@@ -156,3 +156,22 @@ SHALL agree through synthetic direct HTTP, gateway HTTP and actual MCP.
 - **THEN** the handler returns413 without invoking tracking or changing cached data
 - **AND** bounded valid/invalid/missing selectors retain their declared responses
   across direct HTTP/gateway HTTP/MCP, with no provider or credential effect
+
+
+### Requirement: Preserve reported airport weather observations
+
+The retained Flight Tracker airport overlay SHALL use the shared METAR
+interpretation for flight category and warning inputs. Reported zero visibility,
+ceiling and wind remain observations. Missing sky data or an unavailable layer
+shall remain unknown. An explicit report of clear sky or only non-ceiling layers
+is valid without a fabricated ceiling height. An unavailable or blank report
+SHALL leave any earlier cached airport conditions intact. Category and warnings
+use the same visibility and ceiling observations. This is an application-private
+weather cache and diagnostic boundary; existing provider cadence and public
+Flight Tracker HTTP and MCP operations retain their contracts.
+
+#### Scenario: A report contains a surface ceiling or omits sky data
+
+- **WHEN** an admitted report contains OVC000 or VV000, or omits sky observations
+- **THEN** reported zero reaches category and warnings as zero
+- **AND** missing sky information remains unknown rather than an assumed ceiling
