@@ -13,3 +13,10 @@ process.env.https_proxy = '';
 // Suppress noisy live-polling timers in CI
 process.env.FLIGHT_LIVE_POLL_MS = '999999';
 process.env.FLIGHT_LIVE_MIN_FETCH_MS = '0';
+
+
+// Each fixture explicitly selects demo mode or provider credentials.
+for (const name of ['FLIGHT_TRACK_DEMO', 'OPENSKY_CLIENT_ID', 'OPENSKY_CLIENT_SECRET',
+  'OPENSKY_USERNAME', 'OPENSKY_PASSWORD']) {
+  delete process.env[name];
+}

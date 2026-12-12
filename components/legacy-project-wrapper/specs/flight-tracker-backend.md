@@ -206,3 +206,29 @@ SHALL agree through synthetic direct HTTP, gateway HTTP and actual MCP.
 - **THEN** the handler returns413 without invoking tracking or changing cached data
 - **AND** bounded valid/invalid/missing selectors retain their declared responses
   across direct HTTP/gateway HTTP/MCP, with no provider or credential effect
+
+
+### Requirement: Represent cached snapshot admission and respect provider cooldowns
+
+The existing public GET /api/flights SHALL preserve its projection-time
+updatedAt and expose a nullable snapshotReceipt with source and receivedAt.
+The receipt represents complete local admission of an OpenSky response or an
+explicit local replacement, including successful empty snapshots. Failed
+admission SHALL leave the preceding receipt unchanged. Clear SHALL remove the
+receipt, and responses admitted before a clear or explicit replacement SHALL
+NOT restore it afterward. Individual aircraft observation fields remain
+independent. The tracking OpenAPI, HTTP gateway and MCP describe/resource and
+request operation SHALL expose the same contract. Existing v1 authorization,
+operation bounds and routing remain unchanged.
+
+For a provider 429, valid Retry-After and OpenSky's seconds delay SHALL establish
+at least the indicated wait, with the longer valid value taking precedence.
+A provider 503 with valid Retry-After also establishes a wait. Local exponential
+backoff remains bounded, and wall-clock adjustment SHALL NOT shorten an
+already admitted cooldown. No read starts a provider request.
+
+#### Scenario: A cached read follows a provider cooldown
+
+- **WHEN** a read follows a successful provider snapshot and a poll is throttled
+- **THEN** HTTP and MCP return the prior source and receipt time
+- **AND** subsequent polling honors the full provider cooldown

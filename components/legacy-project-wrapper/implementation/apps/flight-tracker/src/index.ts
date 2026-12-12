@@ -221,6 +221,7 @@ export function createFlightTrackerServer(
         flights,
         total: flights.length,
         updatedAt: new Date().toISOString(),
+        snapshotReceipt: service.getLiveSnapshotReceipt(),
       });
       return;
     }

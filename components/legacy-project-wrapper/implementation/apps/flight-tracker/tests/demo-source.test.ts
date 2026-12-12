@@ -7,7 +7,9 @@ import { DataPublisher } from '../src/data-publisher';
 import type { FlightWebSocketServer } from '../src/websocket-server';
 import { convert, speedConvert } from '@aviation/shared-sdk/aviation/navigation';
 
-vi.mock('@aviation/keystore', () => ({ createSecretLoader: () => ({ get: () => undefined }) }));
+vi.mock('@aviation/keystore', () => ({
+  createSecretLoader: () => ({ get: () => undefined, resolve: () => ({ managed: false }) }),
+}));
 
 beforeEach(() => {
   vi.useFakeTimers();

@@ -428,12 +428,12 @@ describe('FlightTrackerService', () => {
 
       const states = await (service as any).fetchOpenSkyStates();
       expect(states).toBeNull();
-      expect((service as any).liveThrottleUntil).toBeGreaterThan(Date.now());
+      expect((service as any).liveThrottleMonotonicUntil).toBeGreaterThan(performance.now());
     });
 
     it('should not fetch while throttled', async () => {
       // Force throttle to a future time
-      (service as any).liveThrottleUntil = Date.now() + 60_000;
+      (service as any).liveThrottleMonotonicUntil = performance.now() + 60_000;
       (service as any).lastLiveFetch = 0; // would allow fetch if not throttled
 
       await (service as any).refreshLiveFlights();

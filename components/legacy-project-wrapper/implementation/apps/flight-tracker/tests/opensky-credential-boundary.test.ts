@@ -67,3 +67,37 @@ it('leaves the transport untouched when a managed OpenSky credential is revoked'
   await expect(readStates()).rejects.toThrow(/OpenSky OAuth/);
   expect(fetchFixture).not.toHaveBeenCalled();
 });
+
+it('retains the last authenticated snapshot when a renewed token meets a provider cooldown', async () => {
+  resolveCredential.mockImplementation((key: string) => {
+    if (key === 'OPENSKY_CLIENT_ID') return { managed: true, value: 'fixture-client' };
+    if (key === 'OPENSKY_CLIENT_SECRET') return { managed: true, value: 'fixture-secret' };
+    return { managed: false };
+  });
+  const token = (value: string) => new Response(JSON.stringify({
+    access_token: value, token_type: 'Bearer', expires_in: 1800,
+  }));
+  fetchFixture.mockResolvedValueOnce(token('fixture.first'))
+    .mockResolvedValueOnce(new Response('{"states":[]}'))
+    .mockResolvedValueOnce(new Response(null, { status: 401 }))
+    .mockResolvedValueOnce(token('fixture.renewed'))
+    .mockResolvedValueOnce(new Response(null, {
+      status: 429, headers: { 'X-Rate-Limit-Retry-After-Seconds': '300' },
+    }));
+  const service = new FlightTrackerService({ name: 'authenticated-cooldown-fixture', enabled: true });
+  const poll = service as unknown as { refreshLiveFlights(): Promise<void> };
+  try {
+    await poll.refreshLiveFlights();
+    const receipt = service.getLiveSnapshotReceipt();
+    expect(receipt?.source).toBe('opensky');
+    await poll.refreshLiveFlights();
+    expect(service.getLiveSnapshotReceipt()).toEqual(receipt);
+    await poll.refreshLiveFlights();
+    expect(fetchFixture.mock.calls.map(([url]) => url)).toEqual([
+      tokenEndpoint, stateEndpoint, stateEndpoint, tokenEndpoint, stateEndpoint,
+    ]);
+    expect(new Headers(fetchFixture.mock.calls[4][1]?.headers).get('Authorization')).toBe('Bearer fixture.renewed');
+  } finally {
+    service.clearTracking();
+  }
+});

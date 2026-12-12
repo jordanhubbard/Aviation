@@ -88,9 +88,13 @@ it.each([false, true])('projects admitted provider records through real HTTP/gat
     const schema = await (await loopbackFetch(origin + entry.openapi.path)).json();
     expect(Object.keys(schema.paths).sort()).toEqual(['/api/flights', '/api/registration/{registration}/position', '/api/tracked', '/api/tracked/{icao24}']);
     expect(schema.paths['/api/registration/{registration}/position'].get.security).toEqual(publicReads ? [] : [{ registrationTrackingBearer: [] }]);
+    const flightSchema = schema.paths['/api/flights'].get.responses[200].content['application/json'].schema;
+    expect(flightSchema.properties.snapshotReceipt.type).toEqual(['object', 'null']);
+    expect(flightSchema.properties.snapshotReceipt.properties.source.enum).toEqual(['opensky', 'local']);
     expect(await (await loopbackFetch(edge + entry.openapi.http)).json()).toEqual(schema);
     expect(JSON.parse((await client.readResource({ uri: entry.openapi.resource })).contents[0].text)).toEqual(schema);
     expect(JSON.parse((await client.callTool({ name: entry.openapi.describeTool, arguments: {} })).content[0].text)).toEqual(schema);
+    let expectedReceiptTime = new Date().toISOString();
     async function compare() {
       const before = structuredClone({ live: service.getLiveFlights(), tracked: service.getTrackedAircraft() });
       for (const path of ['/api/flights', '/api/tracked']) {
@@ -100,6 +104,7 @@ it.each([false, true])('projects admitted provider records through real HTTP/gat
         const bodies = [await direct.json(), await http.json(), JSON.parse(tool.body)];
         if (path === '/api/flights') for (const body of bodies) {
           expect(Number.isFinite(Date.parse(body.updatedAt))).toBe(true); delete body.updatedAt;
+          expect(body.snapshotReceipt).toEqual({ source: 'opensky', receivedAt: expectedReceiptTime });
         }
         expect(bodies[1]).toEqual(bodies[0]); expect(bodies[2]).toEqual(bodies[0]);
         const key = path === '/api/flights' ? 'flights' : 'tracked';
@@ -148,21 +153,20 @@ it.each([false, true])('projects admitted provider records through real HTTP/gat
     await mutation('POST', '/api/tracked', JSON.stringify({ icao24: 'abc123' }), 200);
     await compare();
     const history = structuredClone(service.getTrackedAircraft()[0].history);
+    const elapsed = vi.spyOn(performance, 'now').mockReturnValue(0);
     vi.mocked(fetch).mockResolvedValueOnce(new Response('', { status: 429 }));
     await (service as any).refreshLiveFlights(); await compare();
     const callsBeforeBlockedPoll = vi.mocked(fetch).mock.calls.length;
     await (service as any).refreshLiveFlights();
     expect(fetch).toHaveBeenCalledTimes(callsBeforeBlockedPoll);
-    const permittedAt = (service as any).liveThrottleUntil;
-    expect(permittedAt).toBeGreaterThan(Date.now());
-    // Advance only the fixture Date clock to the declared provider wait. HTTP/MCP
-    // timers, payload bounds and production cooldown logic remain unchanged.
-    vi.setSystemTime(new Date(permittedAt));
+    elapsed.mockReturnValue(15_000);
+    vi.setSystemTime(Date.now() + 15_000);
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ states: {} })));
     await (service as any).refreshLiveFlights(); await compare();
     expect(warning).toHaveBeenCalledExactlyOnceWith('Invalid Flight Tracker provider response');
     vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ states: [] })));
+    expectedReceiptTime = new Date().toISOString();
     await (service as any).pollLiveFlights(); await compare();
     expect(service.getLiveFlights()).toEqual([]); expect(service.getTrackedAircraft()[0]).toMatchObject({ isActive: false, history });
     const hidden = await loopbackFetch(origin + '/api/plugin-status');
@@ -177,4 +181,60 @@ it.each([false, true])('projects admitted provider records through real HTTP/gat
       expect((options?.headers as Record<string, string>).Authorization).toBeUndefined();
     }
   } finally { await client.close(); await gateway.close(); }
+});
+
+it('preserves the admitted snapshot timestamp across cached reads', async () => {
+  const origin = await listen(createFlightTrackerServer(service, {}));
+  const read = async () => (await loopbackFetch(origin + '/api/flights')).json();
+  expect((await read()).snapshotReceipt).toBeNull();
+  const admittedAt = new Date('2026-12-04T00:00:00Z');
+  vi.setSystemTime(admittedAt);
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ states: [row()] })));
+  await (service as any).pollLiveFlights();
+  expect(service.getLiveFlights()).toHaveLength(1);
+
+  const first = await read();
+  const secondReadAt = new Date(admittedAt.getTime() + 5_000);
+  vi.setSystemTime(secondReadAt);
+  const second = await read();
+  expect(first.snapshotReceipt).toEqual({ source: 'opensky', receivedAt: admittedAt.toISOString() });
+  expect(second.snapshotReceipt).toEqual(first.snapshotReceipt);
+  expect(second.updatedAt).toBe(secondReadAt.toISOString());
+
+  vi.mocked(fetch).mockResolvedValueOnce(new Response('{}'));
+  await (service as any).pollLiveFlights();
+  expect((await read()).snapshotReceipt).toEqual(first.snapshotReceipt);
+
+  vi.mocked(fetch).mockResolvedValueOnce(new Response('{"states":null}'));
+  await (service as any).pollLiveFlights();
+  expect(await read()).toMatchObject({
+    flights: [], snapshotReceipt: { source: 'opensky', receivedAt: secondReadAt.toISOString() },
+  });
+  service.replaceLiveFlights([]);
+  expect((await read()).snapshotReceipt).toEqual({ source: 'local', receivedAt: secondReadAt.toISOString() });
+  service.clearTracking();
+  expect((await read()).snapshotReceipt).toBeNull();
+});
+
+it.each(['clear', 'replace'])('fences a provider completion after local %s', async operation => {
+  const origin = await listen(createFlightTrackerServer(service, {}));
+  let finish!: (response: Response) => void;
+  let signalAdmission!: () => void;
+  const admission = new Promise<void>(resolve => { signalAdmission = resolve; });
+  vi.mocked(fetch).mockImplementationOnce(() => new Promise(resolve => {
+    finish = resolve;
+    signalAdmission();
+  }));
+  const poll = (service as any).pollLiveFlights();
+  await admission;
+  if (operation === 'clear') service.clearTracking();
+  else service.replaceLiveFlights([]);
+  finish(new Response(JSON.stringify({ states: [row()] })));
+  await poll;
+
+  const view = await (await loopbackFetch(origin + '/api/flights')).json();
+  expect(view.flights).toEqual([]);
+  expect(view.snapshotReceipt).toEqual(operation === 'clear' ? null : {
+    source: 'local', receivedAt: new Date().toISOString(),
+  });
 });
