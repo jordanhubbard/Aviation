@@ -6,6 +6,8 @@ import {
   SystemStatus,
 } from './data-publisher';
 
+const MAX_MESSAGE_BYTES = 65536;
+
 export type MessageType =
   | 'FLIGHT_STATE'
   | 'PFD_UPDATE'
@@ -30,27 +32,36 @@ export class MessageSerializer {
    * Serialize a message for transmission over WebSocket
    */
   public static serialize<T>(type: MessageType, payload: T): string {
-    const message: SerializedMessage = {
-      type,
-      timestamp: Date.now(),
-      payload,
-    };
-    return JSON.stringify(message);
+    try {
+      const message: SerializedMessage = { type, timestamp: Date.now(), payload };
+      const encoded = JSON.stringify(message);
+      if (this.deserialize(encoded) !== null) return encoded;
+    } catch { /* Never expose payload-bearing encoding exceptions. */ }
+    throw new Error('Invalid Flight Tracker serialized message');
   }
 
   /**
    * Deserialize a message received from WebSocket
    */
-  public static deserialize<T>(data: string): DeserializedMessage<T> | null {
+  public static deserialize(data: string): DeserializedMessage<unknown> | null;
+  public static deserialize<T>(data: string, validatePayload: (value: unknown) => value is T): DeserializedMessage<T> | null;
+  public static deserialize(data: string, validatePayload?: (value: unknown) => boolean): DeserializedMessage<unknown> | null {
     try {
-      const message = JSON.parse(data) as SerializedMessage;
+      if (typeof data !== 'string' || data.length > MAX_MESSAGE_BYTES
+        || Buffer.byteLength(data, 'utf8') > MAX_MESSAGE_BYTES) return null;
+      const parsed: unknown = JSON.parse(data);
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+      const message = parsed as Record<string, unknown>;
+      if (typeof message.type !== 'string' || !this.isValidMessageType(message.type)
+        || typeof message.timestamp !== 'number' || !Number.isSafeInteger(message.timestamp)
+        || message.timestamp < 0 || !Object.prototype.hasOwnProperty.call(message, 'payload')) return null;
+      if (validatePayload !== undefined && !validatePayload(message.payload)) return null;
       return {
-        type: message.type as MessageType,
+        type: message.type,
         timestamp: message.timestamp,
-        payload: message.payload as T,
+        payload: message.payload,
       };
-    } catch (error) {
-      console.error('Failed to deserialize message:', error);
+    } catch {
       return null;
     }
   }

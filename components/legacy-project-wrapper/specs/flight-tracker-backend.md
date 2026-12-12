@@ -156,3 +156,27 @@ SHALL agree through synthetic direct HTTP, gateway HTTP and actual MCP.
 - **THEN** the handler returns413 without invoking tracking or changing cached data
 - **AND** bounded valid/invalid/missing selectors retain their declared responses
   across direct HTTP/gateway HTTP/MCP, with no provider or credential effect
+
+### Requirement: Admit legacy serialized envelopes without invented payload types
+
+The retained MessageSerializer helper SHALL admit only UTF-8 JSON input up to65536
+bytes, with a non-null/non-array object, one of its five existing message types,
+a nonnegative safe-integer epoch-millisecond timestamp and an own payload field.
+Payload null/false/zero remain valid values; extra envelope fields are ignored.
+Without an explicit caller validator its payload type SHALL remain unknown.
+A validator MAY establish a caller-owned payload type; rejection or an exception
+SHALL return null without logging input or exception contents. Invalid envelopes,
+oversized input and malformed JSON SHALL likewise return null silently.
+
+Serialization SHALL produce envelopes admitted by that same boundary, bound the
+resulting UTF-8 encoding and use a fixed error for invalid/unencodable output.
+The payload retains ordinary JSON encoding semantics; envelope admission does not
+establish payload/domain validity, observation freshness or bounded pre-encoding
+allocation. This legacy timestamped helper remains separate from the live listener
+and its demo frames; this requirement does not activate or merge protocols.
+
+#### Scenario: Untrusted JSON has no payload or claims an unsupported type
+
+- **WHEN** the legacy helper receives a malformed/oversized or invalid envelope
+- **THEN** it returns null without input-bearing diagnostics
+- **AND** a structurally valid opaque payload remains unknown until a caller validator accepts it

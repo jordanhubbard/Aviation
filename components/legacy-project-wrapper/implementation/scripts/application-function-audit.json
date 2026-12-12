@@ -3023,7 +3023,7 @@
             },
             {
               "path": "src/message-serializer.ts",
-              "sha256": "9174f1a84cd74433110c2f60bb31fd44e22a2febd60cf7f97d861156a43fa7a3",
+              "sha256": "f4722902c5c6e37c5a2a5b6645da8c9bfe51bca4a2db3b05905b0ae1993a9261",
               "kind": "script",
               "sourceBodies": 10,
               "inlineBodies": 0
