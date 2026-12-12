@@ -484,23 +484,25 @@ def retrieve(store: Store, models: Models, code: str, question: str, *, limit=12
     warnings = []
     semantic = []
     if models.capabilities()["embeddings"]:
-        try:
-            query = models.embed([question], input_type="query")[0]
-            allowed = store.select(code, **filters)
-            rows = store.passages(allowed)
-            by_id = {r["passage_id"]: r for r in rows}
+        allowed = store.select(code, **filters)
+        by_id = {row["passage_id"]: row for row in store.passages(allowed)}
+        vectors = []
+        if by_id:
             with store.connection() as connection:
                 vectors = connection.execute(
-                    "SELECT passage_id,vector FROM vectors WHERE model=?",
-                    (models.embedding_identity,),
+                    "SELECT passage_id,vector FROM vectors WHERE model=? "
+                    "AND passage_id IN (SELECT value FROM json_each(?))",
+                    (models.embedding_identity, json.dumps(list(by_id))),
                 ).fetchall()
-            for row in vectors:
-                if row["passage_id"] in by_id:
+        try:
+            if vectors:
+                query = models.embed([question], input_type="query")[0]
+                for row in vectors:
                     score = cosine(query, json.loads(row["vector"]))
                     if score is not None:
                         semantic.append((score, by_id[row["passage_id"]]))
-            semantic.sort(key=lambda row: row[0], reverse=True)
-            semantic = [row for _, row in semantic[: limit * 2]]
+                semantic.sort(key=lambda row: row[0], reverse=True)
+                semantic = [row for _, row in semantic[: limit * 2]]
             if not semantic:
                 warnings.append("No vectors for this model/scope; using full-text retrieval")
         except ModelUnavailable:

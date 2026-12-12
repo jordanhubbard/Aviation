@@ -218,10 +218,11 @@ def test_partial_extraction_warning_does_not_change_actual_retrieval_mode(store,
     document = store.index(document["id"], ocr=False)
     assert document["status"] == "partial"
     value, _ = provider_answer(store, document)
+    fail_query = False
 
     def provider(request):
         if request.url.path.endswith("/embeddings"):
-            if embedding_fails:
+            if fail_query:
                 return httpx.Response(503)
             payload = json.loads(request.content)
             return httpx.Response(
@@ -242,8 +243,8 @@ def test_partial_extraction_warning_does_not_change_actual_retrieval_mode(store,
         },
         transport=httpx.MockTransport(provider),
     )
-    if not embedding_fails:
-        index_vectors(store, [document["id"]], models)
+    index_vectors(store, [document["id"]], models)
+    fail_query = embedding_fails
     answer = ask(store, models, "C172", "takeoff ground roll")
     assert answer["retrieval"] == ("full_text" if embedding_fails else "hybrid")
     assert "Some retrieved documents have incomplete extraction" in answer["warnings"]
@@ -629,7 +630,34 @@ def test_asymmetric_embedding_modes_and_index_identity_isolation(store):
             "No vectors for this model/scope; using full-text retrieval"
         ]
         assert other.embedding_identity != models.embedding_identity
-    assert "input_type" not in calls[2]
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("index_other_document", [False, True])
+def test_retrieval_skips_embedding_without_vectors_in_the_selected_scope(store, index_other_document):
+    selected = put(store)
+    other = put(store, "The other document describes instrument lighting.")
+    calls = []
+
+    def provider(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"data": [{"index": 0, "embedding": [1.0, 0.0]}]})
+
+    models = Models({
+        "AIRCRAFT_LIBRARY_LLM_BASE_URL": "https://models.example/v1",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODEL": "vector-1",
+    }, transport=httpx.MockTransport(provider))
+    if index_other_document:
+        index_vectors(store, [other["id"]], models)
+    calls.clear()
+
+    hits, warnings = retrieve(
+        store, models, "C172", "takeoff ground roll", document_ids=[selected["id"]],
+    )
+
+    assert hits and {hit["document_id"] for hit in hits} == {selected["id"]}
+    assert warnings == ["No vectors for this model/scope; using full-text retrieval"]
+    assert calls == []
 
 
 def test_invalid_embedding_configuration_fails_explicitly():

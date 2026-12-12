@@ -92,7 +92,13 @@ provider availability, or authorize a retry.
 Answer metadata reports the retrieval strategy actually used. An incomplete
 document extraction adds a coverage warning without relabeling successful hybrid
 retrieval as full-text fallback. Embedding failures or absent matching vectors
-still report full-text fallback with their own warning.
+still report full-text fallback with their own warning. Before sending a query
+embedding request, retrieval checks for at least one
+stored vector under the configured embedding identity in the selected ICAO,
+registration, variant, revision and document scope. An empty scope uses
+full-text retrieval immediately, without exposing the question to the embedding
+provider. When matching vectors exist, provider failure still uses the existing
+full-text fallback and provider-unavailable warning.
 
 When a structured JSON-schema provider corrects rejected claim positions, its
 request schema requires exactly that many replacement claims and false
