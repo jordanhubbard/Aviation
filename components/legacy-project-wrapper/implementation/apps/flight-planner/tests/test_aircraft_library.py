@@ -218,10 +218,11 @@ def test_partial_extraction_warning_does_not_change_actual_retrieval_mode(store,
     document = store.index(document["id"], ocr=False)
     assert document["status"] == "partial"
     value, _ = provider_answer(store, document)
+    fail_query = False
 
     def provider(request):
         if request.url.path.endswith("/embeddings"):
-            if embedding_fails:
+            if fail_query:
                 return httpx.Response(503)
             payload = json.loads(request.content)
             return httpx.Response(
@@ -242,8 +243,8 @@ def test_partial_extraction_warning_does_not_change_actual_retrieval_mode(store,
         },
         transport=httpx.MockTransport(provider),
     )
-    if not embedding_fails:
-        index_vectors(store, [document["id"]], models)
+    index_vectors(store, [document["id"]], models)
+    fail_query = embedding_fails
     answer = ask(store, models, "C172", "takeoff ground roll")
     assert answer["retrieval"] == ("full_text" if embedding_fails else "hybrid")
     assert "Some retrieved documents have incomplete extraction" in answer["warnings"]
@@ -629,7 +630,34 @@ def test_asymmetric_embedding_modes_and_index_identity_isolation(store):
             "No vectors for this model/scope; using full-text retrieval"
         ]
         assert other.embedding_identity != models.embedding_identity
-    assert "input_type" not in calls[2]
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize("index_other_document", [False, True])
+def test_retrieval_skips_embedding_without_vectors_in_the_selected_scope(store, index_other_document):
+    selected = put(store)
+    other = put(store, "The other document describes instrument lighting.")
+    calls = []
+
+    def provider(request):
+        calls.append(json.loads(request.content))
+        return httpx.Response(200, json={"data": [{"index": 0, "embedding": [1.0, 0.0]}]})
+
+    models = Models({
+        "AIRCRAFT_LIBRARY_LLM_BASE_URL": "https://models.example/v1",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODEL": "vector-1",
+    }, transport=httpx.MockTransport(provider))
+    if index_other_document:
+        index_vectors(store, [other["id"]], models)
+    calls.clear()
+
+    hits, warnings = retrieve(
+        store, models, "C172", "takeoff ground roll", document_ids=[selected["id"]],
+    )
+
+    assert hits and {hit["document_id"] for hit in hits} == {selected["id"]}
+    assert warnings == ["No vectors for this model/scope; using full-text retrieval"]
+    assert calls == []
 
 
 def test_invalid_embedding_configuration_fails_explicitly():
@@ -1474,3 +1502,37 @@ def test_ambiguous_reasoning_configuration_is_rejected(thinking):
     with pytest.raises(ValueError, match="not both"):
         Models({"AIRCRAFT_LIBRARY_LLM_ENABLE_THINKING": thinking,
                 "AIRCRAFT_LIBRARY_LLM_REASONING_EFFORT": "low"})
+
+
+@pytest.mark.parametrize("configured", [None, "600"])
+def test_query_embedding_read_timeout_leaves_indexing_and_chat_limits_intact(configured):
+    seen = []
+
+    def provider(request):
+        seen.append((request.url.path, request.extensions["timeout"]))
+        raise httpx.ReadTimeout("private-provider-value", request=request)
+
+    environment = {
+        "AIRCRAFT_LIBRARY_LLM_BASE_URL": "https://models.example/v1",
+        "AIRCRAFT_LIBRARY_EMBEDDING_MODEL": "retriever",
+    }
+    if configured:
+        environment["AIRCRAFT_LIBRARY_MODEL_READ_TIMEOUT_SECONDS"] = configured
+    models = Models(environment, transport=httpx.MockTransport(provider))
+
+    with pytest.raises(ModelUnavailable, match="configured read limit 10 seconds") as failure:
+        models.embed(["question"], input_type="query")
+    assert "private-provider-value" not in str(failure.value)
+
+    expected = float(configured or "120")
+    for invoke in (lambda: models.embed(["passage"]), lambda: models.post("/chat/completions", {})):
+        with pytest.raises(ModelUnavailable, match=f"configured read limit {expected:g} seconds"):
+            invoke()
+
+    assert [path for path, _ in seen] == ["/v1/embeddings", "/v1/embeddings", "/v1/chat/completions"]
+    assert [timeout["read"] for _, timeout in seen] == [10, expected, expected]
+    assert all(
+        {name: value for name, value in timeout.items() if name != "read"}
+        == {"connect": 10, "write": 30, "pool": 10}
+        for _, timeout in seen
+    )
