@@ -55,6 +55,17 @@ describe.each([false, true])('aviation.airports Component conformance (warm cach
         }).toEqual(vector.expected);
         return;
       }
+      if (vector.operation === 'result_regions') {
+        const [code, lat, lon] = [String(args[0]), Number(args[1]), Number(args[2])];
+        const records = [
+          findAirport(code),
+          searchAirportsAdvanced({ query: code, limit: 1 })[0],
+          searchAirportsAdvanced({ lat, lon, radiusNm: 1, limit: 1 })[0],
+        ];
+        expect(records.map((airport) => airport?.icao)).toEqual([code, code, code]);
+        expect(records.map((airport) => airport?.region ?? null)).toEqual(vector.expected);
+        return;
+      }
       if (vector.operation === 'search_codes') {
         const actual = searchAirportsAdvanced({
           query: String(args[0]),

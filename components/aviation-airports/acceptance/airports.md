@@ -49,6 +49,12 @@ the distribution. Neither test calls an external airport-data provider.
 - **WHEN** the origin is `(0, 0)` with a 65-nautical-mile radius
 - **THEN** `KAAA` precedes `KBBB` and their distances match the shared tolerances
 
+### Scenario: Query results preserve optional regions
+
+- **WHEN** exact lookup, ranked text search, or proximity search returns a record
+- **THEN** every binding preserves its region when the dataset supplies one
+- **AND** records without a region omit the field
+
 ## Requirement: Common SDK CI runs
 
 ### Scenario: Airport authority or a realization changes

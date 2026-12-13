@@ -278,7 +278,7 @@ class AirportDatabase:
                 if lat is None or lon is None:
                     continue
             
-                return Airport({
+                result = Airport({
                     "icao": icao_code,
                     "iata": iata_code,
                     "name": airport.get("name"),
@@ -289,6 +289,9 @@ class AirportDatabase:
                     "elevation": airport.get("elevation"),
                     "type": airport.get("type") or "",
                 })
+                if region := airport.get("region"):
+                    result["region"] = region
+                return result
         
         return None
     
@@ -405,6 +408,9 @@ class AirportDatabase:
                     "type": airport.get("type") or "",
                 }
             )
+
+            if region := airport.get("region"):
+                normalized["region"] = region
 
             # Add distance to result if available
             if dist_nm is not None:
