@@ -123,7 +123,7 @@ const RouteMap: React.FC<Props> = ({ plan, overlays }) => {
 
         <FitBounds points={points} />
 
-        <Polyline positions={points.map(([lat, lon]) => [lat, lon])} color="#1976d2" weight={4} />
+        <Polyline positions={points} color="#1976d2" weight={4} />
 
         {windBarbsEnabled &&
           routeWeather.data?.points
