@@ -34,6 +34,19 @@ acceptance_contracts:
   - kind: acceptance-contract
     uri: acceptance/airports.md
 source_dependencies: []
+assets:
+  - asset_id: airport-snapshot
+    source: https://raw.githubusercontent.com/jordanhubbard/Aviation/ff5d06ac72b3e3ccf1c7ac939cb9591801c357e8/components/legacy-project-wrapper/implementation/packages/shared-sdk/data/airports_cache.json
+    path: source/data/airports_cache.json
+    role: runtime-data
+    media_type: application/json
+    pin: sha256:2ea6613ebf69ace3a39f31c3cf0d5ec2384220866c5514ddc2ff000f7bd854d3
+  - asset_id: airport-snapshot-provenance
+    source: project:///components/legacy-project-wrapper/implementation/packages/shared-sdk/data/provenance.json
+    path: source/data/provenance.json
+    role: provenance
+    media_type: application/json
+    pin: sha256:c5c0bf40fc2d1326173f26d950d4310a7d5098056bbef3ece485a669ee76cb29
 ---
 # Aviation airports
 

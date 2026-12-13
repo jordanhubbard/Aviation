@@ -63,6 +63,31 @@ def test_airport_copy_matches_the_common_sdk_snapshot() -> None:
         assert planner_airports[field] == shared_provenance["snapshot"][field]
 
 
+def test_airports_component_lock_binds_packaged_data_and_provenance() -> None:
+    component = IMPLEMENTATION_ROOT.parents[1] / "aviation-airports"
+    lock = json.loads((component / "component.lock.json").read_text(encoding="utf-8"))
+    revision = next(
+        node["revision"]
+        for node in lock["nodes"]
+        if node["revision"]["coordinate"] == {
+            "name": "aviation-airports",
+            "namespace": "aviation",
+        }
+    )
+    assets = {entry["selector"]["asset_id"]: entry for entry in revision["assets"]}
+    for asset_id, filename, role in (
+        ("airport-snapshot", "airports_cache.json", "runtime-data"),
+        ("airport-snapshot-provenance", "provenance.json", "provenance"),
+    ):
+        asset = assets[asset_id]
+        packaged = SHARED_DATA / filename
+        digest = _sha256(packaged)
+        assert asset["selector"]["path"] == f"source/data/{filename}"
+        assert asset["selector"]["role"] == role
+        assert asset["selector"]["pin"]["digest"] == asset["blob"]["digest"] == digest
+        assert asset["blob"]["size"] == packaged.stat().st_size
+
+
 def test_unknown_history_is_not_misrepresented_as_current_or_commercial() -> None:
     artifacts = {entry["path"]: entry for entry in PROVENANCE["artifacts"]}
 

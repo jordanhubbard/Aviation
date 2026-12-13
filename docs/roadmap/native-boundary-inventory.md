@@ -174,14 +174,15 @@ separate assets/components and are not folded into the navigation arithmetic bou
 
 ### Second selected boundary: aviation airports
 
-`aviation.airports` owns the normalized airport record and query behavior while the
-large retained cache remains data pending provenance and license qualification.
+`aviation.airports` owns the normalized airport record, query behavior, and immutable
+snapshot declaration. The Component lock pins the snapshot and provenance.
+Regenerative qualification of the native implementation remains open.
 
 | Retained path | Classification | Native owner / disposition |
 | --- | --- | --- |
 | `packages/shared-sdk/src/aviation/airports/` | retained TypeScript realization | `component://aviation/aviation-airports`; shared-vector adapter required |
 | `packages/shared-sdk/python/aviation/airports.py` | retained Python realization | same capability; normalization is the common ingestion boundary |
-| `packages/shared-sdk/data/airports_cache.json` | retained dataset | do not promote as an asset until source, license, revision, and refresh evidence are explicit |
+| `packages/shared-sdk/data/airports_cache.json` and `provenance.json` | byte-identical retained runtime inputs | the Airports Component lock binds both assets for native assembly |
 | `apps/flight-planner/backend/app/models/airport.py` | compatibility adapter | already delegates to the Python SDK; remove after app import packaging no longer needs it |
 | `apps/aviation-accident-tracker/backend/src/geo/airportLookup.ts` | application adapter | already delegates to the TypeScript SDK; retain only unit conversion/orchestration |
 | `apps/flight-track-analyzer/app/flightlab/airports.py` | application-specific acceleration | consume SDK-normalized records; retain KD-tree batch lookup and touchdown radius policy |

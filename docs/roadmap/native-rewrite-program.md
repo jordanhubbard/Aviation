@@ -68,8 +68,8 @@ carry an explicit removal checkpoint.
    vectors; required SDK CI.
 2. [ ] `aviation.airports`: airport identity, normalization, lookup/search, and cache
    behavior are promoted. The retained airport cache reproduces byte for byte from
-   its pinned OurAirports source. The shared asset contract remains open before this
-   boundary is complete.
+   its pinned OurAirports source. The Component lock binds the shared snapshot and
+   provenance. Hosted package CI and regenerative qualification remain open.
 3. [x] `aviation.weather`: provider-neutral observations/forecasts, METAR parsing,
    flight categories, and provider adapters have shared vectors, Flight Planner
    delegation, and exact-main qualification.

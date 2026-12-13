@@ -1,8 +1,8 @@
 # Aviation airports acceptance contract
 
-An independent oracle loads `vectors.json`, normalizes its synthetic dataset, and runs
-every vector against each required binding. No acceptance case depends on the large
-retained cache or an external provider.
+Independent behavior oracles load `vectors.json` and run the synthetic vectors
+against each required binding. Installed-package checks use the pinned snapshot in
+the distribution. Neither test calls an external airport-data provider.
 
 ## Requirement: Normalization is deterministic
 
