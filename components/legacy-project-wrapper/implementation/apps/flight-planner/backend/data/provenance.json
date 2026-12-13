@@ -13,7 +13,9 @@
       "terms_url": "https://ourairports.com/data/",
       "license": "Public Domain",
       "acquired_at": null,
-      "source_sha256": null,
+      "source_revision": "d477918041c463f904547ee3d9a2a8d4794c4a03",
+      "source_published_at": "2025-05-25T01:53:10Z",
+      "source_sha256": "32ce210efa9e0ced71aae678b4fed29a67b9947629ab07922b00c3cf59d06250",
       "freshness": "unknown"
     },
     {
