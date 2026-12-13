@@ -75,6 +75,30 @@ describe('VFR flight planning', () => {
   })
 })
 
+it('submits a fractional local radius and rejects a below-minimum keyboard submission', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('[]'))
+  const onSubmit = vi.fn()
+  const user = userEvent.setup()
+  render(<FlightPlanningForm isLoading={false} onSubmit={onSubmit} />)
+
+  await user.click(screen.getByRole('button', { name: 'Local Flight' }))
+  await user.type(screen.getByRole('combobox', { name: 'Airport' }), 'KFIX')
+  const radius = screen.getByRole('spinbutton', { name: 'Radius (NM)' })
+  expect(radius).toHaveValue(25)
+  expect(radius).toHaveAttribute('min', '1')
+  expect(radius).toHaveAttribute('step', 'any')
+
+  await user.clear(radius)
+  await user.type(radius, '7.5')
+  await user.click(screen.getByRole('button', { name: 'Plan Local Flight' }))
+  expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ mode: 'local', airport: 'KFIX', radius_nm: 7.5 })
+
+  onSubmit.mockClear()
+  await user.clear(radius)
+  await user.type(radius, '0.5{Enter}')
+  expect(onSubmit).not.toHaveBeenCalled()
+})
+
 it('uses an explicitly applied cruise fuel flow without enabling fuel-stop routing', async () => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('[]'))
   const onSubmit = vi.fn(),
