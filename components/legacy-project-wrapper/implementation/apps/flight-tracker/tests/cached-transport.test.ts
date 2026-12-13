@@ -238,3 +238,33 @@ it.each(['clear', 'replace'])('fences a provider completion after local %s', asy
     source: 'local', receivedAt: new Date().toISOString(),
   });
 });
+
+it('preserves tracked observations on cooldown and refused polls', async () => {
+  const origin = await listen(createFlightTrackerServer(service, {}));
+  const read = async () => (await loopbackFetch(origin + '/api/tracked')).json();
+  const elapsed = vi.spyOn(performance, 'now').mockReturnValue(0);
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ states: [row()] })));
+  await (service as any).pollLiveFlights();
+  expect(service.trackAircraft('abc123')).toBe(true);
+  const original = (await read()).tracked;
+  expect(original[0]).toMatchObject({ isActive: true, history: [{ latitude: 0, longitude: 0 }] });
+
+  vi.setSystemTime(Date.now() + 5_000);
+  vi.mocked(fetch).mockResolvedValueOnce(new Response('', { status: 429, headers: { 'Retry-After': '30' } }));
+  await (service as any).pollLiveFlights();
+  const throttled = (await read()).tracked;
+  vi.setSystemTime(Date.now() + 5_000);
+  await (service as any).pollLiveFlights();
+  const skipped = (await read()).tracked;
+  expect(fetch).toHaveBeenCalledTimes(2);
+
+  elapsed.mockReturnValue(30_000);
+  vi.setSystemTime(Date.now() + 20_000);
+  vi.mocked(fetch).mockResolvedValueOnce(new Response('{}'));
+  await (service as any).pollLiveFlights();
+  expect(fetch).toHaveBeenCalledTimes(3);
+  const refused = (await read()).tracked;
+  expect({ throttled, skipped, refused }).toEqual({
+    throttled: original, skipped: original, refused: original,
+  });
+});

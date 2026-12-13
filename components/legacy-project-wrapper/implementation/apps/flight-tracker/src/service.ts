@@ -315,20 +315,20 @@ export class FlightTrackerService extends BackgroundService {
   private async pollLiveFlights(): Promise<void> {
     const lifetime = this.feedLifetime.signal;
     const generation = this.liveSnapshotGeneration;
-    await this.refreshLiveFlights();
-    if (!lifetime.aborted && generation === this.liveSnapshotGeneration) this.updateTrackedAircraft();
+    const admitted = await this.refreshLiveFlights();
+    if (admitted && !lifetime.aborted && generation === this.liveSnapshotGeneration) this.updateTrackedAircraft();
   }
 
-  private async refreshLiveFlights(): Promise<void> {
+  private async refreshLiveFlights(): Promise<boolean> {
     const now = Date.now();
     if (performance.now() < this.liveThrottleMonotonicUntil) {
-      return;
+      return false;
     }
     if (this.isLiveFetchInProgress) {
-      return;
+      return false;
     }
     if (now - this.lastLiveFetch < this.liveMinFetchMs) {
-      return;
+      return false;
     }
     this.isLiveFetchInProgress = true;
     const lifetime = this.feedLifetime.signal;
@@ -336,14 +336,16 @@ export class FlightTrackerService extends BackgroundService {
     try {
       const states = await this.fetchOpenSkyStates(undefined, lifetime);
       if (lifetime.aborted || states === null || generation !== this.liveSnapshotGeneration) {
-        return;
+        return false;
       }
       this.admitLiveSnapshot(states, 'opensky');
       this.lastLiveFetch = now;
+      return true;
     } catch (error) {
       if (!lifetime.aborted) {
         console.warn(error === invalidOpenSkyEnvelope ? invalidOpenSkyEnvelope.message : 'Unable to refresh live flights.');
       }
+      return false;
     } finally {
       this.isLiveFetchInProgress = false;
     }

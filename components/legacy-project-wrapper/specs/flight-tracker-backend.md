@@ -128,6 +128,8 @@ whose rows are all refused, SHALL replace the live snapshot with an empty one.
 Previously tracked aircraft then become inactive without an invented position or
 history point for a rejected row. Rate-limited, failed or malformed responses
 SHALL NOT masquerade as successful empty snapshots or erase the cached rows.
+Only a newly admitted provider snapshot SHALL update tracked observation
+history and timestamps. A skipped or refused poll SHALL leave them unchanged.
 Existing wait parsing/backoff/configuration behavior remains separately tracked;
 this prerequisite does not add receipt metadata, freshness/age or full vendor
 schema validation, or qualify all polling/history lifetime behavior.
