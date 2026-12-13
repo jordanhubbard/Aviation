@@ -42,6 +42,10 @@
     "weight-balance": {
       "rootText": "Weight & balance",
       "interaction": "weight-balance-workspace"
+    },
+    "pilot-rides": {
+      "rootText": "Pilot Ride Requests",
+      "interaction": "ride-request-board"
     }
   }
 }

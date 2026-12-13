@@ -151,6 +151,17 @@
         "explanation",
         "feedback"
       ]
+    },
+    "pilot-rides": {
+      "kind": "screens",
+      "ids": [
+        "browse",
+        "request",
+        "offer",
+        "manage",
+        "explanation",
+        "feedback"
+      ]
     }
   }
 }
