@@ -2637,25 +2637,6 @@
     {
       "schema": "literate-ai/catalog-import@2",
       "kind": "skill",
-      "name": "specification-to-source/cpp17-portable-json-application",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/cpp17-portable-json-application/SKILL.md",
-          "identity": "sha256:1e2ab1c97a19258706e0d7ea35c39056be373cd23f2b18cd3ed7c16cd4ffde91"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
       "name": "specification-to-source/debug-spec-map",
       "source": {
         "schema": "literate-ai/catalog-import-source@1",
@@ -2706,25 +2687,6 @@
         {
           "path": "skills/specification-to-source/document-pair/SKILL.md",
           "identity": "sha256:111f977d96bc9622a110b2f947c55abc2b6e816641012281755a104baac96a65"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
-      "name": "specification-to-source/elixir-portable-application",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/elixir-portable-application/SKILL.md",
-          "identity": "sha256:d6243d9d3c9775d04c83dbac9a88ba739a4be6c365e9d7818fc6e55acf2530ba"
         }
       ],
       "copied_at": "2026-10-26T01:02:26.782420+00:00"
@@ -2812,25 +2774,6 @@
     {
       "schema": "literate-ai/catalog-import@2",
       "kind": "skill",
-      "name": "specification-to-source/go-portable-application",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/go-portable-application/SKILL.md",
-          "identity": "sha256:2477212918801f0e2d707a8dafc9f8bf14bfbe62be1ace90dce8908e6258f2fd"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
       "name": "specification-to-source/javascript-ecosystem",
       "source": {
         "schema": "literate-ai/catalog-import-source@1",
@@ -2843,25 +2786,6 @@
         {
           "path": "skills/specification-to-source/javascript-ecosystem/SKILL.md",
           "identity": "sha256:2c77bde5af0a7eb36507a9eadb6baf9c01c75f8bdc858ac80156770b45234c98"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
-      "name": "specification-to-source/javascript-portable-json-application",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/javascript-portable-json-application/SKILL.md",
-          "identity": "sha256:6891efe0251e03e66cba1239c737ebe44f3f6b6d0eedd8ebc707d328fb6b6f83"
         }
       ],
       "copied_at": "2026-10-26T01:02:26.782420+00:00"
@@ -2945,25 +2869,6 @@
     {
       "schema": "literate-ai/catalog-import@2",
       "kind": "skill",
-      "name": "specification-to-source/portable-application-implementation",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/portable-application-implementation/SKILL.md",
-          "identity": "sha256:55dece8843519c6ced884d7cd9eb5d8bff04ebccef055c74c5bfcf176ccd06cd"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
       "name": "specification-to-source/portable-specification-planning",
       "source": {
         "schema": "literate-ai/catalog-import-source@1",
@@ -2976,25 +2881,6 @@
         {
           "path": "skills/specification-to-source/portable-specification-planning/SKILL.md",
           "identity": "sha256:7bfdd0ddf52d2ddf5d6ac5ed6536b999da474323978937e72f4e4d3b1dface38"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
-      "name": "specification-to-source/python-portable-application",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/python-portable-application/SKILL.md",
-          "identity": "sha256:7c56f7696bc331375892b63b04c2fd2ddba57ff93d4e7fd9a9717a8ae9b4074c"
         }
       ],
       "copied_at": "2026-10-26T01:02:26.782420+00:00"
@@ -3077,82 +2963,6 @@
     },
     {
       "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
-      "name": "specification-to-source/rust-portable-json-application",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/rust-portable-json-application/SKILL.md",
-          "identity": "sha256:45268f9cf76330a44aa0cb309cad6eb2614b47e39e71a7fd6be8e7e6847a274a"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
-      "name": "specification-to-source/swift-portable-json-application",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/swift-portable-json-application/SKILL.md",
-          "identity": "sha256:710b71cb485ed4c486fc5e030eb2593c0746e5b50e3f15cde55b8091b4cb0d58"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
-      "name": "specification-to-source/typescript-portable-application",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/typescript-portable-application/SKILL.md",
-          "identity": "sha256:6035d3a370a0fff524ee36421e3930f133649aa4ca7de96c4abcf4abca917207"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
-      "kind": "skill",
-      "name": "specification-to-source/zig-portable-application",
-      "source": {
-        "schema": "literate-ai/catalog-import-source@1",
-        "project_id": "literate-ai",
-        "project_identity": "sha256:a0073ce32b5a49f6199d9abd3eaf23805df04e05a7842efcf6f55477c6099dca",
-        "ref": "git:https://github.com/jordanhubbard/literate-ai@43d7ab2b8a8e7d9982a9ac239ba13aab8decaab1",
-        "transitive_ancestors": []
-      },
-      "files": [
-        {
-          "path": "skills/specification-to-source/zig-portable-application/SKILL.md",
-          "identity": "sha256:b8d456225b291f1f1106b3584141104b9a225d92a0ddebc0f88119e59dcdaaba"
-        }
-      ],
-      "copied_at": "2026-10-26T01:02:26.782420+00:00"
-    },
-    {
-      "schema": "literate-ai/catalog-import@2",
       "kind": "workflow",
       "name": "production/staging/dev/workflow.md",
       "source": {
@@ -3226,6 +3036,196 @@
         }
       ],
       "copied_at": "2026-10-26T01:02:26.782420+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/cpp17-portable-json-application",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/cpp17-portable-json-application/SKILL.md",
+          "identity": "sha256:d6b2dde9cea80ffe9b592de0de324715539ec8cc4b01f0637bb290c5805396a4"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/elixir-portable-application",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/elixir-portable-application/SKILL.md",
+          "identity": "sha256:f20df2d792af22a73b0f0475767ce34c01841c0b2da6bf8030114c621d61b5c6"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/go-portable-application",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/go-portable-application/SKILL.md",
+          "identity": "sha256:119101d8632637bc531ddbd400d42a3bf3ea819ba18d4eeed7eb9ec6f4d5755c"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/javascript-portable-json-application",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/javascript-portable-json-application/SKILL.md",
+          "identity": "sha256:ef06f780382b5f78ed71cc9d84e6766e111d8a5e4be3e498fd06a2d9ef3fc582"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/portable-application-implementation",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/portable-application-implementation/SKILL.md",
+          "identity": "sha256:0df5d4b45e8ff6a1e3b670add69e4897fd29bfdcd2e521275d602809e4704f5f"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/python-portable-application",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/python-portable-application/SKILL.md",
+          "identity": "sha256:dc55053251cfb061dd2adcd3ba0ba3d3bbf4086f6bddaee7b9959efef736889f"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/rust-portable-json-application",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/rust-portable-json-application/SKILL.md",
+          "identity": "sha256:66300e3d454909afd4505abb2352040184585831cd316641f6e0f508902dc77f"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/swift-portable-json-application",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/swift-portable-json-application/SKILL.md",
+          "identity": "sha256:2c2701e980830fb4e04c6f43d58b8464d13d47459a7258663372df46dbccac06"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/typescript-portable-application",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/typescript-portable-application/SKILL.md",
+          "identity": "sha256:70eb796b060fa64026725c4975c54027296e5d88e8b3a4deedf7dc34005dc382"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
+    },
+    {
+      "schema": "literate-ai/catalog-import@2",
+      "kind": "skill",
+      "name": "specification-to-source/zig-portable-application",
+      "source": {
+        "schema": "literate-ai/catalog-import-source@1",
+        "project_id": "literate-ai",
+        "project_identity": "sha256:685b2a84f62bd1c887ebbbfd56d327b325ceb4c699c4b358457dc6ef924d52fe",
+        "ref": "git:https://github.com/jordanhubbard/literate-ai.git@fce79f7de9dac722e11a9bb20db7b26e5f5fbd93",
+        "transitive_ancestors": []
+      },
+      "files": [
+        {
+          "path": "skills/specification-to-source/zig-portable-application/SKILL.md",
+          "identity": "sha256:8fe39e00b7e1e1ab6577d70d5f91c298fc0409535f7b1a23991b6ef7709538d1"
+        }
+      ],
+      "copied_at": "2026-12-13T14:24:57.908041+00:00"
     }
   ],
   "decisions": [

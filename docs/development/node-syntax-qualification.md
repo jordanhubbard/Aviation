@@ -24,7 +24,8 @@ The initial inspection used clean source `503a7a792` (tree-identical to accepted
 | Analyzer Makefile and `app/static/*.js` | Explicit module stdin, established by its HTML module entry and imports/exports | Require the private qualifier before successful static/build acceptance; missing Node is unavailable |
 | `scripts/qualify_node_syntax.py` | Required explicit module/CommonJS argument; selected sources are passed through stdin | Current private qualification interface, with bounded valid/invalid controls and no package-type inference |
 | `verification/source-promotions/service-health/baseline/package.json` | Bare `node --check src/index.js`; source uses `module.exports`, package has no `type` | Pinned promotion baseline: preserve its bytes and original evidence. Its historical command is not credited as current grammar qualification; no historical command replay or baseline rewrite is performed here |
-| `skills/specification-to-source/javascript-portable-json-application/SKILL.md` and local-service-health mirror | Framework-owned guidance contains bare `node --check` | Copied authority remains unchanged. Explicit grammar/context needs upstream disposition; this project change does not claim that guidance is repaired |
+| `skills/specification-to-source/javascript-portable-json-application/SKILL.md` | Establish the intended grammar and effective package context. Qualify the selected carrier with nonexecuting valid and invalid controls under a shared finite budget | Version 1.4.13 from upstream [#541](https://github.com/jordanhubbard/literate-ai/pull/541) |
+| Local-service-health skill mirror | Historical copy with the earlier filename check | Retain its original generation inputs and qualification history |
 | Separate `jordanhubbard/codex-ios` recording-origin test | Explicit module stdin over the actual inspector, with existing valid/nonexecution and invalid controls | Separate owner/repository; local source review is not Aviation CI/publication evidence |
 | `scripts/check_application_function_audit.cjs` | Pinned TypeScript syntax census, not Node `--check` | Separate bounded AST evidence; does not establish Node runtime-language validity or effective package grammar |
 
@@ -103,4 +104,20 @@ PYCODE
 
 Selected and manifest membership use `git ls-tree` names filtered by Python `fnmatchcase`. Candidate membership uses Git pathspec matching and strips the revision prefix; no general equivalence of those matching rules is assumed. No sorting, deduplication or mutable-index membership is substituted. Additional syntax/context searches used `(--input-type|--check|checkSyntax|syntaxCheck|check_syntax|syntax_check|NODE_OPTIONS|execArgv)` over the selected boundary.
 
-`.literate/` is excluded from this process inventory; known copied-framework guidance is separately classified above. Other filename patterns, dependency interiors, generated output, untracked/private operator artifacts, external command vectors and historical commands were not exhaustively enumerated. The review does not establish transitive computed-command coverage or retroactively qualify earlier source/tool environments. #640 remains open for upstream guidance disposition and any further required evidence; its immutable promotion baseline and copied authority remain unchanged.
+`.literate/` is excluded from this process inventory; known copied-framework guidance is separately classified above. Other filename patterns, dependency interiors, generated output, untracked/private operator artifacts, external command vectors and historical commands were not exhaustively enumerated. The review does not establish transitive computed-command coverage or retroactively qualify earlier source/tool environments. #640 remains open for current retained qualification and review. The immutable promotion baseline preserves its original guidance and evidence.
+
+## Imported grammar guidance
+
+The catalog records the exact portable JavaScript skill from Literate AI
+`fce79f7de9dac722e11a9bb20db7b26e5f5fbd93`. That revision passed
+[upstream CI](https://github.com/jordanhubbard/literate-ai/actions/runs/49014245926)
+and contains the same skill bytes as the merge of upstream #541.
+Aviation imports the shared portable implementation skill and all eight other
+language skills that pin it in the same catalog operation. The Component locks
+bind the resulting authoring-input identities.
+
+The imported text governs new generation inputs. The retained Analyzer qualifier
+and deployed application behavior have their own acceptance evidence. Standard
+lifecycle rebind and current retained and generated application qualification
+remain separate. The historical service-health promotion inputs and receipt keep
+their original bytes.
