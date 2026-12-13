@@ -897,8 +897,10 @@ retains the detailed record. Existing jobs and their history are preserved.
 
 The UI restores summaries when the user opens the library and refreshes only on
 explicit request. Completed/failed history is collapsed and detailed results are
-loaded explicitly. Credentials and job state stay in page memory; locking or
-changing the access key clears private results and fences late responses. Request
+loaded explicitly. The detail must match the selected job ID and kind and contain
+a result object. A rejected response leaves the existing summary visible for a new
+explicit read. Credentials and job state stay in page memory; locking or changing
+the access key clears private results and fences late responses. Request
 ownership lasts through body consumption, so abandoning a scope cancels body reads.
 
 Repeated index/embed/distill requests for the same document reuse an already

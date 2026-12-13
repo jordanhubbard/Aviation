@@ -426,8 +426,20 @@ export default function AircraftLibraryPage() {
             onClick={() =>
               void act(async () => {
                 const current = generation.current
-                const result = (await request('/jobs/' + job.id)) as Job
-                if (current === generation.current) addJob(result)
+                const detail = (await request('/jobs/' + encodeURIComponent(job.id))) as Job
+                if (current !== generation.current) return
+                if (
+                  !validJob(detail) ||
+                  detail.id !== job.id ||
+                  detail.kind !== job.kind ||
+                  !detail.has_result ||
+                  detail.result === null ||
+                  typeof detail.result !== 'object' ||
+                  Array.isArray(detail.result)
+                ) {
+                  throw new Error('Library processing result does not match the selected job.')
+                }
+                addJob(detail)
               })
             }
           >
