@@ -449,6 +449,10 @@ cache byte for byte. The source revision and digests are recorded in
 [`data/provenance.json`](data/provenance.json). The original acquisition time and
 operational freshness remain unknown.
 
+The Node entry point `@aviation/shared-sdk/aviation/airports/bundled` resolves the
+installed snapshot from any working directory in CommonJS and ESM. Supply a path
+to `readBundledAirports` or set `AVIATION_AIRPORTS_DATA` to use a different file.
+
 **Included Data:**
 - ICAO & IATA codes
 - Airport names

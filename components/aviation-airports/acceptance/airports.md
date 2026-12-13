@@ -54,12 +54,14 @@ retained cache or an external provider.
 
 ## Requirement: Installed packages resolve the shared airport snapshot
 
-### Scenario: An installed Python SDK is used from an unrelated directory
+### Scenario: An installed SDK is used from an unrelated directory
 
-- **GIVEN** the wheel has been built from the SDK source and installed without a source checkout
+- **GIVEN** the Python wheel or Node package has been built from the SDK source and installed
+  without a source checkout
 - **WHEN** a caller looks up a known airport with no explicit dataset
 - **THEN** the installed SDK returns that airport from the bundled dataset
-- **AND** the wheel contains the exact dataset and its corresponding provenance manifest
+- **AND** the archive contains the exact dataset and its corresponding provenance manifest
+- **AND** the Node bundled entry point works through both CommonJS and ESM
 
 ### Scenario: A caller supplies an alternate airport dataset
 

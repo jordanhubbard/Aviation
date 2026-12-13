@@ -213,6 +213,19 @@ jobs:
           pnpm --filter @aviation/ui-framework run test
           pnpm --filter @aviation/weather-briefing run test
 
+      - name: Verify airport data in the installed Node package
+        run: |
+          sdk_dir="$PWD/packages/shared-sdk"
+          package_dir="$(mktemp -d)"
+          npm pack --ignore-scripts --loglevel=error --pack-destination "$package_dir" "$sdk_dir"
+          install_dir="$package_dir/node_modules/@aviation/shared-sdk"
+          mkdir -p "$install_dir"
+          tar -xzf "$package_dir"/aviation-shared-sdk-*.tgz -C "$install_dir" --strip-components=1
+          cp "$sdk_dir/scripts/check-airport-package.mjs" "$package_dir/"
+          for loader in require import; do
+            node "$package_dir/check-airport-package.mjs" "$sdk_dir/data/provenance.json" "$loader"
+          done
+
   python:
     name: Python shared SDK
     runs-on: ubuntu-latest

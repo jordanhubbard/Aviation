@@ -11,6 +11,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { packageRoot } from './package-root.cjs';
 import { Airport } from './types.js';
 import { loadAirportData, getAirportDatabase } from './service.js';
 
@@ -23,10 +24,8 @@ const DATA_PATH_ENV = 'AVIATION_AIRPORTS_DATA';
 /**
  * Locate the packaged dataset.
  *
- * This package is built in both CommonJS and ESM form, so neither `__dirname`
- * nor `import.meta.url` is available in both outputs. Search upward from the
- * working directory instead, covering the monorepo checkout and an installed
- * dependency.
+ * Prefer the SDK's own data, with the working-directory search available for
+ * source and application layouts that supply the asset separately.
  *
  * @throws if the dataset cannot be found
  */
@@ -34,6 +33,11 @@ export function resolveBundledAirportsPath(): string {
   const override = process.env[DATA_PATH_ENV];
   if (override) {
     return override;
+  }
+
+  const bundled = path.join(packageRoot, DATA_RELATIVE_PATH);
+  if (fs.existsSync(bundled)) {
+    return bundled;
   }
 
   let dir = process.cwd();
