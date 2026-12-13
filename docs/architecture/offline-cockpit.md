@@ -70,8 +70,11 @@ install/delete across windows, check quota before and during installation, and
 remove abandoned unreferenced assets on the next writer operation. Verify manifest
 identity and all retained bytes whenever opening a package. Service-worker shell
 caches contain only the build's explicit public HTML/JS/CSS/assets, never API data,
-request credentials, user route data or private documents. A failed shell install
-must leave the previous shell usable.
+request credentials, user route data or private documents. Record each public
+asset's decoded byte length and SHA-256 at build time. During installation,
+cancel the asset read at the first chunk that would exceed that length. Verify
+the exact decoded length and digest before caching. A failed shell install must
+leave the previous shell usable.
 
 ## Cockpit receiver page
 

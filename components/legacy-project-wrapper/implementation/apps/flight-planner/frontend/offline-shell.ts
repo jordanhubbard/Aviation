@@ -22,24 +22,47 @@ export function offlineShell(): Plugin {
         return result.sort()
       }
       const paths = await files(root)
-      const hashes: Record<string, string> = {}
-      for (const path of paths)
-        hashes[path] = createHash('sha256')
-          .update(await readFile(resolve(root, '.' + path)))
-          .digest('hex')
-      const version = createHash('sha256').update(JSON.stringify(hashes) + offlineShell.toString()).digest('hex').slice(0, 20)
+      const assets: Record<string, { sha256: string; byteLength: number }> = {}
+      for (const path of paths) {
+        const bytes = await readFile(resolve(root, '.' + path))
+        assets[path] = { sha256: createHash('sha256').update(bytes).digest('hex'), byteLength: bytes.length }
+      }
+      const version = createHash('sha256').update(JSON.stringify(assets) + offlineShell.toString()).digest('hex').slice(0, 20)
       const script = `
 const CACHE = 'aviation-shell-${version}';
-const ASSETS = ${JSON.stringify(hashes)};
+const ASSETS = ${JSON.stringify(assets)};
+async function readAsset(response, byteLength) {
+  const bytes = new Uint8Array(byteLength);
+  const reader = response.body?.getReader();
+  let offset = 0;
+  try {
+    if (reader) {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value.byteLength > byteLength - offset) throw new Error('Shell asset exceeded its build size; reload and retry');
+        bytes.set(value, offset);
+        offset += value.byteLength;
+      }
+    }
+    if (offset !== byteLength) throw new Error('Shell asset ended before its build size; reload and retry');
+    return bytes;
+  } catch (error) {
+    if (reader) await reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader?.releaseLock();
+  }
+}
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   try {
-    for (const [path, expected] of Object.entries(ASSETS)) {
+    for (const [path, { sha256, byteLength }] of Object.entries(ASSETS)) {
       const response = await fetch(new Request(path, {credentials:'omit',cache:'no-store',redirect:'error'}));
       if (!response.ok) throw new Error('Shell asset unavailable');
-      const bytes = await response.arrayBuffer();
+      const bytes = await readAsset(response, byteLength);
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2,'0')).join('');
-      if (hash !== expected) throw new Error('Shell asset changed during installation; reload and retry');
+      if (hash !== sha256) throw new Error('Shell asset changed during installation; reload and retry');
       if (path === '/index.html') {
         const html = new TextDecoder().decode(bytes).replace(/<script\\b[^>]*\\bsrc=["']https?:[^"']*["'][^>]*><\\/script>/gi, '');
         await cache.put(path, new Response(html, {headers:{'Content-Type':'text/html; charset=utf-8'}}));
