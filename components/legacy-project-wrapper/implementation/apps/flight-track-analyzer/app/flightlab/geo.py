@@ -14,9 +14,10 @@ from aviation.navigation import (
 )
 
 M_TO_FT = 3.280839895
-MPS_TO_KT = 1.943844492
 M_PER_NM = convert.nm_to_meters(1.0)
 M_TO_NM = 1.0 / M_PER_NM
+MPS_PER_KNOT = M_PER_NM / 3600.0
+MPS_TO_KT = round(1.0 / MPS_PER_KNOT, 9)
 G = 9.80665
 
 
