@@ -285,10 +285,11 @@ makes Meta App an availability dependency for all public apps; the private provi
 continue to listen on their original loopback ports. Local standalone app development
 is unchanged. No provider credentials are injected by the central gateway.
 
-Planner image builds must supply `GIT_SHA` and `REPO_URL` as Docker build arguments
-in both CI and the local fallback. Deployment verification checks the planner's
-public `/api/meta` revision as well as the running image label; an empty or stale
-application revision fails before browser traffic. Meta App lifecycle qualification
+Flight Planner and Pilot Ride Requests image builds supply `GIT_SHA` and
+`REPO_URL` in CI and in the local fallback. Deployment verification checks the
+running image label and the public application revision from Flight Planner's
+`/api/meta` or Pilot Ride Requests' `/api/health`. An empty or stale application
+revision fails before browser traffic. Meta App lifecycle qualification
 compares its public catalog and MCP tool schemas to the current checked-in contract,
 including declared additive discovery tools, rather than a fixed version/count.
 

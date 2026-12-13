@@ -618,31 +618,35 @@ class VerifyTests(unittest.TestCase):
         self.assertFalse(any(args and args[0] == 'node' for args in calls))
 
 
-    def test_missing_application_revision_stops_even_when_the_image_label_matches(self):
+    def test_missing_or_stale_application_revision_stops_even_when_the_image_label_matches(self):
         config, apps = deployment.load_manifest()
-        app = next(item for item in apps if item['name'] == 'flight-planner')
-        class MissingMetadata(HealthyResponse):
-            def read(self):
-                return b'{"revision":null,"repo_url":null}'
-        calls = []
-        with (patch.object(deployment, 'committed_revision', return_value='a' * 40),
-              patch.object(deployment.socket, 'getaddrinfo', return_value=[
-                  (None, None, None, None, (config['host'], 443))]),
-              patch.object(deployment.urllib.request, 'urlopen', return_value=MissingMetadata()),
-              patch.object(deployment, 'output', return_value='a' * 40),
-              patch.object(deployment, 'run', side_effect=lambda *args, **kw: calls.append(args))):
-            with self.assertRaisesRegex(RuntimeError, 'application metadata revision'):
-                deployment.verify(config, [app], 'pilot@example-host')
-        self.assertFalse(any(args and args[0] == 'node' for args in calls))
+        for name, reported in [('flight-planner', None), ('pilot-rides', ''), ('pilot-rides', 'b' * 40)]:
+            app = next(item for item in apps if item['name'] == name)
 
-    def test_local_planner_build_supplies_runtime_revision_metadata(self):
+            class HealthMetadata(HealthyResponse):
+                def read(self):
+                    return json.dumps({'revision': reported}).encode()
+
+            with (self.subTest(app=name, revision=reported),
+                  patch.object(deployment, 'committed_revision', return_value='a' * 40),
+                  patch.object(deployment.socket, 'getaddrinfo', return_value=[
+                      (None, None, None, None, (config['host'], 443))]),
+                  patch.object(deployment.urllib.request, 'urlopen', return_value=HealthMetadata()),
+                  patch.object(deployment, 'output', return_value='a' * 40),
+                  patch.object(deployment, 'run') as run):
+                with self.assertRaisesRegex(RuntimeError, f'{name} application metadata revision'):
+                    deployment.verify(config, [app], 'pilot@example-host')
+                self.assertFalse(any(call.args[0] == 'node' for call in run.call_args_list))
+
+    def test_local_build_supplies_runtime_revision_metadata_for_both_apps(self):
         _, apps = deployment.load_manifest()
-        app = next(item for item in apps if item['name'] == 'flight-planner')
-        with patch.object(deployment, 'run') as runner:
-            deployment.build(app, 'b' * 40)
-        argv = runner.call_args.args
-        self.assertIn('GIT_SHA=' + 'b' * 40, argv)
-        self.assertIn('REPO_URL=https://github.com/jordanhubbard/Aviation', argv)
+        for name in ('flight-planner', 'pilot-rides'):
+            app = next(item for item in apps if item['name'] == name)
+            with self.subTest(app=name), patch.object(deployment, 'run') as runner:
+                deployment.build(app, 'b' * 40)
+                argv = runner.call_args.args
+                self.assertIn('GIT_SHA=' + 'b' * 40, argv)
+                self.assertIn('REPO_URL=https://github.com/jordanhubbard/Aviation', argv)
 
 
 class ImageBuildCommandTests(unittest.TestCase):
@@ -655,7 +659,7 @@ class ImageBuildCommandTests(unittest.TestCase):
             with self.subTest(app=app["name"]), patch.object(deployment.subprocess, "run") as execute:
                 extra = (["--build-arg", "GIT_SHA=" + 'a' * 40, "--build-arg",
                           "REPO_URL=https://github.com/jordanhubbard/Aviation"]
-                         if app["name"] == "flight-planner" else [])
+                         if app["name"] in ("flight-planner", "pilot-rides") else [])
                 expected = ["docker", "build", "--platform", "linux/amd64", "--label",
                             "org.opencontainers.image.revision=" + 'a' * 40, "-f",
                             "apps/" + app["name"] + "/Dockerfile", *extra,
