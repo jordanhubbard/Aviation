@@ -4,6 +4,8 @@ from functools import lru_cache
 
 from fastapi import APIRouter, HTTPException, Query
 
+from aviation.navigation import convert
+
 from app.utils.data_loader import load_airspace
 
 
@@ -77,7 +79,7 @@ def airspace_nearby(
     if gdf3857.empty:
         return {"type": "FeatureCollection", "features": []}
 
-    radius_m = float(radius_nm) * 1852.0
+    radius_m = convert.nm_to_meters(float(radius_nm))
     pt3857 = gpd.GeoSeries([Point(float(lon), float(lat))], crs="EPSG:4326").to_crs(epsg=3857)
     buf = pt3857.iloc[0].buffer(radius_m)
 

@@ -92,7 +92,7 @@
             },
             {
               "path": "backend/src/geo/airportLookup.ts",
-              "sha256": "76f1cd7fedc78c7eab6252298842a8a3c63da1eb00649cc4257dd757047f971d",
+              "sha256": "aa9572563edee7f2f09b1d83f761c5971874cb836f116034b4cade48a1e0050d",
               "kind": "script",
               "sourceBodies": 4,
               "inlineBodies": 0
@@ -826,7 +826,7 @@
             },
             {
               "path": "backend/app/routers/airspace.py",
-              "sha256": "7e3e361c43c998b8dc3b101c95909802426fbe9ca368f430434ab64f0697621f",
+              "sha256": "e5274306be53fbee912ef27301c7b89292fea9983e5bc96efa76062e1ec4097c",
               "kind": "python",
               "sourceBodies": 3
             },
@@ -1789,14 +1789,14 @@
             },
             {
               "path": "frontend/src/components/FlightPlanningForm.test.tsx",
-              "sha256": "d28ddcbd6d7fd7f5d94a7d719c9befbd59d61aa703906c13fd8a3f45dd0b4d38",
+              "sha256": "7a9922d20c6ed1c3d5f59fc89c79afd9d15b04ed09b262411813a9523c8567cf",
               "kind": "script",
               "sourceBodies": 14,
               "inlineBodies": 0
             },
             {
               "path": "frontend/src/components/FlightPlanningForm.tsx",
-              "sha256": "abf6d13104ea34f402322d4f7820552074ae8577f20cafd208edbd1a8ff3f7e5",
+              "sha256": "8b5ea385e17720541d7b1627a9d898ef70bc2509242c26cb4990e91f7c7a02e3",
               "kind": "script",
               "sourceBodies": 53,
               "inlineBodies": 0
@@ -2911,7 +2911,7 @@
             },
             {
               "path": "app/flightlab/geo.py",
-              "sha256": "17a5ac4131a3d044d7c6f900a630ccf04063eb123b9132e0510ed7d24960dfab",
+              "sha256": "c297f8e2ffbf4316d32d9a7f8a0139c6a1941b2e33ff288f6edc2a8e2f3ab38b",
               "kind": "python",
               "sourceBodies": 5
             },
@@ -2953,7 +2953,7 @@
             },
             {
               "path": "app/flightlab/track.py",
-              "sha256": "51cdb92cb501e05d65c2f0f98a92206f9a06800f448748651d244e16de5187d5",
+              "sha256": "5089416860964d417969a9339f9aa643927e26131913f12b05533db8404ce30d",
               "kind": "python",
               "sourceBodies": 8
             },
@@ -3926,7 +3926,7 @@
             },
             {
               "path": "frontend/src/integrations/sharedSdk.ts",
-              "sha256": "fe7827f4798582962c58d9752f1726191953525f4d13eb8704f60c258bd6b171",
+              "sha256": "a017b70d424e842da2cd80cb04b39e947498fe48ea1a9b62839a8b006a923bf6",
               "kind": "script",
               "sourceBodies": 9,
               "inlineBodies": 0

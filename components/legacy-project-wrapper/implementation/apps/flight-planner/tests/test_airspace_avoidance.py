@@ -72,3 +72,55 @@ def test_avoid_airspaces_preserves_destination(monkeypatch) -> None:
 
     # No consecutive duplicates (avoids zero-length legs).
     assert all(out[i] != out[i + 1] for i in range(len(out) - 1))
+
+
+def test_nearby_airspace_delegates_fractional_radius_and_preserves_order(client, monkeypatch):
+    gpd = pytest.importorskip("geopandas")
+    from shapely.geometry import Point
+
+    from app.routers import airspace
+    from aviation.navigation import convert
+
+    projected = gpd.GeoDataFrame(
+        {"properties": [{"id": "near-boundary"}, {"id": "center"}, {"id": "outside"}]},
+        geometry=[Point(2314.5, 0), Point(100, 0), Point(2315.5, 0)],
+        crs="EPSG:3857",
+    )
+    geographic = projected.to_crs(epsg=4326)
+    monkeypatch.setattr(airspace, "_airspace_gdfs", lambda: (geographic, projected))
+    original = convert.nm_to_meters
+    radii_nm = []
+
+    def measure(radius_nm):
+        radii_nm.append(radius_nm)
+        return original(radius_nm)
+
+    monkeypatch.setattr(convert, "nm_to_meters", measure)
+    params = {"lat": 0, "lon": 0, "radius_nm": 1.25}
+    response = client.get("/api/airspace/nearby", params=params)
+    assert response.status_code == 200
+    assert response.json()["type"] == "FeatureCollection"
+    features = response.json()["features"]
+    assert [feature["properties"]["id"] for feature in features] == ["near-boundary", "center"]
+    assert features[0]["geometry"]["coordinates"] == pytest.approx(list(geographic.geometry.iloc[0].coords)[0])
+
+    limited = client.get("/api/airspace/nearby", params={**params, "limit": 1})
+    assert limited.status_code == 200
+    assert limited.json()["features"] == features[:1]
+
+    rejected = client.get("/api/airspace/nearby", params={**params, "radius_nm": 0.05})
+    assert rejected.status_code == 422
+    assert radii_nm == [1.25, 1.25]
+
+
+def test_nearby_airspace_empty_source_needs_no_radius_conversion(client, monkeypatch):
+    gpd = pytest.importorskip("geopandas")
+    from app.routers import airspace
+    from aviation.navigation import convert
+
+    empty = gpd.GeoDataFrame({"properties": []}, geometry=[], crs="EPSG:4326")
+    monkeypatch.setattr(airspace, "_airspace_gdfs", lambda: (empty, empty))
+    monkeypatch.setattr(convert, "nm_to_meters", lambda _: pytest.fail("empty source used a radius"))
+    response = client.get("/api/airspace/nearby", params={"lat": 0, "lon": 0})
+    assert response.status_code == 200
+    assert response.json() == {"type": "FeatureCollection", "features": []}

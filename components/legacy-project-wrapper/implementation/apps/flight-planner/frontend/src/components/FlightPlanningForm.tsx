@@ -45,6 +45,8 @@ type Props = {
   onSubmit: (req: FlightPlanRequest) => void
 }
 
+const MIN_LOCAL_RADIUS_NM = 1
+
 const optionLabel = (a: Airport) => {
   const code = a.icao || a.iata
   if (a.name) return `${code} — ${a.name}`
@@ -185,6 +187,11 @@ const FlightPlanningForm: React.FC<Props> = ({ isLoading, onSubmit }) => {
     const airportValidation = validateAirportCode(airport)
     if (!airportValidation.valid) {
       toast.error(airportValidation.error || 'Invalid airport')
+      return
+    }
+
+    if (!Number.isFinite(radiusNm) || radiusNm < MIN_LOCAL_RADIUS_NM) {
+      toast.error(`Enter a radius of at least ${MIN_LOCAL_RADIUS_NM} NM`)
       return
     }
 
@@ -545,7 +552,7 @@ const FlightPlanningForm: React.FC<Props> = ({ isLoading, onSubmit }) => {
                 value={radiusNm}
                 onChange={(e) => setRadiusNm(Number(e.target.value))}
                 disabled={isLoading}
-                inputProps={{ min: 1 }}
+                inputProps={{ min: MIN_LOCAL_RADIUS_NM, step: 'any' }}
               />
             </Grid>
           </>
