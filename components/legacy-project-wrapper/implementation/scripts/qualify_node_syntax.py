@@ -15,6 +15,7 @@ import tempfile
 import time
 
 TIMEOUT = 10.0
+QUALIFICATION_TIMEOUT = 60.0
 OUTPUT_LIMIT = 4096
 SOURCE_LIMIT = 512 * 1024
 
@@ -50,8 +51,20 @@ def identity(path, limit=512 * 1024 * 1024):
     return fields(after), digest.hexdigest()
 
 
-def child(executable, args, source=b'', *, timeout=TIMEOUT):
+def remaining_time(deadline, code):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise Refusal(code, 'unavailable')
+    return remaining
+
+
+def child(executable, args, source=b'', *, timeout=TIMEOUT, qualification_deadline=None):
     """Bound combined output while draining both streams; own only this child."""
+    deadline = time.monotonic() + timeout
+    timeout_code = 'carrier_timeout'
+    if qualification_deadline is not None and qualification_deadline <= deadline:
+        deadline, timeout_code = qualification_deadline, 'qualification_timeout'
+    remaining_time(deadline, timeout_code)
     process = None
     selection = selectors.DefaultSelector()
     out, err = bytearray(), bytearray()
@@ -59,17 +72,15 @@ def child(executable, args, source=b'', *, timeout=TIMEOUT):
         with tempfile.TemporaryFile() as input_file:
             input_file.write(source)
             input_file.seek(0)
+            remaining_time(deadline, timeout_code)
             process = subprocess.Popen([str(executable), *args], stdin=input_file,
                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                        env={'PATH': '/usr/bin:/bin'})
             for stream, target in [(process.stdout, out), (process.stderr, err)]:
                 os.set_blocking(stream.fileno(), False)
                 selection.register(stream, selectors.EVENT_READ, target)
-            deadline = time.monotonic() + timeout
             while selection.get_map():
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise Refusal('carrier_timeout', 'unavailable')
+                remaining = remaining_time(deadline, timeout_code)
                 for key, _ in selection.select(min(remaining, 0.1)):
                     data = os.read(key.fd, OUTPUT_LIMIT + 1 - len(out) - len(err))
                     if not data:
@@ -79,9 +90,10 @@ def child(executable, args, source=b'', *, timeout=TIMEOUT):
                         if len(out) + len(err) > OUTPUT_LIMIT:
                             raise Refusal('carrier_output_bound', 'unavailable')
             try:
-                code = process.wait(timeout=max(0.001, deadline - time.monotonic()))
+                code = process.wait(timeout=remaining_time(deadline, timeout_code))
             except subprocess.TimeoutExpired:
-                raise Refusal('carrier_timeout', 'unavailable') from None
+                raise Refusal(timeout_code, 'unavailable') from None
+            remaining_time(deadline, timeout_code)
             if code < 0:
                 raise Refusal('carrier_signal', 'unavailable')
             return code, bytes(out), bytes(err)
@@ -102,6 +114,7 @@ def child(executable, args, source=b'', *, timeout=TIMEOUT):
 
 
 def qualify(node, grammar, sources):
+    deadline = time.monotonic() + QUALIFICATION_TIMEOUT
     if grammar not in {'module', 'commonjs'}:
         raise Refusal('grammar_unknown', 'unavailable')
     selected = shutil.which(node)
@@ -111,12 +124,17 @@ def qualify(node, grammar, sources):
     before = identity(executable)
     if not 1 <= len(sources) <= 128:
         raise Refusal('source_count_bound')
-    version = child(executable, ['--version'])
+
+    def probe(args, raw=b''):
+        remaining_time(deadline, 'qualification_timeout')
+        return child(executable, args, raw, qualification_deadline=deadline)
+
+    version = probe(['--version'])
     if version[0] != 0 or version[2] or not re.fullmatch(rb'v[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?\n', version[1]):
         raise Refusal('carrier_version_unavailable', 'unavailable')
     args = ['--input-type=' + grammar, '--check']
     declaration = b'export const probe = 1;' if grammar == 'module' else b'module.exports = 1; return;'
-    if child(executable, args, b'throw new Error("SYNTAX_PROBE_MUST_NOT_EXECUTE");\n' + declaration) != (0, b'', b''):
+    if probe(args, b'throw new Error("SYNTAX_PROBE_MUST_NOT_EXECUTE");\n' + declaration) != (0, b'', b''):
         raise Refusal('positive_control_failed', 'unavailable')
     records, pins, total = [], [], 0
     for name in sources:
@@ -135,15 +153,16 @@ def qualify(node, grammar, sources):
             raise Refusal('source_byte_bound')
         if hashlib.sha256(raw).hexdigest() != pin[1]:
             raise Refusal('input_changed')
-        invalid = child(executable, args, b'const = ;\n' + raw)
+        invalid = probe(args, b'const = ;\n' + raw)
         if invalid[0] != 1 or invalid[1] or b'SyntaxError' not in invalid[2]:
             raise Refusal('negative_control_failed', 'unavailable')
-        if child(executable, args, raw) != (0, b'', b''):
+        if probe(args, raw) != (0, b'', b''):
             raise Refusal('source_syntax_unavailable', 'unavailable')
         pins.append((Path(name), path, pin))
         records.append({'path': name, 'resolvedPath': str(path), 'sha256': pin[1]})
     if identity(executable) != before or any(selector.is_symlink() or selector.resolve(strict=True) != p or identity(p, SOURCE_LIMIT) != pin for selector, p, pin in pins):
         raise Refusal('input_changed')
+    remaining_time(deadline, 'qualification_timeout')
     return {'schema': 'aviation/node-syntax-qualification@1', 'status': 'qualified',
             'grammar': grammar, 'carrier': {'path': str(executable), 'sha256': before[1],
                                           'version': version[1].decode().strip()},
