@@ -5,12 +5,25 @@ import {
   FlightCategory,
   fetchMetarRaw,
   parseMetar,
-  flightCategory,
+  interpretMetarCategory,
   recommendationForCategory,
   warningsForConditions,
 } from '@aviation/shared-sdk';
 import { createSecretLoader } from '@aviation/keystore';
+import { OpenSkyAuth } from './opensky-auth';
 import { parseE2ERunId, tagTestData } from '@aviation/shared-sdk/e2e';
+
+const invalidOpenSkyEnvelope = new Error('Invalid Flight Tracker provider response');
+
+function numericSetting(name: string, fallback: number, minimum: number, maximum = 2_147_483_647): number {
+  const raw = process.env[name];
+  if (raw === undefined) return fallback;
+  const value = Number(raw);
+  if (!/^\d+$/.test(raw.trim()) || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
+    throw new Error('Invalid Flight Tracker numeric configuration: ' + name);
+  }
+  return value;
+}
 
 function optionalFiniteNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -19,6 +32,13 @@ function providerLabel(value: unknown, maximum: number, fallback: string): strin
   if (typeof value !== 'string' || value.length > maximum
     || /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(value)) return fallback;
   return value.trim() || fallback;
+}
+
+export function configuredDemoMode(environment: NodeJS.ProcessEnv): boolean {
+  const value = environment.FLIGHT_TRACK_DEMO;
+  if (value === undefined || value === '0') return false;
+  if (value === '1') return true;
+  throw new Error('Invalid Flight Tracker demo configuration');
 }
 
 interface TestSource { is_test_data?: true; test_run_id?: string }
@@ -31,6 +51,7 @@ function sourceTagged<T extends object>(source: TestSource, record: T): T {
  */
 interface FlightInfo {
   callsign: string;
+  source?: 'demo';
   origin: string;
   destination: string;
   altitude?: number;
@@ -156,27 +177,33 @@ export class FlightTrackerService extends BackgroundService {
     if (this.pluginOwners.length) throw new Error('Flight Tracker plugin cleanup failed');
     this.pluginCleanupFailed = false;
   }
+  private readonly demoMode = configuredDemoMode(process.env);
   private timerLifetime = {};
   private secrets = createSecretLoader('flight-tracker');
+  private readonly openSkyAuth = new OpenSkyAuth(name => this.secrets.resolve(name));
+  private feedLifetime = new AbortController();
   private intervalId?: NodeJS.Timeout;
   private liveIntervalId?: NodeJS.Timeout;
   private airportCache: Map<string, AirportConditions> = new Map();
   private trackedFlights: Map<string, FlightInfo> = new Map();
   private liveFlights: Map<string, FlightState> = new Map();
   private trackedAircraft: Map<string, TrackedAircraft> = new Map();
+  private liveSnapshotReceipt: { source: 'opensky' | 'local'; receivedAt: string } | null = null;
+  private liveSnapshotGeneration = 0;
   private lastLiveFetch = 0;
   private isLiveFetchInProgress = false;
   private readonly pendingPolls = new Set<Promise<void>>();
-  private readonly maxTrackPoints = Number(process.env.FLIGHT_TRACK_MAX_POINTS ?? '60');
-  private readonly livePollMs = Number(process.env.FLIGHT_LIVE_POLL_MS ?? '10000');
-  private readonly liveMinFetchMs = Number(process.env.FLIGHT_LIVE_MIN_FETCH_MS ?? '9000');
-  private liveThrottleUntil = 0;
-  private readonly liveBaseBackoffMs = Number(process.env.FLIGHT_LIVE_BACKOFF_MS ?? '15000');
-  private readonly liveMaxBackoffMs = Number(process.env.FLIGHT_LIVE_MAX_BACKOFF_MS ?? '120000');
+  private readonly maxTrackPoints = numericSetting('FLIGHT_TRACK_MAX_POINTS', 60, 1, 10000);
+  private readonly livePollMs = numericSetting('FLIGHT_LIVE_POLL_MS', 10000, 1);
+  private readonly liveMinFetchMs = numericSetting('FLIGHT_LIVE_MIN_FETCH_MS', 9000, 0);
+  private liveThrottleMonotonicUntil = 0;
+  private readonly liveBaseBackoffMs = numericSetting('FLIGHT_LIVE_BACKOFF_MS', 15000, 1);
+  private readonly liveMaxBackoffMs = numericSetting('FLIGHT_LIVE_MAX_BACKOFF_MS', 120000, 1);
   private liveBackoffMs = this.liveBaseBackoffMs;
 
   constructor(config: ServiceConfig) {
     super(config);
+    if (this.liveMaxBackoffMs < this.liveBaseBackoffMs) throw new Error('Invalid Flight Tracker backoff bounds');
   }
 
   protected async onStart(): Promise<void> {
@@ -185,18 +212,7 @@ export class FlightTrackerService extends BackgroundService {
     const lifetime = this.timerLifetime = {};
     try {
       await this.initializePlugins();
-      // Get API keys from keystore (optional for demo)
-      const flightApiKey = this.secrets.get('FLIGHT_API_KEY');
-      const flightAwareKey = this.secrets.get('FLIGHTAWARE_API_KEY');
-      const aviationStackKey = this.secrets.get('AVIATIONSTACK_API_KEY');
-
-      if (!flightApiKey && !flightAwareKey && !aviationStackKey) {
-        console.warn('⚠️  No flight API keys found. Running in demo mode.');
-        console.warn('Add keys with: npm run keystore set flight-tracker FLIGHT_API_KEY "your-key"');
-      }
-
-      // Add some demo flights for demonstration
-      this.addDemoFlights();
+      if (this.demoMode) this.addDemoFlights();
 
       // Start polling for weather data
       this.intervalId = setInterval(() => {
@@ -222,6 +238,7 @@ export class FlightTrackerService extends BackgroundService {
   /** Fence timers and settle admitted work before clearing state or plugin owners. */
   private async stopPolling(): Promise<boolean> {
     this.timerLifetime = {};
+    this.feedLifetime.abort();
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = undefined;
@@ -255,6 +272,7 @@ export class FlightTrackerService extends BackgroundService {
   private addDemoFlights(): void {
     this.trackedFlights.set('UAL123', {
       callsign: 'UAL123',
+      source: 'demo',
       origin: 'KSFO',
       destination: 'KJFK',
       altitude: 35000,
@@ -263,13 +281,14 @@ export class FlightTrackerService extends BackgroundService {
 
     this.trackedFlights.set('DAL456', {
       callsign: 'DAL456',
+      source: 'demo',
       origin: 'KATL',
       destination: 'KLAX',
       altitude: 38000,
       speed: 480,
     });
 
-    console.log(`📊 Tracking ${this.trackedFlights.size} flights`);
+    console.log(`[DEMO] Tracking ${this.trackedFlights.size} flights`);
   }
 
   /**
@@ -294,13 +313,15 @@ export class FlightTrackerService extends BackgroundService {
   }
 
   private async pollLiveFlights(): Promise<void> {
+    const lifetime = this.feedLifetime.signal;
+    const generation = this.liveSnapshotGeneration;
     await this.refreshLiveFlights();
-    this.updateTrackedAircraft();
+    if (!lifetime.aborted && generation === this.liveSnapshotGeneration) this.updateTrackedAircraft();
   }
 
   private async refreshLiveFlights(): Promise<void> {
     const now = Date.now();
-    if (this.liveThrottleUntil && now < this.liveThrottleUntil) {
+    if (performance.now() < this.liveThrottleMonotonicUntil) {
       return;
     }
     if (this.isLiveFetchInProgress) {
@@ -310,21 +331,25 @@ export class FlightTrackerService extends BackgroundService {
       return;
     }
     this.isLiveFetchInProgress = true;
+    const lifetime = this.feedLifetime.signal;
+    const generation = this.liveSnapshotGeneration;
     try {
-      const states = await this.fetchOpenSkyStates();
-      if (states === null) {
+      const states = await this.fetchOpenSkyStates(undefined, lifetime);
+      if (lifetime.aborted || states === null || generation !== this.liveSnapshotGeneration) {
         return;
       }
-      this.replaceLiveFlights(states);
+      this.admitLiveSnapshot(states, 'opensky');
       this.lastLiveFetch = now;
     } catch (error) {
-      console.warn('⚠️  Unable to refresh live flights:', error);
+      if (!lifetime.aborted) {
+        console.warn(error === invalidOpenSkyEnvelope ? invalidOpenSkyEnvelope.message : 'Unable to refresh live flights.');
+      }
     } finally {
       this.isLiveFetchInProgress = false;
     }
   }
 
-  private async fetchOpenSkyStates(bounds?: FlightBounds): Promise<FlightState[] | null> {
+  private async fetchOpenSkyStates(bounds?: FlightBounds, lifetime = this.feedLifetime.signal): Promise<FlightState[] | null> {
     const url = new URL('https://opensky-network.org/api/states/all');
     if (bounds) {
       url.searchParams.set('lamin', bounds.lamin.toString());
@@ -333,31 +358,49 @@ export class FlightTrackerService extends BackgroundService {
       url.searchParams.set('lomax', bounds.lomax.toString());
     }
 
-    const username = this.secrets.get('OPENSKY_USERNAME') ?? process.env.OPENSKY_USERNAME;
-    const password = this.secrets.get('OPENSKY_PASSWORD') ?? process.env.OPENSKY_PASSWORD;
-    const headers: Record<string, string> = {
-      Accept: 'application/json',
+    const signal = AbortSignal.any([lifetime, AbortSignal.timeout(15000)]);
+    const read = (headers: Record<string, string>) => {
+      if (signal.aborted) throw new Error('OpenSky request unavailable');
+      return fetch(url.toString(), { headers, redirect: 'error', signal });
     };
-    if (username && password) {
-      headers.Authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
+    let headers = await this.openSkyAuth.headers(signal);
+    let response = await read(headers);
+    if (response.status === 401 && headers.Authorization) {
+      void response.body?.cancel().catch(() => {});
+      this.openSkyAuth.reset();
+      headers = await this.openSkyAuth.headers(signal);
+      if (!headers.Authorization) throw new Error('OpenSky OAuth credentials required');
+      response = await read(headers);
+      if (response.status === 401) this.openSkyAuth.reset();
     }
-
-    const response = await fetch(url.toString(), { headers });
-    if (response.status === 429) {
-      const retryMs = this.parseRetryAfterMs(response.headers.get('retry-after')) ?? this.liveBackoffMs;
-      const backoffMs = Math.min(retryMs, this.liveMaxBackoffMs);
-      this.liveThrottleUntil = Date.now() + backoffMs;
-      this.liveBackoffMs = Math.min(this.liveBackoffMs * 2, this.liveMaxBackoffMs);
-      console.warn(`⚠️  OpenSky rate limited. Backing off for ${Math.round(backoffMs / 1000)}s.`);
+    if (signal.aborted) {
+      void response.body?.cancel().catch(() => {});
       return null;
     }
+
+    if (response.status === 429 || response.status === 503) {
+      const retryAfter = this.parseRetryAfterMs(response.headers.get('retry-after'));
+      if (response.status === 429 || retryAfter !== null) {
+        const providerDelay = response.status === 429
+          ? this.parseRetryAfterMs(response.headers.get('x-rate-limit-retry-after-seconds'), false)
+          : null;
+        const delay = Math.max(this.liveBackoffMs, retryAfter ?? 0, providerDelay ?? 0);
+        this.liveThrottleMonotonicUntil = performance.now() + delay;
+        this.liveBackoffMs = Math.min(this.liveBackoffMs * 2, this.liveMaxBackoffMs);
+        void response.body?.cancel().catch(() => {});
+        console.warn('OpenSky requested a polling cooldown.');
+        return null;
+      }
+    }
     if (!response.ok) {
+      void response.body?.cancel().catch(() => {});
       throw new Error(`OpenSky error: ${response.status}`);
     }
     const payload: unknown = await response.json();
+    if (signal.aborted) return null;
     if (payload === null || typeof payload !== 'object' || Array.isArray(payload)
       || !('states' in payload) || (payload.states !== null && !Array.isArray(payload.states))) {
-      throw new Error('Invalid Flight Tracker provider response');
+      throw invalidOpenSkyEnvelope;
     }
     this.liveBackoffMs = this.liveBaseBackoffMs;
     return (payload.states ?? [])
@@ -365,19 +408,17 @@ export class FlightTrackerService extends BackgroundService {
       .filter((state): state is FlightState => Boolean(state));
   }
 
-  private parseRetryAfterMs(value: string | null): number | null {
-    if (!value) {
-      return null;
+  private parseRetryAfterMs(value: string | null, allowDate = true): number | null {
+    const text = value?.trim();
+    if (!text) return null;
+    if (/^\d+(?:\.\d+)?$/.test(text)) {
+      const milliseconds = Math.ceil(Number(text) * 1000);
+      return Number.isSafeInteger(milliseconds)
+        && milliseconds <= Number.MAX_SAFE_INTEGER - performance.now() ? milliseconds : null;
     }
-    const seconds = Number(value);
-    if (!Number.isNaN(seconds)) {
-      return Math.max(seconds * 1000, 0);
-    }
-    const dateMs = Date.parse(value);
-    if (!Number.isNaN(dateMs)) {
-      return Math.max(dateMs - Date.now(), 0);
-    }
-    return null;
+    if (!allowDate || !/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i.test(text)) return null;
+    const dateMs = Date.parse(text);
+    return Number.isFinite(dateMs) ? Math.max(0, dateMs - Date.now()) : null;
   }
 
   private mapOpenSkyState(state: unknown): FlightState | null {
@@ -458,7 +499,7 @@ export class FlightTrackerService extends BackgroundService {
         // Fetch METAR
         const metar = await fetchMetarRaw(icao);
         
-        if (!metar) {
+        if (!metar?.trim()) {
           console.log(`   ⚠️  No METAR available for ${icao}`);
           continue;
         }
@@ -466,19 +507,9 @@ export class FlightTrackerService extends BackgroundService {
         // Parse METAR
         const parsed = parseMetar(metar);
 
-        // Determine flight category
-        const category = flightCategory(
-          parsed.visibility_sm || null,
-          parsed.ceiling_ft || 10000 // Assume high ceiling if not reported
-        );
-
-        // Get recommendation and warnings
+        const { category, visibility_sm, ceiling_ft } = interpretMetarCategory(metar);
         const recommendation = recommendationForCategory(category);
-        const warnings = warningsForConditions(
-          parsed.visibility_sm || null,
-          parsed.ceiling_ft || null,
-          parsed.wind_speed_kt || null
-        );
+        const warnings = warningsForConditions(visibility_sm, ceiling_ft, parsed.wind_speed_kt ?? null);
 
         // Cache the conditions
         this.airportCache.set(icao, {
@@ -514,7 +545,7 @@ export class FlightTrackerService extends BackgroundService {
       const origin = this.airportCache.get(flight.origin);
       const dest = this.airportCache.get(flight.destination);
 
-      console.log(`\n✈️  ${flight.callsign}: ${flight.origin} → ${flight.destination}`);
+      console.log(`\n✈️  ${flight.source === 'demo' ? '[DEMO] ' : ''}${flight.callsign}: ${flight.origin} → ${flight.destination}`);
       
       if (flight.altitude && flight.speed) {
         console.log(`   Altitude: ${flight.altitude}ft, Speed: ${flight.speed}kts`);
@@ -584,13 +615,28 @@ export class FlightTrackerService extends BackgroundService {
 
   /** Admit a feed snapshot through the same state path used by live polling. */
   public replaceLiveFlights(states: FlightState[]): void {
+    this.liveSnapshotGeneration += 1;
+    this.admitLiveSnapshot(states, 'local');
+  }
+
+  private admitLiveSnapshot(states: FlightState[], source: 'opensky' | 'local'): void {
     this.liveFlights = new Map(states.map(state => [state.icao24, state]));
+    this.liveSnapshotReceipt = { source, receivedAt: new Date().toISOString() };
+  }
+
+  public getLiveSnapshotReceipt() {
+    return this.liveSnapshotReceipt && { ...this.liveSnapshotReceipt };
   }
 
   /** Clear transient feed, track and weather state without filesystem access. */
   public clearTracking(): void {
+    this.feedLifetime.abort();
+    this.feedLifetime = new AbortController();
+    this.openSkyAuth.reset();
     this.airportCache.clear(); this.trackedFlights.clear();
     this.liveFlights.clear(); this.trackedAircraft.clear();
+    this.liveSnapshotGeneration += 1;
+    this.liveSnapshotReceipt = null;
     this.lastLiveFetch = 0;
   }
 

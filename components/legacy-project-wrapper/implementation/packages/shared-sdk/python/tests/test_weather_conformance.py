@@ -15,6 +15,7 @@ from aviation.weather import (
     get_pressure_level_forecast,
     flight_category,
     parse_metar,
+    interpret_metar_category,
     to_weather_data,
     warnings_for_conditions,
 )
@@ -209,6 +210,11 @@ def test_metar_vectors() -> None:
         parsed = parse_metar(vector["raw"])
         actual = {key: parsed.get(key) for key in vector["expected"]}
         assert actual == vector["expected"], vector["id"]
+
+
+@pytest.mark.parametrize("vector", CONTRACT["metarCategories"], ids=lambda item: item["id"])
+def test_metar_category_vectors(vector) -> None:
+    assert interpret_metar_category(vector["raw"]) == vector["expected"]
 
 
 def test_category_vectors() -> None:

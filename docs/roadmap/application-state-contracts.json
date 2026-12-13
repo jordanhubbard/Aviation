@@ -1175,25 +1175,34 @@
       "credentials": [
         {
           "id": "flight-providers",
-          "provider": "keystore-and-environment",
+          "provider": "Aviation credential resolver and OpenSky OAuth",
           "namespace": "flight-tracker",
           "keys": [
             "FLIGHT_API_KEY",
             "FLIGHTAWARE_API_KEY",
             "AVIATIONSTACK_API_KEY",
+            "OPENSKY_CLIENT_ID",
+            "OPENSKY_CLIENT_SECRET",
             "OPENSKY_USERNAME",
             "OPENSKY_PASSWORD"
           ],
-          "precedence": "flight-tracker keystore, then environment for OpenSky",
-          "missingBehavior": "demo or anonymous-provider mode",
+          "precedence": "current centralized client pair, never-managed compatibility through the credential loader",
+          "missingBehavior": "wholly unconfigured allows anonymous access; partial, revoked or Basic-only settings refuse before provider transport",
           "classification": "application-private-credential-adapter",
           "evidence": [
             {
               "path": "apps/flight-tracker/src/service.ts",
               "contains": [
                 "createSecretLoader('flight-tracker')",
-                "OPENSKY_USERNAME",
-                "OPENSKY_PASSWORD"
+                "this.secrets.resolve(name)"
+              ]
+            },
+            {
+              "path": "apps/flight-tracker/src/opensky-auth.ts",
+              "contains": [
+                "OPENSKY_CLIENT_ID",
+                "OPENSKY_CLIENT_SECRET",
+                "credential.managed"
               ]
             }
           ]

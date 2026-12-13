@@ -2,6 +2,27 @@
   "schema": "aviation/navigation-acceptance-vectors@3",
   "vectors": [
     {
+      "id": "terrain-elevation-meters-to-feet",
+      "operation": "meters_to_feet",
+      "args": [1000],
+      "expected": 3280.84,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "below-sea-level-meters-to-feet",
+      "operation": "meters_to_feet",
+      "args": [-10],
+      "expected": -32.8084,
+      "absolute_tolerance": 0.000000000001
+    },
+    {
+      "id": "sea-level-meters-to-feet",
+      "operation": "meters_to_feet",
+      "args": [0],
+      "expected": 0,
+      "absolute_tolerance": 0
+    },
+    {
       "id": "equatorial-degree-distance",
       "operation": "distance_nm",
       "args": [0, 0, 0, 1],

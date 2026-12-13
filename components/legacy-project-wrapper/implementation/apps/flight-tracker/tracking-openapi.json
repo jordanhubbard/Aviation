@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Aviation Flight Tracker",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "Cached process-local reads cause no provider request. Raw SI fields remain unchanged. Registration lookup is separately authorized and rate limited. MCP buffers at most 4 MiB and does not relay streaming or WebSockets."
   },
   "paths": {
@@ -74,7 +74,7 @@
       "get": {
         "operationId": "getCachedFlights",
         "summary": "Read cached flights",
-        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Separate cached mutations are documented alongside these reads; valid selection/removal statuses are preserved. Gateway authorization and payload bounds apply independently. Provider-sourced rows admit six-hex lowercase ICAO24, actual boolean ground state, bounded literal labels, shared-valid coordinates and finite-or-null optional numbers. Successful empty/admission-empty snapshots replace old rows; provider refusal/malformed envelopes do not masquerade as empty snapshots. This is not full vendor schema, freshness/age or whole polling/history-lifetime validation. Programmatic/signed fixture snapshot input types remain unchanged. Plugin lifecycle/status is an application-private in-process API with no HTTP/MCP operation.",
+        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Separate cached mutations are documented alongside these reads; valid selection/removal statuses are preserved. Gateway authorization and payload bounds apply independently. Provider-sourced rows admit six-hex lowercase ICAO24, actual boolean ground state, bounded literal labels, shared-valid coordinates and finite-or-null optional numbers. Successful empty/admission-empty snapshots replace old rows; provider refusal/malformed envelopes do not masquerade as empty snapshots. The snapshot receipt is local admission time and source, with null before admission or after clear. It is independent of individual aircraft observation time and does not guarantee freshness. Programmatic/signed fixture snapshot input types remain unchanged. Plugin lifecycle/status is an application-private in-process API with no HTTP/MCP operation.",
         "security": [],
         "responses": {
           "200": {
@@ -104,6 +104,24 @@
                       "type": "string",
                       "format": "date-time",
                       "description": "HTTP projection time, not observation time."
+                    },
+                    "snapshotReceipt": {
+                      "type": ["object", "null"],
+                      "description": "Admission of the current process-local snapshot, including successful empty snapshots. Null before admission or after clear. Older servers may omit this property.",
+                      "additionalProperties": false,
+                      "required": ["source", "receivedAt"],
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "enum": ["opensky", "local"],
+                          "description": "OpenSky response or explicit local replacement, including synthetic fixtures."
+                        },
+                        "receivedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "description": "Time the complete snapshot was admitted. Individual aircraft have separate observation times."
+                        }
+                      }
                     }
                   }
                 }
@@ -155,7 +173,7 @@
       "get": {
         "operationId": "getCachedTrackedAircraft",
         "summary": "Read cached tracked",
-        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Separate cached mutations are documented alongside these reads; valid selection/removal statuses are preserved. Gateway authorization and payload bounds apply independently. Provider-sourced rows admit six-hex lowercase ICAO24, actual boolean ground state, bounded literal labels, shared-valid coordinates and finite-or-null optional numbers. Successful empty/admission-empty snapshots replace old rows; provider refusal/malformed envelopes do not masquerade as empty snapshots. This is not full vendor schema, freshness/age or whole polling/history-lifetime validation. Programmatic/signed fixture snapshot input types remain unchanged. Plugin lifecycle/status is an application-private in-process API with no HTTP/MCP operation.",
+        "description": "Read-only process-local snapshot, no downstream authentication or per-operation rate limiter. Display values are finite or null; raw SI values and other record fields are preserved. No cache/history mutation. Unsupported methods retain the existing HTTP200 HTML application-page fallback (not a cached JSON operation). Separate cached mutations are documented alongside these reads; valid selection/removal statuses are preserved. Gateway authorization and payload bounds apply independently. Provider-sourced rows admit six-hex lowercase ICAO24, actual boolean ground state, bounded literal labels, shared-valid coordinates and finite-or-null optional numbers. Successful empty/admission-empty snapshots replace old rows; provider refusal/malformed envelopes do not masquerade as empty snapshots. The snapshot receipt is local admission time and source, with null before admission or after clear. It is independent of individual aircraft observation time and does not guarantee freshness. Programmatic/signed fixture snapshot input types remain unchanged. Plugin lifecycle/status is an application-private in-process API with no HTTP/MCP operation.",
         "security": [],
         "responses": {
           "200": {

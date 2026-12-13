@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadConformanceContract } from "./conformance-contract.js";
 import {
+  convert,
   distanceNM,
   projectPointToSegmentNM,
   initialBearing,
@@ -50,6 +51,7 @@ interface NavigationVectors {
 const contract = loadConformanceContract<NavigationVectors>("navigation");
 
 const operations: Record<string, (...args: never[]) => number | string> = {
+  meters_to_feet: convert.metersToFeet,
   distance_nm: distanceNM,
   segment_distance_nm: ((...args: Parameters<typeof projectPointToSegmentNM>) => projectPointToSegmentNM(...args).distanceFromSegmentNM) as (...args: never[]) => number,
   segment_along_nm: ((...args: Parameters<typeof projectPointToSegmentNM>) => projectPointToSegmentNM(...args).alongSegmentNM) as (...args: never[]) => number,

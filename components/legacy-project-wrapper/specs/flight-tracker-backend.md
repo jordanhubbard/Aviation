@@ -5,6 +5,32 @@ kind: api
 ---
 # Flight Tracker application boundary
 
+### Requirement: Keep the standalone demo private and explicit
+
+Flight Tracker SHALL enable its standalone demo only for
+`FLIGHT_TRACK_DEMO=1` in its ordinary entry point. An absent value or
+`0` disables it. Other values SHALL fail before service startup. Signed
+fixture startup SHALL leave the demo and provider inactive. The provider HTTP
+operations retain their existing registration and authorization.
+
+The private WebSocket SHALL listen only on loopback port 8080 and SHALL
+have no public gateway or MCP operation. Its connection status SHALL identify
+transport. All five synthetic frame types SHALL identify `source: "demo"`
+and `synthetic: true`. Sample routes and their logs SHALL identify demo
+provenance. Repeated starts SHALL reuse one timer set; stop SHALL clear all its
+timers and settle the owned listener and peers.
+
+The inbound transport SHALL accept bounded text JSON envelopes with a string
+`type`. The limit is 4096 bytes per message. Invalid JSON, invalid
+envelopes and binary messages SHALL close their peer with code 1003. Oversized
+messages SHALL close their peer with code 1009. Diagnostics SHALL omit frame
+contents. Inbound messages SHALL NOT mutate tracked data.
+
+#### Scenario: Opted-in transport receives a malformed frame
+
+- **WHEN** a local demo peer sends a malformed frame while a second peer is connected
+- **THEN** the invalid peer closes and the other continues receiving labeled demo frames
+
 ### Requirement: Admit provider aircraft identity and ground-state types
 
 OpenSky rows SHALL have a string ICAO24 of at most64 UTF-16 code units before
@@ -32,6 +58,30 @@ duplicate-identity policy or qualify browser rendering.
 - **WHEN** a row has valid coordinates but an invalid ICAO24 or on-ground="false"
 - **THEN** it is absent from the admitted live snapshot and cannot be newly tracked
 - **AND** a valid padded uppercase identity is selectable through the lowercase tracking API
+
+### Requirement: Bind authenticated OpenSky reads to current OAuth authority
+
+The application-private OpenSky adapter SHALL resolve the current server-side
+`OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET` pair through Aviation's
+credential resolver. A managed missing or revoked value, partial pair, or
+Basic-only configuration SHALL refuse without transport. Anonymous reads
+require a wholly unconfigured credential scope. The public cached tracking
+HTTP and MCP contract retains its existing operation schemas and authorization.
+
+Exchange the pair only at the fixed OpenSky HTTPS token endpoint using form
+encoding. Send a validated Bearer token only to the fixed state-vector
+endpoint. Refuse redirects. Bound the token body to 65,536 bytes and 8,192
+reads, require a positive finite expiry, and refresh before expiration.
+Revalidate the pair before publishing a fetched token. An authenticated 401
+may refresh and retry the GET once while valid credentials remain. It SHALL
+never retry anonymously. Stop and transient clear SHALL invalidate the
+owned feed and token. Late replies SHALL NOT publish after invalidation.
+
+#### Scenario: A managed credential is revoked before a subsequent poll
+
+- **WHEN** a configured client's secret is revoked
+- **THEN** the adapter ignores stale fallback values, releases its old token
+  and makes no token or feed request for that poll
 
 ### Requirement: Own plugin startup and cleanup
 
@@ -156,3 +206,71 @@ SHALL agree through synthetic direct HTTP, gateway HTTP and actual MCP.
 - **THEN** the handler returns413 without invoking tracking or changing cached data
 - **AND** bounded valid/invalid/missing selectors retain their declared responses
   across direct HTTP/gateway HTTP/MCP, with no provider or credential effect
+
+
+### Requirement: Represent cached snapshot admission and respect provider cooldowns
+
+The existing public GET /api/flights SHALL preserve its projection-time
+updatedAt and expose a nullable snapshotReceipt with source and receivedAt.
+The receipt represents complete local admission of an OpenSky response or an
+explicit local replacement, including successful empty snapshots. Failed
+admission SHALL leave the preceding receipt unchanged. Clear SHALL remove the
+receipt, and responses admitted before a clear or explicit replacement SHALL
+NOT restore it afterward. Individual aircraft observation fields remain
+independent. The tracking OpenAPI, HTTP gateway and MCP describe/resource and
+request operation SHALL expose the same contract. Existing v1 authorization,
+operation bounds and routing remain unchanged.
+
+For a provider 429, valid Retry-After and OpenSky's seconds delay SHALL establish
+at least the indicated wait, with the longer valid value taking precedence.
+A provider 503 with valid Retry-After also establishes a wait. Local exponential
+backoff remains bounded, and wall-clock adjustment SHALL NOT shorten an
+already admitted cooldown. No read starts a provider request.
+
+#### Scenario: A cached read follows a provider cooldown
+
+- **WHEN** a read follows a successful provider snapshot and a poll is throttled
+- **THEN** HTTP and MCP return the prior source and receipt time
+- **AND** subsequent polling honors the full provider cooldown
+
+### Requirement: Admit legacy serialized envelopes without invented payload types
+
+The retained MessageSerializer helper SHALL admit only UTF-8 JSON input up to65536
+bytes, with a non-null/non-array object, one of its five existing message types,
+a nonnegative safe-integer epoch-millisecond timestamp and an own payload field.
+Payload null/false/zero remain valid values; extra envelope fields are ignored.
+Without an explicit caller validator its payload type SHALL remain unknown.
+A validator MAY establish a caller-owned payload type; rejection or an exception
+SHALL return null without logging input or exception contents. Invalid envelopes,
+oversized input and malformed JSON SHALL likewise return null silently.
+
+Serialization SHALL produce envelopes admitted by that same boundary, bound the
+resulting UTF-8 encoding and use a fixed error for invalid/unencodable output.
+The payload retains ordinary JSON encoding semantics; envelope admission does not
+establish payload/domain validity, observation freshness or bounded pre-encoding
+allocation. This legacy timestamped helper remains separate from the live listener
+and its demo frames; this requirement does not activate or merge protocols.
+
+#### Scenario: Untrusted JSON has no payload or claims an unsupported type
+
+- **WHEN** the legacy helper receives a malformed/oversized or invalid envelope
+- **THEN** it returns null without input-bearing diagnostics
+- **AND** a structurally valid opaque payload remains unknown until a caller validator accepts it
+
+### Requirement: Preserve reported airport weather observations
+
+The retained Flight Tracker airport overlay SHALL use the shared METAR
+interpretation for flight category and warning inputs. Reported zero visibility,
+ceiling and wind remain observations. Missing sky data or an unavailable layer
+shall remain unknown. An explicit report of clear sky or only non-ceiling layers
+is valid without a fabricated ceiling height. An unavailable or blank report
+SHALL leave any earlier cached airport conditions intact. Category and warnings
+use the same visibility and ceiling observations. This is an application-private
+weather cache and diagnostic boundary; existing provider cadence and public
+Flight Tracker HTTP and MCP operations retain their contracts.
+
+#### Scenario: A report contains a surface ceiling or omits sky data
+
+- **WHEN** an admitted report contains OVC000 or VV000, or omits sky observations
+- **THEN** reported zero reaches category and warnings as zero
+- **AND** missing sky information remains unknown rather than an assumed ceiling

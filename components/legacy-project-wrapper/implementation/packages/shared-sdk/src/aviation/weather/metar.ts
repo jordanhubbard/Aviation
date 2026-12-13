@@ -7,6 +7,7 @@
 
 import { weatherCache } from './cache.js';
 import { AWC_DATA_URL } from './awc.js';
+import { flightCategory, type FlightCategory } from './flight-category.js';
 
 export interface MetarData {
   wind_direction?: number;  // degrees, or null for VRB
@@ -203,6 +204,47 @@ export function parseMetar(raw: string): MetarData {
   }
 
   return out;
+}
+
+export interface MetarCategoryObservation {
+  category: FlightCategory;
+  visibility_sm: number | null;
+  ceiling_ft: number | null;
+}
+
+/** Classify reported sky conditions without inventing a numerical ceiling. */
+export function interpretMetarCategory(raw: string): MetarCategoryObservation {
+  const unavailable: MetarCategoryObservation = {
+    category: 'UNKNOWN', visibility_sm: null, ceiling_ft: null,
+  };
+  if (raw.length > 4096) return unavailable;
+  const body = raw.trim().split(/\s+RMK(?:\s|$)/, 1)[0].trimEnd().replace(/=$/, '');
+  if (!/^(?:(?:METAR|SPECI)\s+)?[A-Z][A-Z0-9]{3}\s+[0-9]{6}Z(?:\s|$)/.test(body)) return unavailable;
+  const tokens = body.split(/\s+/);
+  if (tokens.includes('NIL')) return unavailable;
+  const { visibility_sm = null } = parseMetar(body);
+  if (visibility_sm !== null && !Number.isFinite(visibility_sm)) return unavailable;
+
+  const result = { ...unavailable, visibility_sm };
+  const sky = tokens.filter(token => /^(?:FEW|SCT|BKN|OVC|VV|CLR|SKC|NSC|NCD|CAVOK)/.test(token));
+  if (sky.length === 0) return result;
+  if (sky.length === 1 && sky[0] === 'CAVOK') {
+    // CAVOK reports visibility above the VFR boundary, without an exact distance.
+    const explicitVisibility = visibility_sm !== null || tokens.some(token => /^[0-9]{4}(?:NDV)?$/.test(token));
+    return explicitVisibility ? result : { ...result, category: 'VFR' };
+  }
+  if (sky.length === 1 && /^(?:CLR|SKC|NSC|NCD)$/.test(sky[0])) {
+    return { ...result, category: flightCategory(visibility_sm, Infinity) };
+  }
+
+  const ceilings: number[] = [];
+  for (const token of sky) {
+    const layer = /^(?:(FEW|SCT|BKN|OVC)([0-9]{3})(?:CB|TCU)?|VV([0-9]{3}))$/.exec(token);
+    if (!layer) return result;
+    if (layer[1] !== 'FEW' && layer[1] !== 'SCT') ceilings.push(Number(layer[2] ?? layer[3]) * 100);
+  }
+  const ceiling_ft = ceilings.length ? Math.min(...ceilings) : null;
+  return { visibility_sm, ceiling_ft, category: flightCategory(visibility_sm, ceiling_ft ?? Infinity) };
 }
 
 /**

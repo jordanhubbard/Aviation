@@ -30,6 +30,8 @@ export {
   fetchMetarRaw,
   fetchMetarRaws,
   parseMetar,
+  interpretMetarCategory,
+  type MetarCategoryObservation,
   type MetarData,
 } from './metar.js';
 

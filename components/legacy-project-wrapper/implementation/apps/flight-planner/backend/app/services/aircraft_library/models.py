@@ -139,6 +139,9 @@ ANSWER_SCHEMA = {
 }
 
 
+_QUERY_EMBEDDING_READ_LIMIT = 10
+
+
 class Models:
     def __init__(self, environment=None, *, transport=None, clock=None, sleep=None):
         env = os.environ if environment is None else environment
@@ -267,7 +270,8 @@ class Models:
             # original evidence-validation failure with a filesystem/path error.
             self.validation_trace_status = {"state": "unavailable"}
 
-    def post(self, path, payload):
+    def post(self, path, payload, *, read_limit=None):
+        read_limit = self.read_timeout if read_limit is None else min(self.read_timeout, read_limit)
         if not self.base:
             raise ModelUnavailable("Configure the aircraft library LLM endpoint and model")
         try:
@@ -278,7 +282,7 @@ class Models:
         try:
             with httpx.Client(
                 transport=self.transport,
-                timeout=httpx.Timeout(self.read_timeout, connect=10, write=30, pool=10),
+                timeout=httpx.Timeout(read_limit, connect=10, write=30, pool=10),
                 follow_redirects=False,
                 trust_env=False,
             ) as client:
@@ -303,7 +307,7 @@ class Models:
         except httpx.TimeoutException as error:
             raise ModelUnavailable(
                 f"Aircraft library model provider timed out ({type(error).__name__}; "
-                f"configured read limit {self.read_timeout:g} seconds)"
+                f"configured read limit {read_limit:g} seconds)"
             ) from error
         except httpx.HTTPError as error:
             raise ModelUnavailable("Aircraft library model provider transport failed") from error
@@ -404,7 +408,10 @@ class Models:
         payload = {"model": self.embedding_model, "input": texts}
         if self.embedding_mode == "query_passage":
             payload["input_type"] = input_type
-        result = self.post("/embeddings", payload)
+        if input_type == "query":
+            result = self.post("/embeddings", payload, read_limit=_QUERY_EMBEDDING_READ_LIMIT)
+        else:
+            result = self.post("/embeddings", payload)
         try:
             data = sorted(result["data"], key=lambda d: d["index"])
             if [row["index"] for row in data] != list(range(len(texts))):
@@ -484,23 +491,25 @@ def retrieve(store: Store, models: Models, code: str, question: str, *, limit=12
     warnings = []
     semantic = []
     if models.capabilities()["embeddings"]:
-        try:
-            query = models.embed([question], input_type="query")[0]
-            allowed = store.select(code, **filters)
-            rows = store.passages(allowed)
-            by_id = {r["passage_id"]: r for r in rows}
+        allowed = store.select(code, **filters)
+        by_id = {row["passage_id"]: row for row in store.passages(allowed)}
+        vectors = []
+        if by_id:
             with store.connection() as connection:
                 vectors = connection.execute(
-                    "SELECT passage_id,vector FROM vectors WHERE model=?",
-                    (models.embedding_identity,),
+                    "SELECT passage_id,vector FROM vectors WHERE model=? "
+                    "AND passage_id IN (SELECT value FROM json_each(?))",
+                    (models.embedding_identity, json.dumps(list(by_id))),
                 ).fetchall()
-            for row in vectors:
-                if row["passage_id"] in by_id:
+        try:
+            if vectors:
+                query = models.embed([question], input_type="query")[0]
+                for row in vectors:
                     score = cosine(query, json.loads(row["vector"]))
                     if score is not None:
                         semantic.append((score, by_id[row["passage_id"]]))
-            semantic.sort(key=lambda row: row[0], reverse=True)
-            semantic = [row for _, row in semantic[: limit * 2]]
+                semantic.sort(key=lambda row: row[0], reverse=True)
+                semantic = [row for _, row in semantic[: limit * 2]]
             if not semantic:
                 warnings.append("No vectors for this model/scope; using full-text retrieval")
         except ModelUnavailable:

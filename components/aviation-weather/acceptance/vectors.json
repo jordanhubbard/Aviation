@@ -26,6 +26,152 @@
       }
     }
   ],
+  "metarCategories": [
+    {
+      "id": "missing-report-head",
+      "raw": "RMK 10SM CLR",
+      "expected": {
+        "category": "UNKNOWN",
+        "visibility_sm": null,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "conflicting-metric-visibility",
+      "raw": "KAAA 121200Z 00000KT 0100 CAVOK",
+      "expected": {
+        "category": "UNKNOWN",
+        "visibility_sm": null,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "nil-report",
+      "raw": "METAR KAAA 121200Z NIL 10SM CLR",
+      "expected": {
+        "category": "UNKNOWN",
+        "visibility_sm": null,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "unavailable-sky",
+      "raw": "KAAA 121200Z 00000KT 10SM 10/08 A3000",
+      "expected": {
+        "category": "UNKNOWN",
+        "visibility_sm": 10,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "reports-clear",
+      "raw": "KAAA 121200Z 00000KT 10SM CLR",
+      "expected": {
+        "category": "VFR",
+        "visibility_sm": 10,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "few-and-scattered-below-ceiling",
+      "raw": "KAAA 121200Z 00000KT 10SM FEW010 SCT018",
+      "expected": {
+        "category": "VFR",
+        "visibility_sm": 10,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "visibility-limits-clear-skies",
+      "raw": "KAAA 121200Z 00000KT 2SM SKC",
+      "expected": {
+        "category": "IFR",
+        "visibility_sm": 2,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "no-visibility",
+      "raw": "KAAA 121200Z 00000KT BKN050",
+      "expected": {
+        "category": "UNKNOWN",
+        "visibility_sm": null,
+        "ceiling_ft": 5000
+      }
+    },
+    {
+      "id": "zero-visibility",
+      "raw": "KAAA 121200Z 00000KT 0SM BKN050",
+      "expected": {
+        "category": "LIFR",
+        "visibility_sm": 0,
+        "ceiling_ft": 5000
+      }
+    },
+    {
+      "id": "zero-ceiling",
+      "raw": "KAAA 121200Z 00000KT 10SM OVC000",
+      "expected": {
+        "category": "LIFR",
+        "visibility_sm": 10,
+        "ceiling_ft": 0
+      }
+    },
+    {
+      "id": "lowest-reported-ceiling",
+      "raw": "KAAA 121200Z 00000KT 10SM FEW010 BKN030CB OVC055",
+      "expected": {
+        "category": "MVFR",
+        "visibility_sm": 10,
+        "ceiling_ft": 3000
+      }
+    },
+    {
+      "id": "vertical-visibility-unavailable",
+      "raw": "KAAA 121200Z 00000KT 10SM FEW012 VV///",
+      "expected": {
+        "category": "UNKNOWN",
+        "visibility_sm": 10,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "remarks-are-not-observations",
+      "raw": "KAAA 121200Z 00000KT 10SM RMK BKN018",
+      "expected": {
+        "category": "UNKNOWN",
+        "visibility_sm": 10,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "remarks-do-not-change-observation",
+      "raw": "KAAA 121200Z 00000KT 10SM SKC RMK OVC001",
+      "expected": {
+        "category": "VFR",
+        "visibility_sm": 10,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "ceiling-and-visibility-ok",
+      "raw": "KAAA 121200Z 00000KT CAVOK 10/08 Q1013=",
+      "expected": {
+        "category": "VFR",
+        "visibility_sm": null,
+        "ceiling_ft": null
+      }
+    },
+    {
+      "id": "ceiling-and-visibility-ok-conflicts",
+      "raw": "KAAA 121200Z 00000KT CAVOK BKN004",
+      "expected": {
+        "category": "UNKNOWN",
+        "visibility_sm": null,
+        "ceiling_ft": null
+      }
+    }
+  ],
   "categories": [
     {
       "id": "mvfr-visibility-boundary",

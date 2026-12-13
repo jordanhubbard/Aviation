@@ -133,6 +133,7 @@ describe('FlightTrackerService', () => {
   let service: FlightTrackerService;
 
   beforeEach(() => {
+    vi.stubEnv('FLIGHT_TRACK_DEMO', undefined);
     service = makeService();
     // Default: OpenSky returns an empty state list (no flights, no errors)
     (global as any).fetch.mockResolvedValue(makeFetchResponse(makeOpenSkyPayload([])));
@@ -143,6 +144,7 @@ describe('FlightTrackerService', () => {
     if (st.status === 'running') {
       await service.stop();
     }
+    vi.unstubAllEnvs();
   });
 
   // -------------------------------------------------------------------------
@@ -171,13 +173,21 @@ describe('FlightTrackerService', () => {
         const pending = new Promise<object>((resolve, reject) => {
           finish = value => mode === 'rejection' ? reject(new Error('Synthetic poll unavailable')) : resolve(value);
         });
-        (global as any).fetch.mockReturnValueOnce(pending);
-        const calls = (global as any).fetch.mock.calls.length;
+        const requests = vi.mocked(fetch);
+        const admitted = new Promise<AbortSignal | null | undefined>(resolve => {
+          requests.mockImplementationOnce((_url, init) => {
+            resolve(init?.signal);
+            return pending as Promise<Response>;
+          });
+        });
+        const calls = requests.mock.calls.length;
         (live[0] as () => void)();
-        expect((global as any).fetch.mock.calls.length).toBe(calls + 1);
+        const signal = await admitted;
+        expect(requests).toHaveBeenCalledTimes(calls + 1);
         let stopped = false;
         closing = service.stop().then(() => { stopped = true; });
         await new Promise<void>(resolve => setImmediate(resolve));
+        expect(signal?.aborted).toBe(true);
         expect(stopped).toBe(false);
         finish(makeFetchResponse(makeOpenSkyPayload([])));
         await closing;
@@ -189,10 +199,9 @@ describe('FlightTrackerService', () => {
       }
     });
 
-    it('should have demo flights after start', async () => {
+    it('should start with no synthetic flights by default', async () => {
       await service.start();
-      const flights = service.getTrackedFlights();
-      expect(flights.length).toBeGreaterThan(0);
+      expect(service.getTrackedFlights()).toEqual([]);
     });
 
     it('should reject double-start', async () => {
@@ -200,20 +209,24 @@ describe('FlightTrackerService', () => {
       await expect(service.start()).rejects.toThrow();
     });
 
-    it('should have UAL123 demo flight', async () => {
+    it('should label the UAL123 demo flight after opting in', async () => {
+      vi.stubEnv('FLIGHT_TRACK_DEMO', '1');
+      service = makeService();
       await service.start();
       const flights = service.getTrackedFlights();
       const ual = flights.find((f) => f.callsign === 'UAL123');
-      expect(ual).toBeDefined();
+      expect(ual?.source).toBe('demo');
       expect(ual?.origin).toBe('KSFO');
       expect(ual?.destination).toBe('KJFK');
     });
 
-    it('should have DAL456 demo flight', async () => {
+    it('should label the DAL456 demo flight after opting in', async () => {
+      vi.stubEnv('FLIGHT_TRACK_DEMO', '1');
+      service = makeService();
       await service.start();
       const flights = service.getTrackedFlights();
       const dal = flights.find((f) => f.callsign === 'DAL456');
-      expect(dal).toBeDefined();
+      expect(dal?.source).toBe('demo');
       expect(dal?.origin).toBe('KATL');
       expect(dal?.destination).toBe('KLAX');
     });
@@ -389,25 +402,15 @@ describe('FlightTrackerService', () => {
       expect(calledUrl).toContain('lomax=-60');
     });
 
-    it('should include Basic auth header when credentials are set via env', async () => {
-      const savedUser = process.env.OPENSKY_USERNAME;
-      const savedPass = process.env.OPENSKY_PASSWORD;
-      process.env.OPENSKY_USERNAME = 'testuser';
-      process.env.OPENSKY_PASSWORD = 'testpass';
-
-      (global as any).fetch.mockResolvedValueOnce(
-        makeFetchResponse(makeOpenSkyPayload([]))
-      );
-
-      await (service as any).fetchOpenSkyStates();
-
-      const calledOpts: any = (global as any).fetch.mock.calls[0][1];
-      expect(calledOpts.headers.Authorization).toMatch(/^Basic /);
-
-      if (savedUser === undefined) delete process.env.OPENSKY_USERNAME;
-      else process.env.OPENSKY_USERNAME = savedUser;
-      if (savedPass === undefined) delete process.env.OPENSKY_PASSWORD;
-      else process.env.OPENSKY_PASSWORD = savedPass;
+    it('refuses legacy Basic credentials without an OAuth pair', async () => {
+      vi.stubEnv('OPENSKY_USERNAME', 'fixture-user');
+      vi.stubEnv('OPENSKY_PASSWORD', 'fixture-password');
+      try {
+        await expect((service as any).fetchOpenSkyStates()).rejects.toThrow('OpenSky OAuth credentials required');
+        expect(global.fetch).not.toHaveBeenCalled();
+      } finally {
+        vi.unstubAllEnvs();
+      }
     });
 
     it('should throw on non-429 HTTP error', async () => {
@@ -425,12 +428,12 @@ describe('FlightTrackerService', () => {
 
       const states = await (service as any).fetchOpenSkyStates();
       expect(states).toBeNull();
-      expect((service as any).liveThrottleUntil).toBeGreaterThan(Date.now());
+      expect((service as any).liveThrottleMonotonicUntil).toBeGreaterThan(performance.now());
     });
 
     it('should not fetch while throttled', async () => {
       // Force throttle to a future time
-      (service as any).liveThrottleUntil = Date.now() + 60_000;
+      (service as any).liveThrottleMonotonicUntil = performance.now() + 60_000;
       (service as any).lastLiveFetch = 0; // would allow fetch if not throttled
 
       await (service as any).refreshLiveFlights();
