@@ -2445,9 +2445,9 @@
             },
             {
               "path": "frontend/src/pages/OfflinePage.tsx",
-              "sha256": "a487202208ae286bf66a2cab8c24ccd00a6e65a884751da7f2ac1010497821d9",
+              "sha256": "a442aba6bc88d01401f61c1ffcdc92596d923d0103d414b84b9943999f08e28c",
               "kind": "script",
-              "sourceBodies": 104,
+              "sourceBodies": 112,
               "inlineBodies": 0
             },
             {
@@ -2820,6 +2820,20 @@
               "sha256": "623d5c4f35b5aed1f1af4e52cdf744c688334e8cad920996ff3b5951a901d727",
               "kind": "script",
               "sourceBodies": 20,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/offline/shell.test.ts",
+              "sha256": "73f9a49f6d4f897a90073b9f1d0f0ef46a798e6b1d02c04bbd72d8be0fb9159a",
+              "kind": "script",
+              "sourceBodies": 17,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/pages/OfflinePage.test.tsx",
+              "sha256": "5656736a3a937139bbcb192898908fd4785120fce8faba0137fddd7db52791af",
+              "kind": "script",
+              "sourceBodies": 14,
               "inlineBodies": 0
             },
             {
