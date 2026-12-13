@@ -72,6 +72,9 @@ Notes:
 - `avoid_terrain=true` requires `OPENTOPOGRAPHY_API_KEY`.
 - `apply_wind=true` uses Open-Meteo current winds to adjust groundspeed/time.
 - Multi-leg planning is enabled by `plan_fuel_stops=true` or `aircraft_range_nm`.
+  The range check uses spherical distance for each leg, including searches near
+  the poles and across the antimeridian. The resolved destination is the final
+  search target even when it also appears in the airport cache.
 
 Response (subset; many fields are optional):
 

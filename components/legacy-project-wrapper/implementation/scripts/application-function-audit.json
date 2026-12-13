@@ -1078,9 +1078,9 @@
             },
             {
               "path": "backend/app/services/a_star.py",
-              "sha256": "ce15d0b31b03c0b4ccc82188ab011909ab425910afada8dc87d524c46c53e523",
+              "sha256": "7bbce8687e1eb7455784d30132ea849e7d2b7e46e1c87d57761bf7e3b010f5ae",
               "kind": "python",
-              "sourceBodies": 5
+              "sourceBodies": 4
             },
             {
               "path": "backend/app/services/ahrs_adc_simulation.py",

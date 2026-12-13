@@ -3,9 +3,10 @@ from __future__ import annotations
 import heapq
 import math
 from dataclasses import dataclass
+from itertools import product
 from typing import Dict, Iterable, List, Sequence, Tuple
 
-from aviation.navigation import distance_nm
+from aviation.navigation import EARTH_RADIUS_NM, distance_nm
 
 
 class AStarError(RuntimeError):
@@ -24,18 +25,18 @@ class AirportNode:
     lon: float
 
 
-def _cell_key(lat: float, lon: float, cell_deg: float) -> Tuple[int, int]:
-    return (int(math.floor(lat / cell_deg)), int(math.floor(lon / cell_deg)))
-
-
-def _build_spatial_index(
-    nodes: Sequence[AirportNode], cell_deg: float
-) -> Dict[Tuple[int, int], List[int]]:
-    buckets: Dict[Tuple[int, int], List[int]] = {}
-    for idx, n in enumerate(nodes):
-        k = _cell_key(n.lat, n.lon, cell_deg)
-        buckets.setdefault(k, []).append(idx)
-    return buckets
+def _cell_key(node: AirportNode, cell_size: float) -> Tuple[int, int, int]:
+    latitude = math.radians(node.lat)
+    longitude = math.radians(node.lon)
+    horizontal = math.cos(latitude)
+    x = horizontal * math.cos(longitude)
+    y = horizontal * math.sin(longitude)
+    z = math.sin(latitude)
+    return (
+        math.floor(x / cell_size),
+        math.floor(y / cell_size),
+        math.floor(z / cell_size),
+    )
 
 
 def find_route(
@@ -57,34 +58,36 @@ def find_route(
     ):
         return [origin.code, destination.code]
 
-    # Include endpoints in the node list.
+    # The resolved endpoints take precedence over cached candidates.
     nodes: List[AirportNode] = [origin]
-    seen = {origin.code}
-
-    for n in candidates:
-        if n.code in seen:
-            continue
-        nodes.append(n)
-        seen.add(n.code)
-
-    if destination.code not in seen:
-        nodes.append(destination)
+    seen = {origin.code, destination.code}
+    for node in candidates:
+        if node.code not in seen:
+            nodes.append(node)
+            seen.add(node.code)
+    nodes.append(destination)
     dest_idx = len(nodes) - 1
 
-    cell_deg = max(0.25, max_leg_distance_nm / 60.0)
-    buckets = _build_spatial_index(nodes, cell_deg)
+    # On the unit sphere a reachable point differs by at most one leg's chord
+    # along each axis. Cartesian cells have no seam or polar singularity.
+    angle = min(max_leg_distance_nm / EARTH_RADIUS_NM, math.pi)
+    chord = 2.0 * math.sin(angle / 2.0)
+    cell_size = max(1e-6, chord + 1e-12)
+    cells = [_cell_key(node, cell_size) for node in nodes]
+    buckets: Dict[Tuple[int, int, int], List[int]] = {}
+    for index, cell in enumerate(cells):
+        buckets.setdefault(cell, []).append(index)
 
     def neighbors(i: int) -> Iterable[Tuple[int, float]]:
-        n = nodes[i]
-        ck = _cell_key(n.lat, n.lon, cell_deg)
-        for dy in (-1, 0, 1):
-            for dx in (-1, 0, 1):
-                for j in buckets.get((ck[0] + dy, ck[1] + dx), []):
-                    if j == i:
-                        continue
-                    d = haversine_nm((n.lat, n.lon), (nodes[j].lat, nodes[j].lon))
-                    if d <= max_leg_distance_nm:
-                        yield j, d + per_leg_penalty_nm
+        node = nodes[i]
+        x, y, z = cells[i]
+        for dx, dy, dz in product((-1, 0, 1), repeat=3):
+            for j in buckets.get((x + dx, y + dy, z + dz), []):
+                if j == i:
+                    continue
+                d = haversine_nm((node.lat, node.lon), (nodes[j].lat, nodes[j].lon))
+                if d <= max_leg_distance_nm:
+                    yield j, d + per_leg_penalty_nm
 
     open_heap: List[Tuple[float, int]] = []
     heapq.heappush(open_heap, (0.0, 0))
