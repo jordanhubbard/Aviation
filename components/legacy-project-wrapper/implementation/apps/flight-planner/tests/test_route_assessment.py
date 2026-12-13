@@ -161,8 +161,10 @@ def test_dateline_queries_split_without_transworld_envelope():
         (10.0, [179.0, -179.0], 2, (2.0, 3.0)),
         (0.0, [-1.0, 1.0], 1, (2.0, 3.0)),
         (88.8, [0.0, 90.0, 180.0, -90.0, 0.0], 1, (360.0, 360.0)),
+        (89.99, [0.0, 1.0], 1, (360.0, 360.0)),
+        (-89.99, [0.0, 1.0], 1, (360.0, 360.0)),
     ],
-    ids=["polar-east", "polar-west", "dateline", "equatorial", "full-turn"],
+    ids=["polar-east", "polar-west", "dateline", "equatorial", "full-turn", "north-pole", "south-pole"],
 )
 def test_route_provider_bounds(monkeypatch, latitude, longitudes, expected_count, width_range):
     from fastapi import FastAPI
