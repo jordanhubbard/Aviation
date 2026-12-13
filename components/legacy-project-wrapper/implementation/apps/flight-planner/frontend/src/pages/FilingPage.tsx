@@ -232,7 +232,7 @@ export default function FilingPage() {
           setIssues(
             Object.fromEntries(
               value.detail.map((item: { loc: string[]; msg: string }) => [
-                item.loc.at(-1),
+                item.loc[item.loc.length - 1],
                 item.msg,
               ]),
             ),
