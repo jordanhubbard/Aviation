@@ -116,6 +116,8 @@ def bounds_for_route(dense, corridor_nm):
     south, north = min(p["lat"] for p in dense), max(p["lat"] for p in dense)
     latitude_pad = (corridor_nm + 2) / 60
     south, north = max(-90, south - latitude_pad), min(90, north + latitude_pad)
+    if south == -90 or north == 90:
+        return [(-180, south, 180, north)]
     cos_lat = min(abs(math.cos(math.radians(south))), abs(math.cos(math.radians(north))))
     longitude_pad = min(180, (corridor_nm + 2) / (60 * max(0.001, cos_lat)))
     previous_lon = unwrapped_lon = dense[0]["lon"]
