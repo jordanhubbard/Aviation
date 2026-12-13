@@ -5,8 +5,8 @@ Literate AI Component authority. `provenance.json` binds each tracked artifact t
 current digest, record count, known source, license evidence, and unresolved history.
 
 - `airports_cache.json` is the same public-domain OurAirports-derived snapshot bundled
-  by the common SDK. Its download time and input digest were not retained, so its
-  freshness is unknown.
+  by the common SDK. The CSV revision pinned in `provenance.json` reproduces both
+  copies byte for byte. The original download time and operational freshness remain unknown.
 - `airspaces_us.json` is a simplified historical openAIP API snapshot. Despite its
   filename, its 23,872 records are not restricted to the United States.
 - `airspace_cache.json` contains those simplified records plus 360 features merged

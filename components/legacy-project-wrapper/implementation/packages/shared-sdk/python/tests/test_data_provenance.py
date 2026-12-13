@@ -50,6 +50,18 @@ def test_airport_copy_matches_the_common_sdk_snapshot() -> None:
         DATA_DIR / "airports_cache.json"
     )
 
+    planner_airports = next(
+        entry for entry in PROVENANCE["artifacts"] if entry["path"] == "airports_cache.json"
+    )
+    for field in (
+        "source_revision",
+        "source_published_at",
+        "source_sha256",
+        "acquired_at",
+        "freshness",
+    ):
+        assert planner_airports[field] == shared_provenance["snapshot"][field]
+
 
 def test_unknown_history_is_not_misrepresented_as_current_or_commercial() -> None:
     artifacts = {entry["path"]: entry for entry in PROVENANCE["artifacts"]}

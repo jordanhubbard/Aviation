@@ -18,14 +18,16 @@
   },
   "snapshot": {
     "acquired_at": null,
-    "source_sha256": null,
+    "source_revision": "d477918041c463f904547ee3d9a2a8d4794c4a03",
+    "source_published_at": "2025-05-25T01:53:10Z",
+    "source_sha256": "32ce210efa9e0ced71aae678b4fed29a67b9947629ab07922b00c3cf59d06250",
     "first_repository_revision": "cd3de7879",
     "first_repository_date": "2026-01-05",
     "freshness": "unknown"
   },
   "generator": "apps/flight-planner/scripts/build_data_caches.py",
   "constraints": [
-    "The checked-in output digest and schema are verified; its source acquisition time and source digest were not retained.",
+    "The pinned source CSV reproduces the checked-in output byte for byte. The original acquisition time was not retained.",
     "Do not describe this snapshot as current aviation data.",
     "Airport elevation is mean sea level in feet."
   ]

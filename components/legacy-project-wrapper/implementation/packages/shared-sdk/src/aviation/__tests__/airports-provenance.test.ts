@@ -13,7 +13,13 @@ type Provenance = {
   classification: string;
   artifact: { sha256: string; record_count: number; schema_contract: string };
   source: { provider: string; terms_url: string; license: string };
-  snapshot: { acquired_at: string | null; source_sha256: string | null; freshness: string };
+  snapshot: {
+    acquired_at: string | null;
+    source_revision: string;
+    source_published_at: string;
+    source_sha256: string;
+    freshness: string;
+  };
 };
 
 describe('bundled airport data provenance', () => {
@@ -32,12 +38,14 @@ describe('bundled airport data provenance', () => {
     expect(provenance.artifact.schema_contract).toContain('elevation_ft_msl');
   });
 
-  test('fails closed rather than inventing missing snapshot freshness', () => {
+  test('records the recovered input revision with unknown acquisition time and freshness', () => {
     const provenance = JSON.parse(readFileSync(PROVENANCE_PATH, 'utf8')) as Provenance;
 
     expect(provenance.snapshot).toMatchObject({
       acquired_at: null,
-      source_sha256: null,
+      source_revision: 'd477918041c463f904547ee3d9a2a8d4794c4a03',
+      source_published_at: '2025-05-25T01:53:10Z',
+      source_sha256: '32ce210efa9e0ced71aae678b4fed29a67b9947629ab07922b00c3cf59d06250',
       freshness: 'unknown',
     });
   });
