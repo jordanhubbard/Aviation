@@ -263,10 +263,11 @@ failures still preserve resumable partial progress.
 slow model responses. Connect/pool waits are limited to 10 seconds and writes to
 30 seconds. Timeout errors identify their category and configured read limit;
 changing this setting adds no HTTP retries or citation exceptions. Interactive
-query embeddings use at most ten seconds per provider read and fall back to
-full-text search if the read times out. The read limit applies to inactivity
-between chunks; the complete question can take longer. Passage indexing and
-chat use the configured model limit.
+query embedding requests have a single ten-second HTTP transport budget and
+accept up to 8 MiB of an identity-encoded response. A transport failure falls
+back to full-text search. The complete question can take longer because it
+also includes answer generation. Passage indexing and chat use the configured
+model limit.
 
 For a compatible provider, explicitly set
 `AIRCRAFT_LIBRARY_LLM_RESPONSE_FORMAT=json_schema` to request the bounded cited-answer

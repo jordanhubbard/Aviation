@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import copy
 import hashlib
@@ -16,6 +17,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 import httpx
+from anyio import fail_after, from_thread
 from aviation.credentials import CredentialError
 
 from . import credentials
@@ -139,7 +141,8 @@ ANSWER_SCHEMA = {
 }
 
 
-_QUERY_EMBEDDING_READ_LIMIT = 10
+_QUERY_EMBEDDING_TRANSPORT_BUDGET = 10
+_MODEL_RESPONSE_LIMIT = 8 * 1024 * 1024
 
 
 class Models:
@@ -270,7 +273,32 @@ class Models:
             # original evidence-validation failure with a filesystem/path error.
             self.validation_trace_status = {"state": "unavailable"}
 
+    async def _read_query_response(self, path, payload, headers, timeout, budget):
+        headers = {**headers, "Accept-Encoding": "identity"}
+        with fail_after(budget):
+            async with httpx.AsyncClient(
+                transport=self.transport, timeout=timeout, follow_redirects=False, trust_env=False,
+            ) as client:
+                async with client.stream(
+                    "POST", self.base + path, headers=headers, json=payload,
+                ) as response:
+                    response.raise_for_status()
+                    encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
+                    if encoding not in {"", "identity"}:
+                        raise ModelUnavailable(
+                            "Aircraft library query embedding provider used an unsupported response encoding"
+                        )
+                    body = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        if len(body) + len(chunk) > _MODEL_RESPONSE_LIMIT:
+                            raise ModelUnavailable(
+                                "Aircraft library model response exceeded the byte limit"
+                            )
+                        body.extend(chunk)
+                    return body
+
     def post(self, path, payload, *, read_limit=None):
+        is_query = read_limit is not None
         read_limit = self.read_timeout if read_limit is None else min(self.read_timeout, read_limit)
         if not self.base:
             raise ModelUnavailable("Configure the aircraft library LLM endpoint and model")
@@ -279,27 +307,33 @@ class Models:
         except (CredentialError, OSError):
             raise ModelUnavailable("Aircraft library model credential is unavailable") from None
         headers = {"Authorization": "Bearer " + key} if key else {}
+        timeout = httpx.Timeout(read_limit, connect=10, write=30, pool=10)
         try:
-            with httpx.Client(
-                transport=self.transport,
-                timeout=httpx.Timeout(read_limit, connect=10, write=30, pool=10),
-                follow_redirects=False,
-                trust_env=False,
-            ) as client:
-                response = client.post(self.base + path, headers=headers, json=payload)
-                response.raise_for_status()
-                if len(response.content) > 8 * 1024 * 1024:
-                    raise ModelUnavailable(
-                        "Aircraft library model response exceeded the byte limit"
-                    )
+            if is_query:
+                args = (path, payload, headers, timeout, read_limit)
                 try:
-                    value = response.json()
-                    # Remove the operation's credential before handing provider output to diagnostics.
-                    return diagnostic_redact(value, (key,)) if key and self._fixture_key is None else value
-                except ValueError as error:
-                    raise ModelUnavailable(
-                        "Aircraft library model provider returned invalid JSON"
-                    ) from error
+                    from_thread.check_cancelled()
+                except RuntimeError:
+                    body = asyncio.run(self._read_query_response(*args))
+                else:
+                    # Keep resolver cleanup with the application's loop instead of
+                    # joining a private executor before the HTTP worker can return.
+                    body = from_thread.run(self._read_query_response, *args)
+            else:
+                with httpx.Client(
+                    transport=self.transport, timeout=timeout, follow_redirects=False, trust_env=False,
+                ) as client:
+                    response = client.post(self.base + path, headers=headers, json=payload)
+                    response.raise_for_status()
+                    body = response.content
+            if len(body) > _MODEL_RESPONSE_LIMIT:
+                raise ModelUnavailable("Aircraft library model response exceeded the byte limit")
+            try:
+                value = json.loads(body)
+                # Remove the operation's credential before handing provider output to diagnostics.
+                return diagnostic_redact(value, (key,)) if key and self._fixture_key is None else value
+            except ValueError as error:
+                raise ModelUnavailable("Aircraft library model provider returned invalid JSON") from error
         except httpx.HTTPStatusError as error:
             raise ModelUnavailable(
                 f"Aircraft library model provider failed (HTTP {error.response.status_code})"
@@ -308,6 +342,10 @@ class Models:
             raise ModelUnavailable(
                 f"Aircraft library model provider timed out ({type(error).__name__}; "
                 f"configured read limit {read_limit:g} seconds)"
+            ) from error
+        except TimeoutError as error:
+            raise ModelUnavailable(
+                f"Aircraft library query embedding transport deadline exceeded ({read_limit:g} seconds)"
             ) from error
         except httpx.HTTPError as error:
             raise ModelUnavailable("Aircraft library model provider transport failed") from error
@@ -409,7 +447,7 @@ class Models:
         if self.embedding_mode == "query_passage":
             payload["input_type"] = input_type
         if input_type == "query":
-            result = self.post("/embeddings", payload, read_limit=_QUERY_EMBEDDING_READ_LIMIT)
+            result = self.post("/embeddings", payload, read_limit=_QUERY_EMBEDDING_TRANSPORT_BUDGET)
         else:
             result = self.post("/embeddings", payload)
         try:
