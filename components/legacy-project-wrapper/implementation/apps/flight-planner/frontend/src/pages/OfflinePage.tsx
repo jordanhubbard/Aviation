@@ -191,18 +191,9 @@ function reportTiming(product: 'metar' | 'taf', report: SourceReport, now: numbe
   return `Within published forecast window · ${window}`
 }
 
-function JsonSnapshot({ manifest, asset }: { manifest: Manifest; asset: Asset }) {
+function JsonSnapshot({ manifest, asset, now }: { manifest: Manifest; asset: Asset; now: number }) {
   const [text, setText] = useState(''),
     [error, setError] = useState('')
-  const [now, setNow] = useState(Date.now)
-  useEffect(() => {
-    if (asset.role !== 'weather') return
-    const timer = window.setInterval(
-      () => setNow((previous) => Math.max(previous, Date.now())),
-      60000,
-    )
-    return () => window.clearInterval(timer)
-  }, [asset.role])
   useEffect(() => {
     let current = true
     void packageBlob(manifest.id, asset)
@@ -247,8 +238,8 @@ function JsonSnapshot({ manifest, asset }: { manifest: Manifest; asset: Asset })
           <Stack spacing={1}>
             <Typography variant="h6">Saved TAF / METAR briefing</Typography>
             <Typography variant="body2">
-              Captured {stamp(asset.retrieved_at)}. Ages and forecast windows use this device’s
-              clock. Saved weather may have been superseded.
+              Saved with this package on {stamp(asset.retrieved_at)}. Ages and forecast windows use
+              this device’s clock. Saved weather may have been superseded.
             </Typography>
             {comparisonTime === null && (
               <Alert severity="warning">
@@ -551,6 +542,15 @@ export default function OfflinePage() {
   const [prepared, setPrepared] = useState<Manifest | null>(null),
     [packages, setPackages] = useState<StoredPackage[]>([]),
     [opened, setOpened] = useState<Manifest | null>(null)
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    if (!opened) return
+    const timer = window.setInterval(
+      () => setNow((previous) => Math.max(previous, Date.now())),
+      60000,
+    )
+    return () => window.clearInterval(timer)
+  }, [opened])
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [progress, setProgress] = useState({ done: 0, total: 0, label: '' }),
@@ -638,10 +638,14 @@ export default function OfflinePage() {
   const open = (id: string) =>
     work(async () => {
       setOpened(null)
-      setOpened(await openPackage(id, showProgress))
+      const manifest = await openPackage(id, showProgress)
+      setNow(Date.now())
+      setOpened(manifest)
     })
   const selection = (c: CatalogChart, member: number) =>
     choices.find((s) => s.chart_id === c.id && s.member === member)
+  const preparedAt = opened ? Date.parse(opened.created_at) : NaN
+  const packageAge = preparedAt <= now ? `${Math.floor((now - preparedAt) / 60000)} min` : 'unknown'
   return (
     <Stack spacing={2} sx={{ minWidth: 0 }}>
       <Typography variant="h4">Offline flight packages</Typography>
@@ -953,8 +957,8 @@ export default function OfflinePage() {
         <Stack spacing={2}>
           <Typography variant="h5">{opened.name}</Typography>
           <Typography>
-            Verified saved bytes · captured {stamp(opened.created_at)} · source snapshot age{' '}
-            {Math.max(0, Math.floor((Date.now() - Date.parse(opened.created_at)) / 60000))} minutes.
+            Verified saved bytes · package prepared {stamp(opened.created_at)} · package age{' '}
+            {packageAge}
           </Typography>
           <Alert severity="warning">
             Saved weather is a historical snapshot. Read original observation, issue and validity
@@ -1010,7 +1014,7 @@ export default function OfflinePage() {
           {opened.assets
             .filter((a) => ['route', 'airports', 'weather'].includes(a.role))
             .map((a) => (
-              <JsonSnapshot key={a.id} manifest={opened} asset={a} />
+              <JsonSnapshot key={a.id} manifest={opened} asset={a} now={now} />
             ))}
         </Stack>
       )}
