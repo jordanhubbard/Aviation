@@ -360,6 +360,11 @@ it('verifies original PDF bytes before making a download URL', async () => {
   await screen.findByText('Original PDF identity does not match the dataset')
   expect(create).not.toHaveBeenCalled()
   expect(seen.at(-1)!.path).not.toContain(token)
+  expect(seen.at(-1)!.init).toMatchObject({
+    cache: 'no-store',
+    credentials: 'omit',
+    redirect: 'error',
+  })
 })
 
 it('bounds draft files before reading or sending their contents', async () => {

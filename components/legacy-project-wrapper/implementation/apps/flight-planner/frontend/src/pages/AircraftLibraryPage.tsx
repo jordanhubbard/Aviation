@@ -239,6 +239,9 @@ export default function AircraftLibraryPage() {
       const response = await fetch(base + path, {
         ...options,
         signal: controller.signal,
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'error',
         headers: { Authorization: 'Bearer ' + token, ...options.headers },
       })
       if (!response.ok) {
