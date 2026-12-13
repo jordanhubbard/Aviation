@@ -67,6 +67,49 @@ async function listen(server: Server) {
 const row = (id: unknown = '  AbC123  ', ground: unknown = false) =>
   [id, '<img onerror="fixture=true">', 'Fixture', null, 0, 0, 0, 0, ground, 0, 0, 0, null, 0];
 
+it('uses provider position time across cached reads, tracked history and local replacements', async () => {
+  const origin = await listen(createFlightTrackerServer(service, {}));
+  const now = Date.now();
+  const seconds = Math.floor(now / 1000);
+  const vector = (id: string, observed: unknown) => {
+    const state = row(id);
+    state[3] = observed;
+    state[4] = seconds;
+    return state;
+  };
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({
+    states: [
+      vector('abc123', seconds - 15),
+      vector('def456', null),
+      vector('aaa111', seconds + 1),
+      vector('bbb222', String(seconds)),
+      vector('ccc333', seconds - 0.5),
+    ],
+  })));
+  await (service as any).pollLiveFlights();
+  expect(service.trackAircraft('abc123')).toBe(true);
+
+  const unknown = { observedAt: null, ageSeconds: null, freshness: 'unknown' };
+  const observedAt = new Date(now - 15000).toISOString();
+  const live = await (await loopbackFetch(origin + '/api/flights')).json();
+  expect(live.flights.map((flight: any) => flight.positionObservation)).toEqual([
+    { observedAt, ageSeconds: 15, freshness: 'recent' }, unknown, unknown, unknown, unknown,
+  ]);
+  expect(live.flights[0].lastContact).toBe(seconds);
+
+  vi.setSystemTime(now + 1);
+  const tracked = (await (await loopbackFetch(origin + '/api/tracked')).json()).tracked[0];
+  expect(tracked.positionObservation).toEqual({ observedAt, ageSeconds: 15, freshness: 'stale' });
+  expect(tracked.position.observedAt).toBe(observedAt);
+  expect(tracked.position.timestamp).toBe(new Date(now).toISOString());
+
+  service.replaceLiveFlights(service.getLiveFlights());
+  const replacement = await (await loopbackFetch(origin + '/api/flights')).json();
+  expect(replacement.snapshotReceipt.source).toBe('local');
+  expect(replacement.flights.every((flight: any) =>
+    flight.positionObservation.freshness === 'unknown')).toBe(true);
+});
+
 it.each([false, true])('projects admitted provider records through real HTTP/gateway/MCP (public registration %j)', async publicReads => {
   const privatePlugin = { id: 'private-fixture-plugin', name: 'Fixture', version: '1', initialize: vi.fn(), destroy: vi.fn() };
   service.registerPlugin(privatePlugin); expect(privatePlugin.initialize).not.toHaveBeenCalled();
@@ -94,6 +137,12 @@ it.each([false, true])('projects admitted provider records through real HTTP/gat
     expect(await (await loopbackFetch(edge + entry.openapi.http)).json()).toEqual(schema);
     expect(JSON.parse((await client.readResource({ uri: entry.openapi.resource })).contents[0].text)).toEqual(schema);
     expect(JSON.parse((await client.callTool({ name: entry.openapi.describeTool, arguments: {} })).content[0].text)).toEqual(schema);
+    const positionTime = Date.now() - 5000;
+    const observedAt = new Date(positionTime).toISOString();
+    const admitted = row();
+    admitted[3] = positionTime / 1000;
+    expect(schema.components.schemas.PositionObservation.properties.freshness.enum)
+      .toEqual(['recent', 'stale', 'unknown']);
     let expectedReceiptTime = new Date().toISOString();
     async function compare() {
       const before = structuredClone({ live: service.getLiveFlights(), tracked: service.getTrackedAircraft() });
@@ -112,11 +161,16 @@ it.each([false, true])('projects admitted provider records through real HTTP/gat
         for (const record of bodies[0][key]) {
           for (const field of contract.required) expect(Object.hasOwn(record, field)).toBe(true);
           expect(record.display).toEqual({ altitudeFt: 0, speedKnots: 0 });
+          const ageSeconds = (Date.now() - positionTime) / 1000;
+          expect(record.positionObservation).toEqual({
+            observedAt, ageSeconds, freshness: ageSeconds <= 15 ? 'recent' : 'stale',
+          });
+          if (path === '/api/tracked') expect(record.position.observedAt).toBe(observedAt);
         }
       }
       expect({ live: service.getLiveFlights(), tracked: service.getTrackedAircraft() }).toEqual(before);
     }
-    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ states: [row(), row('bad-id'), row('def456', 'false')] })));
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify({ states: [admitted, row('bad-id'), row('def456', 'false')] })));
     await (service as any).pollLiveFlights(); expect(service.getLiveFlights().map(value => value.icao24)).toEqual(['abc123']);
     async function mutation(method: string, path: string, body: string | undefined, status: number) {
       const headers = { 'content-type': 'application/json' };

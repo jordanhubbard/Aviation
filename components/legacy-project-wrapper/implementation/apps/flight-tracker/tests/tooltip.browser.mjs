@@ -36,11 +36,11 @@ const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR
 const hostile = '<img src=x onerror="providerExecuted=true">';
 let flight, tracked, server, browser, base;
 const point = () => ({ latitude: 0, longitude: 0, altitude: flight.geoAltitude ?? flight.baroAltitude,
-  velocity: flight.velocity, heading: 0, timestamp: '2026-11-25T00:00:00.000Z' });
+  velocity: flight.velocity, heading: 0, observedAt: flight.positionObservedAt, timestamp: '2026-11-25T00:00:00.000Z' });
 before(async () => {
   const service = {
     getLiveFlights: () => flight ? [flight] : [],
-    getLiveFeedStatus: () => ({ status: 'unknown', receivedAt: null }),
+    getLiveSnapshotReceipt: () => null,
     getTrackedAircraft: () => tracked ? [{ ...flight, position: point(), history: [point()] }] : [],
     trackAircraft: id => { tracked = id === flight.icao24; return tracked; },
     untrackAircraft: () => { tracked = false; },
@@ -103,7 +103,7 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mob
       await page.locator('.leaflet-marker-icon').waitFor();
       await page.locator('.leaflet-marker-icon').hover();
       await page.locator('.leaflet-tooltip').waitFor({ state: 'visible' });
-      assert.equal(await page.locator('.leaflet-tooltip').innerText(), hostile + ' • 3,281 ft');
+      assert.equal(await page.locator('.leaflet-tooltip').innerText(), hostile + ' • 3,281 ft • Position time unknown');
       assert.equal(await page.locator('.leaflet-tooltip img, .leaflet-tooltip svg').count(), 0);
       if (name === 'mobile') await page.locator('.leaflet-marker-icon').tap();
       else await page.locator('.leaflet-marker-icon').click();
@@ -122,9 +122,9 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mob
       await page.evaluate(() => refreshFlights());
       await page.evaluate(() => refreshTracked());
       await page.locator('.leaflet-marker-icon').hover();
-      assert.equal(await page.locator('.leaflet-tooltip').innerText(), flight.callsign + ' • 3,281 ft');
+      assert.equal(await page.locator('.leaflet-tooltip').innerText(), flight.callsign + ' • 3,281 ft • Position time unknown');
       assert.equal(await page.locator('#tracked-body .flight-tag span').first().innerText(), flight.callsign);
-      assert.equal(await page.locator('#tracked-body .flight-tag span').last().innerText(), flight.originCountry);
+      assert.equal(await page.locator('#tracked-body .flight-tag span').nth(1).innerText(), flight.originCountry);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       const tooltipBox = await page.locator('.leaflet-tooltip').boundingBox();
       assert.ok(tooltipBox && tooltipBox.x >= 0 && tooltipBox.x + tooltipBox.width <= viewport.width);
@@ -136,18 +136,21 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['mob
 
       flight.callsign = '<svg onload="providerExecuted=true">';
       flight.geoAltitude = 0; flight.velocity = 0;
+      flight.positionObservedAt = new Date().toISOString();
       await page.evaluate(() => refreshFlights());
       await page.evaluate(() => refreshTracked());
       await page.locator('.leaflet-marker-icon').hover();
-      assert.equal(await page.locator('.leaflet-tooltip').innerText(), flight.callsign + ' • 0 ft');
+      assert.equal(await page.locator('.leaflet-tooltip').innerText(), flight.callsign + ' • 0 ft • Recent position');
       assert.equal(await page.locator('.leaflet-tooltip img, .leaflet-tooltip svg').count(), 0);
       assert.equal(await page.locator('#tracked-body td').nth(1).innerText(), '0 ft');
       assert.equal(await page.locator('#tracked-body td').nth(2).innerText(), '0 kt');
+      assert.equal(await page.locator('#tracked-body .flight-tag span').last().innerText(), 'Recent position');
 
       flight.callsign = ''; flight.geoAltitude = null; flight.baroAltitude = null;
+      flight.positionObservedAt = '2026-11-25T00:00:00.000Z';
       await page.evaluate(() => refreshFlights());
       await page.locator('.leaflet-marker-icon').hover();
-      assert.equal(await page.locator('.leaflet-tooltip').innerText(), 'abc123 • —');
+      assert.equal(await page.locator('.leaflet-tooltip').innerText(), 'abc123 • — • Last reported position');
       if (name === 'mobile') await page.getByRole('button', { name: 'Remove', exact: true }).tap();
       else { await page.getByRole('button', { name: 'Remove', exact: true }).focus(); await page.keyboard.press('Enter'); }
       await page.locator('#empty-state').waitFor({ state: 'visible' });

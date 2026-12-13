@@ -115,14 +115,14 @@ it.each([
   expect(rendered.rows).toHaveLength(1);
   expect(rendered.rows[0].children[1].textContent).toBe(row.textAltitude);
   expect(rendered.rows[0].children[2].textContent).toBe(row.textSpeed);
-  expect((rendered.tooltips.at(-1) as Element).textContent).toBe('SYNTHETIC • ' + row.textAltitude);
+  expect((rendered.tooltips.at(-1) as Element).textContent).toBe('SYNTHETIC • ' + row.textAltitude + ' • Position time unknown');
 });
 it('does not infer display units from raw SI fields when the display projection is missing', async () => {
   service.replaceLiveFlights([sample()]); service.trackAircraft('abc123');
   const data = await bodies(); delete data.flights.flights[0].display; delete data.tracked.tracked[0].display;
   const rendered = await view(data);
   expect(rendered.rows[0].children[1].textContent).toBe('—'); expect(rendered.rows[0].children[2].textContent).toBe('—');
-  expect((rendered.tooltips.at(-1) as Element).textContent).toBe('SYNTHETIC • —');
+  expect((rendered.tooltips.at(-1) as Element).textContent).toBe('SYNTHETIC • — • Position time unknown');
 });
 
 it('preceding: passes markup-looking callsigns to an owned text node, not an HTML string', async () => {
@@ -133,7 +133,7 @@ it('preceding: passes markup-looking callsigns to an owned text node, not an HTM
   const first = rendered.tooltips.at(-1);
   expect(first).toBeInstanceOf(Element);
   expect((first as Element).children).toEqual([]);
-  expect((first as Element).textContent).toBe(callsign + ' • ' + Math.round(3280.84).toLocaleString() + ' ft');
+  expect((first as Element).textContent).toBe(callsign + ' • ' + Math.round(3280.84).toLocaleString() + ' ft • Position time unknown');
   data.flights.flights[0].callsign = '<svg onload="providerExecuted=true">';
   rendered.redraw(data.flights.flights);
   const next = rendered.tooltips.at(-1);
@@ -151,7 +151,7 @@ it('renders an empty-callsign fallback identity as literal tooltip text', async 
   const rendered = await view(await bodies());
   const tooltip = rendered.tooltips.at(-1) as Element;
   expect(tooltip).toBeInstanceOf(Element);
-  expect(tooltip.textContent).toBe(identity + ' • —');
+  expect(tooltip.textContent).toBe(identity + ' • — • Position time unknown');
   expect(tooltip.children).toEqual([]);
 });
 

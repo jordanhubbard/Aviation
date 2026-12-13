@@ -235,6 +235,41 @@ already admitted cooldown. No read starts a provider request.
 - **THEN** HTTP and MCP return the prior source and receipt time
 - **AND** subsequent polling honors the full provider cooldown
 
+### Requirement: Label the age of a position independently of feed receipt
+
+The existing cached tracking GET operations SHALL expose an optional
+`positionObservation` object on each flight or tracked aircraft. A new server
+SHALL supply its nullable `observedAt` and `ageSeconds`, and its `freshness`
+value (`recent`, `stale` or `unknown`). Use OpenSky's position update time
+(`time_position`, state vector index 3) as the timestamp. Missing, malformed,
+non-positive or future values, local replacements and tracks without a position
+SHALL have unknown freshness. The observation is independent of general
+transponder contact (`last_contact`), snapshot admission, track publication and
+the time of a cached read. These existing fields keep their wire semantics.
+
+At read time a known position is recent for the first 15 seconds, inclusive,
+following OpenSky's state-vector validity window. After 15 seconds it is stale
+and remains available as a cached last report. Age is expressed in completed
+seconds. Tracked points retain the original nullable observation time through
+cache misses, cooldowns and inactive states. Unknown positions remain available
+at their existing uniform coordinate boundary. No read starts a provider fetch
+or changes the cached aircraft.
+
+Direct HTTP, gateway HTTP and MCP discovery and requests SHALL agree on the
+operation schemas and observation fields. The existing cached-map tooltips
+and tracked list SHALL label recent, stale and unknown positions without
+treating a snapshot receipt or a connected feed as observation evidence. A
+response from an older server without this field appears as unknown. The
+separately authorized registration lookup keeps its existing behavior.
+
+#### Scenario: An admitted snapshot contains an old position and a recent contact
+
+- **WHEN** a cached read projects that flight through HTTP or MCP
+- **THEN** position age uses the provider's position time even when contact and
+  snapshot admission are recent
+- **AND** the cached browser labels it as a last report while an absent time is
+  displayed as unknown
+
 ### Requirement: Admit legacy serialized envelopes without invented payload types
 
 The retained MessageSerializer helper SHALL admit only UTF-8 JSON input up to65536

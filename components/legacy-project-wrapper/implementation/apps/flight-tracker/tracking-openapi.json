@@ -106,14 +106,23 @@
                       "description": "HTTP projection time, not observation time."
                     },
                     "snapshotReceipt": {
-                      "type": ["object", "null"],
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "description": "Admission of the current process-local snapshot, including successful empty snapshots. Null before admission or after clear. Older servers may omit this property.",
                       "additionalProperties": false,
-                      "required": ["source", "receivedAt"],
+                      "required": [
+                        "source",
+                        "receivedAt"
+                      ],
                       "properties": {
                         "source": {
                           "type": "string",
-                          "enum": ["opensky", "local"],
+                          "enum": [
+                            "opensky",
+                            "local"
+                          ],
                           "description": "OpenSky response or explicit local replacement, including synthetic fixtures."
                         },
                         "receivedAt": {
@@ -491,13 +500,22 @@
           },
           "timestamp": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "description": "Time this point entered tracked history."
           },
           "is_test_data": {
             "const": true
           },
           "test_run_id": {
             "type": "string"
+          },
+          "observedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Provider position update time, or null when unknown. Older servers may omit this field."
           }
         }
       },
@@ -588,6 +606,9 @@
           },
           "test_run_id": {
             "type": "string"
+          },
+          "positionObservation": {
+            "$ref": "#/components/schemas/PositionObservation"
           }
         }
       },
@@ -657,6 +678,9 @@
           },
           "test_run_id": {
             "type": "string"
+          },
+          "positionObservation": {
+            "$ref": "#/components/schemas/PositionObservation"
           }
         }
       },
@@ -717,6 +741,43 @@
               "flight not found",
               "icao24 is required"
             ]
+          }
+        }
+      },
+      "PositionObservation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "observedAt",
+          "ageSeconds",
+          "freshness"
+        ],
+        "description": "Age of the OpenSky position update at projection time. The snapshot receipt and general contact time are independent.",
+        "properties": {
+          "observedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "UTC position update time, or null for an unknown time or a local replacement."
+          },
+          "ageSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Completed seconds since the position update, or null when unknown."
+          },
+          "freshness": {
+            "type": "string",
+            "enum": [
+              "recent",
+              "stale",
+              "unknown"
+            ],
+            "description": "Recent through 15 seconds, stale beyond that window, or unknown without an admitted position time."
           }
         }
       }

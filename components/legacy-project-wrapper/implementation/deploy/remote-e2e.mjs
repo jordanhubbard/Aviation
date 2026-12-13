@@ -1309,7 +1309,7 @@ if (appId === 'aviation-missions-app') {
           id: 'dashboard', dataMode: 'tagged-memory',
           visit: () => page.goto(baseUrl, { waitUntil: 'domcontentloaded' }),
           verify: async () => {
-            await page.getByText('Live flights: 1').waitFor();
+            await page.getByText('Cached positions: 1').waitFor();
             await page.locator('.aircraft-icon').first().waitFor();
             await page.getByText('No flights tracked yet.').waitFor();
           },
