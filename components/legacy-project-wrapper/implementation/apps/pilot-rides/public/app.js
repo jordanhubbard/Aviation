@@ -7,6 +7,41 @@ const PURPOSE = {
   reposition: "Reposition",
   other: "Other aircraft chore",
 };
+// Facts the shared explanation widget may describe. Never contact details,
+// names, free-text notes or access keys: only the mission and aircraft facts.
+const shown = { view: "browse", requests: [], offering: null, offers: [] };
+const requestFacts = (request) => ({
+  status: request.status,
+  purpose: PURPOSE[request.purpose] ?? request.purpose,
+  route: `${request.from} to ${request.to}`,
+  earliestDate: request.earliestDate,
+  latestDate: request.latestDate,
+  aircraftType: request.aircraft.type,
+  aircraftTail: request.aircraft.tailNumber,
+  volunteerFliesRequestedAircraft: request.volunteerFliesAircraft,
+  requesterPaysExpenses: request.paysExpenses,
+  activeOffers: request.offerCount,
+});
+const offerFacts = (offer) => ({
+  status: offer.status,
+  volunteerBringsOwnAircraft: offer.providesAircraft,
+  ...(offer.providesAircraft
+    ? { ownAircraftType: offer.ownAircraft.type, ownAircraftTail: offer.ownAircraft.tailNumber }
+    : {}),
+});
+import("/api/explain/widget.js")
+  .then(() => window.AviationExplain?.registerContext(
+    () => ({
+      application: "Pilot Ride Requests",
+      decision: "Whether a volunteer pilot should offer help with, or a requester should accept an offer for, an aircraft ride or chore",
+      view: shown.view,
+      ...(shown.offering ? { requestBeingConsidered: requestFacts(shown.offering) } : {}),
+      requests: shown.requests.map(requestFacts),
+      offers: shown.offers.map(offerFacts),
+    }),
+    "Which of these ride facts should I weigh before volunteering or accepting?",
+  ))
+  .catch(() => {});
 const KEY = "pilotRides.v1";
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -101,6 +136,7 @@ function card(request, actions = []) {
 async function loadList(airport = "") {
   const query = airport ? `?airport=${encodeURIComponent(airport.toUpperCase())}` : "";
   const { requests } = await call("GET", `/api/requests${query}`);
+  shown.requests = requests;
   const list = $("#list");
   list.replaceChildren();
   if (!requests.length) list.append(el("li", {}, "No open requests."));
@@ -112,6 +148,7 @@ async function loadList(airport = "") {
 let offering = null;
 function openOffer(request) {
   offering = request;
+  shown.offering = request;
   const { route, dates } = describe(request);
   $("#offer-summary").textContent = `${PURPOSE[request.purpose]}: ${route}, ${dates}. ${
     request.volunteerFliesAircraft
@@ -125,6 +162,7 @@ function openOffer(request) {
 $("#offer-form [name=providesAircraft]").addEventListener("change", (event) => {
   $("#own-aircraft").hidden = !event.target.checked;
 });
+$("#offer-dialog").addEventListener("close", () => { shown.offering = null; });
 $("#offer-cancel").addEventListener("click", () => $("#offer-dialog").close());
 $("#offer-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -187,6 +225,8 @@ async function renderMine() {
   const body = $("#mine-body");
   body.replaceChildren();
   const { requests, offers } = keys.read();
+  shown.requests = [];
+  shown.offers = [];
   if (!requests.length && !offers.length) body.append(el("p", {}, "Nothing yet."));
   for (const mine of requests) {
     try {
@@ -216,6 +256,8 @@ async function renderMine() {
       }
       if (data.request.status === "matched") actions.push(el("button", { type: "button", onclick: () => act(mine, "complete") }, "Mark completed"));
       if (["open", "matched"].includes(data.request.status)) actions.push(el("button", { type: "button", onclick: () => act(mine, "cancel") }, "Cancel request"));
+      shown.requests.push(data.request);
+      shown.offers.push(...data.offers.filter((item) => item.status !== "withdrawn"));
       body.append(el("h3", {}, "Request"), card(data.request, actions), offerList);
     } catch (error) {
       body.append(el("p", {}, `Request ${mine.id.slice(0, 8)}: ${fieldErrors(error)}`));
@@ -229,6 +271,8 @@ async function renderMine() {
       if (data.offer.status !== "accepted" && data.offer.status !== "withdrawn") {
         extra.push(el("button", { type: "button", onclick: () => withdraw(mine) }, "Withdraw offer"));
       }
+      shown.requests.push(data.request);
+      shown.offers.push(data.offer);
       body.append(el("h3", {}, `Your offer (${data.offer.status})`), card(data.request, extra));
     } catch (error) {
       body.append(el("p", {}, `Offer ${mine.id.slice(0, 8)}: ${fieldErrors(error)}`));
@@ -257,6 +301,8 @@ async function withdraw(mine) {
 }
 
 function show(name) {
+  shown.view = name;
+  if (name === "request") { shown.requests = []; shown.offers = []; }
   for (const panel of document.querySelectorAll("[data-panel]")) panel.hidden = panel.id !== name;
   for (const tab of document.querySelectorAll("[data-tab]")) tab.setAttribute("aria-pressed", String(tab.dataset.tab === name));
   if (name === "browse") loadList().catch((error) => say(fieldErrors(error)));

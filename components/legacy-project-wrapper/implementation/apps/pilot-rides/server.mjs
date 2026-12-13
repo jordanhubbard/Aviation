@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import { createServer, request as httpRequest } from "node:http";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
@@ -18,6 +18,39 @@ import {
 const directory = dirname(fileURLToPath(import.meta.url));
 const MAX_BODY = 16 * 1024;
 const MAX_REQUESTS = 2000;
+const MAX_EXPLAIN_REQUEST = 1_000_000;
+const MAX_EXPLAIN_RESPONSE = 8_000_000;
+const EXPLAIN_TIMEOUT_MS = 180_000;
+// Only these request headers ever reach the loopback explanation broker. The
+// bearer capability tokens used by the rides API are never among them.
+const EXPLAIN_FORWARD_HEADERS = [
+  "content-type",
+  "accept",
+  "x-aviation-application",
+  "x-aviation-explain-token",
+  "x-aviation-test-run",
+  "x-aviation-test-expires",
+  "x-aviation-test-signature",
+];
+const EXPLAIN_STRIP_RESPONSE = [
+  "set-cookie",
+  "content-length",
+  "transfer-encoding",
+  "connection",
+  "access-control-allow-origin",
+  "access-control-allow-credentials",
+];
+const FEEDBACK_ORIGIN = "https://meta-app.jordanhubbard.net";
+const PAGE_POLICY = [
+  "default-src 'self'",
+  `script-src 'self' ${FEEDBACK_ORIGIN}`,
+  // The shared explanation and feedback widgets inject their own <style> elements.
+  "style-src 'self' 'unsafe-inline'",
+  `connect-src 'self' ${FEEDBACK_ORIGIN}`,
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+].join("; ");
 const WRITE_BUDGET = { windowMs: 60_000, max: 30 };
 const HEADERS = {
   "cache-control": "no-store",
@@ -106,12 +139,106 @@ function bearer(request) {
   return match ? match[1] : "";
 }
 
+/** The explanation broker is the launcher-owned loopback origin, exactly as in weight-balance. */
+function brokerTarget(origin) {
+  if (!origin) return null;
+  const url = new URL(origin);
+  if (
+    url.protocol !== "http:" ||
+    !["127.0.0.1", "[::1]"].includes(url.hostname) ||
+    !url.port ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error("explanation broker must be the declared loopback origin");
+  }
+  return url;
+}
+
+function proxyExplanation(target, request, response) {
+  const encoding = request.headers["content-encoding"];
+  if (encoding && encoding !== "identity") throw new HttpError(415, "unsupported_content_encoding");
+  if (Number(request.headers["content-length"] || 0) > MAX_EXPLAIN_REQUEST) {
+    throw new HttpError(413, "request_too_large", { connection: "close" });
+  }
+  const headers = {};
+  for (const name of EXPLAIN_FORWARD_HEADERS) {
+    if (request.headers[name]) headers[name] = request.headers[name];
+  }
+  return new Promise((accept, reject) => {
+    let size = 0;
+    const chunks = [];
+    let upstream;
+    const fail = (error) => {
+      upstream?.destroy();
+      reject(error);
+    };
+    request.on("error", () => fail(new HttpError(400, "request_interrupted")));
+    request.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > MAX_EXPLAIN_REQUEST) {
+        request.pause();
+        fail(new HttpError(413, "request_too_large", { connection: "close" }));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    request.on("end", () => {
+      const bytes = Buffer.concat(chunks);
+      upstream = httpRequest(
+        {
+          host: target.hostname.replace(/^\[|\]$/g, ""),
+          port: target.port,
+          method: request.method,
+          path: request.url,
+          headers: { ...headers, ...(bytes.length ? { "content-length": bytes.length } : {}) },
+          timeout: EXPLAIN_TIMEOUT_MS,
+        },
+        (reply) => {
+          let received = 0;
+          const parts = [];
+          reply.on("data", (chunk) => {
+            received += chunk.length;
+            if (received > MAX_EXPLAIN_RESPONSE) {
+              upstream.destroy();
+              reject(new HttpError(502, "explanation_broker_response_too_large"));
+              return;
+            }
+            parts.push(chunk);
+          });
+          reply.on("end", () => {
+            const outgoing = { ...reply.headers, ...HEADERS };
+            for (const name of EXPLAIN_STRIP_RESPONSE) delete outgoing[name];
+            outgoing["cache-control"] = "private, no-store";
+            const payload = Buffer.concat(parts);
+            response.writeHead(reply.statusCode, { ...outgoing, "content-length": payload.length });
+            response.end(payload);
+            accept();
+          });
+          reply.on("error", () => reject(new HttpError(502, "explanation_broker_failed")));
+        },
+      );
+      upstream.on("timeout", () => upstream.destroy(new Error("timeout")));
+      upstream.on("error", () => reject(new HttpError(502, "explanation_broker_failed")));
+      response.once("close", () => {
+        if (!response.writableFinished) upstream.destroy();
+      });
+      upstream.end(bytes);
+    });
+  });
+}
+
 export async function createRidesApp({
+  brokerOrigin = process.env.AVIATION_EXPLAIN_BROKER_URL,
   dataFile = process.env.RIDES_DATA_FILE || "",
   publicDir = join(directory, "public"),
   now = () => new Date(),
   revision = process.env.GIT_SHA || "",
 } = {}) {
+  const broker = brokerTarget(brokerOrigin);
   const store = await openStore(dataFile);
   const writes = new Map();
 
@@ -306,8 +433,7 @@ export async function createRidesApp({
       ...HEADERS,
       "content-type": MIME[extname(file)] ?? "application/octet-stream",
       "content-length": info.size,
-      "content-security-policy":
-        "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+      "content-security-policy": PAGE_POLICY,
     });
     if (request.method === "HEAD") return response.end();
     createReadStream(file).pipe(response);
@@ -316,7 +442,10 @@ export async function createRidesApp({
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, "http://localhost");
-      if (url.pathname.startsWith("/api/")) await api(request, response, url);
+      if (url.pathname === "/api/explain" || url.pathname.startsWith("/api/explain/")) {
+        if (!broker) throw new HttpError(503, "explanation_broker_unavailable");
+        await proxyExplanation(broker, request, response);
+      } else if (url.pathname.startsWith("/api/")) await api(request, response, url);
       else await asset(request, response, url);
     } catch (error) {
       if (response.headersSent) return response.destroy();
