@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pilot Ride Requests</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Pilot Ride Requests</h1>
+    <p>Pilots helping pilots. Not a charter or commercial service: volunteers give their own time and aircraft to help a fellow pilot deliver or collect an aircraft.</p>
+    <nav aria-label="Sections">
+      <button type="button" data-tab="browse" aria-pressed="true">Open requests</button>
+      <button type="button" data-tab="request" aria-pressed="false">Request a ride</button>
+      <button type="button" data-tab="mine" aria-pressed="false">My requests &amp; offers</button>
+    </nav>
+  </header>
+  <main>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <section id="browse" data-panel>
+      <h2>Open requests</h2>
+      <form id="filter" class="inline">
+        <label>Airport <input name="airport" maxlength="4" placeholder="e.g. KPAO" autocomplete="off"></label>
+        <button type="submit">Filter</button>
+      </form>
+      <ul id="list" class="cards"></ul>
+      <dialog id="offer-dialog">
+        <form id="offer-form" method="dialog" novalidate>
+          <h3>Volunteer to help</h3>
+          <p id="offer-summary"></p>
+          <label>Your name <input name="name" required maxlength="80"></label>
+          <label>How to reach you (email or phone) <input name="contact" required maxlength="120"></label>
+          <label class="check"><input type="checkbox" name="providesAircraft"> I will bring my own aircraft</label>
+          <fieldset id="own-aircraft" hidden>
+            <legend>Your aircraft</legend>
+            <label>Type <input name="ownType" maxlength="60" placeholder="e.g. Cessna 172S"></label>
+            <label>Tail number <input name="ownTail" maxlength="8" placeholder="e.g. N123AB"></label>
+          </fieldset>
+          <label>Message <textarea name="message" maxlength="1000" rows="3"></textarea></label>
+          <p class="errors" id="offer-errors" role="alert"></p>
+          <div class="actions">
+            <button type="submit">Send offer</button>
+            <button type="button" id="offer-cancel">Cancel</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <section id="request" data-panel hidden>
+      <h2>Request a ride</h2>
+      <form id="request-form" novalidate>
+        <fieldset>
+          <legend>About you</legend>
+          <label>Your name <input name="name" required maxlength="80"></label>
+          <label>How volunteers can reach you (shared only with the volunteer you accept) <input name="contact" required maxlength="120"></label>
+        </fieldset>
+        <fieldset>
+          <legend>The mission</legend>
+          <label>Purpose
+            <select name="purpose" required>
+              <option value="maintenance_pickup">Pick up aircraft from service</option>
+              <option value="maintenance_dropoff">Drop off aircraft for service</option>
+              <option value="ferry">Ferry flight</option>
+              <option value="reposition">Reposition aircraft</option>
+              <option value="other">Other aircraft chore</option>
+            </select>
+          </label>
+          <label>From (airport) <input name="from" required maxlength="4" placeholder="e.g. KPAO"></label>
+          <label>To (airport) <input name="to" required maxlength="4" placeholder="e.g. KSQL"></label>
+          <label>Earliest date <input type="date" name="earliestDate" required></label>
+          <label>Latest date (optional) <input type="date" name="latestDate"></label>
+        </fieldset>
+        <fieldset>
+          <legend>The aircraft you are flying</legend>
+          <label>Aircraft type <input name="type" required maxlength="60" placeholder="e.g. Piper PA-28-181"></label>
+          <label>Tail number <input name="tail" required maxlength="8" placeholder="e.g. N123AB"></label>
+          <label class="check"><input type="checkbox" name="volunteerFliesAircraft"> The volunteer should expect to fly this aircraft</label>
+        </fieldset>
+        <label class="check"><input type="checkbox" name="paysExpenses"> I will pay for gas and other expenses</label>
+        <label>Notes <textarea name="notes" maxlength="1000" rows="3"></textarea></label>
+        <p class="errors" id="request-errors" role="alert"></p>
+        <button type="submit">Post request</button>
+      </form>
+    </section>
+
+    <section id="mine" data-panel hidden>
+      <h2>My requests &amp; offers</h2>
+      <p class="hint">Access keys are kept in this browser only. Anyone with a key can manage that request or offer.</p>
+      <div id="mine-body"></div>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
