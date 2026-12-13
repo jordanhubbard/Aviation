@@ -22,12 +22,21 @@ Private aircraft-library documents and bearer credentials are excluded unless a
 separate explicit private export contract is added.
 
 Offline navigation must work after a full browser restart, not only while the
-current page's JavaScript remains loaded. Show online/offline state, package source
-age, expired charts, missing references and stale weather. Existing cached source
-material never becomes a fresh observation merely because the package was opened.
+current page's JavaScript remains loaded. Show online/offline state, package
+preparation time and age, expired charts, missing references and stale weather.
+Identify when the briefing was saved with the package. Display each weather
+product's source retrieval time when available, METAR observation times and ages,
+and the published TAF validity window from the verified snapshot. Reassess the displayed ages and windows against the
+device clock while the package is open, without fetching new weather. Use a
+start-inclusive, end-exclusive TAF window. Missing or unusable timestamps leave
+the corresponding age or window unknown. Withhold age and relative validity when
+the device clock cannot be checked against the package capture.
 Provide an explicit update action creating a new package revision, and preserve
 the old package until its replacement is complete. Offline route references and
 source weather must remain readable without an external map tile server.
+For a saved plan with no recorded waypoints, use the verified airport references
+in package order for a labeled schematic. Preserve the original saved plan and
+its notes as authored.
 
 Package PDF originals together with the page previews needed for disconnected
 viewing. Raster packages retain the original and declare their rendered tile
@@ -70,8 +79,11 @@ install/delete across windows, check quota before and during installation, and
 remove abandoned unreferenced assets on the next writer operation. Verify manifest
 identity and all retained bytes whenever opening a package. Service-worker shell
 caches contain only the build's explicit public HTML/JS/CSS/assets, never API data,
-request credentials, user route data or private documents. A failed shell install
-must leave the previous shell usable.
+request credentials, user route data or private documents. Record each public
+asset's decoded byte length and SHA-256 at build time. During installation,
+cancel the asset read at the first chunk that would exceed that length. Verify
+the exact decoded length and digest before caching. A failed shell install must
+leave the previous shell usable.
 
 ## Cockpit receiver page
 

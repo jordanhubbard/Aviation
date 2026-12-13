@@ -53,7 +53,13 @@ async function json<T>(url: string, init?: RequestInit): Promise<T> {
     )
   return data as T
 }
-function RouteSketch({ route }: { route: Manifest['route'] }) {
+function RouteSketch({
+  route,
+  airportReferences = false,
+}: {
+  route: Manifest['route']
+  airportReferences?: boolean
+}) {
   const supplied = route.points as number[][] | undefined
   const waypoints = route.waypoints as
     { latitude: number; longitude: number; name: string }[] | undefined
@@ -78,11 +84,16 @@ function RouteSketch({ route }: { route: Manifest['route'] }) {
   )
   return (
     <Box>
-      <Typography variant="body2">Route schematic — no terrain or navigation guidance</Typography>
+      <Typography variant="body2">
+        {airportReferences ? 'Route schematic from retained airport references' : 'Route schematic'}
+        {' — no terrain or navigation guidance'}
+      </Typography>
       <svg
         viewBox="0 0 600 210"
         role="img"
-        aria-label="Saved route schematic"
+        aria-label={
+          airportReferences ? 'Saved airport-reference schematic' : 'Saved route schematic'
+        }
         style={{ width: '100%', maxHeight: 240 }}
       >
         <polyline points={xy.join(' ')} fill="none" stroke="#1976d2" strokeWidth="3" />
@@ -101,16 +112,49 @@ function RouteSketch({ route }: { route: Manifest['route'] }) {
     </Box>
   )
 }
+const airportLabel = (airport: Record<string, unknown>) =>
+  String(airport.icao ?? airport.code ?? airport.ident ?? '')
+
+function airportReferenceRoute(
+  route: Manifest['route'],
+  airports: Record<string, unknown>[],
+): Manifest['route'] | null {
+  if (
+    typeof route.saved_plan_id !== 'string' ||
+    route.points !== undefined ||
+    !Array.isArray(route.waypoints) ||
+    route.waypoints.length ||
+    airports.length < 2 ||
+    airports.length > 20
+  )
+    return null
+
+  const points: number[][] = []
+  for (const { latitude, longitude } of airports) {
+    if (
+      typeof latitude !== 'number' ||
+      !Number.isFinite(latitude) ||
+      Math.abs(latitude) > 90 ||
+      typeof longitude !== 'number' ||
+      !Number.isFinite(longitude) ||
+      Math.abs(longitude) > 180
+    )
+      return null
+    points.push([latitude, longitude])
+  }
+  return { points, airports: airports.map(airportLabel) }
+}
+
+type SourceReport = {
+  rawTAF?: string
+  rawOb?: string
+  obsTime?: number | string
+  validTimeFrom?: number
+  validTimeTo?: number
+}
 type SourceProduct = {
   status: string
-  reports: {
-    rawTAF?: string
-    rawOb?: string
-    issueTime?: number | string
-    obsTime?: number | string
-    validTimeFrom?: number
-    validTimeTo?: number
-  }[]
+  reports: SourceReport[]
   source?: { retrieved_at_utc?: string; provider?: string }
   error?: string
 }
@@ -119,7 +163,35 @@ type WeatherSnapshot = {
   error?: string
   stations?: { station_id: string; taf?: SourceProduct; metar?: SourceProduct }[]
 }
-function JsonSnapshot({ manifest, asset }: { manifest: Manifest; asset: Asset }) {
+function reportTime(value: unknown): number | null {
+  if (typeof value !== 'number' && typeof value !== 'string') return null
+  if (typeof value === 'string' && !/T.+(Z|[+-]\d{2}:\d{2})$/i.test(value)) return null
+  const time = new Date(typeof value === 'number' ? value * 1000 : value).getTime()
+  return Number.isFinite(time) && time > 0 ? time : null
+}
+
+function reportTiming(product: 'metar' | 'taf', report: SourceReport, now: number | null) {
+  if (product === 'metar') {
+    const observedAt = reportTime(report.obsTime)
+    if (observedAt === null) return 'Observation time unknown'
+    const time = new Date(observedAt).toUTCString()
+    if (now === null) return `Observed ${time} · age unknown`
+    if (observedAt > now) return `Observation is ahead of device time · ${time}`
+    const age = Math.floor((now - observedAt) / 60000)
+    return `Observed ${time} · ${age} min old`
+  }
+
+  const from = reportTime(report.validTimeFrom)
+  const until = reportTime(report.validTimeTo)
+  if (from === null || until === null || until <= from) return 'Forecast validity unknown'
+  const window = `${new Date(from).toUTCString()} – ${new Date(until).toUTCString()}`
+  if (now === null) return `Published forecast window · ${window}`
+  if (now >= until) return `Expired forecast · ${window}`
+  if (now < from) return `Forecast window has not started · ${window}`
+  return `Within published forecast window · ${window}`
+}
+
+function JsonSnapshot({ manifest, asset, now }: { manifest: Manifest; asset: Asset; now: number }) {
   const [text, setText] = useState(''),
     [error, setError] = useState('')
   useEffect(() => {
@@ -158,14 +230,23 @@ function JsonSnapshot({ manifest, asset }: { manifest: Manifest; asset: Asset })
   )
   if (asset.role === 'weather') {
     const weather = data as WeatherSnapshot
+    const capturedAt = asset.retrieved_at === null ? NaN : Date.parse(asset.retrieved_at)
+    const comparisonTime = Number.isFinite(capturedAt) && now >= capturedAt ? now : null
     return (
       <Card variant="outlined">
         <CardContent>
           <Stack spacing={1}>
             <Typography variant="h6">Saved TAF / METAR briefing</Typography>
             <Typography variant="body2">
-              Captured {stamp(asset.retrieved_at)}. Original UTC times remain in each report.
+              Saved with this package on {stamp(asset.retrieved_at)}. Ages and forecast windows use
+              this device’s clock. Saved weather may have been superseded.
             </Typography>
+            {comparisonTime === null && (
+              <Alert severity="warning">
+                Weather age and forecast status are unavailable because the device time could not be
+                checked against the capture time.
+              </Alert>
+            )}
             {weather.status === 'unavailable' && (
               <Alert severity="warning">Weather unavailable: {weather.error}</Alert>
             )}
@@ -198,18 +279,23 @@ function JsonSnapshot({ manifest, asset }: { manifest: Manifest; asset: Asset })
                       )}
                       {value?.error && <Typography>{value.error}</Typography>}
                       {value?.reports.map((report, i) => (
-                        <Box
-                          component="pre"
-                          key={i}
-                          sx={{
-                            whiteSpace: 'pre-wrap',
-                            overflowWrap: 'anywhere',
-                            fontFamily: 'monospace',
-                          }}
-                        >
-                          {report.rawTAF ??
-                            report.rawOb ??
-                            'Raw report text unavailable; inspect retained source details.'}
+                        <Box key={i} sx={{ mt: 1 }}>
+                          <Typography variant="body2">
+                            {reportTiming(product, report, comparisonTime)}
+                          </Typography>
+                          <Box
+                            component="pre"
+                            sx={{
+                              whiteSpace: 'pre-wrap',
+                              overflowWrap: 'anywhere',
+                              fontFamily: 'monospace',
+                              mt: 0,
+                            }}
+                          >
+                            {report.rawTAF ??
+                              report.rawOb ??
+                              'Raw report text unavailable; inspect retained source details.'}
+                          </Box>
                         </Box>
                       ))}
                     </Box>
@@ -223,15 +309,17 @@ function JsonSnapshot({ manifest, asset }: { manifest: Manifest; asset: Asset })
       </Card>
     )
   }
-  if (asset.role === 'airports')
+  if (asset.role === 'airports') {
+    const airports = data.airports as Record<string, unknown>[]
+    const referenceRoute = airportReferenceRoute(manifest.route, airports)
     return (
       <Card variant="outlined">
         <CardContent>
           <Typography variant="h6">Saved airport references</Typography>
-          {(data.airports as Record<string, unknown>[]).map((airport, i) => (
+          {referenceRoute && <RouteSketch route={referenceRoute} airportReferences />}
+          {airports.map((airport, i) => (
             <Typography key={i}>
-              {String(airport.icao ?? airport.code ?? airport.ident ?? '')} ·{' '}
-              {String(airport.name ?? '')} · {String(airport.latitude)}°,{' '}
+              {airportLabel(airport)} · {String(airport.name ?? '')} · {String(airport.latitude)}°,{' '}
               {String(airport.longitude)}°
             </Typography>
           ))}
@@ -242,6 +330,7 @@ function JsonSnapshot({ manifest, asset }: { manifest: Manifest; asset: Asset })
         </CardContent>
       </Card>
     )
+  }
   if (data.metadata)
     return (
       <Card variant="outlined">
@@ -453,6 +542,15 @@ export default function OfflinePage() {
   const [prepared, setPrepared] = useState<Manifest | null>(null),
     [packages, setPackages] = useState<StoredPackage[]>([]),
     [opened, setOpened] = useState<Manifest | null>(null)
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    if (!opened) return
+    const timer = window.setInterval(
+      () => setNow((previous) => Math.max(previous, Date.now())),
+      60000,
+    )
+    return () => window.clearInterval(timer)
+  }, [opened])
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [progress, setProgress] = useState({ done: 0, total: 0, label: '' }),
@@ -540,10 +638,14 @@ export default function OfflinePage() {
   const open = (id: string) =>
     work(async () => {
       setOpened(null)
-      setOpened(await openPackage(id, showProgress))
+      const manifest = await openPackage(id, showProgress)
+      setNow(Date.now())
+      setOpened(manifest)
     })
   const selection = (c: CatalogChart, member: number) =>
     choices.find((s) => s.chart_id === c.id && s.member === member)
+  const preparedAt = opened ? Date.parse(opened.created_at) : NaN
+  const packageAge = preparedAt <= now ? `${Math.floor((now - preparedAt) / 60000)} min` : 'unknown'
   return (
     <Stack spacing={2} sx={{ minWidth: 0 }}>
       <Typography variant="h4">Offline flight packages</Typography>
@@ -855,8 +957,8 @@ export default function OfflinePage() {
         <Stack spacing={2}>
           <Typography variant="h5">{opened.name}</Typography>
           <Typography>
-            Verified saved bytes · captured {stamp(opened.created_at)} · source snapshot age{' '}
-            {Math.max(0, Math.floor((Date.now() - Date.parse(opened.created_at)) / 60000))} minutes.
+            Verified saved bytes · package prepared {stamp(opened.created_at)} · package age{' '}
+            {packageAge}
           </Typography>
           <Alert severity="warning">
             Saved weather is a historical snapshot. Read original observation, issue and validity
@@ -912,7 +1014,7 @@ export default function OfflinePage() {
           {opened.assets
             .filter((a) => ['route', 'airports', 'weather'].includes(a.role))
             .map((a) => (
-              <JsonSnapshot key={a.id} manifest={opened} asset={a} />
+              <JsonSnapshot key={a.id} manifest={opened} asset={a} now={now} />
             ))}
         </Stack>
       )}
