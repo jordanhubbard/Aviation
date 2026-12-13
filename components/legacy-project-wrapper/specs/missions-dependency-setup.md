@@ -26,8 +26,9 @@ dependency check SHALL succeed before backend tests execute.
 ## Requirement: Reuse public dependencies only
 
 The Missions CI job SHALL use the maintained public Maven-cache pattern. Key it
-by the actual Missions project and workflow, covering declared versions, verified
-Leiningen and Java selection. Exclude failed-download markers. Cache only the
+by the Missions project, the shared Java and Leiningen setup action, and the
+export helper. Both workflows SHALL use that action so edits outside the
+dependency setup leave the key stable. Exclude failed-download markers. Cache only the
 Maven repository, not settings, tokens, private identity builds, qualification
 homes or application databases. Pull requests consume caches read-only; successful
 protected-main jobs may publish the public dependency cache. Report actual cache
@@ -35,9 +36,9 @@ status without credentials.
 
 ### Scenario: A later CI run reuses its closure
 
-After restoring a matching cache, prove offline reuse and run every Missions
-backend test. Cache hits and unchanged source SHALL NOT substitute for real test
-results or excuse a setup failure.
+After restoring an exact cache key, proceed directly to offline reuse and run
+every Missions backend test. On a miss, run the bounded online resolution
+phase before offline reuse. An offline refusal SHALL fail the job before testing.
 
 ## Requirement: Separate bounded setup and test phases
 
@@ -69,8 +70,8 @@ The test JVM uses a fixed2GiB heap cap and owned Java user/tmp properties; arbit
 ## Requirement: Private public-cache transfer into image builds
 
 The deployment-image workflow SHALL reuse the same protected-main public Maven
-cache boundary as the backend job. Bind its key to the project, both workflows
-and the export helper. Preserve verified Leiningen/Java selection, the ten-minute
+cache boundary and dependency setup action as the backend job. Preserve verified
+Leiningen/Java selection, the ten-minute
 cold resolution phase and separate one-minute offline reuse check. Pull requests
 consume caches read-only; cache admission is never backend or image acceptance.
 

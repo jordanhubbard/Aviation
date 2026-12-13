@@ -60,24 +60,10 @@ jobs:
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
-      - name: Restore public Missions Maven inputs
+      - name: Set up public Missions Maven inputs
         if: matrix.app == 'aviation-missions-app'
-        uses: actions/setup-java@v6
+        uses: ./.github/actions/missions-dependencies
         id: public_maven
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: maven
-          cache-jdk: false
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-          cache-dependency-path: |
-            components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend/project.clj
-            .github/workflows/ci.yml
-            .github/workflows/deploy.yml
-            components/legacy-project-wrapper/implementation/deploy/export_missions_maven.py
-          cache-path: |
-            ~/.m2/repository
-            !~/.m2/repository/**/*.lastUpdated
       - name: Report image Maven cache restoration
         if: matrix.app == 'aviation-missions-app'
         env:
@@ -88,24 +74,8 @@ jobs:
           import json,os
           print(json.dumps({'scope':'public-maven-image-inputs','cacheHit':os.environ['MISSIONS_MAVEN_CACHE_HIT'],'cacheKey':os.environ['MISSIONS_MAVEN_CACHE_KEY']}))
           PYCODE
-      - name: Install verified Leiningen for Missions image closure
-        if: matrix.app == 'aviation-missions-app'
-        env:
-          CREDENTIAL_TOOLS: ${{ runner.temp }}/lein-tools
-        run: |
-          python3 - <<'PYCODE'
-          import hashlib,os,urllib.request
-          from pathlib import Path
-          root=Path(os.environ['CREDENTIAL_TOOLS']);(root/'bin').mkdir(parents=True)
-          data=urllib.request.urlopen('https://github.com/technomancy/leiningen/releases/download/2.13.1/leiningen-2.13.1-standalone.jar',timeout=60).read()
-          assert hashlib.sha256(data).hexdigest()=='2e4c36cbaef717d0fa589a1f95e4c526a1cb6c35b48dc92e6dbb30d6f8595b5c'
-          jar=root/'lein.jar';jar.write_bytes(data)
-          launcher=root/'bin/lein';launcher.write_text('#!/bin/sh\nexec java -cp "'+str(jar)+'" clojure.main -m leiningen.core.main "$@"\n');launcher.chmod(0o755)
-          with open(os.environ['GITHUB_PATH'],'a') as f:f.write(str(root/'bin')+'\n')
-          PYCODE
-
       - name: Resolve public Missions image closure
-        if: matrix.app == 'aviation-missions-app'
+        if: matrix.app == 'aviation-missions-app' && steps.public_maven.outputs.cache-hit != 'true'
         working-directory: components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend
         timeout-minutes: 10
         run: lein deps </dev/null
