@@ -22,11 +22,11 @@ Private aircraft-library documents and bearer credentials are excluded unless a
 separate explicit private export contract is added.
 
 Offline navigation must work after a full browser restart, not only while the
-current page's JavaScript remains loaded. Show online/offline state, package source
-age, expired charts, missing references and stale weather. Existing cached source
-material never becomes a fresh observation merely because the package was opened.
-Display METAR observation times and ages and the published TAF validity window
-from the verified snapshot. Reassess the displayed ages and windows against the
+current page's JavaScript remains loaded. Show online/offline state, package
+preparation time and age, expired charts, missing references and stale weather.
+Identify when the briefing was saved with the package. Display each weather
+product's source retrieval time when available, METAR observation times and ages,
+and the published TAF validity window from the verified snapshot. Reassess the displayed ages and windows against the
 device clock while the package is open, without fetching new weather. Use a
 start-inclusive, end-exclusive TAF window. Missing or unusable timestamps leave
 the corresponding age or window unknown. Withhold age and relative validity when
