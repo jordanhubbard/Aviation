@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .geo import M_TO_FT, M_TO_NM, MPS_TO_KT
+from .geo import M_PER_NM, M_TO_FT, M_TO_NM, MPS_TO_KT
 from .pattern import _runs
 from .track import bank_angle_deg
 
@@ -28,7 +28,7 @@ def analyse(tr, air, agl, airspeed, events):
                          "rate_fpm": float(np.mean(tr.vs[sl]) * M_TO_FT * 60.0),
                          "speed_kt": float(np.nanmean(sp)),
                          "gs_kt": float(np.mean(tr.gs[sl]) * MPS_TO_KT),
-                         "gradient_ft_nm": float(np.mean(tr.vs[sl]) / max(np.mean(tr.gs[sl]), 1.0) * M_TO_FT * 1852.0)})
+                         "gradient_ft_nm": float(np.mean(tr.vs[sl]) / max(np.mean(tr.gs[sl]), 1.0) * M_TO_FT * M_PER_NM)})
         return rows
 
     climbs = seg_rows(tr.vs > 1.5, 30)
