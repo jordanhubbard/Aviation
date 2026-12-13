@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Navigation: sample the minor great-circle arc at equal intervals in the shared TypeScript SDK (#880).
+
 - Flight Tracker: validate and bound legacy serialized envelopes, keeping payloads opaque unless a caller supplies a validator (#806).
 
 - Release workflow: inventory gates and historical findings, remove dummy/duplicate CI and the competing legacy publisher, and reuse exact-revision hosted CI instead of rerunning the release test suite locally.

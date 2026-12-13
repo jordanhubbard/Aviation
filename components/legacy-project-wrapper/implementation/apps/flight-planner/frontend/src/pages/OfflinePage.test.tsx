@@ -153,12 +153,20 @@ it('reassesses saved METAR ages and the TAF window without reopening the package
         },
         metar: {
           status: 'available',
+          source: { retrieved_at_utc: '2025-12-31T23:50:00Z' },
           reports: [{ rawOb: 'Synthetic METAR', obsTime: '2025-12-31T23:45:00Z' }],
         },
       },
     ],
   })
   expect(await screen.findByText(/^Forecast window has not started/)).toBeVisible()
+  expect(
+    screen.getByText(/^Verified saved bytes · package prepared .* · package age 0 min/),
+  ).toBeVisible()
+  expect(
+    screen.getByText(/^Saved with this package on Thu, 01 Jan 2026 00:00:00 GMT/),
+  ).toBeVisible()
+  expect(screen.getByText('Source retrieved Wed, 31 Dec 2025 23:50:00 GMT')).toBeVisible()
   expect(screen.getByText(/^Observed .* · 15 min old$/)).toBeVisible()
   const opens = vi.mocked(openPackage).mock.calls.length
   const reads = vi.mocked(packageBlob).mock.calls.length
@@ -167,6 +175,7 @@ it('reassesses saved METAR ages and the TAF window without reopening the package
   act(() => vi.advanceTimersByTime(60000))
   expect(screen.getByText(/^Expired forecast/)).toBeVisible()
   expect(screen.getByText(/^Observed .* · 17 min old$/)).toBeVisible()
+  expect(screen.getByText(/package age 2 min$/)).toBeVisible()
   vi.setSystemTime(capture)
   act(() => vi.advanceTimersByTime(60000))
   expect(screen.getByText(/^Expired forecast/)).toBeVisible()
@@ -205,6 +214,9 @@ it('preserves the briefing when timestamps or clock comparisons are unavailable'
   })
   expect(
     await screen.findByText(/device time could not be checked against the capture time/),
+  ).toBeVisible()
+  expect(
+    screen.getByText(/^Verified saved bytes · package prepared .* · package age unknown/),
   ).toBeVisible()
   expect(screen.getByText('Forecast validity unknown')).toBeVisible()
   expect(screen.getByText(/^Published forecast window/)).toBeVisible()

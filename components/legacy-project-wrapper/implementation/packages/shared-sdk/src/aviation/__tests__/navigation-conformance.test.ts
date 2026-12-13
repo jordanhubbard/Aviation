@@ -3,6 +3,7 @@ import { loadConformanceContract } from "./conformance-contract.js";
 import {
   convert,
   distanceNM,
+  greatCircleRoute,
   projectPointToSegmentNM,
   initialBearing,
   calculateWindComponents,
@@ -186,4 +187,46 @@ it("rejects every nonfinite segment coordinate", () => {
       expect(() => projectPointToSegmentNM(...args)).toThrow();
     }
   }
+});
+
+describe("TypeScript great-circle route sampling", () => {
+  it("divides a long equatorial arc into equal legs", () => {
+    const route = greatCircleRoute(0, 0, 0, 160, 5);
+    expect(route).toHaveLength(5);
+    expect(route[0]).toEqual([0, 0]);
+    expect(route[4]).toEqual([0, 160]);
+    for (const [index, [latitude, longitude]] of route.entries()) {
+      expect(latitude).toBeCloseTo(0, 10);
+      expect(longitude).toBeCloseTo(index * 40, 10);
+    }
+  });
+
+  it("takes the minor arc across the antimeridian and retains endpoint values", () => {
+    const route = greatCircleRoute(15, 170, 15, -170, 5);
+    const leg = distanceNM(15, 170, 15, -170) / 4;
+    expect(route[0]).toEqual([15, 170]);
+    expect(route[4]).toEqual([15, -170]);
+    expect(Math.abs(route[2][1])).toBeCloseTo(180, 10);
+    expect(route[2][0]).toBeGreaterThan(15);
+    for (let i = 1; i < route.length; i++) {
+      expect(distanceNM(...route[i - 1], ...route[i])).toBeCloseTo(leg, 8);
+    }
+  });
+
+  it("returns the requested count for coincident points, including longitude aliases", () => {
+    expect(greatCircleRoute(12, 180, 12, -180, 4)).toEqual([
+      [12, 180], [12, 180], [12, 180], [12, -180],
+    ]);
+    expect(greatCircleRoute(2, 3, 4, 5)).toHaveLength(10);
+    expect(greatCircleRoute(2, 3, 4, 5, 2)).toEqual([[2, 3], [4, 5]]);
+  });
+
+  it("rejects ambiguous arcs, invalid coordinates, and invalid counts", () => {
+    expect(() => greatCircleRoute(0, 0, 0, 180)).toThrow(RangeError);
+    expect(() => greatCircleRoute(0, 0, 0, 179.999999)).toThrow(RangeError);
+    expect(() => greatCircleRoute(91, 0, 0, 40)).toThrow(RangeError);
+    for (const count of [0, 1, 2.5, NaN, Infinity]) {
+      expect(() => greatCircleRoute(0, 0, 0, 40, count)).toThrow(RangeError);
+    }
+  });
 });
