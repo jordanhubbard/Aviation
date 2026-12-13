@@ -25,6 +25,12 @@ Offline navigation must work after a full browser restart, not only while the
 current page's JavaScript remains loaded. Show online/offline state, package source
 age, expired charts, missing references and stale weather. Existing cached source
 material never becomes a fresh observation merely because the package was opened.
+Display METAR observation times and ages and the published TAF validity window
+from the verified snapshot. Reassess the displayed ages and windows against the
+device clock while the package is open, without fetching new weather. Use a
+start-inclusive, end-exclusive TAF window. Missing or unusable timestamps leave
+the corresponding age or window unknown. Withhold age and relative validity when
+the device clock cannot be checked against the package capture.
 Provide an explicit update action creating a new package revision, and preserve
 the old package until its replacement is complete. Offline route references and
 source weather must remain readable without an external map tile server.
