@@ -28,6 +28,9 @@ material never becomes a fresh observation merely because the package was opened
 Provide an explicit update action creating a new package revision, and preserve
 the old package until its replacement is complete. Offline route references and
 source weather must remain readable without an external map tile server.
+For a saved plan with no recorded waypoints, use the verified airport references
+in package order for a labeled schematic. Preserve the original saved plan and
+its notes as authored.
 
 Package PDF originals together with the page previews needed for disconnected
 viewing. Raster packages retain the original and declare their rendered tile

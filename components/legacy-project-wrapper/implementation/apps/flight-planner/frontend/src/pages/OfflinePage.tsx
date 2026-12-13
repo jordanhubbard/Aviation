@@ -53,7 +53,13 @@ async function json<T>(url: string, init?: RequestInit): Promise<T> {
     )
   return data as T
 }
-function RouteSketch({ route }: { route: Manifest['route'] }) {
+function RouteSketch({
+  route,
+  airportReferences = false,
+}: {
+  route: Manifest['route']
+  airportReferences?: boolean
+}) {
   const supplied = route.points as number[][] | undefined
   const waypoints = route.waypoints as
     { latitude: number; longitude: number; name: string }[] | undefined
@@ -78,11 +84,16 @@ function RouteSketch({ route }: { route: Manifest['route'] }) {
   )
   return (
     <Box>
-      <Typography variant="body2">Route schematic — no terrain or navigation guidance</Typography>
+      <Typography variant="body2">
+        {airportReferences ? 'Route schematic from retained airport references' : 'Route schematic'}
+        {' — no terrain or navigation guidance'}
+      </Typography>
       <svg
         viewBox="0 0 600 210"
         role="img"
-        aria-label="Saved route schematic"
+        aria-label={
+          airportReferences ? 'Saved airport-reference schematic' : 'Saved route schematic'
+        }
         style={{ width: '100%', maxHeight: 240 }}
       >
         <polyline points={xy.join(' ')} fill="none" stroke="#1976d2" strokeWidth="3" />
@@ -101,6 +112,39 @@ function RouteSketch({ route }: { route: Manifest['route'] }) {
     </Box>
   )
 }
+const airportLabel = (airport: Record<string, unknown>) =>
+  String(airport.icao ?? airport.code ?? airport.ident ?? '')
+
+function airportReferenceRoute(
+  route: Manifest['route'],
+  airports: Record<string, unknown>[],
+): Manifest['route'] | null {
+  if (
+    typeof route.saved_plan_id !== 'string' ||
+    route.points !== undefined ||
+    !Array.isArray(route.waypoints) ||
+    route.waypoints.length ||
+    airports.length < 2 ||
+    airports.length > 20
+  )
+    return null
+
+  const points: number[][] = []
+  for (const { latitude, longitude } of airports) {
+    if (
+      typeof latitude !== 'number' ||
+      !Number.isFinite(latitude) ||
+      Math.abs(latitude) > 90 ||
+      typeof longitude !== 'number' ||
+      !Number.isFinite(longitude) ||
+      Math.abs(longitude) > 180
+    )
+      return null
+    points.push([latitude, longitude])
+  }
+  return { points, airports: airports.map(airportLabel) }
+}
+
 type SourceProduct = {
   status: string
   reports: {
@@ -223,15 +267,17 @@ function JsonSnapshot({ manifest, asset }: { manifest: Manifest; asset: Asset })
       </Card>
     )
   }
-  if (asset.role === 'airports')
+  if (asset.role === 'airports') {
+    const airports = data.airports as Record<string, unknown>[]
+    const referenceRoute = airportReferenceRoute(manifest.route, airports)
     return (
       <Card variant="outlined">
         <CardContent>
           <Typography variant="h6">Saved airport references</Typography>
-          {(data.airports as Record<string, unknown>[]).map((airport, i) => (
+          {referenceRoute && <RouteSketch route={referenceRoute} airportReferences />}
+          {airports.map((airport, i) => (
             <Typography key={i}>
-              {String(airport.icao ?? airport.code ?? airport.ident ?? '')} ·{' '}
-              {String(airport.name ?? '')} · {String(airport.latitude)}°,{' '}
+              {airportLabel(airport)} · {String(airport.name ?? '')} · {String(airport.latitude)}°,{' '}
               {String(airport.longitude)}°
             </Typography>
           ))}
@@ -242,6 +288,7 @@ function JsonSnapshot({ manifest, asset }: { manifest: Manifest; asset: Asset })
         </CardContent>
       </Card>
     )
+  }
   if (data.metadata)
     return (
       <Card variant="outlined">
