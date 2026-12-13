@@ -54,14 +54,17 @@ means this pass found no owned test suite; it is an evidence gap.
 | ForeFlight Dashboard — `apps/foreflight-dashboard` | consumes `aviation.aircraft` type-designator matching and `aviation.logbook` accounting/validation | provider CSV repair, registration/route heuristics, certificate advice, accounts, persistence, and dashboard presentation | `tests/`, including structural SDK-boundary checks |
 | G1000 Simulator — `apps/g1000-simulator` | consumes aircraft, airports, alerts, avionics protocols/devices/rendering, flight dynamics, navigation, nav-data, service health/lifecycle, and shared UI panes/plugins | simulator stepping, telemetry/session state, transports, capture thresholds, tuning, annunciation, gauge/page composition, and physical-I/O boundary | root, backend, frontend, protocol, rendering, and SDK-wiring tests |
 | Meta App — `apps/meta-app` | `src/App.tsx` consumes qualified shared pane default-selection and the UI framework | application catalog, URLs, launcher composition, feedback integration, and styling | three application tests and production build |
+| Pilot Ride Requests — `apps/pilot-rides` | `Dockerfile` packages the shared explanation launcher from `@aviation/ai-explainer`. The `rides` namespace in Meta App uses the shared gateway transport for its HTTP and MCP operations. | Volunteer request and offer rules, lexical airport and registration validation, capability-authorized management, public projections, file persistence, and board UI. The airport and registration fields carry submitted identifiers without airport lookup or aircraft-performance calculation. | `server.test.mjs`, Meta App `gateway-rides.test.mjs`, and [isolated persistence and deployed readback evidence](https://github.com/jordanhubbard/Aviation/issues/892) |
 | Preflight Check — `apps/preflight-check` | `public/calculations.js` directly re-exports built `aviation.weight-balance`; its image also ships the linked aircraft module | user-entered POH/AFM profile, browser persistence, risk checklist, and presentation | `calculations.test.mjs` exercises the built SDK realization |
 | Weather Briefing — `apps/weather-briefing` | `src/service.ts` consumes weather, NOTAM, service lifecycle, and shared health behavior | briefing composition, scheduled refresh, HTTP surface, cache cleanup timing, and presentation | `tests/service.test.ts` and production build |
 | Weight & Balance — `apps/weight-balance` | `vite.weight-balance.config.ts` builds the maintained Flight Planner W&B page and its shared aircraft-library SDK client. `server.mjs` reuses Meta App's bounded gateway transport and the shared explanation launcher. Flight Planner's private aircraft-library service owns the catalog, review and calculation. | independent browser entry, shell and bounded facade; memory-only caller key, upstream authorization and no local durable aircraft store | `apps/weight-balance/server.test.mjs`, `WeightBalanceApp.test.tsx`, maintained page tests, and [standalone deployment evidence](https://github.com/jordanhubbard/Aviation/issues/803) |
 
-Eleven application boundaries directly consume or compose shared capabilities.
-Aviation Missions owns mission catalog data and workflow without a shared aviation
-domain algorithm. Any new common-domain behavior there must use an existing
-Component or open a boundary review.
+Twelve of the thirteen current application boundaries directly consume or compose
+shared capabilities. Aviation Missions owns mission catalog data and workflow
+without a shared aviation domain algorithm. Any new common-domain behavior there
+must use an existing Component or open a boundary review. Application membership
+and the consumption paths above are source evidence. The whole-application
+duplication audit remains open under #442.
 
 The standalone Weight & Balance image packages the maintained page under a
 separate entry and forwards manifest-declared operations to the canonical service.
@@ -93,7 +96,7 @@ current human description.
 
 The machine-checked [workspace package graph](workspace-package-graph.json) covers all
 10 shared package manifests, all 12 application package manifests, and build authority
-for all 12 application directories. Its checker rejects an unclassified workspace
+for all 13 application directories. Its checker rejects an unclassified workspace
 member, package-name or script drift, stale `workspace:` dependency edges, missing
 build authorities, and application packages assigned to the wrong owner.
 
@@ -148,8 +151,8 @@ validation shell script that duplicated current Make/CI authority while using np
 skipping material suites. It also removed the retained Loom marker. The deployment
 manifest/orchestrator and its isolated E2E adapters remain repository acceptance
 infrastructure, with `deploy/test_deploy.py` enforced by the deployment workflow.
-Kubernetes remains a dormant Accident Tracker-only policy rather than the twelve-app
-deployment authority, and that incompleteness stays explicit.
+Kubernetes remains a dormant Accident Tracker-only policy outside the thirteen-app
+deployment authority.
 
 The keystore CLI and migration tool remain repository operator adapters over the
 shared keystore library. Root commands now execute those real TypeScript sources;
