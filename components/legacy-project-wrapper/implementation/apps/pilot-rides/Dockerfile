@@ -18,9 +18,10 @@ WORKDIR /app/pilot-rides
 COPY --from=build /runtime/explanation /opt/aviation/explanation
 COPY apps/pilot-rides/rides.mjs apps/pilot-rides/server.mjs apps/pilot-rides/openapi.json ./
 COPY apps/pilot-rides/public ./public
-RUN mkdir -p /data && chown node:node /data
+RUN mkdir -p /data
+# The deployment bind-mounts a root-owned /data; like the other stateful apps, the process runs as root inside
+# the container, which the unit confines with dropped capabilities.
 VOLUME /data
-USER node
 EXPOSE 8080
 ENTRYPOINT ["node", "/opt/aviation/explanation/dist/run.js", "--app", "pilot-rides", "--"]
 CMD ["node", "/app/pilot-rides/server.mjs"]
