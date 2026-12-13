@@ -443,10 +443,11 @@ console.log(info);
 ## Data Source
 
 **Airport Data:** [OurAirports](https://ourairports.com/data/)
-**Coverage:** 82,870+ airports worldwide
-**Snapshot freshness:** Unknown. The checked-in output identity is recorded in
-[`data/provenance.json`](data/provenance.json), but the original acquisition time and
-input digest were not retained.
+**Coverage:** 82,870 records worldwide
+**Source snapshot:** The May 25, 2025 OurAirports revision reproduces the bundled
+cache byte for byte. The source revision and digests are recorded in
+[`data/provenance.json`](data/provenance.json). The original acquisition time and
+operational freshness remain unknown.
 
 **Included Data:**
 - ICAO & IATA codes
