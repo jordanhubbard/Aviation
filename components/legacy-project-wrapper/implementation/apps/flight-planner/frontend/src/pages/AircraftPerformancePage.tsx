@@ -174,6 +174,8 @@ export default function AircraftPerformancePage() {
           ...init,
           signal: controller.signal,
           cache: 'no-store',
+          credentials: 'omit',
+          redirect: 'error',
           headers: { ...init.headers, Authorization: 'Bearer ' + credential },
         })
         if (!response.ok) {

@@ -912,6 +912,9 @@ a result object. A rejected response leaves the existing summary visible for a n
 explicit read. Credentials and job state stay in page memory; locking or changing
 the access key clears private results and fences late responses. Request
 ownership lasts through body consumption, so abandoning a scope cancels body reads.
+The Aircraft Library and Aircraft Performance browser clients send their explicit
+library bearer credential, omit ambient credentials, refuse HTTP redirects, and
+bypass the browser cache for private requests, including uploads and PDF downloads.
 
 Repeated index/embed/distill requests for the same document reuse an already
 queued or running operation atomically across processes. After a terminal result,

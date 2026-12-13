@@ -183,6 +183,9 @@ it('keeps private access in headers, renders metadata as text and disables uncon
         (r.init?.headers as Record<string, string>).Authorization === 'Bearer private-test-token',
     ),
   ).toBe(true)
+  for (const { init } of seen) {
+    expect(init).toMatchObject({ cache: 'no-store', credentials: 'omit', redirect: 'error' })
+  }
   expect(window.localStorage.getItem('AIRCRAFT_LIBRARY_TOKEN')).toBeNull()
   expect(screen.getByRole('button', { name: 'Find and acquire web examples' })).toBeDisabled()
   expect(window.document.querySelector('script')).toBeNull()
