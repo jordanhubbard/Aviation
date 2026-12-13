@@ -60,6 +60,29 @@ it('refuses duplicate stable identity and the same object after its id changes',
   expect(() => service.registerPlugin(plugin('first'))).toThrow();
   expect(item.initialize).not.toHaveBeenCalled();
 });
+it('refuses a plugin whose property getter starts the service during registration', async () => {
+  const item = plugin('late');
+  let startup: Promise<void> | undefined;
+  Object.defineProperty(item, 'id', {
+    get() {
+      startup = service.start();
+      return 'late';
+    },
+  });
+
+  try {
+    expect(() => service.registerPlugin(item)).toThrowError(
+      /^Flight Tracker plugin registration requires a clean stopped service$/,
+    );
+  } finally {
+    await startup;
+  }
+
+  expect(service.getStatus().status).toBe('running');
+  expect(service.getPluginStatus()).toEqual({ registered: 0, owned: 0, cleanupFailed: false });
+  expect(item.initialize).not.toHaveBeenCalled();
+  expect(item.destroy).not.toHaveBeenCalled();
+});
 it('awaits ordered initialization before any polling and refuses registration during startup', async () => {
   const events: string[] = [], gate = deferred(), first = plugin('first', events), second = plugin('second', events);
   first.initialize.mockImplementation(() => { events.push('first:initialize'); return gate.promise; });
