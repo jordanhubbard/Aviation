@@ -1,4 +1,8 @@
-// Dependency-free SVG charts. All text goes through textContent / setAttribute (no innerHTML).
+// All chart text goes through textContent / setAttribute.
+import { convert } from './dist/navigation-distance.js';
+
+const metresPerNauticalMile = convert.nmToMeters(1);
+const roundedFeetPerNauticalMile = Math.round(convert.metersToFeet(metresPerNauticalMile));
 const NS = 'http://www.w3.org/2000/svg';
 export const PHASES = ['ground', 'takeoff_roll', 'climb', 'level', 'descent', 'landing_roll'];
 export const phaseColor = (i) => `var(--c-${PHASES[i]})`;
@@ -105,7 +109,9 @@ export function trackMap({ x, y, alt, phase, colorBy = 'alt', events = [], field
   }
   // scale bar + north arrow
   const nice = niceTicks(0, (W / 4) / sc, 3).filter((v) => v > 0).pop() || 1;
-  const label = nice >= 1852 ? `${(nice / 1852).toFixed(nice % 1852 ? 1 : 0)} nm` : `${Math.round(nice)} m`;
+  const label = nice >= metresPerNauticalMile
+    ? `${convert.metersToNm(nice).toFixed(nice % metresPerNauticalMile ? 1 : 0)} nm`
+    : `${Math.round(nice)} m`;
   root.append(svg('line', { x1: P, x2: P + nice * sc, y1: H - 10, y2: H - 10, stroke: 'var(--ink)', 'stroke-width': 2 }), txt(P, H - 14, label));
   root.append(svg('path', { d: `M${W - 18},${34} l0,-22 m0,0 l-4,7 m4,-7 l4,7`, stroke: 'var(--ink)', fill: 'none' }), txt(W - 22, 46, 'N'));
   return root;
@@ -131,8 +137,9 @@ export function patternPlot({ patterns, only = null, size = 640 }) {
       root.append(svg('line', { x1: X(q.u_ft[i - 1]), y1: Y(q.v_ft[i - 1]), x2: X(q.u_ft[i]), y2: Y(q.v_ft[i]), stroke: legCol[q.leg[i]] || legCol[''], 'stroke-width': only == null ? 1.4 : 2.2, opacity: only == null ? 0.7 : 1 }));
     }
   });
-  const nm = 6076; const barNm = nm <= (u1 - u0) / 3 ? nm : 2000; 
-  root.append(svg('line', { x1: P, x2: P + barNm * sc, y1: H - 10, y2: H - 10, stroke: 'var(--ink)', 'stroke-width': 2 }), txt(P, H - 14, barNm === nm ? '1 nm' : '2000 ft'));
+  const showsNauticalMile = roundedFeetPerNauticalMile <= (u1 - u0) / 3;
+  const barFeet = showsNauticalMile ? roundedFeetPerNauticalMile : 2000;
+  root.append(svg('line', { x1: P, x2: P + barFeet * sc, y1: H - 10, y2: H - 10, stroke: 'var(--ink)', 'stroke-width': 2 }), txt(P, H - 14, showsNauticalMile ? '1 nm' : '2000 ft'));
   root.append(txt(W - P, 14, 'landing course →', { 'text-anchor': 'end' }));
   return root;
 }

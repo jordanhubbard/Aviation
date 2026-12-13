@@ -171,6 +171,13 @@ test("performance reference browser boundaries and cold navigation", async (t) =
       page.on("pageerror", (e) => errors.push(e.message));
       t.after(() => assert.deepEqual(errors, []));
       const calls = [];
+      const navigationPath = "/dist/navigation-distance.js";
+      const navigationAsset = readFileSync(
+        new URL(
+          "../../packages/shared-sdk/dist-esm/aviation/navigation/distance.js",
+          import.meta.url,
+        ),
+      );
       const root = new URL(
           "../flight-track-analyzer/app/static/",
           import.meta.url,
@@ -224,6 +231,11 @@ test("performance reference browser boundaries and cold navigation", async (t) =
         }
         if (path === "/favicon.ico")
           return route.fulfill({ status: 204, body: "" });
+        if (path === navigationPath)
+          return route.fulfill({
+            contentType: "text/javascript",
+            body: navigationAsset,
+          });
         const name = path === "/" ? "index.html" : path.slice(1);
         if (
           ![
@@ -244,7 +256,15 @@ test("performance reference browser boundaries and cold navigation", async (t) =
           body: readFileSync(new URL(name, root), "utf8"),
         });
       });
-      await page.goto("https://kmlab.jordanhubbard.net/#/performance");
+      const [navigationResponse] = await Promise.all([
+        page.waitForResponse(
+          (response) =>
+            response.url() === `https://kmlab.jordanhubbard.net${navigationPath}`,
+        ),
+        page.goto("https://kmlab.jordanhubbard.net/#/performance"),
+      ]);
+      assert.equal(navigationResponse.status(), 200);
+      assert.deepEqual(await navigationResponse.body(), navigationAsset);
       await page
         .locator("aviation-performance-reference")
         .getByLabel("Reference ICAO type", { exact: true })

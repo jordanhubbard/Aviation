@@ -69,3 +69,22 @@ when a TERM handler exits0. A synthetic timed-out parent/descendant control SHAL
 prove both ordinary and TERM-ignoring redirected descendants stop executing, even
 when their launcher exits and closes its pipes. Killing only the direct deploy
 shell is insufficient; do not claim to reap non-child orphans awaiting the OS.
+
+### Requirement: Ship the navigation SDK module used by the chart renderer
+
+The ground-track and runway-frame scales SHALL use the TypeScript navigation SDK
+for nautical-mile conversions. Keep tick selection, unit labels, pixel scaling,
+and whole-foot rounding of the runway-frame reference in the Analyzer. The local
+build, container and archived service deployment SHALL install the same relative
+browser module from their built SDK artifact. Serve only that selected artifact
+through the existing static-file boundary. The service entrypoint SHALL reject
+startup when its required module is absent. The isolated browser service uses the
+deployed copy through the same entrypoint.
+
+#### Scenario: A track or runway-frame chart renders at a unit boundary
+
+- **WHEN** the chart presents a metric or nautical-mile ground-track scale
+- **THEN** the choice of label and the dimensions match the previous renderer
+- **AND** the runway-frame chart switches from 2,000 feet to one rounded nautical
+  mile at the same span as before
+- **AND** the packaged module has the same bytes as the built SDK output

@@ -36,6 +36,7 @@ fi
   run_pnpm install --frozen-lockfile --filter @aviation/ai-explainer...
   run_pnpm --filter @aviation/ai-explainer... run build
   run_pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --prod "$SDK_TARGET"
+  install -m 644 packages/shared-sdk/dist-esm/aviation/navigation/distance.js "$SDK_STAGE/runtime/navigation-distance.js"
 )
 python3 - "$SDK_STAGE/runtime" "$REVISION" "$IMPLEMENTATION/deploy/apps.json" <<'PY'
 from pathlib import Path
@@ -81,6 +82,8 @@ git archive HEAD "$APP/app" "$APP/deploy" "$AIRPORTS" "$SDK" "$DYNAMICS" "$WEB_C
   sudo install -d -o kmlab -g kmlab /var/lib/kmlab
   sudo install -d -o jkh -g jkh /opt/kmlab
   rm -rf /opt/kmlab/app && cp -r "$app_stage/app" /opt/kmlab/app
+  install -d /opt/kmlab/app/static/dist
+  install -m 644 /opt/kmlab/explanation/navigation-distance.js /opt/kmlab/app/static/dist/navigation-distance.js
   rm -rf /opt/kmlab/sdk-python && cp -r "$package_stage/shared-sdk/python" /opt/kmlab/sdk-python
   rm -rf /opt/kmlab/flight-dynamics && cp -r "$package_stage/flight-dynamics" /opt/kmlab/flight-dynamics
   install -m 755 "$app_stage/deploy/e2e_instance.py" /opt/kmlab/e2e_instance.py

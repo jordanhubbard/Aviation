@@ -33,6 +33,8 @@ install: $(INSTALL_STAMP)
 build-explanation:
 	cd ../.. && $(PNPM) install --frozen-lockfile --filter @aviation/ai-explainer... --filter @aviation/meta-app...
 	cd ../.. && $(PNPM) --filter @aviation/ai-explainer... run build
+	mkdir -p app/static/dist
+	install -m 644 ../../packages/shared-sdk/dist-esm/aviation/navigation/distance.js app/static/dist/navigation-distance.js
 
 build: install build-explanation
 	$(MAKE) test-navigation
@@ -48,7 +50,7 @@ test-request-store:
 	AVIATION_ANALYZER_PYTHON="$(PY)" $(PNPM) exec node app/tests/request-store-transport.mjs
 
 test-navigation:
-	$(PNPM) exec node --experimental-vm-modules --test app/tests/navigation.test.cjs
+	$(PNPM) exec node --experimental-vm-modules --test app/tests/navigation.test.cjs app/tests/browser-scale-bars.test.cjs
 
 test: build
 
@@ -64,5 +66,6 @@ deploy: build
 	done; echo "service did not become healthy" >&2; exit 1
 
 clean:
+	rm -f app/static/dist/navigation-distance.js
 	rm -rf $(VENV)
 	find app -name __pycache__ -type d -prune -exec rm -rf {} +

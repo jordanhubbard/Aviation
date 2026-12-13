@@ -1,7 +1,7 @@
 # Flight track analyzer (implementation)
 
 Authority: `components/flight-analyzer/component.md`. Python/FastAPI back end (`flightlab/`),
-dependency-free JavaScript + SVG front end (`static/`), tests with a synthetic-flight truth
+JavaScript + SVG front end (`static/`), tests with a synthetic-flight truth
 generator (`tests/synth.py`).
 
 | Module | Role |
@@ -48,7 +48,8 @@ GitHub issue #672; synthetic qualification does not admit a real provider or nat
 
 `make -C apps/flight-track-analyzer build` from the retained implementation root
 installs the Python environment, builds the shared explanation closure and runs the
-application tests. Go (the repository go.mod version), Node/pnpm and a Python venv
+application tests. It also stages the browser navigation module used by the chart scales.
+Go (the repository go.mod version), Node/pnpm and a Python venv
 runtime are required. Credential tests build synthetic per-service identities in a
 private temporary directory outside source, exercise a fresh loopback store per
 case and mock every provider HTTP request. Fixture identities/state are removed
