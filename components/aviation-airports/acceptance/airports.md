@@ -37,6 +37,13 @@ the distribution. Neither test calls an external airport-data provider.
 - **WHEN** text search receives `KBBB`
 - **THEN** `KBBB` is the first result
 
+### Scenario: An earlier prefix alias competes with a literal code
+
+- **GIVEN** `DDD` precedes `KDDD` in the dataset
+- **WHEN** ranked text search receives `kddd`
+- **THEN** `KDDD` ranks ahead of `DDD`
+- **AND** earlier or later prefix aliases are still eligible results
+
 ### Scenario: Nearby airports are sorted in nautical miles
 
 - **WHEN** the origin is `(0, 0)` with a 65-nautical-mile radius

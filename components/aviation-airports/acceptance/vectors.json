@@ -106,6 +106,18 @@
       "longitude": 30,
       "elevation": false
     },
+    {
+      "icao": "DDD",
+      "name": "Synthetic Local Identifier",
+      "latitude": 40,
+      "longitude": 50
+    },
+    {
+      "icao": "KDDD",
+      "name": "Synthetic Prefixed Identifier",
+      "latitude": 40,
+      "longitude": 51
+    },
     null,
     [],
     false
@@ -114,7 +126,7 @@
     {
       "id": "invalid-records-omitted",
       "operation": "normalized_count",
-      "expected": 8
+      "expected": 10
     },
     {
       "id": "iata-lookup",
@@ -145,6 +157,18 @@
         "ZZZZ"
       ],
       "expected": null
+    },
+    {
+      "id": "exact-search-before-earlier-k-prefix-alias",
+      "operation": "search_codes",
+      "args": ["kddd", 2],
+      "expected": ["KDDD", "DDD"]
+    },
+    {
+      "id": "exact-iata-search-keeps-k-prefix-alias",
+      "operation": "search_codes",
+      "args": ["aaa", 2],
+      "expected": ["FZZZ", "KAAA"]
     },
     {
       "id": "exact-search-ranking",

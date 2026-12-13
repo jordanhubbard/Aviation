@@ -365,8 +365,10 @@ class AirportDatabase:
                 alt_codes_l = {c.lower() for c in alt_codes}
                 
                 # Exact code match
-                if q == icao_l or q == iata_l or q in alt_codes_l:
+                if q == icao_l or q == iata_l:
                     score = 1.0
+                elif q in alt_codes_l:
+                    score = 0.975
                 # ICAO starts with query
                 elif icao_l.startswith(q):
                     score = 0.95
