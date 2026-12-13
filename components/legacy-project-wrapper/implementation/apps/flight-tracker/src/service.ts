@@ -78,6 +78,7 @@ export interface FlightState extends TestSource {
   heading: number | null;
   onGround: boolean;
   lastContact: number | null;
+  positionObservedAt?: string | null;
   geoAltitude: number | null;
   verticalRate: number | null;
 }
@@ -89,6 +90,7 @@ interface FlightTrackPoint extends TestSource {
   velocity: number | null;
   heading: number | null;
   timestamp: string;
+  observedAt?: string | null;
 }
 
 interface TrackedAircraft extends TestSource {
@@ -440,6 +442,10 @@ export class FlightTrackerService extends BackgroundService {
     const icao24 = rawIdentity.trim().toLowerCase();
     const callsign = providerLabel(state[1], 64, '');
     const originCountry = providerLabel(state[2], 128, 'Unknown');
+    const positionTime = state[3];
+    const positionObservedAt = typeof positionTime === 'number' && Number.isSafeInteger(positionTime)
+      && positionTime > 0 && positionTime <= Math.floor(Date.now() / 1000)
+      ? new Date(positionTime * 1000).toISOString() : null;
     return {
       icao24,
       callsign,
@@ -452,6 +458,7 @@ export class FlightTrackerService extends BackgroundService {
       heading: optionalFiniteNumber(state[10]),
       verticalRate: optionalFiniteNumber(state[11]),
       lastContact: optionalFiniteNumber(state[4]),
+      positionObservedAt,
       geoAltitude: optionalFiniteNumber(state[13]),
     };
   }
@@ -474,6 +481,7 @@ export class FlightTrackerService extends BackgroundService {
         velocity: state.velocity,
         heading: state.heading,
         timestamp: now,
+        observedAt: state.positionObservedAt ?? null,
       });
       const history = [...tracked.history, point].slice(-this.maxTrackPoints);
       this.trackedAircraft.set(icao24, {
@@ -618,7 +626,7 @@ export class FlightTrackerService extends BackgroundService {
   /** Admit a feed snapshot through the same state path used by live polling. */
   public replaceLiveFlights(states: FlightState[]): void {
     this.liveSnapshotGeneration += 1;
-    this.admitLiveSnapshot(states, 'local');
+    this.admitLiveSnapshot(states.map(state => ({ ...state, positionObservedAt: null })), 'local');
   }
 
   private admitLiveSnapshot(states: FlightState[], source: 'opensky' | 'local'): void {
@@ -663,6 +671,7 @@ export class FlightTrackerService extends BackgroundService {
       velocity: state.velocity,
       heading: state.heading,
       timestamp: now,
+      observedAt: state.positionObservedAt ?? null,
     });
     this.trackedAircraft.set(normalized, sourceTagged(state, {
       icao24: normalized,

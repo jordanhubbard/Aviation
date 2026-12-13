@@ -384,9 +384,14 @@ GET `/api/flights` and GET `/api/tracked` read the current process-local snapsho
 without making provider requests. Each record adds `display.altitudeFt` and
 `display.speedKnots`, converted through the shared navigation SDK. Raw SI fields
 remain present; unavailable/nonfinite display values are null and observed zero
-remains zero. Both views format those projections. `updatedAt` on the live
-response is HTTP projection time, not observation time. Tooltip text and complete
-long table labels remain literal and wrap at narrow mobile widths.
+remains zero. Both views format those projections. `positionObservation` uses
+[OpenSky's position time](https://openskynetwork.github.io/opensky-api/rest.html#response)
+and the 15-second position validity window. Cached map and table labels show
+recent positions, last reports and unknown times. Unknown times carry null
+timestamps and ages. The response's `updatedAt`, `snapshotReceipt` and
+`lastContact` identify projection, snapshot admission and general transponder
+contact respectively. Tooltip text and complete long table labels remain literal
+and wrap at narrow mobile widths.
 
 The owning [OpenAPI](tracking-openapi.json) is served at
 `/api/registration/openapi.json`, including the existing separately authorized
