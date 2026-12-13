@@ -160,18 +160,11 @@ class AirportDatabase:
         """
         codes = {code_u}
         
-        # US local identifiers as pseudo-ICAO codes prefixed with 'K'
-        if (
-            code_u
-            and not code_u.startswith("K")
-            and (len(code_u) == 3 or (3 <= len(code_u) <= 4 and any(ch.isdigit() for ch in code_u)))
-        ):
-            codes.add(f"K{code_u}")
-        
-        # Also try without K prefix
-        if code_u.startswith("K") and 4 <= len(code_u) <= 5:
-            codes.add(code_u[1:])
-        
+        prefixed = code_u.startswith("K")
+        local = code_u[1:] if prefixed else code_u
+        four_character_local = re.fullmatch(r"[A-Z0-9]{4}", local) and re.search(r"[0-9]", local)
+        if len(local) == 3 or four_character_local:
+            codes.add(local if prefixed else f"K{local}")
         return codes
     
     @staticmethod
@@ -360,7 +353,7 @@ class AirportDatabase:
                 country_l = country.lower()
 
                 alt_codes: Set[str] = set()
-                if len(q) <= 4 and q.isalnum() and icao_code:
+                if len(q) <= 5 and q.isalnum() and icao_code:
                     alt_codes = self._candidate_codes(icao_code)
                 alt_codes_l = {c.lower() for c in alt_codes}
                 

@@ -11,6 +11,10 @@ may use idiomatic names while preserving these operations.
 | Proximity search | WGS-84 origin and radius in nautical miles; nearest-first results |
 | Field elevation | Optional finite feet MSL; missing is distinct from zero |
 
+US-prefix aliases include a three-character local identifier and a four-character
+alphanumeric local identifier containing a digit, with or without the leading
+`K`. Literal ICAO and IATA identities remain eligible at every supported length.
+
 ## Normalized record
 
 - `icao`: required uppercase identity.

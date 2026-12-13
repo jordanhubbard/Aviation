@@ -118,6 +118,18 @@
       "latitude": 40,
       "longitude": 51
     },
+    {
+      "icao": "00AA",
+      "name": "Synthetic Four-Character Local Identifier",
+      "latitude": 55,
+      "longitude": 55
+    },
+    {
+      "icao": "K0Z0Z",
+      "name": "Synthetic Four-Character Prefixed Identifier",
+      "latitude": 56,
+      "longitude": 56
+    },
     null,
     [],
     false
@@ -126,7 +138,7 @@
     {
       "id": "invalid-records-omitted",
       "operation": "normalized_count",
-      "expected": 10
+      "expected": 12
     },
     {
       "id": "iata-lookup",
@@ -257,6 +269,30 @@
         "icao": "KBBB",
         "elevation": null
       }
+    },
+    {
+      "id": "five-character-local-code-lookup",
+      "operation": "lookup",
+      "args": ["k00aa"],
+      "expected": {"icao": "00AA", "elevation": null}
+    },
+    {
+      "id": "four-character-local-code-lookup",
+      "operation": "lookup",
+      "args": ["0z0z"],
+      "expected": {"icao": "K0Z0Z", "elevation": null}
+    },
+    {
+      "id": "five-letter-code-does-not-alias-four-letter-icao",
+      "operation": "lookup",
+      "args": ["KKDDD"],
+      "expected": null
+    },
+    {
+      "id": "five-character-local-code-ranked-search",
+      "operation": "search_codes",
+      "args": ["k00aa", 1],
+      "expected": ["00AA"]
     },
     {
       "id": "empty-code-is-not-an-identity",

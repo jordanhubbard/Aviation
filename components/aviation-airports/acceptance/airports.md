@@ -66,6 +66,12 @@ the distribution. Neither test calls an external airport-data provider.
 - **THEN** exact identities select their own records, independent of lookup order
 - **AND** an unambiguous prefix alias still resolves when no exact identity exists
 
+### Scenario: A four-character local identifier has an optional K prefix
+
+- **WHEN** a caller looks up or searches for `k00aa`
+- **THEN** the unambiguous local identifier `00AA` is available in both bindings
+- **AND** a four-letter ICAO code does not acquire a five-letter alias
+
 ### Scenario: Two records share an exact identifier
 
 - **GIVEN** the first record uses `CDE` as its primary code and a later record
