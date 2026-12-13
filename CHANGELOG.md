@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Navigation: sample the minor great-circle arc at equal intervals in the shared TypeScript SDK (#880).
+
 - Release workflow: inventory gates and historical findings, remove dummy/duplicate CI and the competing legacy publisher, and reuse exact-revision hosted CI instead of rerunning the release test suite locally.
 
 - Aviation suite: retire the unused Flight School experiment, including launcher, service discovery and deployment targets; preserve its stored data and historical evidence (#792).
