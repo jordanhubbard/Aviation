@@ -2,6 +2,7 @@
  * Aviation Map Framework - Constants
  */
 
+import { convert } from '@aviation/shared-sdk/aviation/navigation';
 import type { FlightCategory, MapColors } from './types.js';
 
 /**
@@ -19,12 +20,12 @@ export const CATEGORY_COLORS: Record<FlightCategory, MapColors> = {
 /**
  * Convert nautical miles to meters
  */
-export const nmToMeters = (nm: number): number => nm * 1852;
+export const nmToMeters = convert.nmToMeters;
 
 /**
  * Convert meters to nautical miles
  */
-export const metersToNm = (meters: number): number => meters / 1852;
+export const metersToNm = convert.metersToNm;
 
 /**
  * Default tile layer URLs
