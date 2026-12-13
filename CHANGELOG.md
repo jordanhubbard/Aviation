@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Pilot Ride Requests: new dependency-free service and browser UI (`apps/pilot-rides`) where pilots ask fellow pilots to volunteer time and/or an aircraft for aircraft chores (maintenance pickup/drop-off, ferry, repositioning). Requests record the aircraft type and tail number, whether the volunteer should fly it, and whether the requester pays expenses; volunteers who bring their own aircraft must give its type and tail number. Not a commercial service.
 - Navigation: sample the minor great-circle arc at equal intervals in the shared TypeScript SDK (#880).
 - G1000 flight-plan adapters: use shared navigation for route geometry and altitude conversion, and reject invalid complete coordinates (#442).
 
