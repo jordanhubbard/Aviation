@@ -74,6 +74,10 @@ def _resolve_airport_data_path(data_path: Optional[str]) -> Path:
         if env_candidate.exists():
             return env_candidate
 
+    bundled_path = Path(__file__).with_name("_airport_data") / "airports_cache.json"
+    if bundled_path.is_file():
+        return bundled_path
+
     default_path = Path(__file__).parent.parent.parent / "data" / "airports_cache.json"
     if default_path.exists():
         return default_path

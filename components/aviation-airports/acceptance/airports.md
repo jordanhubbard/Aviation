@@ -51,3 +51,19 @@ retained cache or an external provider.
 - **WHEN** callers alternate `AAA`, `KAAA`, and lowercase queries
 - **THEN** exact identities select their own records, independent of lookup order
 - **AND** an unambiguous prefix alias still resolves when no exact identity exists
+
+## Requirement: Installed packages resolve the shared airport snapshot
+
+### Scenario: An installed Python SDK is used from an unrelated directory
+
+- **GIVEN** the wheel has been built from the SDK source and installed without a source checkout
+- **WHEN** a caller looks up a known airport with no explicit dataset
+- **THEN** the installed SDK returns that airport from the bundled dataset
+- **AND** the wheel contains the exact dataset and its corresponding provenance manifest
+
+### Scenario: A caller supplies an alternate airport dataset
+
+- **WHEN** the caller supplies an explicit dataset path or an existing dataset via
+  `AVIATION_AIRPORTS_DATA`
+- **THEN** the installed SDK reads the alternate dataset
+- **AND** an explicit path takes precedence over the environment override

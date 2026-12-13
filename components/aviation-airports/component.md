@@ -99,6 +99,12 @@ Bundled datasets and provider adapters SHALL document their source, license, gen
 date or revision, and refresh procedure before they become Component-owned assets. A
 copied cache is retained implementation data until that evidence is complete.
 
+The distributable Python SDK SHALL package the selected snapshot and its matching
+provenance together. Default lookup SHALL resolve that asset from the installed
+package independently of the process working directory. Explicit dataset paths and
+existing environment overrides take precedence. Application images that install
+only the Python source MAY continue to supply data separately.
+
 #### Scenario: The bundled cache is refreshed
 
 - **WHEN** a new cache is proposed
