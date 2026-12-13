@@ -3926,7 +3926,7 @@
             },
             {
               "path": "frontend/src/integrations/sharedSdk.ts",
-              "sha256": "fe7827f4798582962c58d9752f1726191953525f4d13eb8704f60c258bd6b171",
+              "sha256": "a017b70d424e842da2cd80cb04b39e947498fe48ea1a9b62839a8b006a923bf6",
               "kind": "script",
               "sourceBodies": 9,
               "inlineBodies": 0

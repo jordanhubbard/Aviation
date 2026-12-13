@@ -60,6 +60,15 @@ describe("G1000 shared SDK boundary", () => {
   });
 
   it("uses common local geometry while retaining map pixel policy", () => {
+    const adapter = fs.readFileSync(
+      path.join(__dirname, "../../frontend/src/integrations/sharedSdk.ts"),
+      "utf8",
+    );
+    expect(adapter).toContain("convert.nmToMeters(eastNm)");
+    expect(adapter).toContain("convert.nmToMeters(northNm)");
+    expect(adapter).toContain("convert.metersToNm(projected.eastMeters)");
+    expect(adapter).toContain("convert.metersToNm(projected.northMeters)");
+
     const origin = { latitude: 37.618805, longitude: -122.375416 };
     const offset = offsetCoordinateNm(
       origin.latitude,
