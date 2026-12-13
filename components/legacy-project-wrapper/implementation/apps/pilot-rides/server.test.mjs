@@ -214,3 +214,61 @@ test("static UI is served with a strict CSP and no path traversal", async () => 
     assert.equal((await call("GET", "/api/health")).json.status, "ok");
   });
 });
+
+test("direct OpenAPI discovery documents the full standalone capability boundary", async () => {
+  await fixture(async ({ call }) => {
+    const { status, json: contract, headers } = await call("GET", "/api/openapi.json");
+    assert.equal(status, 200);
+    assert.equal(headers.get("cache-control"), "no-store");
+    assert.equal(contract.openapi, "3.1.0");
+    assert.equal(contract["x-aviation-exposure"], "standalone-private-origin");
+    assert.deepEqual(contract.servers, [{ url: "/" }]);
+    const operations = Object.entries(contract.paths).flatMap(([path, methods]) =>
+      Object.entries(methods)
+        .filter(([method]) => ["get", "post", "delete"].includes(method))
+        .map(([method, operation]) => [method, path, operation.security]),
+    );
+    assert.deepEqual(operations, [
+      ["get", "/api/openapi.json", []],
+      ["get", "/api/health", []],
+      ["get", "/api/options", []],
+      ["get", "/api/requests", []],
+      ["post", "/api/requests", []],
+      ["get", "/api/requests/{requestId}", []],
+      ["get", "/api/requests/{requestId}/manage", [{ RequestManager: [] }]],
+      ["post", "/api/requests/{requestId}/offers", []],
+      ["post", "/api/requests/{requestId}/accept", [{ RequestManager: [] }]],
+      ["post", "/api/requests/{requestId}/complete", [{ RequestManager: [] }]],
+      ["post", "/api/requests/{requestId}/cancel", [{ RequestManager: [] }]],
+      ["get", "/api/offers/{offerId}", [{ Volunteer: [] }]],
+      ["delete", "/api/offers/{offerId}", [{ Volunteer: [] }]],
+    ]);
+    const { schemas } = contract.components;
+    for (const field of ["requester", "manageToken", "manageTokenHash"]) {
+      assert.equal(Object.hasOwn(schemas.PublicRequest.properties, field), false);
+    }
+    for (const field of ["volunteerContact", "offerToken", "tokenHash"]) {
+      assert.equal(Object.hasOwn(schemas.PublicOffer.properties, field), false);
+    }
+    assert.ok(Object.hasOwn(schemas.ManagedOffer.properties, "volunteerContact"));
+    assert.equal((await call("GET", "/api/v1/pilot-rides/openapi.json")).status, 404);
+  });
+});
+
+test("the documented peer write budget rejects the next mutation and keeps discovery available", async () => {
+  await fixture(async ({ call }) => {
+    const contract = (await call("GET", "/api/openapi.json")).json;
+    const limits = contract["x-payload-and-rate-limits"];
+    for (let attempt = 0; attempt < limits.mutationAttemptsPerPeer; attempt += 1) {
+      const invalid = await call("POST", "/api/requests", { body: {} });
+      assert.equal(invalid.status, 422);
+    }
+    const blocked = await call("POST", "/api/requests", { body: request() });
+    assert.equal(blocked.status, 429);
+    assert.equal(blocked.headers.get("retry-after"), String(limits.windowSeconds));
+    assert.equal(blocked.headers.get("cache-control"), "no-store");
+    assert.deepEqual(blocked.json, { error: "rate_limited" });
+    assert.deepEqual((await call("GET", "/api/requests")).json, { requests: [] });
+    assert.equal((await call("GET", "/api/openapi.json")).status, 200);
+  });
+});

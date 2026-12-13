@@ -1,0 +1,1384 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pilot Ride Requests API",
+    "version": "1.0.0",
+    "description": "Direct, operator-managed standalone service. Requester names and notes are visible in request projections. Contact fields and capability tokens are disclosed only in the documented responses."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "x-aviation-exposure": "standalone-private-origin",
+  "x-payload-and-rate-limits": {
+    "jsonRequestBytes": 16384,
+    "mutationAttemptsPerPeer": 30,
+    "windowSeconds": 60
+  },
+  "paths": {
+    "/api/openapi.json": {
+      "get": {
+        "operationId": "describePilotRides",
+        "summary": "Read the direct service contract.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Read liveness and revision.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    },
+                    "revision": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "revision"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/options": {
+      "get": {
+        "operationId": "getOptions",
+        "summary": "Read supported purposes and field limits.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "purposes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Purpose"
+                      }
+                    },
+                    "limits": {
+                      "$ref": "#/components/schemas/Limits"
+                    }
+                  },
+                  "required": [
+                    "purposes",
+                    "limits"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/requests": {
+      "get": {
+        "operationId": "listRequests",
+        "summary": "List redacted requests in ascending earliest date order.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requests": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PublicRequest"
+                      },
+                      "maxItems": 200
+                    }
+                  },
+                  "required": [
+                    "requests"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "default": "open"
+            },
+            "description": "Use open, matched, completed, cancelled or all. Other values return an empty list."
+          },
+          {
+            "in": "query",
+            "name": "airport",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Case-insensitive exact origin or destination. An omitted or empty value disables airport filtering."
+          }
+        ]
+      },
+      "post": {
+        "operationId": "createRequest",
+        "summary": "Create a request and return its one-time manager capability.",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request": {
+                      "$ref": "#/components/schemas/PublicRequest"
+                    },
+                    "manageToken": {
+                      "$ref": "#/components/schemas/Capability"
+                    }
+                  },
+                  "required": [
+                    "request",
+                    "manageToken"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/requests/{requestId}": {
+      "parameters": [
+        {
+          "name": "requestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getRequest",
+        "summary": "Read a redacted request.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request": {
+                      "$ref": "#/components/schemas/PublicRequest"
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/requests/{requestId}/manage": {
+      "parameters": [
+        {
+          "name": "requestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getManagedRequest",
+        "summary": "Read the requester contact and volunteer contacts for a managed request.",
+        "security": [
+          {
+            "RequestManager": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request": {
+                      "$ref": "#/components/schemas/PublicRequest"
+                    },
+                    "requester": {
+                      "$ref": "#/components/schemas/Contact"
+                    },
+                    "offers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ManagedOffer"
+                      },
+                      "maxItems": 25
+                    }
+                  },
+                  "required": [
+                    "request",
+                    "requester",
+                    "offers"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/requests/{requestId}/offers": {
+      "parameters": [
+        {
+          "name": "requestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "createOffer",
+        "summary": "Offer help and receive a one-time volunteer capability.",
+        "security": [],
+        "responses": {
+          "201": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "offer": {
+                      "$ref": "#/components/schemas/PublicOffer"
+                    },
+                    "offerToken": {
+                      "$ref": "#/components/schemas/Capability"
+                    }
+                  },
+                  "required": [
+                    "offer",
+                    "offerToken"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error422"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOffer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/requests/{requestId}/accept": {
+      "parameters": [
+        {
+          "name": "requestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "acceptOffer",
+        "summary": "Match a pending offer and decline other pending offers.",
+        "security": [
+          {
+            "RequestManager": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request": {
+                      "$ref": "#/components/schemas/PublicRequest"
+                    },
+                    "offer": {
+                      "$ref": "#/components/schemas/ManagedOffer"
+                    }
+                  },
+                  "required": [
+                    "request",
+                    "offer"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Error415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptOffer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/requests/{requestId}/complete": {
+      "parameters": [
+        {
+          "name": "requestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "completeRequest",
+        "summary": "Complete a matched request.",
+        "security": [
+          {
+            "RequestManager": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request": {
+                      "$ref": "#/components/schemas/PublicRequest"
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/requests/{requestId}/cancel": {
+      "parameters": [
+        {
+          "name": "requestId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "cancelRequest",
+        "summary": "Cancel an open or matched request.",
+        "security": [
+          {
+            "RequestManager": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "request": {
+                      "$ref": "#/components/schemas/PublicRequest"
+                    }
+                  },
+                  "required": [
+                    "request"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    },
+    "/api/offers/{offerId}": {
+      "parameters": [
+        {
+          "name": "offerId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getOffer",
+        "summary": "Read an offer and its request. The requester contact is returned only when this offer is accepted.",
+        "security": [
+          {
+            "Volunteer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "offer": {
+                      "$ref": "#/components/schemas/PublicOffer"
+                    },
+                    "request": {
+                      "$ref": "#/components/schemas/PublicRequest"
+                    },
+                    "requester": {
+                      "$ref": "#/components/schemas/Contact"
+                    }
+                  },
+                  "required": [
+                    "offer",
+                    "request"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "withdrawOffer",
+        "summary": "Withdraw an offer that has never been accepted.",
+        "security": [
+          {
+            "Volunteer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "offer": {
+                      "$ref": "#/components/schemas/PublicOffer"
+                    }
+                  },
+                  "required": [
+                    "offer"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "RequestManager": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "One-time manageToken issued when the request is created, valid only for that request."
+      },
+      "Volunteer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "One-time offerToken issued when an offer is created, valid only for that offer."
+      }
+    },
+    "schemas": {
+      "Purpose": {
+        "type": "string",
+        "enum": [
+          "maintenance_pickup",
+          "maintenance_dropoff",
+          "ferry",
+          "reposition",
+          "other"
+        ]
+      },
+      "Limits": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "integer",
+            "const": 80
+          },
+          "contact": {
+            "type": "integer",
+            "const": 120
+          },
+          "type": {
+            "type": "integer",
+            "const": 60
+          },
+          "note": {
+            "type": "integer",
+            "const": 1000
+          },
+          "airport": {
+            "type": "integer",
+            "const": 8
+          },
+          "offersPerRequest": {
+            "type": "integer",
+            "const": 25
+          }
+        },
+        "required": [
+          "name",
+          "contact",
+          "type",
+          "note",
+          "airport",
+          "offersPerRequest"
+        ],
+        "additionalProperties": false
+      },
+      "Aircraft": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "tailNumber": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{1,2}-?[A-Za-z0-9]{2,5}$"
+          }
+        },
+        "required": [
+          "type",
+          "tailNumber"
+        ]
+      },
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "contact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "name",
+          "contact"
+        ]
+      },
+      "Capability": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{32}$",
+        "description": "Opaque capability. Retain it privately. The service returns the raw token once."
+      },
+      "CreateRequest": {
+        "type": "object",
+        "properties": {
+          "requester": {
+            "$ref": "#/components/schemas/Contact"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Purpose"
+          },
+          "aircraft": {
+            "$ref": "#/components/schemas/Aircraft"
+          },
+          "volunteerFliesAircraft": {
+            "type": "boolean"
+          },
+          "paysExpenses": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{3,4}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{3,4}$"
+          },
+          "earliestDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "latestDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Defaults to earliestDate. A supplied date must be on or after earliestDate."
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "requester",
+          "purpose",
+          "aircraft",
+          "volunteerFliesAircraft",
+          "paysExpenses",
+          "from",
+          "to",
+          "earliestDate"
+        ]
+      },
+      "CreateOffer": {
+        "type": "object",
+        "properties": {
+          "volunteer": {
+            "$ref": "#/components/schemas/Contact"
+          },
+          "providesAircraft": {
+            "type": "boolean"
+          },
+          "ownAircraft": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Aircraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "volunteer",
+          "providesAircraft"
+        ],
+        "if": {
+          "properties": {
+            "providesAircraft": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "ownAircraft"
+          ],
+          "properties": {
+            "ownAircraft": {
+              "$ref": "#/components/schemas/Aircraft"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "ownAircraft": {
+              "type": "null"
+            }
+          }
+        }
+      },
+      "AcceptOffer": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "offerId"
+        ]
+      },
+      "PublicRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "matched",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/Purpose"
+          },
+          "aircraft": {
+            "$ref": "#/components/schemas/Aircraft"
+          },
+          "volunteerFliesAircraft": {
+            "type": "boolean"
+          },
+          "paysExpenses": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "earliestDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "latestDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "requesterName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "offerCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 25
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "purpose",
+          "aircraft",
+          "volunteerFliesAircraft",
+          "paysExpenses",
+          "from",
+          "to",
+          "earliestDate",
+          "latestDate",
+          "notes",
+          "requesterName",
+          "offerCount"
+        ],
+        "additionalProperties": false
+      },
+      "PublicOffer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "declined",
+              "withdrawn"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "volunteerName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "providesAircraft": {
+            "type": "boolean"
+          },
+          "ownAircraft": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Aircraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "volunteerName",
+          "providesAircraft",
+          "ownAircraft",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "ManagedOffer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "declined",
+              "withdrawn"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "volunteerName": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "providesAircraft": {
+            "type": "boolean"
+          },
+          "ownAircraft": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Aircraft"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "volunteerContact": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt",
+          "volunteerName",
+          "providesAircraft",
+          "ownAircraft",
+          "message",
+          "volunteerContact"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "Malformed JSON.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "invalid_json"
+                  ]
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "Error403": {
+        "description": "The corresponding request or offer capability is missing or incorrect.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "forbidden"
+                  ]
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "The identifier, pending offer or operation is unavailable.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "not_found",
+                    "offer_not_found"
+                  ]
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "The current state or offer count precludes the requested action.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "request_not_open",
+                    "offer_limit_reached",
+                    "request_not_matched",
+                    "request_closed",
+                    "offer_accepted"
+                  ]
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "JSON request exceeds 16,384 bytes.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "body_too_large"
+                  ]
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "The operation requires application/json.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "json_required"
+                  ]
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "Error422": {
+        "description": "Input fields failed validation.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "validation_failed"
+                  ]
+                },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "error",
+                "fields"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "The peer address exceeded 30 recognized mutation attempts in one minute.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "rate_limited"
+                  ]
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "Retry delay in seconds.",
+            "schema": {
+              "type": "integer",
+              "const": 60
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "The service could not complete the operation.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "internal_error"
+                  ]
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "The process already holds 2,000 requests.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "enum": [
+                    "capacity_reached"
+                  ]
+                }
+              },
+              "required": [
+                "error"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

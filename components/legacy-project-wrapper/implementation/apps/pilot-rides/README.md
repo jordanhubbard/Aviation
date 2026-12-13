@@ -27,6 +27,9 @@ the tokens in this browser's `localStorage`.
 
 ## API
 
+The direct service publishes its [OpenAPI contract](openapi.json) at
+`GET /api/openapi.json`.
+
 | Method and path | Auth | Purpose |
 | --- | --- | --- |
 | `GET /api/health` | none | liveness and revision |
@@ -52,5 +55,6 @@ make run    # PORT=8080 RIDES_DATA_FILE=./rides.json
 ```
 
 State is one JSON file (`RIDES_DATA_FILE`, written atomically); unset keeps it in
-memory. The image mounts `/data`. This app is not yet registered in `deploy/apps.json`,
-the function-audit packet or the Meta App gateway; those are separate follow-up work.
+memory. The image mounts `/data`. The supported boundary is an operator-managed private
+origin. The process binds all container interfaces, so the operator controls host
+port exposure. The app has no public deployment or Meta App gateway binding.

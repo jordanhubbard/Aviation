@@ -1556,6 +1556,66 @@
       ]
     },
     {
+      "id": "pilot-rides",
+      "persistence": [
+        {
+          "id": "ride-requests-and-offers",
+          "medium": "JSON file or process memory",
+          "location": "RIDES_DATA_FILE selects the JSON file; an unset value selects process memory",
+          "schema": "Unversioned requests array with nested offers, private contact details and SHA-256 capability-token digests",
+          "migration": "No migration implemented",
+          "backup": "No backup or restore workflow documented",
+          "rollback": "A process restart rereads the selected file; in-memory records are lost on restart",
+          "classification": "application-private-runtime-state",
+          "testOracle": "server.test.mjs covers the request and offer lifecycle and file-backed restart without exposing token hashes",
+          "evidence": [
+            {
+              "path": "apps/pilot-rides/server.mjs",
+              "contains": [
+                "RIDES_DATA_FILE",
+                "JSON.stringify({ requests: records })",
+                "mode: 0o600",
+                "await rename(temp, file)",
+                "manageTokenHash: sha(token)",
+                "tokenHash: sha(token)"
+              ]
+            },
+            {
+              "path": "apps/pilot-rides/rides.mjs",
+              "contains": [
+                "Public projection: never includes contact details or token hashes."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "browser-ride-capabilities",
+          "medium": "browser-local-storage",
+          "location": "pilotRides.v1",
+          "schema": "Separate requests and offers arrays containing record IDs and bearer tokens",
+          "migration": "Versioned storage key; no migration implemented",
+          "backup": "Browser-managed storage; no application export or token recovery documented",
+          "rollback": "The original browser profile retains the tokens while its local storage is available",
+          "classification": "application-private-runtime-state",
+          "testOracle": "server.test.mjs exercises capability authorization; browser persistence has no retained acceptance test",
+          "evidence": [
+            {
+              "path": "apps/pilot-rides/public/app.js",
+              "contains": [
+                "pilotRides.v1",
+                "localStorage.getItem(KEY)",
+                "localStorage.setItem(KEY"
+              ]
+            }
+          ]
+        }
+      ],
+      "credentials": [],
+      "gaps": [
+        "File-backed backup, restore, and recovery from loss of a browser capability remain unqualified."
+      ]
+    },
+    {
       "id": "preflight-check",
       "persistence": [
         {

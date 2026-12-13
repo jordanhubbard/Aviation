@@ -64,6 +64,7 @@ specification_roots:
   - specs/flight-tracker-view.md
   - specs/flight-tracker-backend.md
   - specs/configuration-panel-layout.md
+  - specs/pilot-rides-api.md
 ---
 # Legacy Project Pipeline Wrapper
 
