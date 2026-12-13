@@ -32,6 +32,17 @@ avionics device.
 - **THEN** waypoint identities, altitude conversion, distance, and initial bearing
   match the vector
 
+### Scenario: A route contains an absent coordinate
+
+- **WHEN** a consecutive waypoint pair lacks a coordinate
+- **THEN** the distance adapter skips that pair without joining across the gap,
+  and the bearing adapter returns no bearing for an incomplete endpoint
+### Scenario: A complete coordinate pair is invalid
+
+- **WHEN** a complete pair contains a non-finite or out-of-range coordinate
+- **THEN** common navigation rejects it explicitly rather than publishing invalid
+  geometry
+
 ## Requirement: Layout and render ordering agree
 
 ### Scenario: A standard PFD is laid out and rendered

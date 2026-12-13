@@ -1,3 +1,4 @@
+import { convert, distanceNM, initialBearing } from "@aviation/shared-sdk/aviation/navigation";
 import type {
   FlightPlan,
   FlightPlanLeg,
@@ -14,12 +15,10 @@ import {
   type KmlLineString,
 } from "./flight-plan";
 
-const toRadians = (deg: number): number => (deg * Math.PI) / 180;
-const toDegrees = (rad: number): number => (rad * 180) / Math.PI;
 const metersToFeet = (meters?: number): number | undefined =>
-  meters === undefined ? undefined : meters * 3.28084;
+  meters === undefined ? undefined : convert.metersToFeet(meters);
 const feetToMeters = (feet?: number): number | undefined =>
-  feet === undefined ? undefined : feet / 3.28084;
+  feet === undefined ? undefined : convert.feetToMeters(feet);
 
 const buildLegs = (waypoints: FplWaypoint[]): FlightPlanLeg[] =>
   waypoints.map((waypoint, index) => ({
@@ -176,15 +175,10 @@ export const computeRouteDistanceNm = (plan: FlightPlan): number => {
     ) {
       continue;
     }
-    const dLat = toRadians(next.latitude_deg - prev.latitude_deg);
-    const dLon = toRadians(next.longitude_deg - prev.longitude_deg);
-    const lat1 = toRadians(prev.latitude_deg);
-    const lat2 = toRadians(next.latitude_deg);
-    const a =
-      Math.sin(dLat / 2) ** 2
-      + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    total += 3440.065 * c;
+    total += distanceNM(
+      prev.latitude_deg, prev.longitude_deg,
+      next.latitude_deg, next.longitude_deg,
+    );
   }
   return total;
 };
@@ -201,12 +195,8 @@ export const computeRouteBearingDeg = (
   ) {
     return undefined;
   }
-  const lat1 = toRadians(from.waypoint.latitude_deg);
-  const lat2 = toRadians(to.waypoint.latitude_deg);
-  const dLon = toRadians(to.waypoint.longitude_deg - from.waypoint.longitude_deg);
-  const y = Math.sin(dLon) * Math.cos(lat2);
-  const x =
-    Math.cos(lat1) * Math.sin(lat2)
-    - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
-  return (toDegrees(Math.atan2(y, x)) + 360) % 360;
+  return initialBearing(
+    from.waypoint.latitude_deg, from.waypoint.longitude_deg,
+    to.waypoint.latitude_deg, to.waypoint.longitude_deg,
+  );
 };
