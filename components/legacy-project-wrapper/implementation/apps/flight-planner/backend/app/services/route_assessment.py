@@ -385,7 +385,7 @@ def evaluate(dense, candidates, corridor_nm, *, limit=250):
                 raise ValueError("Source geometry cannot be projected for this route")
             # Local AEQD corridor estimate with a visible conservative allowance.
             expanded = (
-                projected.buffer((corridor_nm * 1.02 + 0.02) * 1852, quad_segs=12)
+                projected.buffer(nav.convert.nm_to_meters(corridor_nm * 1.02 + 0.02), quad_segs=12)
                 if corridor_nm
                 else projected
             )

@@ -211,13 +211,24 @@ def test_route_provider_bounds(monkeypatch, latitude, longitudes, expected_count
         assert any(west <= lon <= east and south <= lat <= north for west, south, east, north in boxes)
 
 
-def test_corridor_proximity_is_distinct_from_centerline_contact():
+def test_corridor_proximity_is_distinct_from_centerline_contact(monkeypatch):
+    distances_nm = []
+    convert_to_meters = assessment.nav.convert.nm_to_meters
+
+    def record_conversion(distance_nm):
+        distances_nm.append(distance_nm)
+        return convert_to_meters(distance_nm)
+
+    monkeypatch.setattr(assessment.nav.convert, "nm_to_meters", staticmethod(record_conversion))
     dense, _ = assessment.route_samples(route(4000, 4000))
     c = candidate(geometry={"type": "Point", "coordinates": [0.5, 0.01]})
     hits, _, _ = assessment.evaluate(dense, [c], 2)
     assert hits and all(h["mode"] == "proximity" for h in hits)
+    assert distances_nm == pytest.approx([2.06])
+
     hits, _, _ = assessment.evaluate(dense, [c], 0)
     assert not hits
+    assert distances_nm == pytest.approx([2.06])
 
 
 def test_api_validation_and_capacity_release(monkeypatch):
