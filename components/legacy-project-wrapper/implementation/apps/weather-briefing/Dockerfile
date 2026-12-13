@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.4
 
-ARG NODE_VERSION=20
+ARG NODE_VERSION=24
 ARG BUILDKIT_INLINE_CACHE=1
 
 # Base stage with Node.js + pnpm
@@ -45,6 +45,10 @@ CMD ["node", "dist/index.js"]
 
 # Testing stage
 FROM development AS testing
+RUN pnpm install --frozen-lockfile --filter @aviation/weather-briefing... --filter @aviation/meta-app...
+COPY deploy/browser-runner.mjs ./deploy/browser-runner.mjs
+RUN apk add --no-cache chromium
+ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
 ENV NODE_ENV=test
 WORKDIR /app/apps/weather-briefing
 CMD ["pnpm", "test"]
