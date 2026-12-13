@@ -56,13 +56,19 @@ means this pass found no owned test suite; it is an evidence gap.
 | Meta App — `apps/meta-app` | `src/App.tsx` consumes qualified shared pane default-selection and the UI framework | application catalog, URLs, launcher composition, feedback integration, and styling | three application tests and production build |
 | Preflight Check — `apps/preflight-check` | `public/calculations.js` directly re-exports built `aviation.weight-balance`; its image also ships the linked aircraft module | user-entered POH/AFM profile, browser persistence, risk checklist, and presentation | `calculations.test.mjs` exercises the built SDK realization |
 | Weather Briefing — `apps/weather-briefing` | `src/service.ts` consumes weather, NOTAM, service lifecycle, and shared health behavior | briefing composition, scheduled refresh, HTTP surface, cache cleanup timing, and presentation | `tests/service.test.ts` and production build |
+| Weight & Balance — `apps/weight-balance` | `vite.weight-balance.config.ts` builds the maintained Flight Planner W&B page and its shared aircraft-library SDK client. `server.mjs` reuses Meta App's bounded gateway transport and the shared explanation launcher. Flight Planner's private aircraft-library service owns the catalog, review and calculation. | independent browser entry, shell and bounded facade; memory-only caller key, upstream authorization and no local durable aircraft store | `apps/weight-balance/server.test.mjs`, `WeightBalanceApp.test.tsx`, maintained page tests, and [standalone deployment evidence](https://github.com/jordanhubbard/Aviation/issues/803) |
 
-Eleven applications therefore consume common SDK capabilities directly. Aviation
-Missions is the deliberate exception because its retained aviation-themed content is
-mission catalog data, not a second implementation of a portable aviation capability.
-The audit does not require a decorative dependency where no shared behavior exists.
-Any future common-domain behavior added there must first use an existing Component or
-open a new boundary review.
+Eleven application boundaries directly consume or compose shared capabilities.
+Aviation Missions owns mission catalog data and workflow without a shared aviation
+domain algorithm. Any new common-domain behavior there must use an existing
+Component or open a boundary review.
+
+The standalone Weight & Balance image packages the maintained page under a
+separate entry and forwards manifest-declared operations to the canonical service.
+The service retains authority over record revisions, review, calculator execution
+and caller authorization. The facade owns transport and presentation. See the
+[catalog architecture](../architecture/aircraft-library.md#weight-and-balance-catalog)
+and the [application state inventory](application-state-contracts.json).
 
 ## Shared package boundaries
 
