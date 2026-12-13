@@ -12,6 +12,15 @@ describe('deterministic accident search', () => {
       category: 'commercial', search: 'involving N12345',
     });
   });
+  it.each([
+    ['United States', 'USA'],
+    ['Canada', 'CA'],
+  ])('extracts %s as the country filter and leaves the remaining search', (name, code) => {
+    expect(parseSearchQuery(`accidents in ${name} near a runway`, ['USA', 'CA'], [])).toEqual({
+      country: code,
+      search: 'near a runway',
+    });
+  });
   it('shows full labels while preserving the filter codes', () => {
     expect(countryLabel('USA')).toBe('United States (USA)');
     expect(regionLabel('CA')).toBe('California (CA)');
