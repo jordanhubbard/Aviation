@@ -3,9 +3,8 @@ import {
   searchAirports as searchAirportsFromSdk,
   findAirportsNearby,
 } from '@aviation/shared-sdk';
+import { convert } from '@aviation/shared-sdk/aviation/navigation';
 import { loadBundledAirports } from '@aviation/shared-sdk/aviation/airports/bundled';
-
-const NM_TO_KM = 1.852;
 
 // The SDK airport service starts empty; without this the lookups below silently
 // return nothing. Loading is idempotent and deferred so the 80k-record dataset is
@@ -31,7 +30,7 @@ export function searchAirports(query: string, limit = 10) {
 
 export function reverseLookup(lat: number, lon: number, radiusNm = 50) {
   ensureAirportData();
-  const radiusKm = radiusNm * NM_TO_KM;
+  const radiusKm = convert.nmToKm(radiusNm);
   const results = findAirportsNearby(lat, lon, radiusKm, 1);
   return results[0] || null;
 }

@@ -92,7 +92,7 @@
             },
             {
               "path": "backend/src/geo/airportLookup.ts",
-              "sha256": "76f1cd7fedc78c7eab6252298842a8a3c63da1eb00649cc4257dd757047f971d",
+              "sha256": "aa9572563edee7f2f09b1d83f761c5971874cb836f116034b4cade48a1e0050d",
               "kind": "script",
               "sourceBodies": 4,
               "inlineBodies": 0
