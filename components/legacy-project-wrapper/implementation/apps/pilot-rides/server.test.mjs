@@ -4,6 +4,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
+import { createServer as createHttpServer } from "node:http";
 import { createRidesApp } from "./server.mjs";
 import { ValidationError, parseOffer, parseRequest } from "./rides.mjs";
 
@@ -221,7 +222,7 @@ test("direct OpenAPI discovery documents the full standalone capability boundary
     assert.equal(status, 200);
     assert.equal(headers.get("cache-control"), "no-store");
     assert.equal(contract.openapi, "3.1.0");
-    assert.equal(contract["x-aviation-exposure"], "standalone-private-origin");
+    assert.equal(contract["x-aviation-exposure"], "gateway-registered");
     assert.deepEqual(contract.servers, [{ url: "/" }]);
     const operations = Object.entries(contract.paths).flatMap(([path, methods]) =>
       Object.entries(methods)
@@ -270,5 +271,117 @@ test("the documented peer write budget rejects the next mutation and keeps disco
     assert.deepEqual(blocked.json, { error: "rate_limited" });
     assert.deepEqual((await call("GET", "/api/requests")).json, { requests: [] });
     assert.equal((await call("GET", "/api/openapi.json")).status, 200);
+  });
+});
+
+async function fakeBroker() {
+  const seen = [];
+  const broker = createHttpServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    seen.push({ method: req.method, url: req.url, headers: req.headers, body: Buffer.concat(chunks).toString() });
+    res.writeHead(200, {
+      "content-type": req.url.endsWith(".js") ? "text/javascript" : "application/json",
+      "set-cookie": "leak=1",
+      "access-control-allow-origin": "*",
+    });
+    res.end(req.url.endsWith(".js") ? "window.AviationExplain={};" : '{"ok":true}');
+  });
+  broker.listen(0, "127.0.0.1");
+  await once(broker, "listening");
+  return { seen, origin: `http://127.0.0.1:${broker.address().port}`, close: () => broker.close() };
+}
+
+test("explanation requests reach the loopback broker with only safe headers", async () => {
+  const broker = await fakeBroker();
+  try {
+    await fixture(
+      async ({ base }) => {
+        const widget = await fetch(`${base}/api/explain/widget.js`);
+        assert.equal(widget.status, 200);
+        assert.match(await widget.text(), /AviationExplain/);
+        assert.equal(widget.headers.get("set-cookie"), null);
+        assert.equal(widget.headers.get("access-control-allow-origin"), null);
+        assert.equal(widget.headers.get("cache-control"), "private, no-store");
+        const post = await fetch(`${base}/api/explain?x=1`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: "Bearer secret-capability",
+            cookie: "session=1",
+            "x-aviation-explain-token": "signed-token",
+            "x-aviation-application": "pilot-rides",
+          },
+          body: '{"question":"why"}',
+        });
+        assert.equal(post.status, 200);
+        const forwarded = broker.seen.at(-1);
+        assert.equal(forwarded.url, "/api/explain?x=1");
+        assert.equal(forwarded.body, '{"question":"why"}');
+        assert.equal(forwarded.headers.authorization, undefined);
+        assert.equal(forwarded.headers.cookie, undefined);
+        assert.equal(forwarded.headers["x-aviation-explain-token"], "signed-token");
+        assert.equal(forwarded.headers["x-aviation-application"], "pilot-rides");
+      },
+      { brokerOrigin: broker.origin },
+    );
+  } finally {
+    broker.close();
+  }
+});
+
+test("explanation requests are unavailable without a broker and bounded when there is one", async () => {
+  await fixture(async ({ base }) => {
+    const response = await fetch(`${base}/api/explain/widget.js`);
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { error: "explanation_broker_unavailable" });
+  }, { brokerOrigin: "" });
+  const broker = await fakeBroker();
+  try {
+    await fixture(
+      async ({ base }) => {
+        const big = await fetch(`${base}/api/explain`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: "x".repeat(1_000_001),
+        });
+        assert.equal(big.status, 413);
+        const encoded = await fetch(`${base}/api/explain`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "content-encoding": "gzip" },
+          body: "{}",
+        });
+        assert.equal(encoded.status, 415);
+        assert.equal(broker.seen.length, 0);
+      },
+      { brokerOrigin: broker.origin },
+    );
+  } finally {
+    broker.close();
+  }
+});
+
+test("a broker that is not the declared loopback origin is refused at construction", async () => {
+  for (const origin of [
+    "https://127.0.0.1:9",
+    "http://example.test:9",
+    "http://127.0.0.1",
+    "http://user:pw@127.0.0.1:9",
+    "http://127.0.0.1:9/path",
+    "http://127.0.0.1:9/?q=1",
+    "http://127.0.0.1:9/#h",
+  ]) {
+    await assert.rejects(createRidesApp({ dataFile: "", brokerOrigin: origin }), /loopback origin/, origin);
+  }
+  await createRidesApp({ dataFile: "", brokerOrigin: "http://[::1]:9" });
+});
+
+test("the page may load only the shared feedback widget from outside its own origin", async () => {
+  await fixture(async ({ base }) => {
+    const policy = (await fetch(`${base}/`)).headers.get("content-security-policy");
+    assert.match(policy, /script-src 'self' https:\/\/meta-app\.jordanhubbard\.net;/);
+    assert.match(policy, /connect-src 'self' https:\/\/meta-app\.jordanhubbard\.net;/);
+    const html = await (await fetch(`${base}/`)).text();
+    assert.match(html, /data-aviation-app="pilot-rides" src="https:\/\/meta-app\.jordanhubbard\.net\/feedback-widget\.js"/);
   });
 });

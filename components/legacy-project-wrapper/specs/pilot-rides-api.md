@@ -5,14 +5,17 @@ kind: api
 ---
 # Pilot Ride Requests API
 
-### Requirement: Pilot Ride Requests has a standalone private API boundary
+### Requirement: Pilot Ride Requests is a gateway-registered public API
 
 Pilot Ride Requests owns the direct same-origin browser service and its
 [OpenAPI contract](../implementation/apps/pilot-rides/openapi.json). The retained
-server publishes that contract at `GET /api/openapi.json` on the
-operator-managed standalone origin. The process listens on all container
-interfaces. Operators control host port exposure. The private boundary has no
-Meta App HTTP or MCP namespace and no public deployment binding.
+server publishes that contract at `GET /api/openapi.json`. The service is deployed
+as `pilot-rides` and registered in the Meta App gateway as namespace `rides`:
+HTTP `/api/v1/rides`, MCP tools `v1.rides.request` and `v1.rides.describe`, and MCP
+resource `aviation://v1/rides/openapi`. The gateway publishes the same document the
+service serves and forwards caller Bearer capabilities unchanged. The process
+listens on all container interfaces; public ingress is owned by the deployment
+manifest.
 
 The service SHALL limit JSON bodies to 16 KiB and recognized write attempts to
 30 per peer address over one minute, subject to the process-local budget.

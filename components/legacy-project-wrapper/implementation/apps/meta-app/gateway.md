@@ -107,6 +107,19 @@ Weather Briefing advertises `/api/v1/weather/openapi.json`, MCP resource
 public station, region and text briefing reads. Use `v1.weather.request` for
 the documented service-relative operation paths.
 
+Pilot Ride Requests (namespace `rides`, host `pilot-rides.jordanhubbard.net`) serves
+volunteer pilot help for aircraft chores: maintenance pickup and drop-off, ferry
+flights and repositioning. It is not a commercial service. Its OpenAPI description
+is available at `/api/v1/rides/api/openapi.json`, as MCP resource
+`aviation://v1/rides/openapi` and through `v1.rides.describe`; use
+`v1.rides.request` with the service-relative paths (`/api/requests`, `/api/requests/{id}/offers`
+and so on). Creating a request or an offer returns a one-time capability token.
+Send it as the caller's `Authorization: Bearer` header on HTTP or in the tool's
+`headers`; the gateway forwards it unchanged and never stores it. Public list and
+detail projections omit contact details. Requests record the aircraft type and tail
+number, whether the volunteer should fly that aircraft and whether the requester pays
+expenses; an offer that brings its own aircraft must name its type and tail number.
+
 Flight Tracker advertises a private, one-shot aircraft registration lookup. Its
 OpenAPI description is available over HTTP, the MCP resource
 `aviation://v1/tracking/openapi`, and the tool `v1.tracking.describe`. Requests use

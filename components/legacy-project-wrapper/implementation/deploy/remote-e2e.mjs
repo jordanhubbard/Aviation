@@ -29,7 +29,7 @@ await ensureBrowserRuntime();
 const appId = process.argv[2];
 if (!['aviation-accident-tracker', 'aviation-chat', 'preflight-check', 'meta-app',
   'weather-briefing', 'flight-tracker', 'g1000-simulator', 'foreflight-dashboard',
-  'flight-planner', 'flight-track-analyzer', 'aviation-missions-app', 'weight-balance'].includes(appId)) {
+  'flight-planner', 'flight-track-analyzer', 'aviation-missions-app', 'weight-balance', 'pilot-rides'].includes(appId)) {
   throw new Error(`No remote E2E screen adapter for ${appId || '(missing app)'}`);
 }
 const inventory = JSON.parse(readFileSync(new URL('../../../../verification/remote-e2e.json', import.meta.url), 'utf8'));
@@ -1605,6 +1605,110 @@ if (appId === 'aviation-missions-app') {
     });
   } finally { await browser.close(); }
   console.log(`remote E2E passed: ${appId} (${baseUrl}); private records untouched`);
+} else if (appId === 'pilot-rides') {
+  if (!isolatedHost || !process.env.AVIATION_E2E_RUN_ID) throw new Error('Pilot rides E2E requires an isolated signed runtime');
+  const browser = traceE2EBrowser(await launchOwnedBrowser(chromium, { headless: true, ...(executable ? { executablePath: executable } : {}) }), appId, process.env.AVIATION_E2E_TRACE_DIR);
+  try {
+    await withApplicationRun(secret, async run => {
+      const context = await browser.newContext(browserContextOptions);
+      const page = await context.newPage();
+      await installIsolatedPageAssets(page);
+      run.onCleanup(async () => {
+        await page.evaluate(() => localStorage.removeItem('pilotRides.v1'));
+        if (await page.evaluate(() => localStorage.getItem('pilotRides.v1'))) throw new Error('Pilot rides browser keys remain');
+        console.log(`Pilot rides browser storage residuals for ${run.id}: 0`);
+        await context.close();
+      });
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+      // Entirely synthetic: reserved example domain, fictitious names, tails and notes carry the run id.
+      const earliest = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+      const marker = `Synthetic E2E ${run.id}`;
+      await runDeclaredScreens(['browse', 'request', 'offer', 'manage', 'explanation'], [
+        {
+          id: 'browse', dataMode: 'isolated-browser',
+          visit: () => page.goto(baseUrl, { waitUntil: 'domcontentloaded' }),
+          verify: async () => {
+            await page.getByRole('heading', { name: 'Pilot Ride Requests', exact: true }).waitFor();
+            await page.getByRole('heading', { name: 'Open requests', exact: true }).waitFor();
+            await page.getByText('No open requests.').waitFor();
+          },
+        },
+        {
+          id: 'request', dataMode: 'isolated-browser',
+          visit: async () => {
+            await page.getByRole('button', { name: 'Request a ride', exact: true }).click();
+            const form = page.locator('#request-form');
+            await form.locator('[name=name]').fill('E2E Requester');
+            await form.locator('[name=contact]').fill(`requester-${run.id}@example.invalid`);
+            await form.locator('[name=purpose]').selectOption('maintenance_pickup');
+            await form.locator('[name=from]').fill('KPAO');
+            await form.locator('[name=to]').fill('KSQL');
+            await form.locator('[name=earliestDate]').fill(earliest);
+            await form.locator('[name=type]').fill('Piper PA-28-181');
+            await form.locator('[name=tail]').fill('N123ET');
+            await form.locator('[name=paysExpenses]').check();
+            await form.locator('[name=notes]').fill(marker);
+            await form.getByRole('button', { name: 'Post request', exact: true }).click();
+          },
+          verify: async () => {
+            await page.getByText('Request posted.').waitFor();
+            const mine = page.locator('#mine-body');
+            await mine.getByText('Pick up from service: KPAO → KSQL').waitFor();
+            await mine.getByText('Aircraft: Piper PA-28-181 N123ET').waitFor();
+            await mine.getByText(marker).waitFor();
+            if (!await page.evaluate(() => JSON.parse(localStorage.getItem('pilotRides.v1')).requests.length === 1)) {
+              throw new Error('Request access key was not kept in the test browser');
+            }
+          },
+        },
+        {
+          id: 'offer', dataMode: 'isolated-browser',
+          visit: async () => {
+            await page.getByRole('button', { name: 'Open requests', exact: true }).click();
+            await page.locator('#list .card').filter({ hasText: 'N123ET' }).getByRole('button', { name: 'Volunteer', exact: true }).click();
+            const form = page.locator('#offer-form');
+            await form.locator('[name=name]').fill('E2E Volunteer');
+            await form.locator('[name=contact]').fill(`volunteer-${run.id}@example.invalid`);
+            await form.locator('[name=providesAircraft]').check();
+            await form.locator('[name=ownType]').fill('Cessna 172S');
+            await form.locator('[name=ownTail]').fill('N172ET');
+            await form.locator('[name=message]').fill(marker);
+            await form.getByRole('button', { name: 'Send offer', exact: true }).click();
+          },
+          verify: async () => {
+            await page.getByText('Offer sent.').waitFor();
+            await page.locator('#offer-dialog').waitFor({ state: 'hidden' });
+            await page.locator('#list .card').filter({ hasText: 'N123ET' }).getByText('1 offer(s)').waitFor();
+            if (!await page.evaluate(() => JSON.parse(localStorage.getItem('pilotRides.v1')).offers.length === 1)) {
+              throw new Error('Offer access key was not kept in the test browser');
+            }
+          },
+        },
+        {
+          id: 'manage', dataMode: 'isolated-browser',
+          visit: async () => {
+            await page.getByRole('button', { name: 'My requests & offers', exact: true }).click();
+            const mine = page.locator('#mine-body');
+            await mine.getByText('E2E Volunteer (pending)').waitFor();
+            await mine.getByText('Brings Cessna 172S N172ET').waitFor();
+            await mine.getByRole('button', { name: 'Accept', exact: true }).click();
+          },
+          verify: async () => {
+            const mine = page.locator('#mine-body');
+            await mine.getByText('E2E Volunteer (accepted)').waitFor();
+            await mine.getByText('Your offer (accepted)').waitFor();
+            await mine.getByText(`Accepted. Contact E2E Requester: requester-${run.id}@example.invalid`).waitFor();
+            await mine.getByRole('button', { name: 'Mark completed', exact: true }).waitFor();
+            if (errors.length) throw new Error(`Browser errors: ${errors.join('; ')}`);
+          },
+        },
+        explanationScreen(page, run, explanationApi(), 'N172ET'),
+      ]);
+    });
+  } finally { await browser.close(); }
+  console.log(`remote E2E passed: ${appId} (${baseUrl}); synthetic records live only in the throwaway store`);
 } else if (appId === 'preflight-check') {
   if (!isolatedHost || !process.env.AVIATION_E2E_RUN_ID) throw new Error('Preflight E2E requires an isolated signed runtime');
   const browser = traceE2EBrowser(await launchOwnedBrowser(chromium, { headless: true, ...(executable ? { executablePath: executable } : {}) }), appId, process.env.AVIATION_E2E_TRACE_DIR);

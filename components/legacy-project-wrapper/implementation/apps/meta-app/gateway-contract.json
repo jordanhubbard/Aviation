@@ -711,6 +711,21 @@
         "staticCarriedAllowed": false,
         "operationalFlightApproval": false
       }
+    },
+    {
+      "namespace": "rides",
+      "app": "pilot-rides",
+      "http": "/api/v1/rides",
+      "mcpTool": "v1.rides.request",
+      "direct": "https://pilot-rides.jordanhubbard.net",
+      "description": "Volunteer pilot ride requests for aircraft chores (maintenance pickup and drop-off, ferry, repositioning). Not a commercial service. Public request projections omit contact details; bearer capability tokens issued at creation authorize requester management and volunteer offers. Explicit caller Bearer authorization is forwarded; responses are no-store, JSON bodies are bounded to 16 KiB and writes are limited per peer.",
+      "healthPath": "/api/health",
+      "openapi": {
+        "path": "/api/openapi.json",
+        "http": "/api/v1/rides/api/openapi.json",
+        "resource": "aviation://v1/rides/openapi",
+        "describeTool": "v1.rides.describe"
+      }
     }
   ],
   "requestSchema": {

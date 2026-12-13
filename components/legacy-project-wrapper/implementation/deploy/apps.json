@@ -128,6 +128,16 @@
       "container_port": 8080,
       "health": "/api/health",
       "memory_mb": 512
+    },
+    {
+      "name": "pilot-rides",
+      "port": 18780,
+      "container_port": 8080,
+      "health": "/api/health",
+      "memory_mb": 256,
+      "volumes": [
+        "data:/data"
+      ]
     }
   ],
   "retiredApps": [

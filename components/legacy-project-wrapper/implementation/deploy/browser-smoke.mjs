@@ -83,6 +83,16 @@ try {
         if (!deep || deep.status() !== 200) throw new Error('Weight and balance deep link failed');
         await page.getByLabel('Library access key').waitFor();
       }
+      if (contract.apps[app.name].interaction === 'ride-request-board') {
+        await page.getByRole('heading', { name: 'Pilot Ride Requests', exact: true }).waitFor();
+        await page.getByRole('button', { name: 'Request a ride', exact: true }).click();
+        await page.locator('#request-form').waitFor({ state: 'visible' });
+        const invalid = await page.request.post(new URL('/api/requests', url).href, { data: {} });
+        if (invalid.status() !== 422) throw new Error(`Empty ride request returned HTTP ${invalid.status()}`);
+        await page.getByRole('button', { name: 'Open requests', exact: true }).click();
+        await page.locator('#list').waitFor({ state: 'visible' });
+        await page.getByRole('button', { name: 'Explain this decision' }).waitFor({ timeout: 10_000 });
+      }
       if (app.name === 'aviation-missions-app') {
         const completed = page.getByRole('button', { name: /Completed/i }).first();
         await completed.waitFor({ timeout: 10_000 });
