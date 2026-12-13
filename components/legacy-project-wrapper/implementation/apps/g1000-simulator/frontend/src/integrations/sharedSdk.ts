@@ -2,7 +2,7 @@ import { C172S_OPERATING_PROFILE } from '@aviation/shared-sdk/aviation/aircraft'
 import { C172S_LOADING_PROFILE, calculateLoad } from '@aviation/shared-sdk/aviation/weight-balance';
 import { projectPistonEngineInstruments } from '@aviation/shared-sdk/aviation/flight-dynamics';
 import {
-  densityAltitude, distanceNM, flightTime, fuelConsumption, fuelReserve,
+  convert, densityAltitude, distanceNM, flightTime, fuelConsumption, fuelReserve,
   fromLocalTangentPlane, initialBearing, headingDifference, toLocalTangentPlane,
 } from '@aviation/shared-sdk/aviation/navigation';
 
@@ -65,8 +65,6 @@ export const calculateHeadingDelta = (
   toHeading: number,
 ): number => headingDifference(fromHeading, toHeading);
 
-const METERS_PER_NAUTICAL_MILE = 1852;
-
 export const offsetCoordinateNm = (
   latitude: number,
   longitude: number,
@@ -74,8 +72,8 @@ export const offsetCoordinateNm = (
   northNm: number,
 ) => {
   const [lat, lon] = fromLocalTangentPlane(
-    eastNm * METERS_PER_NAUTICAL_MILE,
-    northNm * METERS_PER_NAUTICAL_MILE,
+    convert.nmToMeters(eastNm),
+    convert.nmToMeters(northNm),
     latitude,
     longitude,
   );
@@ -95,8 +93,8 @@ export const coordinateOffsetNm = (
     originLongitude,
   );
   return {
-    eastNm: projected.eastMeters / METERS_PER_NAUTICAL_MILE,
-    northNm: projected.northMeters / METERS_PER_NAUTICAL_MILE,
+    eastNm: convert.metersToNm(projected.eastMeters),
+    northNm: convert.metersToNm(projected.northMeters),
   };
 };
 
