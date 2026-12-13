@@ -95,6 +95,60 @@ it('loads detailed completed results only when requested', async () => {
   expect(screen.getByText(/reviewed original pages/)).toBeTruthy()
 })
 
+it.each([
+  ['different job', { id: 'job_other' }],
+  ['different kind', { kind: 'discover' }],
+  ['malformed subject', { subject: { title: 'Unrelated subject' } }],
+  ['malformed result', { result: [] }],
+  ['unavailable result', { has_result: false, result: null }],
+])(
+  'preserves the summary when the %s detail is refused, then accepts the correct detail',
+  async (_, delta) => {
+    const done = job('job_fixture', 'completed')
+    const readDetail = vi
+      .fn()
+      .mockResolvedValueOnce(
+        response({
+          ...done,
+          result: { status: 'Unverified detail' },
+          ...delta,
+        }),
+      )
+      .mockResolvedValueOnce(
+        response({
+          ...done,
+          subject: { ...subject, title: 'Renamed manual' },
+          result: { status: 'Verified detail' },
+        }),
+      )
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) =>
+        String(input).endsWith('/jobs/job_fixture')
+          ? readDetail()
+          : (defaults(input) ?? response(page([done]))),
+      ),
+    )
+    render(<AircraftLibraryPage />)
+    await open()
+    fireEvent.click(screen.getByText('Recent completed or failed jobs (1)'))
+    const read = screen.getByRole('button', { name: 'Read processing result: Persisted manual' })
+    await act(async () => fireEvent.click(read))
+    expect(
+      screen.getByText('Library processing result does not match the selected job.'),
+    ).toBeVisible()
+    expect(screen.getByText('Recent completed or failed jobs (1)')).toBeVisible()
+    expect(screen.queryByText('Acquisition / processing results')).toBeNull()
+    expect(read).toBeEnabled()
+
+    await act(async () => fireEvent.click(read))
+    expect(readDetail).toHaveBeenCalledTimes(2)
+    expect(screen.getByText(/Process manual: completed.*Renamed manual/)).toBeVisible()
+    fireEvent.click(screen.getByText('Acquisition / processing results'))
+    expect(screen.getByText(/Verified detail/)).toBeVisible()
+  },
+)
+
 it('shows successful processing results alongside a failed model-stage error', async () => {
   const failed = {
     ...job('job_fixture', 'failed'),
