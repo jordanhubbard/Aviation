@@ -163,6 +163,7 @@ type WeatherSnapshot = {
   error?: string
   stations?: { station_id: string; taf?: SourceProduct; metar?: SourceProduct }[]
 }
+type SnapshotClock = { deviceTime: number; latestTime: number }
 function reportTime(value: unknown): number | null {
   if (typeof value !== 'number' && typeof value !== 'string') return null
   if (typeof value === 'string' && !/T.+(Z|[+-]\d{2}:\d{2})$/i.test(value)) return null
@@ -191,7 +192,15 @@ function reportTiming(product: 'metar' | 'taf', report: SourceReport, now: numbe
   return `Within published forecast window · ${window}`
 }
 
-function JsonSnapshot({ manifest, asset, now }: { manifest: Manifest; asset: Asset; now: number }) {
+function JsonSnapshot({
+  manifest,
+  asset,
+  clock,
+}: {
+  manifest: Manifest
+  asset: Asset
+  clock: SnapshotClock
+}) {
   const [text, setText] = useState(''),
     [error, setError] = useState('')
   useEffect(() => {
@@ -231,7 +240,8 @@ function JsonSnapshot({ manifest, asset, now }: { manifest: Manifest; asset: Ass
   if (asset.role === 'weather') {
     const weather = data as WeatherSnapshot
     const capturedAt = asset.retrieved_at === null ? NaN : Date.parse(asset.retrieved_at)
-    const comparisonTime = Number.isFinite(capturedAt) && now >= capturedAt ? now : null
+    const comparisonTime =
+      Number.isFinite(capturedAt) && clock.deviceTime >= capturedAt ? clock.latestTime : null
     return (
       <Card variant="outlined">
         <CardContent>
@@ -542,13 +552,17 @@ export default function OfflinePage() {
   const [prepared, setPrepared] = useState<Manifest | null>(null),
     [packages, setPackages] = useState<StoredPackage[]>([]),
     [opened, setOpened] = useState<Manifest | null>(null)
-  const [now, setNow] = useState(Date.now)
+  const [clock, setClock] = useState<SnapshotClock>(() => {
+    const now = Date.now()
+    return { deviceTime: now, latestTime: now }
+  })
   useEffect(() => {
     if (!opened) return
-    const timer = window.setInterval(
-      () => setNow((previous) => Math.max(previous, Date.now())),
-      60000,
-    )
+    const timer = window.setInterval(() => {
+      const now = Date.now()
+      // Keep an already expired forecast expired once the device clock is comparable again.
+      setClock((previous) => ({ deviceTime: now, latestTime: Math.max(previous.latestTime, now) }))
+    }, 60000)
     return () => window.clearInterval(timer)
   }, [opened])
   const [busy, setBusy] = useState(false),
@@ -639,13 +653,17 @@ export default function OfflinePage() {
     work(async () => {
       setOpened(null)
       const manifest = await openPackage(id, showProgress)
-      setNow(Date.now())
+      const now = Date.now()
+      setClock({ deviceTime: now, latestTime: now })
       setOpened(manifest)
     })
   const selection = (c: CatalogChart, member: number) =>
     choices.find((s) => s.chart_id === c.id && s.member === member)
   const preparedAt = opened ? Date.parse(opened.created_at) : NaN
-  const packageAge = preparedAt <= now ? `${Math.floor((now - preparedAt) / 60000)} min` : 'unknown'
+  const packageAge =
+    preparedAt <= clock.deviceTime
+      ? `${Math.floor((clock.deviceTime - preparedAt) / 60000)} min`
+      : 'unknown'
   return (
     <Stack spacing={2} sx={{ minWidth: 0 }}>
       <Typography variant="h4">Offline flight packages</Typography>
@@ -1014,7 +1032,7 @@ export default function OfflinePage() {
           {opened.assets
             .filter((a) => ['route', 'airports', 'weather'].includes(a.role))
             .map((a) => (
-              <JsonSnapshot key={a.id} manifest={opened} asset={a} now={now} />
+              <JsonSnapshot key={a.id} manifest={opened} asset={a} clock={clock} />
             ))}
         </Stack>
       )}
