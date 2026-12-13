@@ -224,6 +224,7 @@ to their applications.
 | `apps/flight-planner/backend/app/services/procedures.py` | compatibility adapter | delegates common procedure selection and retains the planner UI response shape |
 | `apps/flight-planner/backend/app/utils/data_loader.py` | application asset loader | delegates GeoJSON validation to the SDK; retains file location, logging, and cache policy |
 | `apps/flight-planner/backend/app/routers/airspace.py` | application-specific acceleration | retain GeoPandas projection, spatial indexing, radius policy, and HTTP serialization |
+| `apps/flight-planner/frontend/src/components/{AirportAirspaceMap,LocalMap}.tsx` | application map presentation | use the TypeScript navigation SDK for nautical-mile and meter conversion. The maps own Leaflet rendering and fit policy (#849). |
 | `apps/g1000-simulator/backend/app/services/nav_database.py` | compatibility adapter | combines common airports/nav-data and retains the simulator API response shape |
 | `apps/g1000-simulator/backend/app/services/procedures.py` | compatibility adapter | delegates selection/filtering and retains legacy simulator method names |
 | `packages/nav-data/src/` | retained provider-ingestion package | CIFP, openAIP, and OurAirports adapters emit common SDK contracts; duplicate database, cache, search, proximity, and procedure-selection surfaces are removed and Component-owned adapter vectors run in package CI |
@@ -294,6 +295,16 @@ telemetry records plus display-only length/height remain application state. The
 frontend Airspeed Tape now derives its C172 arcs and Vne marker from the qualified
 `aviation.aircraft` operating profile; scale, trend, styling, and presentation remain
 application code.
+
+### Flight Planner nearby airspace radius
+
+The registered `GET /api/airspace/nearby` route accepts a radius in nautical
+miles. Flight Planner must use the public `aviation.navigation` conversion
+before building its meter-based projected search buffer. The application owns
+the projection, feature intersection, source order, result limit and GeoJSON
+response. Fractional nautical-mile input retains the existing boundary
+behavior. An empty airspace source returns an empty feature collection and
+requires no conversion. See [#842](https://github.com/jordanhubbard/Aviation/issues/842).
 
 ## Cross-cutting authority to classify
 

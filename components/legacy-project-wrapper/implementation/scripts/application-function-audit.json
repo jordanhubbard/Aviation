@@ -826,7 +826,7 @@
             },
             {
               "path": "backend/app/routers/airspace.py",
-              "sha256": "7e3e361c43c998b8dc3b101c95909802426fbe9ca368f430434ab64f0697621f",
+              "sha256": "e5274306be53fbee912ef27301c7b89292fea9983e5bc96efa76062e1ec4097c",
               "kind": "python",
               "sourceBodies": 3
             },
@@ -1563,7 +1563,7 @@
             },
             {
               "path": "backend/app/services/route_assessment.py",
-              "sha256": "72b6e36f72a24e5a4a53aead10f8956dd1b0eb82dde1c215957405e54a001700",
+              "sha256": "2f56d4a08931d855cfd7c8724692070bc490e4155a1e37ef200fc6d041bcf755",
               "kind": "python",
               "sourceBodies": 21
             },
@@ -1719,9 +1719,9 @@
             },
             {
               "path": "frontend/src/components/AirportAirspaceMap.tsx",
-              "sha256": "af57d9416aa8d0f62490f5c8f592a3451d084aaf1ae42d187279bafb5bd219f7",
+              "sha256": "0bf6bef881d8d8facca8c7b118005ee29039352e164264740931b748d9a4058f",
               "kind": "script",
-              "sourceBodies": 8,
+              "sourceBodies": 7,
               "inlineBodies": 0
             },
             {
@@ -1817,9 +1817,9 @@
             },
             {
               "path": "frontend/src/components/LocalMap.tsx",
-              "sha256": "b9e276728f0a73b9c8837bd44bb5c69503ef01c187e7493e59c93f59f7000886",
+              "sha256": "ca99c0fdf7e50a9a4134a5ab39c68ebfd4812127f8724c08483774c5259ba202",
               "kind": "script",
-              "sourceBodies": 21,
+              "sourceBodies": 20,
               "inlineBodies": 0
             },
             {
@@ -2823,6 +2823,13 @@
               "inlineBodies": 0
             },
             {
+              "path": "frontend/src/components/MapRadius.test.tsx",
+              "sha256": "647ec171f90c5c34238d3fad813477c8bc43d5ce90db422ad4c60e5ce931bf69",
+              "kind": "script",
+              "sourceBodies": 25,
+              "inlineBodies": 0
+            },
+            {
               "path": "frontend/src/weight-balance-main.tsx",
               "sha256": "562f6a0482cbddde6c34530130be31a3bb3029b6b7c52d8a0b3738b631f47eac",
               "kind": "script",
@@ -2904,7 +2911,7 @@
             },
             {
               "path": "app/flightlab/geo.py",
-              "sha256": "11d29a90e9fb8bb141f983e39e04e6d389b64040e2ca84ee22efea3e79398637",
+              "sha256": "c297f8e2ffbf4316d32d9a7f8a0139c6a1941b2e33ff288f6edc2a8e2f3ab38b",
               "kind": "python",
               "sourceBodies": 5
             },
@@ -2928,7 +2935,7 @@
             },
             {
               "path": "app/flightlab/performance.py",
-              "sha256": "e088ce322b48540837e3ffe5a564b0751eed1c805010ce022c11479240502b75",
+              "sha256": "6b876d9b4399c7ab5c2292b06c0fb34deca5c1474cbc5ffa20a71ac0f59daad4",
               "kind": "python",
               "sourceBodies": 3
             },
@@ -2946,7 +2953,7 @@
             },
             {
               "path": "app/flightlab/track.py",
-              "sha256": "51cdb92cb501e05d65c2f0f98a92206f9a06800f448748651d244e16de5187d5",
+              "sha256": "5089416860964d417969a9339f9aa643927e26131913f12b05533db8404ce30d",
               "kind": "python",
               "sourceBodies": 8
             },

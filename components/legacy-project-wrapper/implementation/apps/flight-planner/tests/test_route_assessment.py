@@ -153,13 +153,84 @@ def test_dateline_queries_split_without_transworld_envelope():
     assert sum(b[2] - b[0] for b in boxes) < 5
 
 
-def test_corridor_proximity_is_distinct_from_centerline_contact():
+@pytest.mark.parametrize(
+    "latitude,longitudes,expected_count,width_range",
+    [
+        (86.5, [0.0, 75.0, 150.0, -150.0], 2, (210.0, 220.0)),
+        (86.5, [0.0, -75.0, -150.0, 150.0], 2, (210.0, 220.0)),
+        (10.0, [179.0, -179.0], 2, (2.0, 3.0)),
+        (0.0, [-1.0, 1.0], 1, (2.0, 3.0)),
+        (88.8, [0.0, 90.0, 180.0, -90.0, 0.0], 1, (360.0, 360.0)),
+        (89.99, [0.0, 1.0], 1, (360.0, 360.0)),
+        (-89.99, [0.0, 1.0], 1, (360.0, 360.0)),
+    ],
+    ids=["polar-east", "polar-west", "dateline", "equatorial", "full-turn", "north-pole", "south-pole"],
+)
+def test_route_provider_bounds(monkeypatch, latitude, longitudes, expected_count, width_range):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    import app.routers.route_assessment as api
+
+    airspace_boxes = []
+    obstacle_boxes = []
+
+    def airspace(*bounds):
+        airspace_boxes.append(bounds)
+        return {"features": []}
+
+    def obstacles(bounds):
+        obstacle_boxes.append(bounds)
+        return {"status": "no_records", "records": []}
+
+    monkeypatch.setattr(api, "cached", lambda key, ttl, call: call())
+    monkeypatch.setattr(assessment.sources, "weather_advisories", lambda product: {"reports": []})
+    monkeypatch.setattr(assessment.sources, "tfr_geometry", lambda: {"records": []})
+    monkeypatch.setattr(assessment.sources, "obstacles", obstacles)
+    monkeypatch.setattr(assessment.data, "airspace", airspace)
+    monkeypatch.setattr(
+        assessment.terrain_service, "profile_with_source",
+        lambda points: ([(lat, lon, None) for lat, lon in points], {"provider": "fixture"}),
+    )
+    waypoints = [
+        dict(lat=latitude, lon=lon, at=f"2026-11-16T{10 + index}:00:00Z", altitude_ft_msl=5000.0)
+        for index, lon in enumerate(longitudes)
+    ]
+    app = FastAPI()
+    app.include_router(api.router, prefix="/api")
+    with TestClient(app) as client:
+        response = client.post("/api/route-assessment", json={"waypoints": waypoints})
+
+    assert response.status_code == 200, response.text
+    boxes = sorted(airspace_boxes)
+    assert boxes == sorted(obstacle_boxes)
+    width = sum(east - west for west, _, east, _ in boxes)
+    assert width_range[0] <= width <= width_range[1]
+    assert len(boxes) == expected_count
+    if expected_count == 2:
+        assert boxes[0][0] == -180 and boxes[1][2] == 180
+    for lon, lat in response.json()["route_geometry"]["coordinates"]:
+        assert any(west <= lon <= east and south <= lat <= north for west, south, east, north in boxes)
+
+
+def test_corridor_proximity_is_distinct_from_centerline_contact(monkeypatch):
+    distances_nm = []
+    convert_to_meters = assessment.nav.convert.nm_to_meters
+
+    def record_conversion(distance_nm):
+        distances_nm.append(distance_nm)
+        return convert_to_meters(distance_nm)
+
+    monkeypatch.setattr(assessment.nav.convert, "nm_to_meters", staticmethod(record_conversion))
     dense, _ = assessment.route_samples(route(4000, 4000))
     c = candidate(geometry={"type": "Point", "coordinates": [0.5, 0.01]})
     hits, _, _ = assessment.evaluate(dense, [c], 2)
     assert hits and all(h["mode"] == "proximity" for h in hits)
+    assert distances_nm == pytest.approx([2.06])
+
     hits, _, _ = assessment.evaluate(dense, [c], 0)
     assert not hits
+    assert distances_nm == pytest.approx([2.06])
 
 
 def test_api_validation_and_capacity_release(monkeypatch):

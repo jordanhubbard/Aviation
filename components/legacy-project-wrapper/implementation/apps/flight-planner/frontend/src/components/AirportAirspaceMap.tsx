@@ -5,7 +5,7 @@ import { MapContainer, TileLayer, Circle, CircleMarker, GeoJSON, useMap } from '
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Feature, GeoJsonObject, GeoJsonProperties } from 'geojson'
-import { boundingBox } from '@aviation/shared-sdk/aviation/navigation'
+import { boundingBox, convert } from '@aviation/shared-sdk/aviation/navigation'
 
 import type { Airport, GeoJsonFeatureCollection } from '../types'
 
@@ -14,8 +14,6 @@ type Props = {
   radiusNm?: number
   airspace?: GeoJsonFeatureCollection | null
 }
-
-const nmToMeters = (nm: number) => nm * 1852
 
 const FitToCircle: React.FC<{ center: [number, number]; radiusM: number }> = ({
   center,
@@ -30,7 +28,7 @@ const FitToCircle: React.FC<{ center: [number, number]; radiusM: number }> = ({
     }
 
     try {
-      const [south, west, north, east] = boundingBox(center[0], center[1], radiusM / 1852)
+      const [south, west, north, east] = boundingBox(center[0], center[1], convert.metersToNm(radiusM))
       const bounds = L.latLngBounds([south, west], [north, east])
       map.fitBounds(bounds.pad(0.15), { animate: false })
     } catch (error) {
@@ -73,7 +71,7 @@ const AirportAirspaceMap: React.FC<Props> = ({ airport, radiusNm = 20, airspace 
     [airport.latitude, airport.longitude],
   )
 
-  const radiusM = useMemo(() => nmToMeters(radiusNm), [radiusNm])
+  const radiusM = useMemo(() => convert.nmToMeters(radiusNm), [radiusNm])
 
   const geoJson: GeoJsonFeatureCollection = airspace ?? { type: 'FeatureCollection', features: [] }
 

@@ -2,11 +2,11 @@
 
 Status: partial. The owning issues are [#650](https://github.com/jordanhubbard/Aviation/issues/650) and [#442](https://github.com/jordanhubbard/Aviation/issues/442); the reader contracts also retain #639, #646, #648, #649 and #652. Artifact transport is tracked in #708.
 
-The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) records the complete declared source unions of twelve applications. The current packet admits 606 authored files and 4,332,067 bytes. The unregistered Flight Planner route router is removed from the current slice. The reconciled Flight Tracker slice adds the OAuth adapter and removes the unused React entry. The census establishes declared membership, byte identity and bounded syntax and reader observations. Whole-product dependency discovery, generated-code coverage, and semantic, domain and runtime acceptance require separate evidence.
+The [maintained packet](../../components/legacy-project-wrapper/implementation/scripts/application-function-audit.json) records the complete declared source unions of twelve applications. The current packet admits 607 authored files and 4,336,579 bytes. The unregistered Flight Planner route router is removed from the current slice. The reconciled Flight Tracker slice adds the OAuth adapter and removes the unused React entry. The census establishes declared membership, byte identity and bounded syntax and reader observations. Whole-product dependency discovery, generated-code coverage, and semantic, domain and runtime acceptance require separate evidence.
 
 The current catalog includes the standalone Weight and Balance server. Flight Planner's declared frontend roots contain its shared browser implementation. The standalone OpenAPI document and runtime behavior have separate qualification. The retired FlightSchool application and its template observations are recorded in the historical entries below.
 
-The census records 6,476 ordinary source bodies, 63 literal inline bodies and 156 Clojure reader function forms as separate syntax observations. The qualified checkout had zero opaque cache observations.
+The census records 6,492 ordinary source bodies, 63 literal inline bodies and 156 Clojure reader function forms as separate syntax observations. The qualified checkout had zero opaque cache observations.
 
 | Application | Authored files |
 | --- | ---: |

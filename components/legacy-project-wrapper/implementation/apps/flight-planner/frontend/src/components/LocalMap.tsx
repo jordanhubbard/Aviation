@@ -5,6 +5,7 @@ import { MapContainer, TileLayer, Circle, CircleMarker, Marker, Popup, useMap } 
 import { useQueries } from '@tanstack/react-query'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { convert } from '@aviation/shared-sdk/aviation/navigation'
 
 import { useRouteWeather } from '../hooks'
 import { weatherService } from '../services'
@@ -46,8 +47,6 @@ const FitBounds: React.FC<{ points: Array<[number, number]> }> = ({ points }) =>
 
   return null
 }
-
-const nmToMeters = (nm: number) => nm * 1852
 
 const CATEGORY_COLORS: Record<FlightCategory, { fill: string; stroke: string }> = {
   VFR: { fill: '#2e7d32', stroke: '#ffffff' },
@@ -248,7 +247,7 @@ const LocalMap: React.FC<Props> = ({ plan, overlays }) => {
 
         <Circle
           center={[center[0], center[1]]}
-          radius={nmToMeters(plan.radius_nm)}
+          radius={convert.nmToMeters(plan.radius_nm)}
           pathOptions={{ color: '#1976d2', weight: 2 }}
         />
 

@@ -6,6 +6,7 @@ import numpy as np
 
 from aviation.navigation import (
     circular_mean_heading,
+    convert,
     from_local_tangent_plane,
     heading_difference,
     runway_designator as navigation_runway_designator,
@@ -13,8 +14,10 @@ from aviation.navigation import (
 )
 
 M_TO_FT = 3.280839895
-MPS_TO_KT = 1.943844492
-M_TO_NM = 1.0 / 1852.0
+M_PER_NM = convert.nm_to_meters(1.0)
+M_TO_NM = 1.0 / M_PER_NM
+MPS_PER_KNOT = M_PER_NM / 3600.0
+MPS_TO_KT = round(1.0 / MPS_PER_KNOT, 9)
 G = 9.80665
 
 

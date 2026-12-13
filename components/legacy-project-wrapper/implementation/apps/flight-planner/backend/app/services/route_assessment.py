@@ -116,12 +116,19 @@ def bounds_for_route(dense, corridor_nm):
     south, north = min(p["lat"] for p in dense), max(p["lat"] for p in dense)
     latitude_pad = (corridor_nm + 2) / 60
     south, north = max(-90, south - latitude_pad), min(90, north + latitude_pad)
+    if south == -90 or north == 90:
+        return [(-180, south, 180, north)]
     cos_lat = min(abs(math.cos(math.radians(south))), abs(math.cos(math.radians(north))))
     longitude_pad = min(180, (corridor_nm + 2) / (60 * max(0.001, cos_lat)))
-    lons = [p["lon"] for p in dense]
-    reference = lons[0]
-    unwrapped = [reference + (lon - reference + 180) % 360 - 180 for lon in lons]
-    west, east = min(unwrapped) - longitude_pad, max(unwrapped) + longitude_pad
+    previous_lon = unwrapped_lon = dense[0]["lon"]
+    west = east = unwrapped_lon
+    for point in dense[1:]:
+        longitude = point["lon"]
+        unwrapped_lon += nav.heading_difference(previous_lon, longitude)
+        west, east = min(west, unwrapped_lon), max(east, unwrapped_lon)
+        previous_lon = longitude
+    west -= longitude_pad
+    east += longitude_pad
     if east - west >= 360:
         return [(-180, south, 180, north)]
     while west < -180:
@@ -380,7 +387,7 @@ def evaluate(dense, candidates, corridor_nm, *, limit=250):
                 raise ValueError("Source geometry cannot be projected for this route")
             # Local AEQD corridor estimate with a visible conservative allowance.
             expanded = (
-                projected.buffer((corridor_nm * 1.02 + 0.02) * 1852, quad_segs=12)
+                projected.buffer(nav.convert.nm_to_meters(corridor_nm * 1.02 + 0.02), quad_segs=12)
                 if corridor_nm
                 else projected
             )
