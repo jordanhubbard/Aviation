@@ -5,11 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+from aviation.navigation import convert
 from aviation_flight_dynamics import coordinated_turn_bank_deg
 from scipy.ndimage import median_filter
 from scipy.signal import savgol_filter
 
-from .geo import MPS_TO_KT, to_enu, wrap180
+from .geo import MPS_PER_KNOT, MPS_TO_KT, to_enu, wrap180
 from .kml import RawTrack
 
 DT = 1.0
@@ -167,8 +168,15 @@ def build_track(raw: RawTrack) -> Track:
     )
 
 
-_SPEED_UNITS = {"mps": 1.0, "kt": 0.514444, "mph": 0.44704, "kph": 0.277778}
-_VS_UNITS = {"mps": 1.0, "fpm": 0.00508, "fps": 0.3048}
+# Keep the established precision used for unit inference and reported errors.
+_SPEED_UNITS = {
+    "mps": 1.0,
+    "kt": round(MPS_PER_KNOT, 6),
+    "mph": round(MPS_PER_KNOT / convert.knots_to_mph(1.0), 5),
+    "kph": round(MPS_PER_KNOT / convert.knots_to_kph(1.0), 6),
+}
+_MPS_PER_FPS = round(1.0 / convert.meters_to_feet(1.0), 4)
+_VS_UNITS = {"mps": 1.0, "fpm": _MPS_PER_FPS / 60.0, "fps": _MPS_PER_FPS}
 
 
 def _best_scale(ratio, units, hint):
