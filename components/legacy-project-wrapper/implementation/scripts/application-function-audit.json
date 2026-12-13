@@ -4358,28 +4358,28 @@
             },
             {
               "path": "server.mjs",
-              "sha256": "3085a9e3c243d80d5a59fe111100acbb8c6ad27bd7af04f110510cc2ebf2000d",
+              "sha256": "9473f404af0647bf45e090dee702cfbc3da5f8e0e78d307dbe846ae336a4fb2a",
               "kind": "script",
               "sourceBodies": 28,
               "inlineBodies": 0
             },
             {
               "path": "server.test.mjs",
-              "sha256": "afb2373ae9e14d6aeda12533fb03586c0857b98f4810d91eab517d79cdb4d54d",
+              "sha256": "b77f7d671ad9c06bd2facb6e63bae5b9c238b25b0ee9f0356a929831d26dc4bf",
               "kind": "script",
               "sourceBodies": 35,
               "inlineBodies": 0
             },
             {
               "path": "public/app.js",
-              "sha256": "1037c1dd7b727cd27da16583cc13cee8e7abb747657b6dd1cdd70ff085ee87da",
+              "sha256": "08f1577b62fedde25e8abf5ab351a1e22db1f86296afcaa5e0d15c766bf1833d",
               "kind": "script",
               "sourceBodies": 31,
               "inlineBodies": 0
             },
             {
               "path": "public/index.html",
-              "sha256": "9bb46921d944b0783db43f5b523ab21dcd5b59bf0857cd464304606a96eef3b8",
+              "sha256": "0cfd70448ad2425bf6d888ab558ad0bcb83f23f16df00be478ab1205259a3f40",
               "kind": "html",
               "inlineBodies": 0,
               "inlineScripts": 0,

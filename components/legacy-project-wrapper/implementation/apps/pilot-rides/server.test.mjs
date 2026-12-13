@@ -222,7 +222,7 @@ test("direct OpenAPI discovery documents the full standalone capability boundary
     assert.equal(status, 200);
     assert.equal(headers.get("cache-control"), "no-store");
     assert.equal(contract.openapi, "3.1.0");
-    assert.equal(contract["x-aviation-exposure"], "standalone-private-origin");
+    assert.equal(contract["x-aviation-exposure"], "gateway-registered");
     assert.deepEqual(contract.servers, [{ url: "/" }]);
     const operations = Object.entries(contract.paths).flatMap(([path, methods]) =>
       Object.entries(methods)

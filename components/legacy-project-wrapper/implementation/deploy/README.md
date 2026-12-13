@@ -1,6 +1,6 @@
 # Aviation deployment on do-host1
 
-The [application manifest](apps.json) is the list of all twelve apps, their public
+The [application manifest](apps.json) is the list of all thirteen apps, their public
 names, health paths, and unique loopback ports. `make deploy-check` rejects missing
 apps, missing Dockerfiles, and duplicate names or ports. The analyzer keeps its
 native Python systemd service on port 18765; the other apps run as Docker images
@@ -18,7 +18,7 @@ make deploy-app APP=flight-planner
 make deploy-verify APP=flight-planner
 ```
 
-Use `APP=all` to process all twelve apps serially. Building and deploying require
+Use `APP=all` to process all thirteen apps serially. Building and deploying require
 a clean committed worktree. Each image receives the exact Git revision in its tag
 and OCI label; deployment pulls the exact CI image from GHCR on do-host1,
 falling back to a local authenticated pull and SSH transfer when necessary.
@@ -31,7 +31,7 @@ also opens a citation disclosure. `deploy-app` runs this gate after each app
 install. Install root pnpm dependencies and set
 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to Chrome if managed Chromium is absent.
 `.github/workflows/deploy.yml`
-builds and publishes the same twelve image definitions on `main` and release tags;
+builds and publishes the same thirteen image definitions on `main` and release tags;
 the workflow does not change live services.
 
 Application environment overrides and credentials belong in root-owned

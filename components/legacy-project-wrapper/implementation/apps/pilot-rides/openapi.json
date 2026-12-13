@@ -3,14 +3,14 @@
   "info": {
     "title": "Pilot Ride Requests API",
     "version": "1.0.0",
-    "description": "Direct, operator-managed standalone service. Requester names and notes are visible in request projections. Contact fields and capability tokens are disclosed only in the documented responses."
+    "description": "Standalone service registered with the Meta App gateway as namespace \"rides\" (HTTP /api/v1/rides, MCP v1.rides.request and v1.rides.describe). Requester names and notes are visible in request projections. Contact fields and capability tokens are disclosed only in the documented responses."
   },
   "servers": [
     {
       "url": "/"
     }
   ],
-  "x-aviation-exposure": "standalone-private-origin",
+  "x-aviation-exposure": "gateway-registered",
   "x-payload-and-rate-limits": {
     "jsonRequestBytes": 16384,
     "mutationAttemptsPerPeer": 30,

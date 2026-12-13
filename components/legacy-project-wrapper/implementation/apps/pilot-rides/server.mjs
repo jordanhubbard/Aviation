@@ -43,6 +43,7 @@ const EXPLAIN_STRIP_RESPONSE = [
 const FEEDBACK_ORIGIN = "https://meta-app.jordanhubbard.net";
 const PAGE_POLICY = [
   "default-src 'self'",
+  "img-src 'self' data:",
   `script-src 'self' ${FEEDBACK_ORIGIN}`,
   // The shared explanation and feedback widgets inject their own <style> elements.
   "style-src 'self' 'unsafe-inline'",

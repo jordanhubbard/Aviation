@@ -27,6 +27,7 @@ on:
           - preflight-check
           - weather-briefing
           - weight-balance
+          - pilot-rides
 
 jobs:
   plan:
