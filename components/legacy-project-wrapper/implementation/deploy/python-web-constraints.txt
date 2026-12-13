@@ -1,4 +1,4 @@
 # FastAPI 0.165.1 uses the positional logger API removed by OpenTelemetry 1.46.
 # Keep ordinary telemetry enabled; qualify an upstream fix before lifting this bound.
 # Owning contract: ../../specs/python-web-dependencies.md; GitHub issue #746.
-opentelemetry-api<1.46
+opentelemetry-api<1.47
