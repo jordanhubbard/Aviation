@@ -54,6 +54,8 @@ try {
 
   mkdirSync(fixtureDirectory);
   writeFileSync(fixturePath, JSON.stringify([
+    null,
+    { icao: 'KJNK', latitude: '44 north', longitude: 30 },
     { icao: 'KAAA', name: 'Override', latitude: 1, longitude: 2 },
   ]));
   assert.equal(resolveBundledAirportsPath(), dataPath);

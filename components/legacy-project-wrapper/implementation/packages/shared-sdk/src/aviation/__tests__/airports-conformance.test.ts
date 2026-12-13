@@ -9,7 +9,7 @@ import {
 
 interface AirportVector {
   id: string;
-  operation: 'normalized_count' | 'lookup' | 'search_codes' | 'nearby';
+  operation: 'normalized_count' | 'lookup' | 'lookup_position' | 'search_codes' | 'nearby';
   args?: unknown[];
   expected: unknown;
 }
@@ -44,6 +44,15 @@ describe.each([false, true])('aviation.airports Component conformance (warm cach
           ? { icao: airport.icao, elevation: airport.elevation ?? null }
           : null;
         expect(actual).toEqual(vector.expected);
+        return;
+      }
+      if (vector.operation === 'lookup_position') {
+        const airport = findAirport(String(args[0]));
+        expect(airport && {
+          latitude: airport.latitude,
+          longitude: airport.longitude,
+          elevation: airport.elevation ?? null,
+        }).toEqual(vector.expected);
         return;
       }
       if (vector.operation === 'search_codes') {

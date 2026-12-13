@@ -34,7 +34,8 @@ def main(wheel: Path) -> None:
 
         override = scratch / "override.json"
         override.write_text(
-            '[{"icao":"KAAA","name":"Override","latitude":1,"longitude":2}]',
+            '[null,{"icao":"KJNK","latitude":true,"longitude":30},'
+            '{"icao":"KAAA","name":"Override","latitude":1,"longitude":2}]',
             encoding="utf-8",
         )
         env = os.environ.copy()
@@ -60,6 +61,7 @@ airport = AirportDatabase().get_airport_coordinates("KSFO")
 assert airport is not None and airport["icao"] == "KSFO"
 
 assert AirportDatabase(str(override)).get_airport_coordinates("KSFO") is None
+assert AirportDatabase(str(override)).get_airport_coordinates("KJNK") is None
 assert AirportDatabase(str(override)).get_airport_coordinates("KAAA")["name"] == "Override"
 
 os.environ["AVIATION_AIRPORTS_DATA"] = str(override)

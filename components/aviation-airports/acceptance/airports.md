@@ -11,6 +11,13 @@ the distribution. Neither test calls an external airport-data provider.
 - **WHEN** records lack an ICAO identity or contain out-of-range coordinates
 - **THEN** every binding reports the same valid record count
 
+### Scenario: Provider numeric fields have invalid types or incomplete values
+
+- **WHEN** a coordinate contains a unit suffix, digit separator, boolean, or array
+- **THEN** the record is omitted
+- **AND** other records with complete finite decimal coordinate strings are retained
+- **AND** malformed optional elevations are absent
+
 ## Requirement: Identity and missing values agree
 
 ### Scenario: IATA lookup preserves elevation

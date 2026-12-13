@@ -98,9 +98,10 @@ first. Search results SHALL be deterministic for the same normalized dataset.
 
 ### Requirement: Invalid source records fail closed
 
-Normalization SHALL omit records without a usable ICAO identity or with non-finite or
-out-of-range coordinates. It SHALL NOT expose a successful record containing invalid
-coordinates.
+Normalization SHALL omit non-object records and records with an unusable ICAO identity
+or invalid coordinates. Numeric fields accept finite JSON numbers or complete decimal
+strings, including scientific notation. A malformed coordinate causes the record to be
+omitted. A malformed optional elevation is represented as absent.
 
 #### Scenario: Latitude is out of range
 

@@ -16,6 +16,9 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from .navigation import haversine_distance as _haversine_distance
 
 
+_DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
 class Airport(Dict[str, Any]):
     """Airport data structure (dictionary with typed access)."""
     
@@ -122,8 +125,7 @@ class AirportDatabase:
             self.airports = [
                 airport
                 for entry in raw
-                if isinstance(entry, dict)
-                and (airport := self.normalize_airport_record(entry)) is not None
+                if (airport := self.normalize_airport_record(entry)) is not None
             ]
             self.loaded = True
         except Exception as e:
@@ -199,34 +201,38 @@ class AirportDatabase:
         )
     
     @staticmethod
-    def _to_float(v: Any) -> Optional[float]:
-        """Convert value to float, returning None if invalid."""
-        if v is None:
+    def _to_float(value: Any) -> Optional[float]:
+        """Convert a finite number or complete decimal string."""
+        if isinstance(value, str):
+            value = value.strip()
+            if _DECIMAL.fullmatch(value) is None:
+                return None
+        elif isinstance(value, bool) or not isinstance(value, (int, float)):
             return None
         try:
-            return float(v)
-        except Exception:
+            number = float(value)
+        except (OverflowError, ValueError):
             return None
+        return number if math.isfinite(number) else None
 
     @staticmethod
     def normalize_airport_record(airport: Dict[str, Any]) -> Optional[Airport]:
         """Normalize one provider record, omitting invalid identity/coordinates."""
+        if not isinstance(airport, dict):
+            return None
+
         lat, lon = AirportDatabase._extract_lat_lon(airport)
         icao = str(airport.get("icao") or airport.get("icaoCode") or "").strip().upper()
         if (
             not icao
             or lat is None
             or lon is None
-            or not math.isfinite(lat)
-            or not math.isfinite(lon)
             or not -90 <= lat <= 90
             or not -180 <= lon <= 180
         ):
             return None
 
         elevation = AirportDatabase._to_float(airport.get("elevation"))
-        if elevation is not None and not math.isfinite(elevation):
-            elevation = None
         return Airport(
             {
                 "icao": icao,

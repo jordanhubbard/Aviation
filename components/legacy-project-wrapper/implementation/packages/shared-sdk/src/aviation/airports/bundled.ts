@@ -64,13 +64,21 @@ export function resolveBundledAirportsPath(): string {
   }
 }
 
+const DECIMAL = /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/;
+
 function toNumber(value: unknown): number | null {
-  const n = typeof value === 'number' ? value : parseFloat(String(value));
-  return Number.isFinite(n) ? n : null;
+  if (typeof value === 'string' && DECIMAL.test(value.trim())) {
+    value = Number(value);
+  }
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 /** Normalize one provider record into the shared airport contract. */
 export function normalizeAirportRecord(entry: Record<string, unknown>): Airport | undefined {
+  if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+    return undefined;
+  }
+
   const latitude = toNumber(entry.latitude ?? entry.lat);
   const longitude = toNumber(entry.longitude ?? entry.lon);
   const icao = String(entry.icao ?? entry.icaoCode ?? '').trim().toUpperCase();

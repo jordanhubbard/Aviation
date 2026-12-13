@@ -71,13 +71,50 @@
       "latitude": 40,
       "longitude": 110,
       "elevation": 900
-    }
+    },
+    {
+      "icao": "KJNK",
+      "latitude": "44 north",
+      "longitude": 30
+    },
+    {
+      "icao": "KBOOL",
+      "latitude": true,
+      "longitude": 30
+    },
+    {
+      "icao": "KARR",
+      "latitude": [
+        44
+      ],
+      "longitude": 30
+    },
+    {
+      "icao": "KUND",
+      "latitude": 44,
+      "longitude": "1_0"
+    },
+    {
+      "icao": "KSFX",
+      "latitude": "+4.5e1",
+      "longitude": " 12.5 ",
+      "elevation": "120ft"
+    },
+    {
+      "icao": "KBEV",
+      "latitude": 41,
+      "longitude": 30,
+      "elevation": false
+    },
+    null,
+    [],
+    false
   ],
   "vectors": [
     {
       "id": "invalid-records-omitted",
       "operation": "normalized_count",
-      "expected": 6
+      "expected": 8
     },
     {
       "id": "iata-lookup",
@@ -236,6 +273,62 @@
       "expected": {
         "icao": "CDE",
         "elevation": 250
+      }
+    },
+    {
+      "id": "invalid-coordinate-suffix",
+      "operation": "lookup",
+      "args": [
+        "KJNK"
+      ],
+      "expected": null
+    },
+    {
+      "id": "invalid-coordinate-boolean",
+      "operation": "lookup",
+      "args": [
+        "KBOOL"
+      ],
+      "expected": null
+    },
+    {
+      "id": "invalid-coordinate-array",
+      "operation": "lookup",
+      "args": [
+        "KARR"
+      ],
+      "expected": null
+    },
+    {
+      "id": "invalid-coordinate-separator",
+      "operation": "lookup",
+      "args": [
+        "KUND"
+      ],
+      "expected": null
+    },
+    {
+      "id": "numeric-text-and-invalid-elevation",
+      "operation": "lookup_position",
+      "args": [
+        "KSFX"
+      ],
+      "expected": {
+        "latitude": 45,
+        "longitude": 12.5,
+        "elevation": null
+      }
+    },
+    {
+      "id": "boolean-elevation-is-missing",
+      "operation": "lookup_position",
+      "args": [
+        "KBEV"
+      ],
+      "expected": {
+        "latitude": 41,
+        "longitude": 30,
+        "elevation": null
       }
     }
   ]
