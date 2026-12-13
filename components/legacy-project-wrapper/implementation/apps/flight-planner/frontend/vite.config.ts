@@ -2,6 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { offlineShell } from './offline-shell'
 
+const disableNativeWebStorage = '--no-experimental-webstorage'
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), offlineShell()],
@@ -9,6 +11,10 @@ export default defineConfig({
     // Avoid overlapping JSDOM/import work on shared qualification workers (#751).
     maxWorkers: 1,
     environment: 'jsdom',
+    // Let jsdom provide storage for each test window on Node versions that define it globally.
+    execArgv: process.allowedNodeEnvironmentFlags.has(disableNativeWebStorage)
+      ? [disableNativeWebStorage]
+      : [],
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
