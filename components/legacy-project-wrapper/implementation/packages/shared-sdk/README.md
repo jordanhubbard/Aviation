@@ -118,6 +118,13 @@ gs = ground_speed(450, 90, 270, 25)
 - **Time-Speed-Distance:** ETA, flight time, IAS to TAS conversion, Mach number calculations
 - **Unit Conversions:** NM/km/miles, knots/mph/kph, feet/meters
 
+The TypeScript `greatCircleRoute` export from `@aviation/shared-sdk/aviation/navigation`
+returns equally spaced points on the minor spherical arc and preserves both input
+endpoints. The count defaults to ten and must be a safe integer of at least two.
+For separations of at most `1e-12` radians, intermediate points use the start
+coordinate. Separations of at least `pi - 1e-7` radians are ambiguous and raise
+`RangeError`, as do invalid coordinates or counts.
+
 **Performance:**
 - < 1ms per calculation (pure math, no I/O)
 - High precision (< 0.1% error for distances > 10 NM)

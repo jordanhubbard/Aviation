@@ -200,14 +200,9 @@ export function destination(
 }
 
 /**
- * Generate waypoints along a great circle route
- * 
- * @param lat1 Starting latitude in degrees
- * @param lon1 Starting longitude in degrees
- * @param lat2 Ending latitude in degrees
- * @param lon2 Ending longitude in degrees
- * @param numPoints Number of waypoints to generate
- * @returns Array of waypoint coordinates
+ * Return equally spaced points on the minor great-circle arc, including both endpoints.
+ *
+ * @param numPoints Number of points, including endpoints (at least two)
  */
 export function greatCircleRoute(
   lat1: number,
@@ -216,37 +211,37 @@ export function greatCircleRoute(
   lon2: number,
   numPoints: number = 10
 ): Array<[number, number]> {
-  const totalDistance = distanceNM(lat1, lon1, lat2, lon2);
-  const segmentDistance = totalDistance / (numPoints - 1);
-  
+  if (!Number.isSafeInteger(numPoints) || numPoints < 2) {
+    throw new RangeError('Route point count must be an integer of at least two');
+  }
+  const delta = distanceNM(lat1, lon1, lat2, lon2) / EARTH_RADIUS.NM;
+  if (delta >= Math.PI - 1e-7) {
+    throw new RangeError('Antipodal route is ambiguous; add an intermediate waypoint');
+  }
+
+  const phi1 = toRadians(lat1);
+  const lambda1 = toRadians(lon1);
+  const phi2 = toRadians(lat2);
+  const lambda2 = toRadians(lon2);
+  const sinDelta = Math.sin(delta);
   const waypoints: Array<[number, number]> = [[lat1, lon1]];
-  
+
   for (let i = 1; i < numPoints - 1; i++) {
+    if (delta <= 1e-12) {
+      waypoints.push([lat1, lon1]);
+      continue;
+    }
     const fraction = i / (numPoints - 1);
-    
-    // Calculate intermediate point
-    const phi1 = toRadians(lat1);
-    const lambda1 = toRadians(lon1);
-    const phi2 = toRadians(lat2);
-    const lambda2 = toRadians(lon2);
-    
-    const delta = toRadians(totalDistance / EARTH_RADIUS.NM);
-    
-    const a = Math.sin((1 - fraction) * delta) / Math.sin(delta);
-    const b = Math.sin(fraction * delta) / Math.sin(delta);
-    
+    const a = Math.sin((1 - fraction) * delta) / sinDelta;
+    const b = Math.sin(fraction * delta) / sinDelta;
     const x = a * Math.cos(phi1) * Math.cos(lambda1) + b * Math.cos(phi2) * Math.cos(lambda2);
     const y = a * Math.cos(phi1) * Math.sin(lambda1) + b * Math.cos(phi2) * Math.sin(lambda2);
     const z = a * Math.sin(phi1) + b * Math.sin(phi2);
-    
-    const phi3 = Math.atan2(z, Math.sqrt(x * x + y * y));
-    const lambda3 = Math.atan2(y, x);
-    
-    waypoints.push([toDegrees(phi3), toDegrees(lambda3)]);
+
+    waypoints.push([toDegrees(Math.atan2(z, Math.hypot(x, y))), toDegrees(Math.atan2(y, x))]);
   }
-  
+
   waypoints.push([lat2, lon2]);
-  
   return waypoints;
 }
 
