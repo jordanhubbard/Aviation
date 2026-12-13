@@ -4,6 +4,7 @@ import { createReadStream } from "node:fs";
 import { mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import openapi from "./openapi.json" with { type: "json" };
 import {
   LIMITS,
   PURPOSES,
@@ -141,6 +142,9 @@ export async function createRidesApp({
   async function api(request, response, url) {
     const path = url.pathname;
     const method = request.method;
+    if (path === "/api/openapi.json" && method === "GET") {
+      return send(response, 200, openapi);
+    }
     if (path === "/api/health" && method === "GET") {
       return send(response, 200, { status: "ok", revision });
     }

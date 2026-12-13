@@ -4358,16 +4358,16 @@
             },
             {
               "path": "server.mjs",
-              "sha256": "a6e846a40a3e28a00e23b238e0e4d393be6ccd0ea65540047e81027b5dcecabc",
+              "sha256": "3085a9e3c243d80d5a59fe111100acbb8c6ad27bd7af04f110510cc2ebf2000d",
               "kind": "script",
               "sourceBodies": 28,
               "inlineBodies": 0
             },
             {
               "path": "server.test.mjs",
-              "sha256": "2337dd616617e453ca7f02bdd1ec8fc5e34ec13222a1bcdf396c83acbfec16ef",
+              "sha256": "afb2373ae9e14d6aeda12533fb03586c0857b98f4810d91eab517d79cdb4d54d",
               "kind": "script",
-              "sourceBodies": 28,
+              "sourceBodies": 35,
               "inlineBodies": 0
             },
             {
