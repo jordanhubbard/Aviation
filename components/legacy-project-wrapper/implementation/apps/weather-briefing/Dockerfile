@@ -46,8 +46,8 @@ CMD ["node", "dist/index.js"]
 # Testing stage
 FROM development AS testing
 RUN pnpm install --frozen-lockfile --filter @aviation/weather-briefing... --filter @aviation/meta-app...
-COPY deploy/browser-runner.mjs ./deploy/browser-runner.mjs
 RUN apk add --no-cache chromium
+COPY deploy/browser-runner.mjs /app/deploy/browser-runner.mjs
 ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
 ENV NODE_ENV=test
 WORKDIR /app/apps/weather-briefing
