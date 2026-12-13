@@ -77,7 +77,7 @@ def inventory(root: Path) -> dict:
 
 
 def copy_source(root: Path, destination: Path, records: dict) -> None:
-    destination.mkdir()
+    destination.mkdir(mode=0o700)
     for relative, record in records.items():
         data = (root / relative).read_bytes()
         graph.require(digest(data) == record['sha256'], 'source_drift', relative)
@@ -85,6 +85,11 @@ def copy_source(root: Path, destination: Path, records: dict) -> None:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
         target.chmod(0o755 if record['executable'] else 0o644)
+    # Container COPY preserves directory modes. Normalize staged descendants
+    # so unprivileged image users can traverse them, keeping the enclosing tree private.
+    for current, directories, _ in os.walk(destination):
+        for directory in directories:
+            (Path(current) / directory).chmod(0o755)
     graph.require(inventory(destination) == records, 'source_drift', 'snapshot mismatch')
 
 

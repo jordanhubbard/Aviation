@@ -7,6 +7,7 @@ import subprocess
 import socket
 import signal
 import select
+from stat import S_IMODE
 from pathlib import Path
 import sys
 import tempfile
@@ -38,6 +39,24 @@ class StrictBuildTests(unittest.TestCase):
         build.copy_source(self.root, copy, records)
         self.assertEqual(build.inventory(copy), records)
         self.assertTrue(os.access(copy/'main.py',os.X_OK))
+
+    def test_staged_directories_are_readable_under_restrictive_umask(self):
+        app = self.root / 'app' / 'flightlab'
+        app.mkdir(parents=True)
+        (app / 'api.py').write_text('value = 1\n')
+        records = build.inventory(self.root)
+        staged = self.base / 'staged'
+
+        previous_umask = os.umask(0o077)
+        try:
+            build.copy_source(self.root, staged, records)
+        finally:
+            os.umask(previous_umask)
+
+        self.assertEqual(S_IMODE(staged.stat().st_mode), 0o700)
+        self.assertEqual(S_IMODE((staged / 'app').stat().st_mode), 0o755)
+        self.assertEqual(S_IMODE((staged / 'app' / 'flightlab').stat().st_mode), 0o755)
+        self.assertEqual(build.inventory(staged), records)
 
     def test_snapshot_excludes_generated_and_dependency_directories(self):
         for name in ('node_modules','_build','dist','__pycache__'):
