@@ -114,6 +114,66 @@ class SyntaxTests(unittest.TestCase):
                 if label == 'timeout':
                     self.assertTrue((self.root / 'started').exists())
 
+    def test_batch_budget_prevents_another_parser_probe(self):
+        elapsed = 0
+        calls = []
+
+        def probe(executable, args, source=b'', **kwargs):
+            nonlocal elapsed
+            calls.append((source, kwargs))
+            elapsed += 2
+            if args == ['--version']:
+                return 0, b'v24.0.0\n', b''
+            if source.startswith(b'const = ;'):
+                return 1, b'', b'SyntaxError: controlled'
+            return 0, b'', b''
+
+        with patch.object(syntax, 'QUALIFICATION_TIMEOUT', 7, create=True), \
+             patch.object(syntax.time, 'monotonic', lambda: elapsed), \
+             patch.object(syntax, 'child', probe):
+            self.refuses('qualification_timeout', sources=[str(self.source)] * 2)
+        self.assertEqual(len(calls), 4)
+        self.assertTrue(all(kwargs['qualification_deadline'] == 7 for _, kwargs in calls))
+
+    def test_shared_deadline_stops_and_reaps_a_running_direct_child(self):
+        exe = self.fake('time.sleep(60)\n')
+        children = []
+        original = subprocess.Popen
+
+        def record(*args, **kwargs):
+            process = original(*args, **kwargs)
+            children.append(process)
+            return process
+
+        with patch.object(syntax.subprocess, 'Popen', record):
+            with self.assertRaises(syntax.Refusal) as caught:
+                syntax.child(exe, ['controlled-probe'], qualification_deadline=time.monotonic() + 0.5)
+        self.assertEqual((caught.exception.code, caught.exception.status),
+                         ('qualification_timeout', 'unavailable'))
+        self.assertEqual(len(children), 1)
+        self.assertIsNotNone(children[0].returncode)
+
+    def test_batch_budget_covers_final_source_readback(self):
+        readbacks = 0
+        elapsed = 0
+        original = syntax.identity
+        selected = self.source.resolve()
+
+        def advance(path, *args):
+            nonlocal readbacks, elapsed
+            result = original(path, *args)
+            if path == selected:
+                readbacks += 1
+                if readbacks == 2:
+                    elapsed = 8
+            return result
+
+        with patch.object(syntax, 'QUALIFICATION_TIMEOUT', 7, create=True), \
+             patch.object(syntax.time, 'monotonic', lambda: elapsed), \
+             patch.object(syntax, 'identity', advance):
+            self.refuses('qualification_timeout')
+        self.assertEqual(readbacks, 2)
+
     def test_source_changes_during_actual_probe_refuse(self):
         original = syntax.child
         raw = self.source.read_bytes()
