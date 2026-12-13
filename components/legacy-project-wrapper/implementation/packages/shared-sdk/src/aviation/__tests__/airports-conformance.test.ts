@@ -23,8 +23,8 @@ interface AirportContract {
 const contract = loadConformanceContract<AirportContract>('airports');
 const normalized = normalizeAirportRecords(contract.dataset);
 
-describe('aviation.airports Component conformance', () => {
-  beforeAll(() => loadAirportData(normalized, false));
+describe.each([false, true])('aviation.airports Component conformance (warm cache: %s)', (warm) => {
+  beforeAll(() => loadAirportData(normalized, warm));
 
   it('uses the versioned Component-owned vector schema', () => {
     expect(contract.schema).toBe('aviation/airports-acceptance-vectors@1');

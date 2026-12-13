@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const name = '@aviation/shared-sdk/aviation/airports/bundled';
+const sdkAirports = '@aviation/shared-sdk/aviation/airports';
 const sdkRoot = dirname(require.resolve('@aviation/shared-sdk/package.json'));
 const dataPath = join(sdkRoot, 'data', 'airports_cache.json');
 const provenance = JSON.parse(readFileSync(join(sdkRoot, 'data', 'provenance.json'), 'utf8'));
@@ -25,12 +25,32 @@ try {
 
   const mode = process.argv[3];
   assert.ok(['require', 'import'].includes(mode), 'Provide require or import mode');
-  const { readBundledAirports, resolveBundledAirportsPath } =
-    mode === 'require' ? require(name) : await import(name);
+  const load = mode === 'require' ? require : (name) => import(name);
+  const { readBundledAirports, resolveBundledAirportsPath } = await load(`${sdkAirports}/bundled`);
+  const { loadAirportData, findAirport } = await load(sdkAirports);
 
   assert.equal(resolveBundledAirportsPath(), dataPath);
   const airports = readBundledAirports();
   assert.ok(airports.some((record) => record.icao === 'KSFO'));
+
+  const firstMatches = new Map();
+  const sharedIdentifiers = new Set();
+  for (const airport of airports) {
+    for (const code of [airport.icao, airport.iata]) {
+      if (!code) continue;
+      const first = firstMatches.get(code);
+      if (!first) {
+        firstMatches.set(code, airport);
+      } else if (first !== airport) {
+        sharedIdentifiers.add(code);
+      }
+    }
+  }
+  loadAirportData(airports);
+  for (const code of sharedIdentifiers) {
+    assert.deepEqual(findAirport(code), firstMatches.get(code), `warmed lookup for ${code}`);
+  }
+  console.log(`Verified ${sharedIdentifiers.size} shared identifiers via ${mode}`);
 
   mkdirSync(fixtureDirectory);
   writeFileSync(fixturePath, JSON.stringify([

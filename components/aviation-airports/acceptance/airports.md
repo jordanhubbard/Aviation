@@ -52,6 +52,14 @@ the distribution. Neither test calls an external airport-data provider.
 - **THEN** exact identities select their own records, independent of lookup order
 - **AND** an unambiguous prefix alias still resolves when no exact identity exists
 
+### Scenario: Two records share an exact identifier
+
+- **GIVEN** the first record uses `CDE` as its primary code and a later record
+  uses `CDE` as an IATA code
+- **WHEN** callers look up `CDE` with a cold or warmed cache
+- **THEN** the first record is returned in both states
+- **AND** the later record remains available by its own primary code
+
 ## Requirement: Installed packages resolve the shared airport snapshot
 
 ### Scenario: An installed SDK is used from an unrelated directory

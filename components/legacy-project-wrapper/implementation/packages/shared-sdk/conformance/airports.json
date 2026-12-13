@@ -54,13 +54,30 @@
       "country": "US",
       "latitude": 0,
       "longitude": 0
+    },
+    {
+      "icao": "CDE",
+      "name": "Synthetic Local Airport",
+      "country": "US",
+      "latitude": 35,
+      "longitude": -90,
+      "elevation": 250
+    },
+    {
+      "icao": "ZBCD",
+      "iata": "CDE",
+      "name": "Synthetic Shared-Identifier Airport",
+      "country": "ZZ",
+      "latitude": 40,
+      "longitude": 110,
+      "elevation": 900
     }
   ],
   "vectors": [
     {
       "id": "invalid-records-omitted",
       "operation": "normalized_count",
-      "expected": 4
+      "expected": 6
     },
     {
       "id": "iata-lookup",
@@ -187,6 +204,39 @@
         ""
       ],
       "expected": null
+    },
+    {
+      "id": "first-exact-match-with-a-shared-identifier",
+      "operation": "lookup",
+      "args": [
+        "CDE"
+      ],
+      "expected": {
+        "icao": "CDE",
+        "elevation": 250
+      }
+    },
+    {
+      "id": "second-record-remains-addressable-by-icao",
+      "operation": "lookup",
+      "args": [
+        "ZBCD"
+      ],
+      "expected": {
+        "icao": "ZBCD",
+        "elevation": 900
+      }
+    },
+    {
+      "id": "shared-identifier-is-stable-after-caching",
+      "operation": "lookup",
+      "args": [
+        "cde"
+      ],
+      "expected": {
+        "icao": "CDE",
+        "elevation": 250
+      }
     }
   ]
 }

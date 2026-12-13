@@ -31,14 +31,21 @@ export function loadAirportData(airports: Airport[], warmCache: boolean = true):
   
   console.log(`[airports] Loaded ${airports.length} airports`);
   
-  // Warm cache with all airports for fast lookups
   if (warmCache && airports.length > 0) {
+    // A cold exact lookup returns the first matching record in dataset order.
+    const seen = new Set<string>();
     airportCodeCache.warm(airports, (airport) => {
       const keys = [normalizeCode(airport.icao)];
       if (airport.iata) {
         keys.push(normalizeCode(airport.iata));
       }
-      return keys;
+      return keys.filter((key) => {
+        if (!key || seen.has(key)) {
+          return false;
+        }
+        seen.add(key);
+        return true;
+      });
     });
     console.log(`[airports] Cache warmed with ${airportCodeCache.size()} entries`);
   }
