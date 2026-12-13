@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from main import app
@@ -160,30 +161,24 @@ def test_plan_route_mode_avoid_terrain_increases_altitude_and_splits_legs(monkey
     assert legs[2]["to_code"] == "BBB"
 
 
-def test_plan_route_mode_astar_multi_leg(monkeypatch) -> None:
+@pytest.mark.parametrize(
+    "points, max_leg",
+    [
+        (((40, -75), (41, -75), (42, -75)), 80),
+        (((80, 0), (80, 5), (80, 10)), 60),
+        (((0, 179), (0, -179.5), (0, -178)), 100),
+    ],
+    ids=["mid-latitude", "high-latitude", "antimeridian"],
+)
+def test_plan_route_mode_astar_multi_leg(monkeypatch, points, max_leg) -> None:
     import app.routers.route as route_router
 
-    monkeypatch.setattr(
-        route_router,
-        "load_airport_cache",
-        lambda: [
-            {"icao": "AAA", "latitude": 40.0, "longitude": -75.0, "name": "A"},
-            {"icao": "BBB", "latitude": 41.0, "longitude": -75.0, "name": "B"},
-            {"icao": "CCC", "latitude": 42.0, "longitude": -75.0, "name": "C"},
-        ],
-    )
-
-    def fake_get_airport_coordinates(code: str):
-        code_u = code.upper()
-        if code_u == "AAA":
-            return {"icao": "AAA", "iata": "", "latitude": 40.0, "longitude": -75.0}
-        if code_u == "BBB":
-            return {"icao": "BBB", "iata": "", "latitude": 41.0, "longitude": -75.0}
-        if code_u == "CCC":
-            return {"icao": "CCC", "iata": "", "latitude": 42.0, "longitude": -75.0}
-        return None
-
-    monkeypatch.setattr(route_router, "get_airport_coordinates", fake_get_airport_coordinates)
+    airports = {
+        code: {"icao": code, "latitude": point[0], "longitude": point[1], "name": code}
+        for code, point in zip(("AAA", "BBB", "CCC"), points, strict=True)
+    }
+    monkeypatch.setattr(route_router, "load_airport_cache", lambda: list(airports.values()))
+    monkeypatch.setattr(route_router, "get_airport_coordinates", airports.get)
 
     client = TestClient(app)
     resp = client.post(
@@ -198,8 +193,8 @@ def test_plan_route_mode_astar_multi_leg(monkeypatch) -> None:
             "avoid_airspaces": False,
             "avoid_terrain": False,
             "plan_fuel_stops": True,
-            "aircraft_range_nm": 80,
-            "max_leg_distance": 80,
+            "aircraft_range_nm": max_leg,
+            "max_leg_distance": max_leg,
         },
     )
 

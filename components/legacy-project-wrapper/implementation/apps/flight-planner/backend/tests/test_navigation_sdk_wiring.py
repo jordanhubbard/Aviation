@@ -85,3 +85,39 @@ def test_heading_compatibility_preserves_policy_over_sdk_semantics() -> None:
     )
     assert "target_heading - self.aircraft_state.heading" not in dynamics_source
     assert "normalize_heading(" in dynamics_source
+
+
+@pytest.mark.parametrize(
+    "points, max_leg",
+    [
+        (((80, 0), (80, 5), (80, 10)), 60),
+        (((0, 179), (0, -179.5), (0, -178)), 100),
+    ],
+    ids=["high-latitude", "antimeridian"],
+)
+def test_fuel_stop_search_finds_reachable_geographic_neighbors(points, max_leg) -> None:
+    origin, stop, destination = [
+        a_star.AirportNode(code, *point)
+        for code, point in zip(("ORIG", "STOP", "DEST"), points, strict=True)
+    ]
+    assert a_star.haversine_nm(points[0], points[2]) > max_leg
+    assert all(a_star.haversine_nm(a, b) <= max_leg for a, b in zip(points, points[1:]))
+    assert a_star.find_route(
+        origin=origin,
+        destination=destination,
+        candidates=[stop],
+        max_leg_distance_nm=max_leg,
+    ) == ["ORIG", "STOP", "DEST"]
+
+
+def test_fuel_stop_search_targets_the_requested_destination() -> None:
+    origin = a_star.AirportNode("ORIG", 0, 0)
+    stop = a_star.AirportNode("STOP", 0, 1)
+    destination = a_star.AirportNode("DEST", 0, 2)
+    other = a_star.AirportNode("OTHR", 0, 1.9)
+    assert a_star.find_route(
+        origin=origin,
+        destination=destination,
+        candidates=[stop, destination, other],
+        max_leg_distance_nm=65,
+    ) == ["ORIG", "STOP", "DEST"]
