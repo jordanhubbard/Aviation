@@ -54,13 +54,91 @@
       "country": "US",
       "latitude": 0,
       "longitude": 0
-    }
+    },
+    {
+      "icao": "CDE",
+      "name": "Synthetic Local Airport",
+      "country": "US",
+      "latitude": 35,
+      "longitude": -90,
+      "elevation": 250
+    },
+    {
+      "icao": "ZBCD",
+      "iata": "CDE",
+      "name": "Synthetic Shared-Identifier Airport",
+      "country": "ZZ",
+      "latitude": 40,
+      "longitude": 110,
+      "elevation": 900
+    },
+    {
+      "icao": "KJNK",
+      "latitude": "44 north",
+      "longitude": 30
+    },
+    {
+      "icao": "KBOOL",
+      "latitude": true,
+      "longitude": 30
+    },
+    {
+      "icao": "KARR",
+      "latitude": [
+        44
+      ],
+      "longitude": 30
+    },
+    {
+      "icao": "KUND",
+      "latitude": 44,
+      "longitude": "1_0"
+    },
+    {
+      "icao": "KSFX",
+      "latitude": "+4.5e1",
+      "longitude": " 12.5 ",
+      "elevation": "120ft"
+    },
+    {
+      "icao": "KBEV",
+      "latitude": 41,
+      "longitude": 30,
+      "elevation": false
+    },
+    {
+      "icao": "DDD",
+      "name": "Synthetic Local Identifier",
+      "latitude": 40,
+      "longitude": 50
+    },
+    {
+      "icao": "KDDD",
+      "name": "Synthetic Prefixed Identifier",
+      "latitude": 40,
+      "longitude": 51
+    },
+    {
+      "icao": "00AA",
+      "name": "Synthetic Four-Character Local Identifier",
+      "latitude": 55,
+      "longitude": 55
+    },
+    {
+      "icao": "K0Z0Z",
+      "name": "Synthetic Four-Character Prefixed Identifier",
+      "latitude": 56,
+      "longitude": 56
+    },
+    null,
+    [],
+    false
   ],
   "vectors": [
     {
       "id": "invalid-records-omitted",
       "operation": "normalized_count",
-      "expected": 4
+      "expected": 12
     },
     {
       "id": "iata-lookup",
@@ -91,6 +169,18 @@
         "ZZZZ"
       ],
       "expected": null
+    },
+    {
+      "id": "exact-search-before-earlier-k-prefix-alias",
+      "operation": "search_codes",
+      "args": ["kddd", 2],
+      "expected": ["KDDD", "DDD"]
+    },
+    {
+      "id": "exact-iata-search-keeps-k-prefix-alias",
+      "operation": "search_codes",
+      "args": ["aaa", 2],
+      "expected": ["FZZZ", "KAAA"]
     },
     {
       "id": "exact-search-ranking",
@@ -181,12 +271,125 @@
       }
     },
     {
+      "id": "five-character-local-code-lookup",
+      "operation": "lookup",
+      "args": ["k00aa"],
+      "expected": {"icao": "00AA", "elevation": null}
+    },
+    {
+      "id": "four-character-local-code-lookup",
+      "operation": "lookup",
+      "args": ["0z0z"],
+      "expected": {"icao": "K0Z0Z", "elevation": null}
+    },
+    {
+      "id": "five-letter-code-does-not-alias-four-letter-icao",
+      "operation": "lookup",
+      "args": ["KKDDD"],
+      "expected": null
+    },
+    {
+      "id": "five-character-local-code-ranked-search",
+      "operation": "search_codes",
+      "args": ["k00aa", 1],
+      "expected": ["00AA"]
+    },
+    {
       "id": "empty-code-is-not-an-identity",
       "operation": "lookup",
       "args": [
         ""
       ],
       "expected": null
+    },
+    {
+      "id": "first-exact-match-with-a-shared-identifier",
+      "operation": "lookup",
+      "args": [
+        "CDE"
+      ],
+      "expected": {
+        "icao": "CDE",
+        "elevation": 250
+      }
+    },
+    {
+      "id": "second-record-remains-addressable-by-icao",
+      "operation": "lookup",
+      "args": [
+        "ZBCD"
+      ],
+      "expected": {
+        "icao": "ZBCD",
+        "elevation": 900
+      }
+    },
+    {
+      "id": "shared-identifier-is-stable-after-caching",
+      "operation": "lookup",
+      "args": [
+        "cde"
+      ],
+      "expected": {
+        "icao": "CDE",
+        "elevation": 250
+      }
+    },
+    {
+      "id": "invalid-coordinate-suffix",
+      "operation": "lookup",
+      "args": [
+        "KJNK"
+      ],
+      "expected": null
+    },
+    {
+      "id": "invalid-coordinate-boolean",
+      "operation": "lookup",
+      "args": [
+        "KBOOL"
+      ],
+      "expected": null
+    },
+    {
+      "id": "invalid-coordinate-array",
+      "operation": "lookup",
+      "args": [
+        "KARR"
+      ],
+      "expected": null
+    },
+    {
+      "id": "invalid-coordinate-separator",
+      "operation": "lookup",
+      "args": [
+        "KUND"
+      ],
+      "expected": null
+    },
+    {
+      "id": "numeric-text-and-invalid-elevation",
+      "operation": "lookup_position",
+      "args": [
+        "KSFX"
+      ],
+      "expected": {
+        "latitude": 45,
+        "longitude": 12.5,
+        "elevation": null
+      }
+    },
+    {
+      "id": "boolean-elevation-is-missing",
+      "operation": "lookup_position",
+      "args": [
+        "KBEV"
+      ],
+      "expected": {
+        "latitude": 41,
+        "longitude": 30,
+        "elevation": null
+      }
     }
   ]
 }

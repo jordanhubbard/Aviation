@@ -16,3 +16,12 @@ acquisition time before replacing this snapshot.
 The `elevation` field is the source `elevation_ft` value: mean sea level in feet.
 The repository's MIT license covers SDK code; this public-domain dataset retains the
 separate status recorded here.
+
+The Airports Component lock binds the data and its provenance to the SDK files.
+Its snapshot selector uses the existing immutable Aviation commit URL for the
+15 MB JSON. Framework lock and asset admission can fetch that pinned file over
+HTTPS. Installed SDKs read their local bundled copies.
+
+When refreshing the snapshot, publish the verified new bytes in Aviation, update
+the Component selector to that exact commit and SHA-256, pin the updated
+provenance, and regenerate the Component lock through `litai lock`.

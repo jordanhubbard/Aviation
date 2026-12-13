@@ -11,6 +11,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { packageRoot } from './package-root.cjs';
 import { Airport } from './types.js';
 import { loadAirportData, getAirportDatabase } from './service.js';
 
@@ -23,10 +24,8 @@ const DATA_PATH_ENV = 'AVIATION_AIRPORTS_DATA';
 /**
  * Locate the packaged dataset.
  *
- * This package is built in both CommonJS and ESM form, so neither `__dirname`
- * nor `import.meta.url` is available in both outputs. Search upward from the
- * working directory instead, covering the monorepo checkout and an installed
- * dependency.
+ * Prefer the SDK's own data, with the working-directory search available for
+ * source and application layouts that supply the asset separately.
  *
  * @throws if the dataset cannot be found
  */
@@ -34,6 +33,11 @@ export function resolveBundledAirportsPath(): string {
   const override = process.env[DATA_PATH_ENV];
   if (override) {
     return override;
+  }
+
+  const bundled = path.join(packageRoot, DATA_RELATIVE_PATH);
+  if (fs.existsSync(bundled)) {
+    return bundled;
   }
 
   let dir = process.cwd();
@@ -60,13 +64,21 @@ export function resolveBundledAirportsPath(): string {
   }
 }
 
+const DECIMAL = /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/;
+
 function toNumber(value: unknown): number | null {
-  const n = typeof value === 'number' ? value : parseFloat(String(value));
-  return Number.isFinite(n) ? n : null;
+  if (typeof value === 'string' && DECIMAL.test(value.trim())) {
+    value = Number(value);
+  }
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 /** Normalize one provider record into the shared airport contract. */
 export function normalizeAirportRecord(entry: Record<string, unknown>): Airport | undefined {
+  if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+    return undefined;
+  }
+
   const latitude = toNumber(entry.latitude ?? entry.lat);
   const longitude = toNumber(entry.longitude ?? entry.lon);
   const icao = String(entry.icao ?? entry.icaoCode ?? '').trim().toUpperCase();

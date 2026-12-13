@@ -2,7 +2,7 @@
  * Relevance-ranked airport search with optional geographic filtering.
  *
  * Unlike {@link searchAirports}, which is an unranked substring filter, this
- * scores candidates (exact code > prefix > substring > fuzzy) and can combine a
+ * scores candidates (exact code > K-prefix alias > prefix > substring > fuzzy) and can combine a
  * text query with a proximity filter in a single pass.
  *
  * @module @aviation/shared-sdk/aviation/airports
@@ -56,7 +56,8 @@ function scoreAirport(airport: Airport, query: string): number | null {
   const textHay =
     `${codeHay} ${airport.name || ''} ${airport.city || ''} ${airport.country || ''}`.toLowerCase();
 
-  if (codes.some((c) => c.toLowerCase() === query)) return 1.0;
+  if (icao.toLowerCase() === query || iata.toLowerCase() === query) return 1.0;
+  if (codes.some((c) => c.toLowerCase() === query)) return 0.975;
   if (icao.toLowerCase().startsWith(query)) return 0.95;
   if (iata.toLowerCase().startsWith(query)) return 0.9;
   if (codeHay.includes(query)) return 0.85;

@@ -39,6 +39,11 @@ def test_component_vectors() -> None:
                 if airport else None
             )
             assert actual == vector["expected"], vector["id"]
+        elif vector["operation"] == "lookup_position":
+            airport = database.get_airport_coordinates(str(args[0]))
+            assert airport is not None, vector["id"]
+            actual = {key: airport.get(key) for key in ("latitude", "longitude", "elevation")}
+            assert actual == vector["expected"], vector["id"]
         elif vector["operation"] == "search_codes":
             actual = [
                 airport["icao"]

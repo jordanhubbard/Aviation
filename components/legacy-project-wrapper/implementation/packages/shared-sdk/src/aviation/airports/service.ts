@@ -31,14 +31,21 @@ export function loadAirportData(airports: Airport[], warmCache: boolean = true):
   
   console.log(`[airports] Loaded ${airports.length} airports`);
   
-  // Warm cache with all airports for fast lookups
   if (warmCache && airports.length > 0) {
+    // A cold exact lookup returns the first matching record in dataset order.
+    const seen = new Set<string>();
     airportCodeCache.warm(airports, (airport) => {
       const keys = [normalizeCode(airport.icao)];
       if (airport.iata) {
         keys.push(normalizeCode(airport.iata));
       }
-      return keys;
+      return keys.filter((key) => {
+        if (!key || seen.has(key)) {
+          return false;
+        }
+        seen.add(key);
+        return true;
+      });
     });
     console.log(`[airports] Cache warmed with ${airportCodeCache.size()} entries`);
   }
@@ -66,13 +73,11 @@ export function candidateCodes(code: string): Set<string> {
   const codeUpper = normalizeCode(code);
   const codes = new Set<string>([codeUpper]);
 
-  // Handle K-prefix for US airports
-  if (!codeUpper.startsWith('K') && codeUpper.length === 3) {
-    codes.add(`K${codeUpper}`);
-  }
-  
-  if (codeUpper.startsWith('K') && codeUpper.length === 4) {
-    codes.add(codeUpper.substring(1));
+  const prefixed = codeUpper.startsWith('K');
+  const local = prefixed ? codeUpper.slice(1) : codeUpper;
+  const fourCharacterLocal = /^[A-Z0-9]{4}$/.test(local) && /[0-9]/.test(local);
+  if (local.length === 3 || fourCharacterLocal) {
+    codes.add(prefixed ? local : `K${local}`);
   }
 
   return codes;
