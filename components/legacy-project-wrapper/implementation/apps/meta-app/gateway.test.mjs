@@ -317,6 +317,46 @@ test('WebSocket uses shared bindings, preserves protocol and frames, and closes 
   const closed = once(client, 'close'); await gateway.close(); await closed;
 });
 
+test('private Flight Tracker demo upgrades never reach configured origins', { timeout: 5000 }, async t => {
+  const { origin, calls } = await fixture(t);
+  const upgrades = [];
+  const demo = createServer((_req, res) => { res.writeHead(426); res.end(); });
+  demo.on('upgrade', (req, socket) => {
+    upgrades.push(req.url);
+    socket.end('HTTP/1.1 426 Upgrade Required\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+  });
+  demo.listen(0, '127.0.0.1'); await once(demo, 'listening'); t.after(() => demo.close());
+  const bindings = Object.fromEntries(contract.services.map(service => [service.namespace, { origin }]));
+  // A stale configuration must not restore exposure during a rolling deployment.
+  bindings.tracking.websocketOrigin = `http://127.0.0.1:${demo.address().port}`;
+  const gateway = createGateway({ bindings, appHosts: true });
+  t.after(() => gateway.close());
+  const server = createServer((req, res) => gateway.handle(req, res));
+  server.on('upgrade', (req, socket, head) => gateway.upgrade(req, socket, head));
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  t.after(() => server.close());
+  const edge = `http://127.0.0.1:${server.address().port}`;
+  for (const [host, path] of [
+    ['flight-tracker.jordanhubbard.net', '/ws'],
+    ['meta-app.jordanhubbard.net', '/api/v1/tracking/ws'],
+  ]) await t.test(host, async () => {
+    const response = await new Promise((resolve, reject) => {
+      const req = httpRequest(edge + path, { headers: { host, connection: 'Upgrade', upgrade: 'websocket' } }, res => {
+        const chunks = [];
+        res.on('data', chunk => chunks.push(chunk));
+        res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString() }));
+      });
+      req.on('error', reject); req.end();
+    });
+    assert.equal(response.status, 404);
+    assert.deepEqual(JSON.parse(response.body), { error: { code: 'websocket_unavailable' } });
+  });
+  assert.deepEqual(upgrades, []);
+  assert.deepEqual(calls, []);
+  assert.equal((await fetch(edge + '/api/v1/tracking/api/registration/openapi.json')).status, 200);
+  assert.deepEqual(calls.map(call => call.url), ['/api/registration/openapi.json']);
+});
+
 test('WebSocket rejects unknown namespaces, unsafe paths, foreign origins and provider failures', { timeout: 5000 }, async t => {
   const { origin, calls } = await fixture(t);
   const gateway = createGateway({ bindings: { avionics: { origin } }, timeoutMs: 40 });

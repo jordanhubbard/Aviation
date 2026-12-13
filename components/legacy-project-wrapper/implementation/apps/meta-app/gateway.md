@@ -67,7 +67,10 @@ Enable this mode explicitly with `AVIATION_GATEWAY_APP_HOSTS=1`. It requires an
 explicit binding for every service and refuses public ingress destinations that
 would recurse. The deployment manifest derives these bindings from service loopback
 ports, including a separate `websocketOrigin` when a service has a separate live
-listener. Flight Tracker publishes that listener only on host loopback port 18777.
+listener. The tracking namespace has `websocket: false`. Upgrades for both its
+native hostname and versioned gateway path return HTTP 404 with
+`websocket_unavailable`, including with a stale socket origin configured. The
+optional Flight Tracker demo remains local to its process network namespace.
 The Meta App container alone uses host networking and listens strictly on
 `127.0.0.1`, allowing it to reach both Docker services and the native analyzer.
 Every other container keeps its existing isolated network and loopback publication.

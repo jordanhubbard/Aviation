@@ -66,8 +66,6 @@
       "name": "flight-tracker",
       "port": 18770,
       "container_port": 3001,
-      "websocket_port": 18777,
-      "container_websocket_port": 8080,
       "health": "/health",
       "memory_mb": 512,
       "environment": {
