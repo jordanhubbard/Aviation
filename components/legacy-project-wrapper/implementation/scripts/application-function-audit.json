@@ -1719,9 +1719,9 @@
             },
             {
               "path": "frontend/src/components/AirportAirspaceMap.tsx",
-              "sha256": "af57d9416aa8d0f62490f5c8f592a3451d084aaf1ae42d187279bafb5bd219f7",
+              "sha256": "0bf6bef881d8d8facca8c7b118005ee29039352e164264740931b748d9a4058f",
               "kind": "script",
-              "sourceBodies": 8,
+              "sourceBodies": 7,
               "inlineBodies": 0
             },
             {
@@ -1817,9 +1817,9 @@
             },
             {
               "path": "frontend/src/components/LocalMap.tsx",
-              "sha256": "b9e276728f0a73b9c8837bd44bb5c69503ef01c187e7493e59c93f59f7000886",
+              "sha256": "ca99c0fdf7e50a9a4134a5ab39c68ebfd4812127f8724c08483774c5259ba202",
               "kind": "script",
-              "sourceBodies": 21,
+              "sourceBodies": 20,
               "inlineBodies": 0
             },
             {
@@ -2827,6 +2827,13 @@
               "sha256": "562f6a0482cbddde6c34530130be31a3bb3029b6b7c52d8a0b3738b631f47eac",
               "kind": "script",
               "sourceBodies": 0,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/components/MapRadius.test.tsx",
+              "sha256": "647ec171f90c5c34238d3fad813477c8bc43d5ce90db422ad4c60e5ce931bf69",
+              "kind": "script",
+              "sourceBodies": 25,
               "inlineBodies": 0
             }
           ]
