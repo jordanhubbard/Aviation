@@ -3419,7 +3419,7 @@
             },
             {
               "path": "backend/app/routers/telemetry.py",
-              "sha256": "0bf9cea7bacabac51269aec8888cbc283f3c2733f6888ea04c641d4be6fa9550",
+              "sha256": "b8d27ce452018f2f0554cb1d9b06070d984a17193ecc30c775d71be90a50e165",
               "kind": "python",
               "sourceBodies": 6
             },

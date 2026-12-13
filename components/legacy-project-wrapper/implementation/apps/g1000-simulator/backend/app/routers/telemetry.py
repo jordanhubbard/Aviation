@@ -37,10 +37,11 @@ async def telemetry_socket(websocket: WebSocket) -> None:
             if message.get("type") == "request":
                 await websocket.send_json({"type": "telemetry", "payload": simulator.snapshot()})
     except WebSocketDisconnect:
+        return
+    finally:
         stream_task.cancel()
         with suppress(asyncio.CancelledError):
             await stream_task
-        return
 
 
 @router.websocket("/ws/commands")

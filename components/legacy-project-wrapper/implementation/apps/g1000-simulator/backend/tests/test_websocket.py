@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import asyncio
+from contextlib import suppress
+from json import JSONDecodeError
+from unittest.mock import AsyncMock
+
+import pytest
+from fastapi import WebSocket
 from fastapi.testclient import TestClient
 
 from app import create_app
 from app.config import settings
+from app.routers import telemetry as telemetry_routes
 
 
 def test_telemetry_websocket() -> None:
@@ -47,6 +55,41 @@ def test_command_websocket() -> None:
         assert targets["heading_deg"] == 120
         assert targets["altitude_ft"] == 5500
         assert targets["airspeed_kt"] == 115
+
+
+def test_telemetry_receive_failure_stops_stream(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def exercise() -> None:
+        started = asyncio.Event()
+        settled = asyncio.Event()
+        tasks = []
+
+        async def stream(_: WebSocket) -> None:
+            tasks.append(asyncio.current_task())
+            started.set()
+            try:
+                await asyncio.Future()
+            finally:
+                settled.set()
+
+        async def invalid_message() -> None:
+            await asyncio.wait_for(started.wait(), timeout=1)
+            raise JSONDecodeError("invalid telemetry message", "{", 1)
+
+        socket = AsyncMock(spec=WebSocket)
+        socket.receive_json.side_effect = invalid_message
+        monkeypatch.setattr(telemetry_routes, "stream_telemetry", stream)
+        try:
+            with pytest.raises(JSONDecodeError):
+                await telemetry_routes.telemetry_socket(socket)
+            assert settled.is_set()
+        finally:
+            for task in tasks:
+                assert task is not None
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+
+    asyncio.run(exercise())
 
 
 def test_real_uvicorn_websocket_transport() -> None:
