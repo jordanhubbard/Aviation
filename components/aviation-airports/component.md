@@ -34,6 +34,19 @@ acceptance_contracts:
   - kind: acceptance-contract
     uri: acceptance/airports.md
 source_dependencies: []
+assets:
+  - asset_id: airport-snapshot
+    source: https://raw.githubusercontent.com/jordanhubbard/Aviation/ff5d06ac72b3e3ccf1c7ac939cb9591801c357e8/components/legacy-project-wrapper/implementation/packages/shared-sdk/data/airports_cache.json
+    path: source/data/airports_cache.json
+    role: runtime-data
+    media_type: application/json
+    pin: sha256:2ea6613ebf69ace3a39f31c3cf0d5ec2384220866c5514ddc2ff000f7bd854d3
+  - asset_id: airport-snapshot-provenance
+    source: project:///components/legacy-project-wrapper/implementation/packages/shared-sdk/data/provenance.json
+    path: source/data/provenance.json
+    role: provenance
+    media_type: application/json
+    pin: sha256:c5c0bf40fc2d1326173f26d950d4310a7d5098056bbef3ece485a669ee76cb29
 ---
 # Aviation airports
 
@@ -73,8 +86,9 @@ elevation SHALL remain missing and SHALL NOT be converted to zero.
 
 Code lookup SHALL be case-insensitive and SHALL support ICAO, IATA, and the established
 US `K`-prefix alias. Exact ICAO or IATA matches SHALL take precedence over
-prefix aliases regardless of dataset order. Cached alias lookups SHALL NOT override
-an exact identity on a later query. Proximity distances SHALL be nautical miles and sorted nearest
+prefix aliases regardless of dataset order. When several records share an exact
+identifier, the first exact match in dataset order SHALL win with or without a
+warmed cache. Cached alias lookups SHALL NOT override an exact identity on a later query. Proximity distances SHALL be nautical miles and sorted nearest
 first. Search results SHALL be deterministic for the same normalized dataset.
 
 #### Scenario: An IATA code is used
@@ -84,9 +98,10 @@ first. Search results SHALL be deterministic for the same normalized dataset.
 
 ### Requirement: Invalid source records fail closed
 
-Normalization SHALL omit records without a usable ICAO identity or with non-finite or
-out-of-range coordinates. It SHALL NOT expose a successful record containing invalid
-coordinates.
+Normalization SHALL omit non-object records and records with an unusable ICAO identity
+or invalid coordinates. Numeric fields accept finite JSON numbers or complete decimal
+strings, including scientific notation. A malformed coordinate causes the record to be
+omitted. A malformed optional elevation is represented as absent.
 
 #### Scenario: Latitude is out of range
 
@@ -98,6 +113,13 @@ coordinates.
 Bundled datasets and provider adapters SHALL document their source, license, generation
 date or revision, and refresh procedure before they become Component-owned assets. A
 copied cache is retained implementation data until that evidence is complete.
+
+The distributable Python and Node SDKs SHALL package the selected snapshot and its
+matching provenance together. Default lookup SHALL resolve that asset from the
+installed package independently of the process working directory. The Node bundled
+entry point SHALL support CommonJS and ESM. Explicit dataset paths and existing
+environment overrides take precedence. Application images that install only the
+Python source MAY continue to supply data separately.
 
 #### Scenario: The bundled cache is refreshed
 

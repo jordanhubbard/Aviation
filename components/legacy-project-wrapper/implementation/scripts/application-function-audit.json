@@ -3054,10 +3054,10 @@
             },
             {
               "path": "src/index.ts",
-              "sha256": "249c32cace09532f5656dc3d9f15de6e4d0270397301e67869e862e008fceef7",
+              "sha256": "0a11ae0025569251bfbdd2d61c37b69349b10e176cb06c27bfbef8dd21252215",
               "kind": "script",
-              "sourceBodies": 28,
-              "inlineBodies": 22
+              "sourceBodies": 29,
+              "inlineBodies": 23
             },
             {
               "path": "src/message-serializer.ts",
@@ -3089,9 +3089,9 @@
             },
             {
               "path": "src/service.ts",
-              "sha256": "46b35f3fe78f2b10f1f97bef7eaf9ea08fa62e5c7bf5c06a35648f1c87629938",
+              "sha256": "9b4bd7653588ba4b8f5d70a623d68c2afff9855d62688775499f00c1ba2817c5",
               "kind": "script",
-              "sourceBodies": 52,
+              "sourceBodies": 53,
               "inlineBodies": 0
             },
             {
@@ -3419,7 +3419,7 @@
             },
             {
               "path": "backend/app/routers/telemetry.py",
-              "sha256": "0bf9cea7bacabac51269aec8888cbc283f3c2733f6888ea04c641d4be6fa9550",
+              "sha256": "b8d27ce452018f2f0554cb1d9b06070d984a17193ecc30c775d71be90a50e165",
               "kind": "python",
               "sourceBodies": 6
             },

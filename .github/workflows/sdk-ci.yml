@@ -213,6 +213,19 @@ jobs:
           pnpm --filter @aviation/ui-framework run test
           pnpm --filter @aviation/weather-briefing run test
 
+      - name: Verify airport data in the installed Node package
+        run: |
+          sdk_dir="$PWD/packages/shared-sdk"
+          package_dir="$(mktemp -d)"
+          npm pack --ignore-scripts --loglevel=error --pack-destination "$package_dir" "$sdk_dir"
+          install_dir="$package_dir/node_modules/@aviation/shared-sdk"
+          mkdir -p "$install_dir"
+          tar -xzf "$package_dir"/aviation-shared-sdk-*.tgz -C "$install_dir" --strip-components=1
+          cp "$sdk_dir/scripts/check-airport-package.mjs" "$package_dir/"
+          for loader in require import; do
+            node "$package_dir/check-airport-package.mjs" "$sdk_dir/data/provenance.json" "$loader"
+          done
+
   python:
     name: Python shared SDK
     runs-on: ubuntu-latest
@@ -238,6 +251,11 @@ jobs:
           pnpm --filter @aviation/ai-explainer run build
       - name: Install common SDK packages and test runner
         run: python -m pip install -c deploy/python-web-constraints.txt -e packages/shared-sdk/python -e packages/flight-dynamics -e packages/g1000-avionics-sdk/python pytest httpx fastapi flask
+      - name: Verify airport data in the installed Python wheel
+        run: |
+          wheel_dir="$(mktemp -d)"
+          python -m pip wheel --no-deps --wheel-dir "$wheel_dir" packages/shared-sdk/python
+          python packages/shared-sdk/scripts/check_airport_wheel.py "$wheel_dir"/*.whl
       - name: Test common Python SDK and Component conformance
         run: |
           PYTHONPATH=packages/aviation-config/python python -m pytest packages/aviation-config/python/tests

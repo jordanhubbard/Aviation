@@ -16,6 +16,9 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from .navigation import haversine_distance as _haversine_distance
 
 
+_DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
 class Airport(Dict[str, Any]):
     """Airport data structure (dictionary with typed access)."""
     
@@ -74,6 +77,10 @@ def _resolve_airport_data_path(data_path: Optional[str]) -> Path:
         if env_candidate.exists():
             return env_candidate
 
+    bundled_path = Path(__file__).with_name("_airport_data") / "airports_cache.json"
+    if bundled_path.is_file():
+        return bundled_path
+
     default_path = Path(__file__).parent.parent.parent / "data" / "airports_cache.json"
     if default_path.exists():
         return default_path
@@ -118,8 +125,7 @@ class AirportDatabase:
             self.airports = [
                 airport
                 for entry in raw
-                if isinstance(entry, dict)
-                and (airport := self.normalize_airport_record(entry)) is not None
+                if (airport := self.normalize_airport_record(entry)) is not None
             ]
             self.loaded = True
         except Exception as e:
@@ -154,18 +160,11 @@ class AirportDatabase:
         """
         codes = {code_u}
         
-        # US local identifiers as pseudo-ICAO codes prefixed with 'K'
-        if (
-            code_u
-            and not code_u.startswith("K")
-            and (len(code_u) == 3 or (3 <= len(code_u) <= 4 and any(ch.isdigit() for ch in code_u)))
-        ):
-            codes.add(f"K{code_u}")
-        
-        # Also try without K prefix
-        if code_u.startswith("K") and 4 <= len(code_u) <= 5:
-            codes.add(code_u[1:])
-        
+        prefixed = code_u.startswith("K")
+        local = code_u[1:] if prefixed else code_u
+        four_character_local = re.fullmatch(r"[A-Z0-9]{4}", local) and re.search(r"[0-9]", local)
+        if len(local) == 3 or four_character_local:
+            codes.add(local if prefixed else f"K{local}")
         return codes
     
     @staticmethod
@@ -195,34 +194,38 @@ class AirportDatabase:
         )
     
     @staticmethod
-    def _to_float(v: Any) -> Optional[float]:
-        """Convert value to float, returning None if invalid."""
-        if v is None:
+    def _to_float(value: Any) -> Optional[float]:
+        """Convert a finite number or complete decimal string."""
+        if isinstance(value, str):
+            value = value.strip()
+            if _DECIMAL.fullmatch(value) is None:
+                return None
+        elif isinstance(value, bool) or not isinstance(value, (int, float)):
             return None
         try:
-            return float(v)
-        except Exception:
+            number = float(value)
+        except (OverflowError, ValueError):
             return None
+        return number if math.isfinite(number) else None
 
     @staticmethod
     def normalize_airport_record(airport: Dict[str, Any]) -> Optional[Airport]:
         """Normalize one provider record, omitting invalid identity/coordinates."""
+        if not isinstance(airport, dict):
+            return None
+
         lat, lon = AirportDatabase._extract_lat_lon(airport)
         icao = str(airport.get("icao") or airport.get("icaoCode") or "").strip().upper()
         if (
             not icao
             or lat is None
             or lon is None
-            or not math.isfinite(lat)
-            or not math.isfinite(lon)
             or not -90 <= lat <= 90
             or not -180 <= lon <= 180
         ):
             return None
 
         elevation = AirportDatabase._to_float(airport.get("elevation"))
-        if elevation is not None and not math.isfinite(elevation):
-            elevation = None
         return Airport(
             {
                 "icao": icao,
@@ -275,7 +278,7 @@ class AirportDatabase:
                 if lat is None or lon is None:
                     continue
             
-                return Airport({
+                result = Airport({
                     "icao": icao_code,
                     "iata": iata_code,
                     "name": airport.get("name"),
@@ -286,6 +289,9 @@ class AirportDatabase:
                     "elevation": airport.get("elevation"),
                     "type": airport.get("type") or "",
                 })
+                if region := airport.get("region"):
+                    result["region"] = region
+                return result
         
         return None
     
@@ -350,13 +356,15 @@ class AirportDatabase:
                 country_l = country.lower()
 
                 alt_codes: Set[str] = set()
-                if len(q) <= 4 and q.isalnum() and icao_code:
+                if len(q) <= 5 and q.isalnum() and icao_code:
                     alt_codes = self._candidate_codes(icao_code)
                 alt_codes_l = {c.lower() for c in alt_codes}
                 
                 # Exact code match
-                if q == icao_l or q == iata_l or q in alt_codes_l:
+                if q == icao_l or q == iata_l:
                     score = 1.0
+                elif q in alt_codes_l:
+                    score = 0.975
                 # ICAO starts with query
                 elif icao_l.startswith(q):
                     score = 0.95
@@ -400,6 +408,9 @@ class AirportDatabase:
                     "type": airport.get("type") or "",
                 }
             )
+
+            if region := airport.get("region"):
+                normalized["region"] = region
 
             # Add distance to result if available
             if dist_nm is not None:

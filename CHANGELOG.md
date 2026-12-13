@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Navigation: sample the minor great-circle arc at equal intervals in the shared TypeScript SDK (#880).
+- G1000 flight-plan adapters: use shared navigation for route geometry and altitude conversion, and reject invalid complete coordinates (#442).
 
 - Flight Tracker: validate and bound legacy serialized envelopes, keeping payloads opaque unless a caller supplies a validator (#806).
 

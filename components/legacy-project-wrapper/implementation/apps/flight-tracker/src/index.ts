@@ -44,6 +44,16 @@ function displayUnits(altitude: number | null | undefined, velocity: number | nu
   };
 }
 
+function describePositionObservation(observedAt: string | null | undefined, now: number) {
+  const timestamp = observedAt ? Date.parse(observedAt) : NaN;
+  if (!observedAt || !Number.isFinite(timestamp) || timestamp > now) {
+    return { observedAt: null, ageSeconds: null, freshness: 'unknown' };
+  }
+  const elapsed = now - timestamp;
+  const ageSeconds = Math.floor(elapsed / 1000);
+  return { observedAt, ageSeconds, freshness: elapsed <= 15_000 ? 'recent' : 'stale' };
+}
+
 /** Bound retained request bytes and settle aborted reads without a mutation. */
 function readTrackingBody(request: http.IncomingMessage): Promise<TrackingBody> {
   return new Promise((resolve) => {
@@ -214,20 +224,24 @@ export function createFlightTrackerServer(
           }
         : undefined;
 
-      const flights = service.getLiveFlights(bounds).map(flight => ({ ...flight,
+      const now = Date.now();
+      const flights = service.getLiveFlights(bounds).map(({ positionObservedAt, ...flight }) => ({ ...flight,
+        positionObservation: describePositionObservation(positionObservedAt, now),
         display: displayUnits(flight.geoAltitude ?? flight.baroAltitude, flight.velocity),
       }));
       sendJson(200, {
         flights,
         total: flights.length,
-        updatedAt: new Date().toISOString(),
+        updatedAt: new Date(now).toISOString(),
         snapshotReceipt: service.getLiveSnapshotReceipt(),
       });
       return;
     }
 
     if (requestUrl.pathname === "/api/tracked" && req.method === "GET") {
+      const now = Date.now();
       const tracked = service.getTrackedAircraft().map(flight => ({ ...flight,
+        positionObservation: describePositionObservation(flight.position?.observedAt, now),
         display: displayUnits(flight.position?.altitude, flight.position?.velocity),
       }));
       sendJson(200, { tracked, total: tracked.length });
@@ -407,7 +421,7 @@ export function createFlightTrackerServer(
               flex-direction: column;
               gap: 2px;
             }
-            .flight-tag span:last-child {
+            .flight-tag span + span {
               font-size: 0.75rem;
               color: #94a3b8;
             }
@@ -531,6 +545,12 @@ export function createFlightTrackerServer(
               return Math.round(knots) + ' kt';
             };
 
+            const formatPositionObservation = (observation) => {
+              if (observation?.freshness === 'recent') return 'Recent position';
+              if (observation?.freshness === 'stale') return 'Last reported position';
+              return 'Position time unknown';
+            };
+
             const buildIcon = (flight, isTracked) => {
               const rotation = flight.heading || 0;
               const colorClass = isTracked ? 'tracked' : '';
@@ -557,7 +577,8 @@ export function createFlightTrackerServer(
                 marker.setIcon(buildIcon(flight, isTracked));
                 const tooltip = document.createElement('span');
                 tooltip.textContent = (flight.callsign || flight.icao24) +
-                  ' • ' + formatAltitude(flight.display?.altitudeFt);
+                  ' • ' + formatAltitude(flight.display?.altitudeFt) +
+                  ' • ' + formatPositionObservation(flight.positionObservation);
                 if (existing) marker.setTooltipContent(tooltip);
                 else marker.bindTooltip(tooltip, { direction: 'top', opacity: 0.9 });
                 if (!existing) {
@@ -618,6 +639,9 @@ export function createFlightTrackerServer(
                 country.textContent = flight.originCountry || 'Unknown';
                 tag.appendChild(callsign);
                 tag.appendChild(country);
+                const observation = document.createElement('span');
+                observation.textContent = formatPositionObservation(flight.positionObservation);
+                tag.appendChild(observation);
                 flightCell.appendChild(tag);
 
                 const altitudeCell = document.createElement('td');
@@ -670,7 +694,7 @@ export function createFlightTrackerServer(
               }
               const data = await response.json();
               latestFlights = data.flights || [];
-              statusEl.textContent = 'Live flights: ' + data.total;
+              statusEl.textContent = 'Cached positions: ' + data.total;
               updateMarkers(latestFlights);
             };
 

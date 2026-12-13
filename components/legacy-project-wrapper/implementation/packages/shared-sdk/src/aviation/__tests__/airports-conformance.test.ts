@@ -9,7 +9,7 @@ import {
 
 interface AirportVector {
   id: string;
-  operation: 'normalized_count' | 'lookup' | 'search_codes' | 'nearby';
+  operation: 'normalized_count' | 'lookup' | 'lookup_position' | 'search_codes' | 'nearby';
   args?: unknown[];
   expected: unknown;
 }
@@ -23,8 +23,8 @@ interface AirportContract {
 const contract = loadConformanceContract<AirportContract>('airports');
 const normalized = normalizeAirportRecords(contract.dataset);
 
-describe('aviation.airports Component conformance', () => {
-  beforeAll(() => loadAirportData(normalized, false));
+describe.each([false, true])('aviation.airports Component conformance (warm cache: %s)', (warm) => {
+  beforeAll(() => loadAirportData(normalized, warm));
 
   it('uses the versioned Component-owned vector schema', () => {
     expect(contract.schema).toBe('aviation/airports-acceptance-vectors@1');
@@ -44,6 +44,26 @@ describe('aviation.airports Component conformance', () => {
           ? { icao: airport.icao, elevation: airport.elevation ?? null }
           : null;
         expect(actual).toEqual(vector.expected);
+        return;
+      }
+      if (vector.operation === 'lookup_position') {
+        const airport = findAirport(String(args[0]));
+        expect(airport && {
+          latitude: airport.latitude,
+          longitude: airport.longitude,
+          elevation: airport.elevation ?? null,
+        }).toEqual(vector.expected);
+        return;
+      }
+      if (vector.operation === 'result_regions') {
+        const [code, lat, lon] = [String(args[0]), Number(args[1]), Number(args[2])];
+        const records = [
+          findAirport(code),
+          searchAirportsAdvanced({ query: code, limit: 1 })[0],
+          searchAirportsAdvanced({ lat, lon, radiusNm: 1, limit: 1 })[0],
+        ];
+        expect(records.map((airport) => airport?.icao)).toEqual([code, code, code]);
+        expect(records.map((airport) => airport?.region ?? null)).toEqual(vector.expected);
         return;
       }
       if (vector.operation === 'search_codes') {

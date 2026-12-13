@@ -81,18 +81,22 @@ make start
 - **Documentation**: OpenAPI/Swagger specification
 - **Testing**: Clojure.test with comprehensive test suite
 
-#### Frontend (ClojureScript + Reagent)
-- **Framework**: Reagent (ClojureScript React wrapper)
-- **Build Tool**: Shadow-CLJS for compilation and hot reloading
-- **State Management**: Reagent atoms with reactive updates
-- **HTTP Client**: cljs-http for API communication
-- **UI Framework**: Custom dark theme with responsive design
+#### Frontend (JavaScript)
+
+- [`frontend/resources/public/js/app.js`](frontend/resources/public/js/app.js)
+  manages browser state and DOM controls. It uses Fetch to call the app's API.
+- The container copies the HTML, CSS, and JavaScript into the backend's public
+  resources. Ring serves these assets alongside the API through Jetty.
+- The browser imports `/api/explain/widget.js` and registers the current mission
+  context. The backend mounts the shared Clojure SDK's explanation middleware.
+
+See the [historical SDK assessment](SHARED_SDK_AUDIT.md) for the earlier architecture and [issue #648](https://github.com/jordanhubbard/Aviation/issues/648) for source-audit evidence. Browser, provider, and deployed behavior require separate acceptance.
 
 #### Infrastructure
-- **Containerization**: Multi-stage Docker builds for optimization
-- **Reverse Proxy**: Nginx for serving static assets and API proxying
-- **Database**: File-based H2 with volume persistence
-- **CI/CD**: GitHub Actions with comprehensive testing and security scanning
+
+- **Containerization**: Multi-stage Docker build packages the app and the shared explanation runner.
+- **Database**: File-based H2 with volume persistence.
+- **CI/CD**: GitHub Actions.
 
 ## 🧾 Mission Bootstrap & Persistence
 
@@ -154,33 +158,17 @@ Admin actions persist updates back to `missions.json`:
 
 ### Local Development Setup
 
-#### Prerequisites for Local Development
-- **Java 21+** (for Clojure backend)
-- **Leiningen** (Clojure build tool)
-- **Node.js 18+** (for ClojureScript frontend)
-- **npm** (Node package manager)
+#### Run the application locally
 
-#### Development Options
+Use Docker and Docker Compose to build and start the backend and its static frontend:
 
-1. **Production deployment (Recommended)**:
-   ```bash
-   make start
-   # Full Docker deployment - no local setup required
-   ```
+```bash
+make start
+```
 
-2. **Local backend development** (requires Java + Leiningen):
-   ```bash
-   make dev-backend
-   # Starts Clojure REPL server on http://localhost:3000
-   ```
-
-3. **Local frontend development** (requires Node.js):
-   ```bash
-   make dev-frontend
-   # Starts Shadow-CLJS with hot reloading
-   ```
-
-**Note**: There is no `make dev` command as it requires a `docker-compose.dev.yml` file that is not included. For full development, use `make start` for Docker deployment, or run backend and frontend separately with local tools.
+For frontend changes, edit the files under `frontend/resources/public`. Run
+`make start` again to rebuild the image and load the updated resources.
+Backend-only tests require Java 21 and Leiningen.
 
 ### Code Quality
 
@@ -197,15 +185,17 @@ make lint-eastwood
 
 ### Testing
 
+Run the containerized test target from this directory:
+
 ```bash
-# Run all tests
-make test-local
+make test
+```
 
-# Backend tests only
-cd backend && lein test
+Run only the Clojure backend tests from the backend directory:
 
-# Frontend build verification
-cd frontend && npm run build
+```bash
+cd backend
+lein test
 ```
 
 ## 🚢 Deployment

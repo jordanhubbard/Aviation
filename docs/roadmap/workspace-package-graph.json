@@ -91,7 +91,9 @@
       "componentOwners": [
         "aviation.avionics"
       ],
-      "workspaceDependencies": [],
+      "workspaceDependencies": [
+        "@aviation/shared-sdk"
+      ],
       "buildScript": "tsc",
       "testScript": "vitest run",
       "testGate": "common-sdk-ci-and-go"

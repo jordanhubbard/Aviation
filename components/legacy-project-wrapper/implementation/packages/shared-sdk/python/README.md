@@ -86,6 +86,17 @@ Reporting remains off in CI/tests unless a private provider is explicitly select
 with `GITHUB_ISSUES_AUTOREPORT_FORCE=1`. Duplicate reports are suppressed, failed
 requests can be retried, and filing is bounded to five attempts per hour.
 
+## Airport data in Python packages
+
+Wheels built from the full SDK and from its source distribution include the
+[shared airport snapshot and provenance](../data/README.md). Default lookup uses
+that snapshot from any working directory. Pass a dataset path to
+`AirportDatabase` or set `AVIATION_AIRPORTS_DATA` to select another file.
+
+Application images that build from the Python sources alone can continue to
+supply their dataset separately. The SDK CI checks the installed wheel from a
+working directory outside the checkout.
+
 ## Installation
 
 ### Development Installation

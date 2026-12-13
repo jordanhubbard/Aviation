@@ -57,6 +57,14 @@ telemetry schema. Decoder results remain JSON-compatible dictionaries.
 - `computeRouteDistanceNm(plan) -> number`
 - `computeRouteBearingDeg(from, to) -> number | undefined`
 
+Route geometry uses `aviation.navigation`'s WGS-84 validation, nautical-mile
+distance and initial-bearing conventions. Distance sums consecutive complete
+coordinate pairs in flattened segment/leg order; it skips pairs with absent
+coordinates without bridging across an incomplete waypoint. Empty/single-leg
+routes have zero computed distance. Bearing is absent when either endpoint lacks
+a coordinate. Supplied complete pairs with non-finite or out-of-range coordinates
+fail explicitly instead of returning a successful non-finite or invalid result.
+
 ## Rendering records and operations
 
 - `Viewport(x, y, width, height)` defines a canvas-relative rectangle.
