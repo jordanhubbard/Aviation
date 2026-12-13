@@ -44,6 +44,19 @@ def test_component_vectors() -> None:
             assert airport is not None, vector["id"]
             actual = {key: airport.get(key) for key in ("latitude", "longitude", "elevation")}
             assert actual == vector["expected"], vector["id"]
+        elif vector["operation"] == "result_regions":
+            code, latitude, longitude = args
+            records = [
+                database.get_airport_coordinates(code),
+                database.search_airports(query=code, limit=1)[0],
+                database.search_airports(
+                    latitude=latitude, longitude=longitude, radius_nm=1, limit=1
+                )[0],
+            ]
+            assert all(record is not None and record["icao"] == code for record in records), vector["id"]
+            assert [record.get("region") for record in records] == vector["expected"], vector["id"]
+            if vector["expected"] == [None, None, None]:
+                assert all("region" not in record for record in records), vector["id"]
         elif vector["operation"] == "search_codes":
             actual = [
                 airport["icao"]

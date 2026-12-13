@@ -21,6 +21,7 @@ alphanumeric local identifier containing a digit, with or without the leading
 - `iata`: optional uppercase identity.
 - `name`: string, possibly empty when the source has none.
 - `city`, `country`, `region`, and `type`: optional descriptive strings.
+  Returned records preserve the supplied region in lookup and search.
 - `latitude`: finite decimal degrees in `[-90, 90]`.
 - `longitude`: finite decimal degrees in `[-180, 180]`.
 - `elevation`: optional finite feet MSL.

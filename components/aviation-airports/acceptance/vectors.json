@@ -16,6 +16,7 @@
       "name": "Alpha Airport",
       "city": "Alpha",
       "country": "US",
+      "region": "US-AK",
       "latitude": 0,
       "longitude": 0,
       "elevation": 100,
@@ -135,6 +136,34 @@
     false
   ],
   "vectors": [
+    {
+      "id": "query-results-preserve-region",
+      "operation": "result_regions",
+      "args": [
+        "KAAA",
+        0,
+        0
+      ],
+      "expected": [
+        "US-AK",
+        "US-AK",
+        "US-AK"
+      ]
+    },
+    {
+      "id": "query-results-omit-missing-region",
+      "operation": "result_regions",
+      "args": [
+        "KBBB",
+        0,
+        1
+      ],
+      "expected": [
+        null,
+        null,
+        null
+      ]
+    },
     {
       "id": "invalid-records-omitted",
       "operation": "normalized_count",
