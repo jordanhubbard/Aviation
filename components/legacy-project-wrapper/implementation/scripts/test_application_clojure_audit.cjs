@@ -9,7 +9,7 @@ function fixture(t) {
     const implementationRoot = path.join(repositoryRoot, 'impl'), app = path.join(implementationRoot, 'apps/fixture');
     fs.mkdirSync(path.join(app, 'src'), { recursive: true });
     const file = path.join(app, 'src/main.clj'), code = '(ns fixture.never-loaded) (defn sample [x] x)'; fs.writeFileSync(file, code);
-    const packet = { schema: 'aviation/application-function-audit@5', compilerVersion: ts.version, htmlParserVersion: '7.3.0', pythonParserVersion: '3.15.2', clojureParserVersion: '1.11.1', applications: [{ path: 'apps/fixture', status: 'self-reviewed-static-slice', roots: [{ path: 'src', kind: 'directory' }], files: [{ path: 'src/main.clj', kind: 'clojure', sha256: sha(code), functionForms: 1, quotedFunctionForms: 0, literalHTML: 0, inlineBodies: 0, inlineScripts: 0, externalScripts: 0, moduleScripts: 0, eventHandlers: 0, handlerBodies: 0 }] }] };
+    const packet = { schema: 'aviation/application-function-audit@5', compilerVersion: ts.version, htmlParserVersion: '8.1.1', pythonParserVersion: '3.15.2', clojureParserVersion: '1.11.1', applications: [{ path: 'apps/fixture', status: 'self-reviewed-static-slice', roots: [{ path: 'src', kind: 'directory' }], files: [{ path: 'src/main.clj', kind: 'clojure', sha256: sha(code), functionForms: 1, quotedFunctionForms: 0, literalHTML: 0, inlineBodies: 0, inlineScripts: 0, externalScripts: 0, moduleScripts: 0, eventHandlers: 0, handlerBodies: 0 }] }] };
     const packetPath = path.join(repositoryRoot, 'packet.json'), save = () => fs.writeFileSync(packetPath, JSON.stringify(packet)); save();
     return { file, app, packet, entry: packet.applications[0].files[0], save, options: { repositoryRoot, implementationRoot, packetPath } };
 }

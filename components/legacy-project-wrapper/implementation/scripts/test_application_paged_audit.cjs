@@ -10,7 +10,7 @@ function fixture(t,n=129){
  for(let i=0;i<n;i++){const name='src/file'+i+'.js',body='throw new Error("must never execute"); const f=()=>1;';fs.writeFileSync(path.join(app,name),body);files.push({path:name,kind:'script',sha256:sha(body),sourceBodies:1,inlineBodies:0});}
  const parts=[];for(let i=0;i<files.length;i+=128)parts.push({id:'source-'+parts.length,files:files.slice(i,i+128)});
  const a={path:'apps/fixture',status:'self-reviewed-static-slice',roots:[{path:'src',kind:'directory'}],parts};
- const packet={schema:'aviation/application-function-audit@6',compilerVersion:ts.version,htmlParserVersion:'7.3.0',pythonParserVersion:'3.15.2',clojureParserVersion:'1.11.1',applications:[a]};
+ const packet={schema:'aviation/application-function-audit@6',compilerVersion:ts.version,htmlParserVersion:'8.1.1',pythonParserVersion:'3.15.2',clojureParserVersion:'1.11.1',applications:[a]};
  const packetPath=path.join(repositoryRoot,'packet.json'),save=()=>fs.writeFileSync(packetPath,JSON.stringify(packet));save();
  const cache=(name='src/__pycache__/paired.cpython-315.pyc',data=Buffer.from([255,0,254,1]))=>{fs.mkdirSync(path.dirname(path.join(app,name)),{recursive:true});fs.writeFileSync(path.join(app,name),data);return name;};
  const python=()=>{const name='src/paired.py',body='raise RuntimeError("must never execute")\ndef f(): pass\n';fs.writeFileSync(path.join(app,name),body);a.parts.at(-1).files.push({path:name,kind:'python',sha256:sha(body),sourceBodies:1});};

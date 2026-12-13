@@ -5,7 +5,7 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 function fixture(t,code='def sample():\n    return 1\n'){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'aviation-python-audit-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  const implementationRoot=path.join(root,'impl'),app=path.join(implementationRoot,'apps','fixture');fs.mkdirSync(path.join(app,'src'),{recursive:true});
- const file=path.join(app,'src/reader.py');fs.writeFileSync(file,code);const packet={schema:'aviation/application-function-audit@3',compilerVersion:ts.version,htmlParserVersion:'7.3.0',pythonParserVersion:'3.15.2',applications:[{path:'apps/fixture',status:'self-reviewed-static-slice',sourceRoot:'src',files:[{path:'src/reader.py',kind:'python',sha256:sha(code),sourceBodies:1}]}]};
+ const file=path.join(app,'src/reader.py');fs.writeFileSync(file,code);const packet={schema:'aviation/application-function-audit@3',compilerVersion:ts.version,htmlParserVersion:'8.1.1',pythonParserVersion:'3.15.2',applications:[{path:'apps/fixture',status:'self-reviewed-static-slice',sourceRoot:'src',files:[{path:'src/reader.py',kind:'python',sha256:sha(code),sourceBodies:1}]}]};
  const packetPath=path.join(root,'packet.json');const save=()=>fs.writeFileSync(packetPath,JSON.stringify(packet));save();return{root,app,file,packet,save,options:{repositoryRoot:root,implementationRoot,packetPath}};
 }
 test('642 Python preceding: complete Python membership has explicit function counts',t=>{const f=fixture(t),r=subject.checkAudit(f.options);assert.equal(r.reviewedSlices[0].pythonFiles,1);assert.equal(r.reviewedSlices[0].pythonFunctionBodies,1);assert.equal(r.sourceExecuted,false);assert.equal(r.semanticDuplicationProofEstablished,false);});

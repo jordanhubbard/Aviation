@@ -20,7 +20,7 @@ function fixture(t, html = document('')) {
         { path: 'public/index.html', kind: 'html', sha256: sha(html), inlineBodies: 0, inlineScripts: 0,
             externalScripts: 0, moduleScripts: 0, eventHandlers: 0, handlerBodies: 0 },
         { path: 'public/style.css', kind: 'opaque-asset', sha256: sha('body{}'), analysis: 'not-analyzed' }];
-    const packet = { schema: 'aviation/application-function-audit@2', compilerVersion: ts.version, htmlParserVersion: '7.3.0',
+    const packet = { schema: 'aviation/application-function-audit@2', compilerVersion: ts.version, htmlParserVersion: '8.1.1',
         applications: [{ path: 'apps/fixture', status: 'self-reviewed-static-slice', sourceRoot: 'public', files }] };
     for (const [name, data] of [['app.js', 'const app=()=>1;'], ['index.html', html], ['style.css', 'body{}']]) fs.writeFileSync(path.join(app, 'public', name), data);
     const save = () => fs.writeFileSync(packetPath, JSON.stringify(packet)); save();

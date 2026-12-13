@@ -90,10 +90,10 @@ const PYTHON_VERSION = '3.15.2';
 let htmlParser, htmlParserVersion;
 try {
     htmlParser = require('parse5');
-    htmlParserVersion = require(path.join(path.dirname(require.resolve('parse5')), '../../package.json')).version;
+    htmlParserVersion = require(path.join(path.dirname(require.resolve('parse5')), '../package.json')).version;
 } catch { /* V1 remains usable without the mixed-root parser. */ }
 function analyzeHTML(text, name) {
-    need(htmlParser && htmlParserVersion === '7.3.0', 'html_parser_unavailable');
+    need(htmlParser && htmlParserVersion === '8.1.1', 'html_parser_unavailable');
     need(Buffer.byteLength(text, 'utf8') <= MAX_FILE, 'input_bound');
     need(!/\$\{|\{\{|<%/.test(text), 'html_dynamic');
     const errors = [];
@@ -417,7 +417,7 @@ function checkAudit({ repositoryRoot, implementationRoot, packetPath }) {
     const mixed = packet.schema === MIXED_SCHEMA || python;
     fields(packet, mixed ? ['schema', 'compilerVersion', 'htmlParserVersion', ...(python ? ['pythonParserVersion'] : []), ...(clojure ? ['clojureParserVersion'] : []), ...(template ? ['jinjaParserVersion', 'markupSafeVersion'] : []), 'applications'] : ['schema', 'compilerVersion', 'applications']);
     need((packet.schema === SCHEMA || mixed) && packet.compilerVersion === ts.version &&
-        (!mixed || (htmlParser && packet.htmlParserVersion === htmlParserVersion && htmlParserVersion === '7.3.0')) && (!python || packet.pythonParserVersion === PYTHON_VERSION) && (!clojure || packet.clojureParserVersion === CLOJURE_VERSION) && (!template || (packet.jinjaParserVersion === '3.1.6' && packet.markupSafeVersion === '3.0.4')), 'compiler_or_schema_changed');
+        (!mixed || (htmlParser && packet.htmlParserVersion === htmlParserVersion && htmlParserVersion === '8.1.1')) && (!python || packet.pythonParserVersion === PYTHON_VERSION) && (!clojure || packet.clojureParserVersion === CLOJURE_VERSION) && (!template || (packet.jinjaParserVersion === '3.1.6' && packet.markupSafeVersion === '3.0.4')), 'compiler_or_schema_changed');
     need(Array.isArray(packet.applications) && packet.applications.length <= 32, 'packet_invalid');
     const actualApps = catalog(implementationRoot), names = [], slices = [], pending = [], guarded = [];
     let totalBytes = 0, totalAuthored = 0, totalCaches = 0;

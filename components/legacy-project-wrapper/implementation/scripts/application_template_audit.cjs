@@ -9,7 +9,7 @@ module.exports=function({need,fields,parsePacket,readDirect,AuditError,MAX_FILE,
  const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
  function classifyLiteral(text,origin={kind:'literal-fragment',ordinal:1,line:1,parentForm:null,outputSlot:null}){
   need(ts,'compiler_unavailable');
-  need(htmlParser&&htmlParserVersion==='7.3.0','html_parser_unavailable');
+  need(htmlParser&&htmlParserVersion==='8.1.1','html_parser_unavailable');
   need(typeof text==='string'&&Buffer.byteLength(text)<=MAX_FILE,'input_bound');
   const scripts=[],handlers=[],external=[],unparsed=[];let errors=0,nodes=0,scriptTags=0,candidates=0,functionCount=0;
   const unknown=reason=>{need(++candidates<=1024,'input_bound');unparsed.push({reason});};

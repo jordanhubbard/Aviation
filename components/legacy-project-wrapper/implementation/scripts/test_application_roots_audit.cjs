@@ -30,7 +30,7 @@ function fixture(t) {
             : { kind: 'opaque-contract', analysis: 'not-analyzed' }) };
     });
     const roots = [{ path: 'backend/src', kind: 'directory' }, { path: 'frontend/src', kind: 'directory' }, { path: 'frontend/index.html', kind: 'file' }];
-    const packet = { schema: 'aviation/application-function-audit@4', compilerVersion: ts.version, htmlParserVersion: '7.3.0', pythonParserVersion: '3.15.2',
+    const packet = { schema: 'aviation/application-function-audit@4', compilerVersion: ts.version, htmlParserVersion: '8.1.1', pythonParserVersion: '3.15.2',
         applications: [{ path: 'apps/fixture', status: 'self-reviewed-static-slice', roots, files }] };
     const packetPath = path.join(repositoryRoot, 'packet.json'), save = () => fs.writeFileSync(packetPath, JSON.stringify(packet)); save();
     return { packet, roots, files, app, save, options: { repositoryRoot, implementationRoot, packetPath } };
