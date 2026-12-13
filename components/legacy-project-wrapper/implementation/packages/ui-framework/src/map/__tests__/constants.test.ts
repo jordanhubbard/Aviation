@@ -3,6 +3,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { convert } from '@aviation/shared-sdk/aviation/navigation';
+import * as map from '../index.js';
+import * as utilities from '../utils.js';
 import {
   CATEGORY_COLORS,
   nmToMeters,
@@ -29,6 +32,20 @@ describe('CATEGORY_COLORS', () => {
 });
 
 describe('Unit conversions', () => {
+  it.each([
+    ['constants', { nmToMeters, metersToNm }],
+    ['map entry point', map],
+    ['utilities', utilities],
+  ] as const)('%s uses the navigation SDK conversions', (_name, exports) => {
+    expect(exports.nmToMeters).toBe(convert.nmToMeters);
+    expect(exports.metersToNm).toBe(convert.metersToNm);
+
+    for (const value of [-7.25, -0, 0, 0.125, 10, Infinity, NaN]) {
+      expect(exports.nmToMeters(value)).toBe(value * 1852);
+      expect(exports.metersToNm(value)).toBe(value / 1852);
+    }
+  });
+
   it('should convert nautical miles to meters', () => {
     expect(nmToMeters(1)).toBe(1852);
     expect(nmToMeters(10)).toBe(18520);

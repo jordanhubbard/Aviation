@@ -7,19 +7,7 @@
 
 import type { MapPosition, MapBounds } from './types.js';
 
-/**
- * Convert nautical miles to meters
- */
-export function nmToMeters(nm: number): number {
-  return nm * 1852;
-}
-
-/**
- * Convert meters to nautical miles
- */
-export function metersToNm(meters: number): number {
-  return meters / 1852;
-}
+export { nmToMeters, metersToNm } from './constants.js';
 
 /**
  * Calculate map bounds from a center point and radius

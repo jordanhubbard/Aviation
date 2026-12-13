@@ -24,7 +24,7 @@ Standard aviation color schemes for VFR/MVFR/IFR/LIFR conditions:
 
 ### 🧰 Utilities
 
-- Unit conversions (nautical miles ↔ meters)
+- Nautical mile and meter conversions from the shared navigation SDK
 - Icon generation (wind barbs, circles, airplanes)
 - Flight category validation
 
