@@ -1078,9 +1078,9 @@
             },
             {
               "path": "backend/app/services/a_star.py",
-              "sha256": "ce15d0b31b03c0b4ccc82188ab011909ab425910afada8dc87d524c46c53e523",
+              "sha256": "7bbce8687e1eb7455784d30132ea849e7d2b7e46e1c87d57761bf7e3b010f5ae",
               "kind": "python",
-              "sourceBodies": 5
+              "sourceBodies": 4
             },
             {
               "path": "backend/app/services/ahrs_adc_simulation.py",
@@ -1120,9 +1120,9 @@
             },
             {
               "path": "backend/app/services/aircraft_library/models.py",
-              "sha256": "9bf40a76bab8df9754a43c08a647059590bff9242b8321258b94793d6e699521",
+              "sha256": "1fd7e1dda539e079506e8f6f9b9337b137b924b8ac61ca705854a06a92a11d33",
               "kind": "python",
-              "sourceBodies": 120
+              "sourceBodies": 121
             },
             {
               "path": "backend/app/services/aircraft_library/ocr.py",
@@ -1791,7 +1791,7 @@
               "path": "frontend/src/components/FlightPlanningForm.test.tsx",
               "sha256": "7a9922d20c6ed1c3d5f59fc89c79afd9d15b04ed09b262411813a9523c8567cf",
               "kind": "script",
-              "sourceBodies": 14,
+              "sourceBodies": 16,
               "inlineBodies": 0
             },
             {
@@ -2335,9 +2335,9 @@
             },
             {
               "path": "frontend/src/pages/AircraftLibraryJobs.test.tsx",
-              "sha256": "0ea3120e12c8cbbf613927738d5dac0adf07d07afe1e5dc325043cbbe36c4993",
+              "sha256": "2f64577ef07677dc6be8ce0c5188d0858e8292b70ba246a4f159f577c3f13b51",
               "kind": "script",
-              "sourceBodies": 32,
+              "sourceBodies": 36,
               "inlineBodies": 0
             }
           ]
@@ -2347,28 +2347,28 @@
           "files": [
             {
               "path": "frontend/src/pages/AircraftLibraryPage.test.tsx",
-              "sha256": "8a5accc27036b92246e0d9b9cad0409c918a67aab78f9dd55b6b5f35181003a1",
+              "sha256": "5f745900ded6245235bfcf7f46ae384f978b5f52bf2689f2cd36b34a0b078b76",
               "kind": "script",
               "sourceBodies": 38,
               "inlineBodies": 0
             },
             {
               "path": "frontend/src/pages/AircraftLibraryPage.tsx",
-              "sha256": "2b0ebd83300b37865db8941b9c6965f94f69fbb81607556d1eaaee120dbe8dcb",
+              "sha256": "b645cf5c7fb4cfb9749457e5a7df830be8d5f518e3ea7606c4f4c10b9bc9d3fc",
               "kind": "script",
               "sourceBodies": 120,
               "inlineBodies": 0
             },
             {
               "path": "frontend/src/pages/AircraftPerformancePage.test.tsx",
-              "sha256": "00ac395ffe61f4aca299e0faad59c6d77a1b797d357d44099ff5abd46c0fc014",
+              "sha256": "3bbc92b9138734c16e07d66be7c32d8b567acac0328e61814ee96c50955baf46",
               "kind": "script",
               "sourceBodies": 44,
               "inlineBodies": 0
             },
             {
               "path": "frontend/src/pages/AircraftPerformancePage.tsx",
-              "sha256": "fef72c67c7733e4234fac01123255a75234db77fea1bcf027f9960ad43d6cc1c",
+              "sha256": "73f50f19ea92e5fde36365ea2ffc63d6752aac15b4cc8dec3e759745c306399e",
               "kind": "script",
               "sourceBodies": 79,
               "inlineBodies": 0
@@ -2445,9 +2445,9 @@
             },
             {
               "path": "frontend/src/pages/OfflinePage.tsx",
-              "sha256": "a487202208ae286bf66a2cab8c24ccd00a6e65a884751da7f2ac1010497821d9",
+              "sha256": "3c9145634d0ae5f44669cfa633bafadbd6bcc6fc2e944a89720ebfec8331e1c6",
               "kind": "script",
-              "sourceBodies": 104,
+              "sourceBodies": 112,
               "inlineBodies": 0
             },
             {
@@ -2835,6 +2835,20 @@
               "kind": "script",
               "sourceBodies": 25,
               "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/offline/shell.test.ts",
+              "sha256": "73f9a49f6d4f897a90073b9f1d0f0ef46a798e6b1d02c04bbd72d8be0fb9159a",
+              "kind": "script",
+              "sourceBodies": 17,
+              "inlineBodies": 0
+            },
+            {
+              "path": "frontend/src/pages/OfflinePage.test.tsx",
+              "sha256": "1a39d36b7e68c72c72829257111b8cb2cf0315f5efb2c6203f5af3c15c0be199",
+              "kind": "script",
+              "sourceBodies": 14,
+              "inlineBodies": 0
             }
           ]
         }
@@ -2965,7 +2979,7 @@
             },
             {
               "path": "app/run.py",
-              "sha256": "08a6ca6bade176eb3022f3514980afb75e1d5f68062eda1bf1fde6413e13a76f",
+              "sha256": "21052261d08c9073e04235fb6e8f103e3ffc1c2b50cf6a0d01098a63ea2996bc",
               "kind": "python",
               "sourceBodies": 1
             },
@@ -2978,7 +2992,7 @@
             },
             {
               "path": "app/static/charts.js",
-              "sha256": "6ff27bf1cb76632bee3cca02690404198123090181dfb32b5b7813f662b35b17",
+              "sha256": "ce63cedf299bce52d9696962f5037b832cb0e96305534ad53a34bfdca21db851",
               "kind": "script",
               "sourceBodies": 30,
               "inlineBodies": 0
@@ -4305,6 +4319,80 @@
               "kind": "script",
               "sourceBodies": 0,
               "inlineBodies": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "apps/pilot-rides",
+      "status": "self-reviewed-static-slice",
+      "roots": [
+        {
+          "path": "rides.mjs",
+          "kind": "file"
+        },
+        {
+          "path": "server.mjs",
+          "kind": "file"
+        },
+        {
+          "path": "server.test.mjs",
+          "kind": "file"
+        },
+        {
+          "path": "public",
+          "kind": "directory"
+        }
+      ],
+      "parts": [
+        {
+          "id": "source-1",
+          "files": [
+            {
+              "path": "rides.mjs",
+              "sha256": "572b7b6bb91861d26792021578df7855be35418ada0570afd221fd2a622b2c9e",
+              "kind": "script",
+              "sourceBodies": 13,
+              "inlineBodies": 0
+            },
+            {
+              "path": "server.mjs",
+              "sha256": "a6e846a40a3e28a00e23b238e0e4d393be6ccd0ea65540047e81027b5dcecabc",
+              "kind": "script",
+              "sourceBodies": 28,
+              "inlineBodies": 0
+            },
+            {
+              "path": "server.test.mjs",
+              "sha256": "2337dd616617e453ca7f02bdd1ec8fc5e34ec13222a1bcdf396c83acbfec16ef",
+              "kind": "script",
+              "sourceBodies": 28,
+              "inlineBodies": 0
+            },
+            {
+              "path": "public/app.js",
+              "sha256": "1037c1dd7b727cd27da16583cc13cee8e7abb747657b6dd1cdd70ff085ee87da",
+              "kind": "script",
+              "sourceBodies": 31,
+              "inlineBodies": 0
+            },
+            {
+              "path": "public/index.html",
+              "sha256": "9bb46921d944b0783db43f5b523ab21dcd5b59bf0857cd464304606a96eef3b8",
+              "kind": "html",
+              "inlineBodies": 0,
+              "inlineScripts": 0,
+              "externalScripts": 1,
+              "moduleScripts": 1,
+              "eventHandlers": 0,
+              "handlerBodies": 0
+            },
+            {
+              "path": "public/styles.css",
+              "sha256": "1ee8e9645b7241fafc959388a192ce307389c82e8dc21e44f41195b1d97678f8",
+              "kind": "opaque-asset",
+              "analysis": "not-analyzed"
             }
           ]
         }

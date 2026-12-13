@@ -425,6 +425,14 @@
       ]
     },
     {
+      "id": "pilot-rides",
+      "buildAuthorities": [
+        "apps/pilot-rides/Dockerfile",
+        "apps/pilot-rides/Makefile"
+      ],
+      "nodePackages": []
+    },
+    {
       "id": "preflight-check",
       "buildAuthorities": [
         "apps/preflight-check/Dockerfile"
