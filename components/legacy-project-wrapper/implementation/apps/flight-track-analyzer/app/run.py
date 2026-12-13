@@ -4,7 +4,7 @@ import sys
 
 import uvicorn
 
-from flightlab.api import create_app
+from flightlab.api import STATIC, create_app
 
 
 def main(argv=None):
@@ -14,6 +14,8 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--data-dir", default=None)
     a = ap.parse_args(argv)
+    if not (STATIC / "dist/navigation-distance.js").is_file():
+        ap.error("missing browser navigation SDK module; build Flight Track Analyzer before serving")
     uvicorn.run(create_app(a.data_dir), host=a.host, port=a.port, log_level="info")
 
 

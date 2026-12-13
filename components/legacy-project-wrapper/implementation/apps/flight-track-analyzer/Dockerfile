@@ -27,6 +27,7 @@ COPY packages/shared-sdk/python /tmp/shared-sdk-python
 COPY packages/flight-dynamics /tmp/flight-dynamics
 RUN python -m pip install --no-cache-dir -c /deploy/python-web-constraints.txt -r requirements.txt /tmp/shared-sdk-python /tmp/flight-dynamics
 COPY apps/flight-track-analyzer/app/ ./
+COPY --from=explanation-build /build/packages/shared-sdk/dist-esm/aviation/navigation/distance.js ./static/dist/navigation-distance.js
 COPY packages/shared-sdk/data/airports_cache.json /opt/aviation/airports_cache.json
 
 RUN groupadd --system kmlab && useradd --system --gid kmlab --home /var/lib/kmlab kmlab \

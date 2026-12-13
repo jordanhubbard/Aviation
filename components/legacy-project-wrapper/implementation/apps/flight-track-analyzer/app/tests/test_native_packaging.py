@@ -221,6 +221,8 @@ else:
         package.extractall(relocated, filter='data')
     assert (relocated / 'source-revision').read_text().strip() == revision
     assert (relocated / 'public.env').is_file()
+    built_distance = fixture_impl / 'packages/shared-sdk/dist-esm/aviation/navigation/distance.js'
+    assert (relocated / 'navigation-distance.js').read_bytes() == built_distance.read_bytes()
     assert (relocated / 'node_modules/.bin/mime').is_symlink()
     for directory, dirs, files in os.walk(relocated):
         for name in dirs + files:
