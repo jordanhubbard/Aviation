@@ -47,12 +47,17 @@ CMD ["node", "dist/index.js"]
 FROM development AS testing
 RUN pnpm install --frozen-lockfile --filter @aviation/weather-briefing... --filter @aviation/meta-app...
 <<<<<<< HEAD
+<<<<<<< HEAD
 RUN apk add --no-cache chromium
 COPY deploy/browser-runner.mjs /app/deploy/browser-runner.mjs
 =======
 COPY deploy/browser-runner.mjs ./deploy/browser-runner.mjs
 RUN apk add --no-cache chromium
 >>>>>>> 695d35a (Qualify Node 24 for Flight Tracker and Weather Briefing containers)
+=======
+RUN apk add --no-cache chromium
+COPY deploy/browser-runner.mjs /app/deploy/browser-runner.mjs
+>>>>>>> 76b0954 (Place the Weather Briefing browser runner at its imported workspace path)
 ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
 ENV NODE_ENV=test
 WORKDIR /app/apps/weather-briefing
