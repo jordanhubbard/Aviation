@@ -4236,7 +4236,7 @@
             },
             {
               "path": "gateway.mjs",
-              "sha256": "f4f9c657a334ef6750c04ea6aea6c248d6070df40309556efa37db288472d57a",
+              "sha256": "9fbb61a803c8ca3358016359d0c666297858e05854893b061ff000542ed69907",
               "kind": "script",
               "sourceBodies": 82,
               "inlineBodies": 0

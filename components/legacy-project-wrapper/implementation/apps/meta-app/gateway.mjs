@@ -241,19 +241,19 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
         else if (encoding === 'deflate') bytes = inflateSync(bytes, { maxOutputLength: MAX_MCP_BYTES });
         else if (encoding === 'br') bytes = brotliDecompressSync(bytes, { maxOutputLength: MAX_MCP_BYTES });
         else if (encoding && encoding !== 'identity') throw new Error('Unsupported service schema encoding');
-        const schema = JSON.parse(bytes.toString('utf8'));
+        const text = bytes.toString('utf8');
+        const schema = JSON.parse(text);
         if (!schema.openapi || !schema.paths) throw new Error('Invalid service OpenAPI schema');
-        return schema;
+        return text;
       }
       server.registerResource(`${service.namespace}-openapi`, service.openapi.resource,
         { mimeType: 'application/json', description: `Full ${service.namespace} operation paths, parameters and response schemas` },
-        async (uri, ctx) => ({ contents: [{ uri: String(uri), mimeType: 'application/json', text: JSON.stringify(await describe(ctx.signal)) }] }));
+        async (uri, ctx) => ({ contents: [{ uri: String(uri), mimeType: 'application/json', text: await describe(ctx.signal) }] }));
       server.registerTool(service.openapi.describeTool, {
         description: `Discover the full ${service.namespace} API before calling ${service.mcpTool}. ${service.description} Returns current OpenAPI operation paths, parameters and input/output schemas. Use the documented operation path exactly as shown; a registered provider base prefix is applied automatically.`,
         inputSchema: fromJsonSchema({ type: 'object', properties: {}, additionalProperties: false }),
       }, async (_args, ctx) => {
-        const schema = await describe(ctx.signal);
-        return { content: [{ type: 'text', text: JSON.stringify(schema) }] };
+        return { content: [{ type: 'text', text: await describe(ctx.signal) }] };
       });
     }
     server.registerResource('services', 'aviation://v1/services', { mimeType: 'application/json', description: 'Versioned service catalog and compatibility policy' }, async uri => ({ contents: [{ uri: String(uri), mimeType: 'application/json', text: JSON.stringify(profile) }] }));
