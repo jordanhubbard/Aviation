@@ -1,0 +1,57 @@
+name: Set up Missions dependencies
+description: Prepare verified Java and Leiningen and restore the public Maven repository.
+outputs:
+  cache-hit:
+    description: Whether the exact public dependency cache was restored.
+    value: ${{ steps.java.outputs.cache-hit }}
+  cache-primary-key:
+    description: The public Maven dependency cache key.
+    value: ${{ steps.java.outputs.cache-primary-key }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      id: java
+      with:
+        distribution: temurin
+        java-version: '17'
+        cache: maven
+        cache-jdk: false
+        cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+        cache-dependency-path: |
+          components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend/project.clj
+          .github/actions/missions-dependencies/action.yml
+          components/legacy-project-wrapper/implementation/deploy/export_missions_maven.py
+        cache-path: |
+          ~/.m2/repository
+          !~/.m2/repository/**/*.lastUpdated
+    - name: Install verified Leiningen 2.13.1
+      env:
+        MISSIONS_LEIN_TOOLS: ${{ runner.temp }}/lein-tools
+      shell: bash
+      run: |
+        python3 - <<'PYCODE'
+        import hashlib
+        import os
+        from pathlib import Path
+        from shlex import quote
+        from urllib.request import urlopen
+
+        root = Path(os.environ['MISSIONS_LEIN_TOOLS'])
+        bin_dir = root / 'bin'
+        bin_dir.mkdir(parents=True)
+        url = 'https://github.com/technomancy/leiningen/releases/download/2.13.1/leiningen-2.13.1-standalone.jar'
+        with urlopen(url, timeout=60) as response:
+            data = response.read()
+        expected = '2e4c36cbaef717d0fa589a1f95e4c526a1cb6c35b48dc92e6dbb30d6f8595b5c'
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise SystemExit('Leiningen artifact checksum mismatch')
+
+        jar = root / 'lein.jar'
+        jar.write_bytes(data)
+        launcher = bin_dir / 'lein'
+        launcher.write_text(f'#!/bin/sh\nexec java -cp {quote(str(jar))} clojure.main -m leiningen.core.main "$@"\n')
+        launcher.chmod(0o755)
+        with open(os.environ['GITHUB_PATH'], 'a') as path_file:
+            path_file.write(str(bin_dir) + '\n')
+        PYCODE
