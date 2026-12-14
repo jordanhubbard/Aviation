@@ -2445,9 +2445,9 @@
             },
             {
               "path": "frontend/src/pages/OfflinePage.tsx",
-              "sha256": "3c9145634d0ae5f44669cfa633bafadbd6bcc6fc2e944a89720ebfec8331e1c6",
+              "sha256": "51975e7d466d16d39b2997061fed23959b8fb13abea3c2ad89bd3d422ee2a086",
               "kind": "script",
-              "sourceBodies": 112,
+              "sourceBodies": 113,
               "inlineBodies": 0
             },
             {
@@ -2845,9 +2845,9 @@
             },
             {
               "path": "frontend/src/pages/OfflinePage.test.tsx",
-              "sha256": "1a39d36b7e68c72c72829257111b8cb2cf0315f5efb2c6203f5af3c15c0be199",
+              "sha256": "f05f3cbc4594c0d52926c5e2840a5ed840166b65c6b985270d3d6b2fdfb82b2f",
               "kind": "script",
-              "sourceBodies": 14,
+              "sourceBodies": 15,
               "inlineBodies": 0
             }
           ]
