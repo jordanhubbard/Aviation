@@ -1733,9 +1733,9 @@
             },
             {
               "path": "frontend/src/components/AssessmentMap.tsx",
-              "sha256": "01b038800eb80cf8c66247db997b70ca7d7f60976f805fb4f68e0167ed392334",
+              "sha256": "9289468b12abe6ebd2efbf689a3b0e320f13ad0b6bf466c27e0878eb222afaa1",
               "kind": "script",
-              "sourceBodies": 9,
+              "sourceBodies": 13,
               "inlineBodies": 0
             },
             {
@@ -1894,9 +1894,9 @@
             },
             {
               "path": "frontend/src/components/RouteAssessmentPanel.test.tsx",
-              "sha256": "aa9243ad0924c48780bf0a37687d950d19e420f445267c891b46e4fa9f08e601",
+              "sha256": "33b632f78d250592c9453e7eca744a4c064291dd373a4e14427c6340278f67b4",
               "kind": "script",
-              "sourceBodies": 20,
+              "sourceBodies": 35,
               "inlineBodies": 0
             },
             {
