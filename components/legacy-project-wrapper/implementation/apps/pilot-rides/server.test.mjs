@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
-import { createServer as createHttpServer } from "node:http";
+import { createServer as createHttpServer, request as httpRequest } from "node:http";
 import { createRidesApp } from "./server.mjs";
 import { ValidationError, parseOffer, parseRequest } from "./rides.mjs";
 
@@ -47,7 +47,7 @@ async function fixture(run, options = {}) {
     return { status: response.status, json, text, headers: response.headers };
   };
   try {
-    await run({ call, dir, base });
+    await run({ call, dir, base, server });
   } finally {
     server.close();
     await rm(dir, { recursive: true, force: true });
@@ -383,5 +383,70 @@ test("the page may load only the shared feedback widget from outside its own ori
     assert.match(policy, /connect-src 'self' https:\/\/meta-app\.jordanhubbard\.net;/);
     const html = await (await fetch(`${base}/`)).text();
     assert.match(html, /data-aviation-app="pilot-rides" src="https:\/\/meta-app\.jordanhubbard\.net\/feedback-widget\.js"/);
+  });
+});
+
+test("a failed acceptance does not publish the match and a later retry can commit it", async () => {
+  await fixture(async ({ call, dir }) => {
+    const created = await call("POST", "/api/requests", { body: request() });
+    assert.equal(created.status, 201);
+    const { request: pub, manageToken } = created.json;
+    const offer = await call("POST", `/api/requests/${pub.id}/offers`, {
+      body: { volunteer: { name: "Vic", contact: "vic@example.test" }, providesAircraft: false },
+    });
+    assert.equal(offer.status, 201);
+    const temporaryFile = join(dir, `rides.json.${process.pid}.tmp`);
+    const before = await readFile(join(dir, "rides.json"), "utf8");
+    await mkdir(temporaryFile);
+    const route = `/api/requests/${pub.id}/accept`;
+    const accept = { token: manageToken, body: { offerId: offer.json.offer.id } };
+    try {
+      const failed = await call("POST", route, accept);
+      assert.equal(failed.status, 500);
+      assert.equal(failed.json.error, "internal_error");
+      assert.equal(await readFile(join(dir, "rides.json"), "utf8"), before);
+      const volunteer = await call("GET", `/api/offers/${offer.json.offer.id}`, { token: offer.json.offerToken });
+      assert.equal(volunteer.json.offer.status, "pending");
+      assert.equal(volunteer.json.requester, undefined);
+      assert.equal((await call("GET", `/api/requests/${pub.id}`)).json.request.status, "open");
+    } finally {
+      await rm(temporaryFile, { recursive: true, force: true });
+    }
+    assert.equal((await call("POST", route, accept)).status, 200);
+    const committed = await call("GET", `/api/offers/${offer.json.offer.id}`, { token: offer.json.offerToken });
+    assert.equal(committed.json.requester.contact, "pat@example.test");
+    const onDisk = JSON.parse(await readFile(join(dir, "rides.json"), "utf8"));
+    assert.equal(onDisk.requests[0].status, "matched");
+  });
+});
+
+test("an offer whose body arrives after cancellation cannot enter the request", { timeout: 5000 }, async () => {
+  await fixture(async ({ call, dir, base, server }) => {
+    const created = await call("POST", "/api/requests", { body: request() });
+    assert.equal(created.status, 201);
+    const { request: pub, manageToken } = created.json;
+    const body = JSON.stringify({ volunteer: { name: "Vic", contact: "vic@example.test" }, providesAircraft: false });
+    const received = once(server, "request");
+    const pending = httpRequest(`${base}/api/requests/${pub.id}/offers`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "content-length": Buffer.byteLength(body) },
+    });
+    const reply = once(pending, "response");
+    pending.flushHeaders();
+    try {
+      await received;
+      const cancelled = await call("POST", `/api/requests/${pub.id}/cancel`, { token: manageToken });
+      assert.equal(cancelled.status, 200);
+      const afterCancel = await readFile(join(dir, "rides.json"), "utf8");
+      pending.end(body);
+      const [response] = await reply;
+      assert.equal(response.statusCode, 409);
+      assert.equal(await readFile(join(dir, "rides.json"), "utf8"), afterCancel);
+      const managed = await call("GET", `/api/requests/${pub.id}/manage`, { token: manageToken });
+      assert.equal(managed.json.request.status, "cancelled");
+      assert.deepEqual(managed.json.offers, []);
+    } finally {
+      pending.destroy();
+    }
   });
 });

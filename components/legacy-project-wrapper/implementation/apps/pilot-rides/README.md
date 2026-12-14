@@ -54,8 +54,10 @@ make test   # node --test
 make run    # PORT=8080 RIDES_DATA_FILE=./rides.json
 ```
 
-State is one JSON file (`RIDES_DATA_FILE`, written atomically); unset keeps it in
-memory. The image mounts `/data`. The service is deployed as `pilot-rides` on
+State is one JSON file (`RIDES_DATA_FILE`); unset keeps it in memory. Mutations
+are checked against the last committed state. File-backed writes become visible
+after atomic replacement succeeds. A failed write leaves the previous state
+available and returns the documented internal error. The image mounts `/data`. The service is deployed as `pilot-rides` on
 loopback port 18780 (`deploy/apps.json`) at `pilot-rides.jordanhubbard.net`, and is
 registered with Meta App as namespace `rides`: HTTP `/api/v1/rides/*`, MCP tools
 `v1.rides.request` and `v1.rides.describe`, and resource `aviation://v1/rides/openapi`.

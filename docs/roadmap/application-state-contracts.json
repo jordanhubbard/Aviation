@@ -1573,7 +1573,7 @@
               "path": "apps/pilot-rides/server.mjs",
               "contains": [
                 "RIDES_DATA_FILE",
-                "JSON.stringify({ requests: records })",
+                "JSON.stringify({ requests: next })",
                 "mode: 0o600",
                 "await rename(temp, file)",
                 "manageTokenHash: sha(token)",
