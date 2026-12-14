@@ -3,7 +3,7 @@
 ARG NODE_VERSION=20
 ARG BUILDKIT_INLINE_CACHE=1
 
-FROM node:${NODE_VERSION}-alpine AS base
+FROM node:24-alpine AS base
 WORKDIR /app
 
 RUN apk add --no-cache python3 make g++
