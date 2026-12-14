@@ -64,6 +64,32 @@ def test_crosswind_solution_and_insufficient_fuel():
 
 
 @pytest.mark.parametrize(
+    ("course", "wind_from", "correction", "heading"),
+    [(0, 270, -30, 330), (350, 80, 30, 20)],
+)
+def test_performance_delegates_true_heading_across_north(
+    monkeypatch, course, wind_from, correction, heading
+):
+    calls = []
+    true_heading = ga.nav.true_heading
+
+    def record_heading(true_course, true_airspeed, wind_direction, wind_speed):
+        calls.append((true_course, true_airspeed, wind_direction, wind_speed))
+        return true_heading(true_course, true_airspeed, wind_direction, wind_speed)
+
+    monkeypatch.setattr(ga.nav, "true_heading", record_heading)
+    response = client.post(
+        "/api/performance",
+        json={**PERFORMANCE, "true_course_deg": course, "wind_from_deg": wind_from, "wind_speed_kt": 60},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["wind_correction_deg"] == pytest.approx(correction)
+    assert response.json()["true_heading_deg"] == pytest.approx(heading)
+    assert calls == [(course, PERFORMANCE["true_airspeed_kt"], wind_from, 60)]
+
+
+@pytest.mark.parametrize(
     "change",
     [
         {"wind_speed_kt": 150},
