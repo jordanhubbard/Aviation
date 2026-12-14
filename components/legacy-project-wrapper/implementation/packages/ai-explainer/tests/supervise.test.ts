@@ -87,6 +87,50 @@ describe('private process-supervision fault boundaries', () => {
       adapterCloseFailed: true, deadlineExpired: false, escalationRequested: false });
     expect(JSON.stringify(outcome)).not.toContain('synthetic-private-detail');
   });
+  it('waits for the child exit event before probing group settlement', async () => {
+    vi.useFakeTimers();
+    let termSent = false;
+    let exitObserved = false;
+    const f = fixture(async () => {}, signal => {
+      if (signal === 'SIGTERM') {
+        termSent = true;
+        return true;
+      }
+      if (exitObserved) return absent();
+      if (!termSent) return true;
+      throw Object.assign(new Error('controlled pre-exit denial'), { code: 'EPERM' });
+    });
+    f.signals.emit('SIGTERM');
+    await vi.advanceTimersByTimeAsync(30);
+    const preExitSignals = f.kill.mock.calls.map(call => call[1]);
+    exitObserved = true;
+    f.child.emit('exit', null, 'SIGTERM');
+    expect(await f.result).toMatchObject({
+      normal: true, acceptedSoftStop: true, childExitObserved: true,
+      groupCheckFailed: false, groupRemaining: false, escalationRequested: false,
+      child: { code: null, signal: 'SIGTERM' },
+    });
+    expect(preExitSignals).toEqual([0, 'SIGTERM']);
+    expect(f.kill.mock.calls.map(call => call[1])).toEqual([0, 'SIGTERM', 0]);
+  });
+  it('retains a permission refusal from a required post-exit group probe', async () => {
+    vi.useFakeTimers();
+    let stage: 'live' | 'denied' | 'absent' = 'live';
+    const f = fixture(async () => {}, () => {
+      if (stage === 'live') return true;
+      if (stage === 'absent') return absent();
+      throw Object.assign(new Error('controlled post-exit denial'), { code: 'EPERM' });
+    });
+    f.signals.emit('SIGTERM');
+    stage = 'denied';
+    f.child.emit('exit', null, 'SIGTERM');
+    stage = 'absent';
+    await vi.advanceTimersByTimeAsync(10);
+    expect(await f.result).toMatchObject({
+      normal: false, acceptedSoftStop: false, childExitObserved: true,
+      groupCheckFailed: true, groupRemaining: false, escalationRequested: false,
+    });
+  });
   it('refuses a process-group permission error and does not invent a child exit', async () => {
     vi.useFakeTimers();
     const f = fixture(async () => {}, () => { throw Object.assign(new Error('controlled denial'), { code: 'EPERM' }); });
