@@ -16,7 +16,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import least_squares
 
-from aviation.navigation import heading_difference
+from aviation.navigation import heading_difference, wind_from_vector
 
 MIN_SAMPLES = 90
 MIN_LEG_S = 60
@@ -99,6 +99,6 @@ def fit_flight_wind(track, air) -> dict | None:
 
 
 def _pack(we, wn, tas, rms, conf, n, basis, unc):
+    speed, direction = wind_from_vector(we, wn)
     return {"we": we, "wn": wn, "tas": tas, "rms": rms, "confidence": conf, "n": int(n), "basis": basis,
-            "uncertainty": float(unc), "from_deg": float(np.degrees(np.arctan2(-we, -wn)) % 360.0),
-            "speed": float(np.hypot(we, wn))}
+            "uncertainty": float(unc), "from_deg": direction, "speed": speed}

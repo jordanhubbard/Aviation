@@ -369,6 +369,19 @@ def wind_components_from_vector(
     )
 
 
+def wind_from_vector(wind_east: float, wind_north: float) -> Tuple[float, float]:
+    """Return speed in the input unit and true wind-from degrees for east/north velocity."""
+    if not math.isfinite(wind_east) or not math.isfinite(wind_north):
+        raise ValueError("Wind-vector components must be finite")
+    speed = math.hypot(wind_east, wind_north)
+    if not math.isfinite(speed):
+        raise ValueError("Wind-vector magnitude must be finite")
+    if speed == 0:
+        return 0.0, 0.0
+    direction = normalize_bearing(math.degrees(math.atan2(-wind_east, -wind_north)))
+    return speed, direction % 360.0
+
+
 def _wind_triangle(
     true_airspeed: float, true_course: float, wind_direction: float, wind_speed: float
 ) -> Tuple[float, float, float]:

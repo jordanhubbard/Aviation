@@ -47,6 +47,14 @@ tolerance.
 - **THEN** wind moving toward the aircraft is a positive headwind and wind moving from
   its right is a positive crosswind
 
+### Scenario: Fitted wind velocity is reported as speed and wind-from direction
+
+- **WHEN** the east/north vector is reported as one speed and direction
+- **THEN** the bindings preserve the input speed unit and agree on the clockwise
+  direction from true north from which the wind originates
+- **AND** exact calm returns zero speed and direction regardless of zero signs
+- **AND** a direction rounded to a full turn wraps to zero and overflow fails
+
 ### Scenario: Local projection is reversible
 
 - **WHEN** a coordinate near an origin is projected to east/north metres and inverted

@@ -9,7 +9,7 @@ changing units or conventions.
 | Coordinates | validate latitude/longitude, normalize longitude, DMS conversion, reversible local tangent-plane projection |
 | Geodesy | great-circle distance, initial/final bearing, midpoint, destination, nearest minor great-circle segment projection |
 | Headings | normalize, reciprocal, true/magnetic conversion, shortest signed difference, weighted circular mean, runway designator |
-| Wind | correction angle, corrected heading, ground speed, head/crosswind components from wind-from direction/speed or east/north wind velocity |
+| Wind | correction angle, corrected heading, ground speed, head/crosswind components from wind-from direction/speed or east/north wind velocity, wind speed and direction from east/north wind velocity |
 | Time/speed/distance | solve any missing value from the other two; format duration; planning IAS/TAS and ISA Mach conversion |
 | Unit conversion | convert finite elevation in metres to feet with signed below-sea-level values preserved |
 | Fuel | consumption, flight fuel, range/endurance, configurable and VFR/IFR reserve, mass/volume |
@@ -43,6 +43,10 @@ changing units or conventions.
   selected course; a positive crosswind comes from the right of the selected course.
   East/north wind-vector inputs describe the direction toward which the air mass moves,
   using the same speed unit as the returned components.
+  Wind velocity can also be reported as its magnitude and wind-from direction.
+  The magnitude retains the vector's speed unit. Exact calm returns zero speed
+  and zero degrees as a numeric convention. Values rounding to 360 degrees
+  normalize to zero. Non-finite components or a non-finite magnitude fail explicitly.
   True airspeed must be positive and wind speed non-negative. A wind triangle fails
   when the requested course cannot be maintained or positive along-course progress is
   impossible.
