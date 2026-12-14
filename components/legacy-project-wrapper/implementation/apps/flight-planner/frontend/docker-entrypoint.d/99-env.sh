@@ -12,3 +12,6 @@ window.__ENV__ = {
   VITE_GIT_SHA: "${VITE_GIT_SHA:-${GIT_SHA:-}}",
 }
 EOF
+
+# The built placeholder can inherit a restrictive source checkout mode.
+chmod 0644 "${ENV_JS}"
