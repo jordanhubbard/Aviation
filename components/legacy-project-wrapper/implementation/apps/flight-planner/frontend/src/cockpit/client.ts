@@ -248,6 +248,7 @@ export function bridgeClient(origin: string, token: string) {
     } catch (error) {
       if (error instanceof Error && error.message.startsWith('Bridge request failed')) throw error
       if (error instanceof Error && error.message.startsWith('The ')) throw error
+      // eslint-disable-next-line preserve-caught-error -- Keep transport and response details out of the bridge error.
       throw new Error(
         'Bridge unavailable or request cancelled. Check its address, certificate, allowed origin and browser local-network permission.',
       )

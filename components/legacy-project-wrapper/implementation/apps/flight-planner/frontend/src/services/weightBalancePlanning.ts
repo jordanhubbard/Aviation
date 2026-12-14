@@ -67,6 +67,7 @@ export function planningDraftFromRecord(record:WBCurrentRecord):PlanningDraft {
  const guidance='This load has details the short editor cannot preserve. Use Manage W&B data to edit those values.'
  let roundTrip:WBMission
  try{roundTrip=planningMission(draft,m)}catch(error){
+   // eslint-disable-next-line preserve-caught-error -- The short editor directs users to the lossless editor.
    if(error instanceof PlanningInputError)throw new Error(guidance)
    throw error
  }
