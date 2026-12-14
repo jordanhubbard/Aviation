@@ -1,4 +1,5 @@
 from copy import deepcopy
+from math import inf, nextafter
 import pytest
 from app.services.metar_consistency import evaluate, observation, assessment
 from app.services import metar_consistency as service, ga_data
@@ -47,6 +48,26 @@ def test_exclusions_cannot_vote(reason,change):
     rows=neighbors();change(rows[0]);r=run(rows=rows)
     assert r['status']=='insufficient_evidence' and r['qualifying_neighbors']==2
     assert r['neighbors'][0]['exclusion']==reason
+
+
+@pytest.mark.parametrize("delta_m, expected_exclusion", [
+    (nextafter(457.2, -inf), None),
+    (457.2, None),
+    (-457.2, None),
+    (nextafter(457.2, inf), "elevation_difference"),
+    (nextafter(-457.2, -inf), "elevation_difference"),
+])
+def test_station_elevation_cutoff_is_inclusive(delta_m, expected_exclusion):
+    target = report()
+    target["elev"] = 0
+    rows = neighbors()
+    rows[0]["report"]["elev"] = delta_m
+
+    result = run(target, rows)
+
+    assert result["policy"]["maximum_elevation_difference_ft"] == 1500
+    assert result["neighbors"][0]["exclusion"] == expected_exclusion
+
 
 def test_duplicate_or_one_sided_or_distant_stations_cannot_create_consensus():
     rows=neighbors();rows[2]=deepcopy(rows[1]);assert run(rows=rows)['status']=='insufficient_evidence'

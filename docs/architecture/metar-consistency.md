@@ -15,8 +15,9 @@ bounds: 25–150 NM, 3–20 neighbors). One station contributes at most one late
 observation. Do not count the target or stations within 2 NM as independent votes.
 Require actual observation times: at most 90 minutes old, no more than 5 minutes
 in the future, and within 45 minutes of the target. Exclude stations whose known
-elevations differ by more than 1,500 feet; unknown elevations cannot corroborate
-a regional ceiling disagreement. Retain excluded candidates and reasons.
+elevations differ by more than 457.2 meters, the exact equivalent of the public
+1,500-foot cutoff. Compare the supplied meter values directly. Unknown
+elevations cannot corroborate a regional ceiling disagreement. Retain excluded candidates and reasons.
 
 Flag a VFR target as regionally inconsistent only when at least three qualifying
 neighbors report IFR/LIFR, they represent at least 75 percent of qualifying
