@@ -83,11 +83,7 @@
     "runner_identity": {
       "schema": "urn:literate-ai:schema:v1:content-identity",
       "algorithm": "sha256",
-<<<<<<< HEAD
       "digest": "759d55160f3060eda965ade3e8c67bcaa2271a939804f4b46cb0da5e7d621f64"
-=======
-      "digest": "f09cc7f0fd79eac313832a189358b4d0c54fa139266056d757fa5bbdf9bd957f"
->>>>>>> b9dada2 (Admit ForeFlight and existing Pilot Rides tests to retained source scope)
     },
     "required_evidence_kinds": [
       "build-result",
