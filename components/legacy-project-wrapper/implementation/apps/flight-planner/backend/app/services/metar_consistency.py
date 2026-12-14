@@ -18,6 +18,7 @@ POLICY = dict(max_age_minutes=90, max_time_difference_minutes=45, future_toleran
               minimum_neighbors=3, minimum_ifr_neighbors=3, minimum_ifr_fraction=.75,
               nearest_ifr_within_nm=50, minimum_bearing_quadrants=2,
               maximum_elevation_difference_ft=1500, minimum_independent_distance_nm=2)
+MAXIMUM_ELEVATION_DIFFERENCE_M = 457.2  # Exactly 1,500 ft in NOAA’s source units.
 RANK = {"VFR": 0, "MVFR": 1, "IFR": 2, "LIFR": 3}
 
 
@@ -115,7 +116,11 @@ def evaluate(target, candidates, *, now=None, forecast=None, sources_metadata=No
             if not obs["exclusion"] and obs["category"] is None: obs["exclusion"] = "category_unknown"
             elev = obs.get("elevation_m")
             if not obs["exclusion"] and (elev is None or t["elevation_m"] is None): obs["exclusion"] = "elevation_unknown"
-            if not obs["exclusion"] and abs(elev-t["elevation_m"])*3.280839895 > 1500: obs["exclusion"] = "elevation_difference"
+            if (
+                not obs["exclusion"]
+                and abs(elev - t["elevation_m"]) > MAXIMUM_ELEVATION_DIFFERENCE_M
+            ):
+                obs["exclusion"] = "elevation_difference"
         seen.add(station["station_id"])
         result["neighbors"].append(obs)
         if not obs["exclusion"]: qualifying.append(obs)
