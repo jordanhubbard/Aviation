@@ -244,6 +244,9 @@ def performance(req: PerformanceRequest) -> dict:
         wca = nav.wind_correction_angle(
             req.true_airspeed_kt, req.true_course_deg, req.wind_from_deg, req.wind_speed_kt
         )
+        heading = nav.true_heading(
+            req.true_course_deg, req.true_airspeed_kt, req.wind_from_deg, req.wind_speed_kt
+        )
         head, cross = nav.wind_components(req.wind_from_deg, req.wind_speed_kt, req.true_course_deg)
         hours = nav.flight_time(req.distance_nm, gs)
         trip = nav.fuel_consumption(req.fuel_burn_gph, hours) + req.extra_fuel_gal
@@ -259,7 +262,7 @@ def performance(req: PerformanceRequest) -> dict:
             pa = nav.pressure_altitude(req.indicated_altitude_ft, req.altimeter_inhg)
             da = nav.density_altitude(pa, req.temperature_c)
         return {
-            "true_heading_deg": (req.true_course_deg + wca) % 360,
+            "true_heading_deg": heading,
             "wind_correction_deg": wca,
             "groundspeed_kt": gs,
             "headwind_kt": head,
