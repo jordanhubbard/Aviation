@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.4
 
-ARG NODE_VERSION=20
+ARG NODE_VERSION=24
 ARG BUILDKIT_INLINE_CACHE=1
 
 FROM node:${NODE_VERSION}-alpine AS base
@@ -40,6 +40,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
 CMD ["node", "dist/index.js", "--tracking-container"]
 
 FROM development AS testing
+RUN pnpm install --frozen-lockfile --filter @aviation/flight-tracker... --filter @aviation/meta-app...
 ENV NODE_ENV=test
 WORKDIR /app/apps/flight-tracker
 CMD ["pnpm", "test"]
