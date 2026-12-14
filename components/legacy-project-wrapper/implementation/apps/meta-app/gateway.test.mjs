@@ -37,8 +37,10 @@ async function fixture(t, options = {}) {
       const name = path.match(/\{([^}]+)\}/)?.[1];
       const schema = { openapi: '3.1.0', info: { title: path, version: '1' },
         paths: { [path]: { get: { parameters: name ? [{ name, in: 'path', required: true, schema: { type: 'string' } }] : [] } } } };
-      if (options.schemaMode === 'gzip') { res.writeHead(200, { 'content-type': 'application/json', 'content-encoding': 'gzip' }); res.end(gzipSync(JSON.stringify(schema))); return; }
-      sendJson(res, 200, schema); return;
+      const schemaText = options.schemaText ?? JSON.stringify(schema);
+      const compressed = options.schemaMode === 'gzip';
+      res.writeHead(200, { 'content-type': 'application/json', ...(compressed ? { 'content-encoding': 'gzip' } : {}) });
+      res.end(compressed ? gzipSync(schemaText) : schemaText); return;
     }
     if (req.url === '/api/auth-html') { res.writeHead(401, { 'content-type': 'text/html' }); res.end('<html>Authentication required</html>'); return; }
     if (req.url === '/api/login-redirect') { res.writeHead(302, { 'content-type': 'text/html', location: '/login' }); res.end('<html>Sign in</html>'); return; }
@@ -400,6 +402,57 @@ test('MCP exposes domain OpenAPI as a resource and discoverable tool, including 
         const viaHttp = await (await fetch(edge + service.openapi.http)).json();
         assert.deepEqual(viaHttp, schema);
       }
+    });
+  }
+});
+
+test('MCP discovery preserves upstream OpenAPI numbers and formatting', async t => {
+  const schemaText = '{"openapi":"3.1.0","paths":{},"components":{"schemas":{"Revision":{"type":"integer", "maximum":9223372036854775807,"minimum":-9223372036854775808},"Rate":{"type":"number","multipleOf":1.234567890123456789e-12}}}}\n';
+  const service = contract.services.find(value => value.namespace === 'planning');
+  for (const schemaMode of ['plain', 'gzip']) {
+    await t.test(schemaMode, async t => {
+      const { edge, origin } = await fixture(t, { schemaMode, schemaText });
+      const client = new Client({ name: 'domain-precision', version: '1.0' });
+      await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp')));
+      t.after(() => client.close());
+
+      const direct = await fetch(origin + service.openapi.path);
+      assert.equal(await direct.text(), schemaText);
+      const proxied = await fetch(edge + service.openapi.http);
+      assert.equal(await proxied.text(), schemaText);
+      const request = await client.callTool({ name: service.mcpTool, arguments: { path: service.openapi.path } });
+      assert.equal(request.structuredContent.status, 200);
+      const { body, bodyEncoding } = request.structuredContent;
+      assert.equal(bodyEncoding, schemaMode === 'gzip' ? 'base64' : 'utf8');
+      assert.equal(schemaMode === 'gzip' ? gunzipSync(Buffer.from(body, 'base64')).toString('utf8') : body, schemaText);
+
+      const resource = await client.readResource({ uri: service.openapi.resource });
+      const describe = await client.callTool({ name: service.openapi.describeTool, arguments: {} });
+      assert.equal(resource.contents[0].text, schemaText);
+      assert.equal(describe.content[0].text, schemaText);
+    });
+  }
+});
+
+test('MCP discovery rejects malformed, incomplete and oversized schema text', async t => {
+  const service = contract.services.find(value => value.namespace === 'planning');
+  const cases = {
+    malformed: { schemaText: '{"openapi":"3.1.0","paths":' },
+    incomplete: { schemaText: '{"openapi":"3.1.0"}' },
+    oversizedCompressed: {
+      schemaMode: 'gzip',
+      schemaText: '{"openapi":"3.1.0","paths":{},"description":"' + 'a'.repeat(4 * 1024 * 1024) + '"}',
+    },
+  };
+  for (const [name, options] of Object.entries(cases)) {
+    await t.test(name, async t => {
+      const { edge } = await fixture(t, options);
+      const client = new Client({ name: 'domain-precision-errors', version: '1.0' });
+      await client.connect(new StreamableHTTPClientTransport(new URL(edge + '/mcp')));
+      t.after(() => client.close());
+      await assert.rejects(client.readResource({ uri: service.openapi.resource }));
+      const describe = await client.callTool({ name: service.openapi.describeTool, arguments: {} });
+      assert.equal(describe.isError, true);
     });
   }
 });

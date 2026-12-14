@@ -23,6 +23,9 @@ MCP buffers at most 4 MiB; use HTTP for streaming or larger downloads. Tool
 validation precedes upstream execution. Transport cookies and Authorization
 never become service credentials. Upstream failures retain status and structured
 content; transport failures have a stable gateway error code.
+The service OpenAPI resource and describe tool return the validated upstream
+JSON text after decompression. Numeric literals and formatting are preserved.
+The existing MCP response limits apply before and after decompression.
 
 Public v1 is independent of upstream versions. Bindings select trusted origins
 and reviewed adapters. An adapter translates request paths/bodies and response
