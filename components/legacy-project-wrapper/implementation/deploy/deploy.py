@@ -26,6 +26,7 @@ IMPLEMENTATION = HERE.parent
 REPO = Path(__file__).resolve().parents[4]
 MANIFEST = HERE / "apps.json"
 IMAGE_PLATFORM = "linux/amd64"
+APPLICATION_REVISION_PATHS = {"flight-planner": "/api/meta", "pilot-rides": "/api/health"}
 BROWSER_CONTRACT = REPO / "verification" / "deployed-browser.json"
 REMOTE_E2E_CONTRACT = REPO / "verification" / "remote-e2e.json"
 REMOTE_INSTALL = HERE / "install.sh"
@@ -215,7 +216,7 @@ def image_build_command(app: dict, revision: str, *, image: str | None = None,
         raise ValueError("invalid local image repository")
     build_args = (["--build-arg", f"GIT_SHA={revision}", "--build-arg",
                    "REPO_URL=https://github.com/jordanhubbard/Aviation"]
-                  if name == 'flight-planner' else [])
+                  if name in APPLICATION_REVISION_PATHS else [])
     command = ["docker", "build", "--platform", IMAGE_PLATFORM, "--label",
                f"org.opencontainers.image.revision={revision}", "-f",
                f"apps/{name}/Dockerfile", *build_args]
@@ -676,12 +677,13 @@ def verify(config: dict, apps: list[dict], host: str) -> None:
             )
         if running_revision != revision:
             raise RuntimeError(f"{app['name']} runs {running_revision}, expected {revision}")
-        if app['name'] == 'flight-planner':
-            metadata_url = f"https://{name}.{config['domain']}/api/meta"
+        metadata_path = APPLICATION_REVISION_PATHS.get(app['name'])
+        if metadata_path is not None:
+            metadata_url = f"https://{name}.{config['domain']}{metadata_path}"
             with urllib.request.urlopen(metadata_url, timeout=10) as response:
                 metadata = json.load(response)
             if metadata.get('revision') != revision:
-                raise RuntimeError(f"flight-planner application metadata revision {metadata.get('revision')!r}, expected {revision}")
+                raise RuntimeError(f"{app['name']} application metadata revision {metadata.get('revision')!r}, expected {revision}")
     run("node", str(HERE / "browser-smoke.mjs"), apps[0]["name"] if len(apps) == 1 else "all", cwd=IMPLEMENTATION)
     for app in apps:
         name = app["name"]
