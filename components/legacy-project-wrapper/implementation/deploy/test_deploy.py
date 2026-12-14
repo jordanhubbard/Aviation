@@ -504,13 +504,15 @@ class VerifyTests(unittest.TestCase):
                     self.assertEqual(env['PORT'], str(gateway['port']))
                     self.assertEqual(env['AVIATION_GATEWAY_APP_HOSTS'], '1')
                     bindings = json.loads(env['AVIATION_GATEWAY_BINDINGS'])
-                    self.assertEqual(bindings['tracking']['websocketOrigin'], 'http://127.0.0.1:18777')
+                    self.assertNotIn('websocketOrigin', bindings['tracking'])
                     self.assertNotIn('school', bindings)
                     self.assertNotIn('school-forms-v2', bindings)
                     self.assertEqual({binding['origin'] for binding in bindings.values()},
                                      {f"http://127.0.0.1:{item['port']}" for item in apps if item['name'] != 'meta-app'})
                 else:
                     self.assertIn(f"127.0.0.1:{app['port']}:{app['container_port']}", argv)
+                    if app['name'] == 'flight-tracker':
+                        self.assertEqual(argv.count('-p'), 1)
                     if 'websocket_port' in app:
                         self.assertIn(f"127.0.0.1:{app['websocket_port']}:{app['container_websocket_port']}", argv)
 

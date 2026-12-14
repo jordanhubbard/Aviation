@@ -322,6 +322,7 @@
     },
     {
       "namespace": "tracking",
+      "websocket": false,
       "app": "flight-tracker",
       "http": "/api/v1/tracking",
       "mcpTool": "v1.tracking.request",

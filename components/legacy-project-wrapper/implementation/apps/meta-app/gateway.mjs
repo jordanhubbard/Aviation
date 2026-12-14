@@ -79,6 +79,7 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
   for (const service of profile.services) {
     const binding = bindings[service.namespace] || {};
     if (service.nativeHost !== undefined && typeof service.nativeHost !== 'boolean') throw new Error('Invalid native host ownership');
+    if (service.websocket !== undefined && typeof service.websocket !== 'boolean') throw new Error('Invalid WebSocket exposure');
     const apiVersion = service.apiVersion || profile.apiVersion;
     if (!/^v[1-9][0-9]*$/.test(apiVersion) || !new RegExp('^/api/' + apiVersion + '/[a-z][a-z0-9-]*$').test(service.http)) throw new Error('Invalid versioned service HTTP prefix');
     const direct = new URL(service.direct);
@@ -351,6 +352,7 @@ export function createGateway({ services = contract.services, bindings = JSON.pa
       if (req.method !== 'GET' || req.headers.upgrade?.toLowerCase() !== 'websocket') throw new GatewayError(400, 'invalid_upgrade');
       const service = registry.get(dest.ns)?.service;
       if (!service) throw new GatewayError(404, 'unknown_namespace');
+      if (service.websocket === false) throw new GatewayError(404, 'websocket_unavailable');
       if (req.headers.origin && ![service.direct, 'https://meta-app.jordanhubbard.net'].includes(req.headers.origin)) throw new GatewayError(403, 'origin_not_allowed');
       const routed = await route(dest.ns, dest.path, 'GET', req.headers, undefined, !dest.native, clientIp(req), true);
       if (socket.destroyed) return;

@@ -251,8 +251,10 @@ application from `apps.json`. The existing `/etc/aviation/meta-app.env` is prese
 remove stale overrides of `PORT`, `LISTEN_HOST`, `AVIATION_GATEWAY_APP_HOSTS` or
 `AVIATION_GATEWAY_BINDINGS` before rollout if they conflict with the generated unit.
 
-Deploy Flight Tracker once with the new unit to publish its separate socket listener
-on loopback port 18777; other existing app processes can stay running.
+Deploy Meta App before refreshing the Flight Tracker unit. Meta App refuses public
+tracking WebSocket upgrades during the transition. The Flight Tracker unit
+publishes its HTTP service on loopback. The optional demo stays private to the
+Tracker process network namespace.
 After Meta App's exact-image and browser gates pass, update the ingress of every
 installed application without restarting its process:
 
