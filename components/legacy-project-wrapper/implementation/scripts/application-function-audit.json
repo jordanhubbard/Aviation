@@ -4275,7 +4275,7 @@
             },
             {
               "path": "server.mjs",
-              "sha256": "88ed58fcd1af120576bf1c9052b0dbee16ae614f47d276aadba4c784b7b765d9",
+              "sha256": "94e798096de0e1a802bda9ec0b6d3912664f089682652cb9f9e72c121cbc88b8",
               "kind": "script",
               "sourceBodies": 16,
               "inlineBodies": 0
@@ -4360,21 +4360,21 @@
               "path": "server.mjs",
               "sha256": "9473f404af0647bf45e090dee702cfbc3da5f8e0e78d307dbe846ae336a4fb2a",
               "kind": "script",
-              "sourceBodies": 28,
+              "sourceBodies": 42,
               "inlineBodies": 0
             },
             {
               "path": "server.test.mjs",
               "sha256": "b77f7d671ad9c06bd2facb6e63bae5b9c238b25b0ee9f0356a929831d26dc4bf",
               "kind": "script",
-              "sourceBodies": 35,
+              "sourceBodies": 46,
               "inlineBodies": 0
             },
             {
               "path": "public/app.js",
               "sha256": "08f1577b62fedde25e8abf5ab351a1e22db1f86296afcaa5e0d15c766bf1833d",
               "kind": "script",
-              "sourceBodies": 31,
+              "sourceBodies": 38,
               "inlineBodies": 0
             },
             {
@@ -4383,7 +4383,7 @@
               "kind": "html",
               "inlineBodies": 0,
               "inlineScripts": 0,
-              "externalScripts": 1,
+              "externalScripts": 2,
               "moduleScripts": 1,
               "eventHandlers": 0,
               "handlerBodies": 0
