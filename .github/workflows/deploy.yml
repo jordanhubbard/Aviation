@@ -152,4 +152,4 @@ jobs:
             REPO_URL=https://github.com/${{ github.repository }}
             GIT_SHA=${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.app }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+          cache-to: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope={0}', matrix.app) || '' }}
