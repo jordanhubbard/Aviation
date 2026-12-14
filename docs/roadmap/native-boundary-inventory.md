@@ -16,7 +16,7 @@ the wrapper baseline. The historical promoted-contract baseline is main revision
 `48eef19044ef49d4eb88bae731c2d63f2731475a`, with 20 committed parent Component
 locks and 644 retained qualification checks. Its receipt identity is
 `sha256:45699a54c0ce002480725333dbec74c48c029295c245e4d45037a315f3cae261`.
-It maps all 12 application directories and 10 shared package directories.
+It maps the 12 application directories and 10 shared package directories at that revision.
 The [18-Component evidence matrix](../../verification/qualifications/promoted-components-20261116.json)
 binds every promoted aviation Component's lock and independent oracle bytes at that baseline to its
 realization adapters. Exact-main Common Aviation SDK run
@@ -25,12 +25,13 @@ passed TypeScript, Python, JVM and Go jobs for this baseline. This proves the re
 contracts and tested realizations at that revision; it does not establish native
 regeneration or authorize retiring the wrapper.
 
-The separately registered native service-health child has fresh Standard rebuild
-and two-clean-run regenerative recertification evidence. Its release-authority
-projection is scoped to that child; the parent SDK and deployed applications still
-use retained compatibility exports. Consumer qualification and cutover are separate. The
-[native qualification record](../native-service-health-qualification.md) records
-actual results and the upstream importer prerequisite.
+The separately registered service-health child has a historical Standard rebuild
+and two clean regenerative runs in its [native qualification record](../native-service-health-qualification.md).
+The released Standard 1.5.0 planner can bind those archived providers. The
+[latest review evidence](https://github.com/jordanhubbard/Aviation/issues/442#issuecomment-7680743598)
+keeps corrected source admission, clean regeneration, composed packaging and
+installed consumer acceptance open. The parent SDK and deployed applications
+continue to use the retained compatibility exports.
 
 The later [route-segment navigation boundary](../navigation-segment-boundary.md)
 adds common segment projection and application delegation. Its own source/lock and
@@ -39,32 +40,33 @@ new operations automatically. The full duplication inventory remains open.
 
 ## Application boundaries
 
-Each row is a provisional Component candidate. Public contracts, storage, target
-variance, and acceptance need a separate review before source promotion. `none`
-means this pass found no owned test suite; it is an evidence gap.
+The inventory below was checked against main at
+[`805f4017`](https://github.com/jordanhubbard/Aviation/commit/805f4017496535f9787ee21f3106ba48b997fd8e).
+Each row identifies a retained application and a source path that uses shared code.
+Public contracts, storage, target variance, and acceptance require their own
+review before source promotion.
 
 | Boundary and owner | Common SDK / Component consumption evidence | Application-unique responsibility retained | Test evidence |
 | --- | --- | --- | --- |
-| Accident Tracker — `apps/aviation-accident-tracker` | `backend/src/geo/airportLookup.ts` consumes `aviation.airports` and `aviation.navigation`; `backend/src/e2e/manager.ts` consumes `aviation.testing.e2e` | feed ingestion, accident classification, repository schema, scheduler, export, GraphQL/REST, and map presentation | backend and frontend test trees, including E2E isolation |
-| Aviation Chat — `apps/aviation-chat` | `src/index.ts` consumes `aviation.service.health` and `aviation.testing.e2e` | chat/OpenClaw composition, conversation policy, and HTTP surface | production build plus retained lifecycle |
-| Aviation Missions — `apps/aviation-missions-app` | no common-domain import is required: source inspection finds mission records and workflow, not airport lookup, weather, flight math, aircraft performance, or avionics algorithms | Clojure mission catalog CRUD, submissions, moderation, ratings, completion records, authentication, and presentation | `backend/test/aviation_missions/`; a zero-domain-consumer classification is intentional, not an SDK gap |
-| Flight Planner — `apps/flight-planner` | Python and TypeScript adapters consume aircraft, airports, alerts, avionics, flight dynamics, navigation, nav-data, service health, testing E2E, and weather Components | route choice, planning floors, HTTP schemas, streaming, persistence, scenario orchestration, and UI | backend, root integration, and frontend tests plus production build |
-| Flight Track Analyzer — `apps/flight-track-analyzer` | consumes airports-normalized data, flight-dynamics turn physics, navigation/geodesy/wind (including shortest separation of wind-fit leg headings), and testing E2E | measured-track inference, sorted greedy heading clustering and confidence thresholds, signal processing, KD-tree search, POH interpolation, reports, and storage | `app/tests/`, including SDK-wiring, wind-heading clustering and isolation tests |
-| Flight Tracker — `apps/flight-tracker` | `src/index.ts` and `src/service.ts` consume shared service health, lifecycle, and weather contracts | live tracking ingestion, WebSocket/API orchestration, tracked-flight state, and presentation | `tests/service.test.ts` and production build |
-| ForeFlight Dashboard — `apps/foreflight-dashboard` | consumes `aviation.aircraft` type-designator matching and `aviation.logbook` accounting/validation | provider CSV repair, registration/route heuristics, certificate advice, accounts, persistence, and dashboard presentation | `tests/`, including structural SDK-boundary checks |
-| G1000 Simulator — `apps/g1000-simulator` | consumes aircraft, airports, alerts, avionics protocols/devices/rendering, flight dynamics, navigation, nav-data, service health/lifecycle, and shared UI panes/plugins | simulator stepping, telemetry/session state, transports, capture thresholds, tuning, annunciation, gauge/page composition, and physical-I/O boundary | root, backend, frontend, protocol, rendering, and SDK-wiring tests |
-| Meta App — `apps/meta-app` | `src/App.tsx` consumes qualified shared pane default-selection and the UI framework | application catalog, URLs, launcher composition, feedback integration, and styling | three application tests and production build |
-| Pilot Ride Requests — `apps/pilot-rides` | `Dockerfile` packages the shared explanation launcher from `@aviation/ai-explainer`. The `rides` namespace in Meta App uses the shared gateway transport for its HTTP and MCP operations. | Volunteer request and offer rules, lexical airport and registration validation, capability-authorized management, public projections, file persistence, and board UI. The airport and registration fields carry submitted identifiers without airport lookup or aircraft-performance calculation. | `server.test.mjs`, Meta App `gateway-rides.test.mjs`, and [isolated persistence and deployed readback evidence](https://github.com/jordanhubbard/Aviation/issues/892) |
-| Preflight Check — `apps/preflight-check` | `public/calculations.js` directly re-exports built `aviation.weight-balance`; its image also ships the linked aircraft module | user-entered POH/AFM profile, browser persistence, risk checklist, and presentation | `calculations.test.mjs` exercises the built SDK realization |
-| Weather Briefing — `apps/weather-briefing` | `src/service.ts` consumes weather, NOTAM, service lifecycle, and shared health behavior | briefing composition, scheduled refresh, HTTP surface, cache cleanup timing, and presentation | `tests/service.test.ts` and production build |
-| Weight & Balance — `apps/weight-balance` | `vite.weight-balance.config.ts` builds the maintained Flight Planner W&B page and its shared aircraft-library SDK client. `server.mjs` reuses Meta App's bounded gateway transport and the shared explanation launcher. Flight Planner's private aircraft-library service owns the catalog, review and calculation. | independent browser entry, shell and bounded facade; memory-only caller key, upstream authorization and no local durable aircraft store | `apps/weight-balance/server.test.mjs`, `WeightBalanceApp.test.tsx`, maintained page tests, and [standalone deployment evidence](https://github.com/jordanhubbard/Aviation/issues/803) |
+| Accident Tracker — `apps/aviation-accident-tracker` | [`airportLookup.ts`](../../components/legacy-project-wrapper/implementation/apps/aviation-accident-tracker/backend/src/geo/airportLookup.ts) consumes `aviation.airports` and `aviation.navigation`; `backend/src/e2e/manager.ts` consumes `aviation.testing.e2e` | feed ingestion, accident classification, repository schema, scheduler, export, GraphQL/REST, and map presentation | backend and frontend test trees, including E2E isolation |
+| Aviation Chat — `apps/aviation-chat` | [`index.ts`](../../components/legacy-project-wrapper/implementation/apps/aviation-chat/src/index.ts) consumes shared health, the OpenClaw client and E2E helpers | chat/OpenClaw composition, conversation policy, and HTTP surface | production build plus retained lifecycle |
+| Aviation Missions — `apps/aviation-missions-app` | [`credentials.clj`](../../components/legacy-project-wrapper/implementation/apps/aviation-missions-app/backend/src/aviation_missions/credentials.clj) uses the shared JVM credential binding supplied by the application’s Leiningen source path | Clojure mission catalog CRUD, submissions, moderation, ratings, completion records, authentication, and presentation | `backend/test/aviation_missions/`; mission workflows and credentialed administrator access |
+| Flight Planner — `apps/flight-planner` | [`navmath.py`](../../components/legacy-project-wrapper/implementation/apps/flight-planner/backend/app/navmath.py) and [`geo.ts`](../../components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/src/utils/geo.ts) delegate navigation. Other adapters use shared aircraft, airports, alerts, avionics, flight dynamics, nav-data, service health, E2E and weather | route choice, planning floors, HTTP schemas, streaming, persistence, scenario orchestration, and UI | backend, root integration, and frontend tests plus production build |
+| Flight Track Analyzer — `apps/flight-track-analyzer` | [`track.py`](../../components/legacy-project-wrapper/implementation/apps/flight-track-analyzer/app/flightlab/track.py) uses shared navigation and flight dynamics. Other paths consume SDK airport data and E2E helpers | measured-track inference, sorted greedy heading clustering and confidence thresholds, signal processing, KD-tree search, POH interpolation, reports, and storage | `app/tests/`, including SDK-wiring, wind-heading clustering and isolation tests |
+| Flight Tracker — `apps/flight-tracker` | [`index.ts`](../../components/legacy-project-wrapper/implementation/apps/flight-tracker/src/index.ts) and [`service.ts`](../../components/legacy-project-wrapper/implementation/apps/flight-tracker/src/service.ts) consume shared service health, credentials, lifecycle, navigation and weather | live tracking ingestion, WebSocket/API orchestration, tracked-flight state, and presentation | `tests/service.test.ts` and production build |
+| ForeFlight Dashboard — `apps/foreflight-dashboard` | [`models.py`](../../components/legacy-project-wrapper/implementation/apps/foreflight-dashboard/src/core/models.py) delegates logbook time validation. Aircraft type-designator matching uses `aviation.aircraft` | provider CSV repair, registration/route heuristics, certificate advice, accounts, persistence, and dashboard presentation | `tests/`, including structural SDK-boundary checks |
+| G1000 Simulator — `apps/g1000-simulator` | [`routing.py`](../../components/legacy-project-wrapper/implementation/apps/g1000-simulator/backend/app/services/routing.py) delegates distance and initial bearing. The retained simulator also consumes aircraft, airports, alerts, avionics, flight dynamics, nav-data, service health and shared UI | simulator stepping, telemetry/session state, transports, capture thresholds, tuning, annunciation, gauge/page composition, and physical-I/O boundary | root, backend, frontend, protocol, rendering, and SDK-wiring tests |
+| Meta App — `apps/meta-app` | [`App.tsx`](../../components/legacy-project-wrapper/implementation/apps/meta-app/src/App.tsx) imports the shared UI framework and explanation context | application catalog, URLs, launcher composition, feedback integration, and styling | gateway HTTP and MCP tests, frontend checks, and production build |
+| Pilot Ride Requests — `apps/pilot-rides` | The [`Dockerfile`](../../components/legacy-project-wrapper/implementation/apps/pilot-rides/Dockerfile) launches the shared AI Explainer broker. Meta App publishes the app-owned rides contract through the common edge gateway | ride board, request/offer lifecycle, capability-key authorization, contact projections and file-backed state | `apps/pilot-rides/server.test.mjs` and [isolated HTTP/MCP evidence](https://github.com/jordanhubbard/Aviation/issues/892#issuecomment-7679643372) |
+| Preflight Check — `apps/preflight-check` | [`calculations.js`](../../components/legacy-project-wrapper/implementation/apps/preflight-check/public/calculations.js) directly re-exports built `aviation.weight-balance`; its image also ships the linked aircraft module | user-entered POH/AFM profile, browser persistence, risk checklist, and presentation | `calculations.test.mjs` exercises the built SDK realization |
+| Weather Briefing — `apps/weather-briefing` | [`service.ts`](../../components/legacy-project-wrapper/implementation/apps/weather-briefing/src/service.ts) consumes shared weather, NOTAM, airports and service-lifecycle contracts | briefing composition, scheduled refresh, HTTP surface, cache cleanup timing, and presentation | `tests/service.test.ts` and production build |
+| Weight & Balance — `apps/weight-balance` | [`vite.weight-balance.config.ts`](../../components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/vite.weight-balance.config.ts) builds the maintained Flight Planner W&B page and its shared aircraft-library SDK client. [`server.mjs`](../../components/legacy-project-wrapper/implementation/apps/weight-balance/server.mjs) reuses Meta App’s gateway transport. Its image includes the shared explanation launcher. Flight Planner's private aircraft-library service owns the catalog, review and calculation. | independent browser entry, shell and bounded facade; memory-only caller key, upstream authorization and no local durable aircraft store | `apps/weight-balance/server.test.mjs`, `WeightBalanceApp.test.tsx`, maintained page tests, and [standalone deployment evidence](https://github.com/jordanhubbard/Aviation/issues/803) |
 
-Twelve of the thirteen current application boundaries directly consume or compose
-shared capabilities. Aviation Missions owns mission catalog data and workflow
-without a shared aviation domain algorithm. Any new common-domain behavior there
-must use an existing Component or open a boundary review. Application membership
-and the consumption paths above are source evidence. The whole-application
-duplication audit remains open under #442.
+All thirteen retained applications have a verified source path to a shared
+capability or service. Missions and Pilot Ride Requests use shared infrastructure
+for credentials or explanations while retaining their own workflow rules. The
+function-level duplication audit across these applications remains open under
+[#442](https://github.com/jordanhubbard/Aviation/issues/442).
 
 The standalone Weight & Balance image packages the maintained page under a
 separate entry and forwards manifest-declared operations to the canonical service.
@@ -95,8 +97,9 @@ current human description.
 ## Workspace package and build graph
 
 The machine-checked [workspace package graph](workspace-package-graph.json) covers all
-10 shared package manifests, all 12 application package manifests, and build authority
-for all 13 application directories. Its checker rejects an unclassified workspace
+10 retained shared package manifests, 12 retained application package manifests
+and the separate native service-health package. It records build authority for all
+13 retained application directories. Its checker rejects an unclassified workspace
 member, package-name or script drift, stale `workspace:` dependency edges, missing
 build authorities, and application packages assigned to the wrong owner.
 
@@ -151,8 +154,8 @@ validation shell script that duplicated current Make/CI authority while using np
 skipping material suites. It also removed the retained Loom marker. The deployment
 manifest/orchestrator and its isolated E2E adapters remain repository acceptance
 infrastructure, with `deploy/test_deploy.py` enforced by the deployment workflow.
-Kubernetes remains a dormant Accident Tracker-only policy outside the thirteen-app
-deployment authority.
+Kubernetes remains a dormant Accident Tracker-only policy. The deployment manifest
+owns the thirteen-application image inventory.
 
 The keystore CLI and migration tool remain repository operator adapters over the
 shared keystore library. Root commands now execute those real TypeScript sources;
@@ -324,7 +327,7 @@ application code.
 The machine-readable
 [`application-state-contracts.json`](application-state-contracts.json) distinguishes
 durable databases and JSON files, browser-local preferences, disposable caches, dormant
-retained models, and credentials for all 12 applications. The inventory records each
+retained models, and credentials for all 13 applications. The inventory records each
 store's location, schema boundary, migration, backup, rollback, test oracle, and source
 evidence. Its credential entries record key names and resolution order only; no secret
 values belong in repository evidence.
@@ -336,12 +339,12 @@ repository infrastructure: Common Aviation SDK CI now runs its TypeScript suite,
 its Python adapter has independent tests for explicit store selection, environment
 fallback, required-value failure, caching, and key listing.
 
-The review also keeps shortcomings visible. Accident Tracker and Aviation Missions use
-known fallback administrator credentials; Flight School retains known development
-session/CSRF defaults; several JSON and database stores lack versioned migration,
-atomic snapshot, or tested restore contracts; and ForeFlight retains dormant database
-and authentication modules beside the live stateless application. Classification is
-not production approval, so these remain app-owned remediation work.
+Accident Tracker still needs a versioned database migration and tested restore
+contract. Missions still uses H2 and a separate mission JSON store without a shared
+snapshot boundary. Pilot Ride Requests lacks qualified backup, restore and browser
+capability recovery. ForeFlight retains dormant database and authentication modules
+beside its stateless live composition. [Deployed Flight School retirement](https://github.com/jordanhubbard/Aviation/issues/792#issuecomment-7505380523)
+removed that application from the current inventory.
 
 ## Next review
 
@@ -355,6 +358,24 @@ conversion stage;
 20 parent Component locks and the current receipt are evidence for the migrated boundaries,
 not authority to retire unclassified retained source.
 
+
+### Function-level audit: Pilot Ride Requests
+
+`apps/pilot-rides/rides.mjs` owns request and offer validation, public projections,
+and the contact rules for the ride workflow. Its airport and registration checks
+constrain the submitted field format. Catalog lookup, registry validation and route computation are outside those field
+checks. The Flight Planner saved-aircraft
+registration field accepts a different format and length, so consolidation would
+need a shared contract that preserves both caller policies.
+
+`apps/pilot-rides/server.mjs` owns the persisted request lifecycle, per-peer write
+budget, bearer capabilities, static shell, and the route to the loopback
+explanation broker. Its Dockerfile starts the shared explainer with the
+`pilot-rides` service identity. The app-owned OpenAPI document and the Meta App
+gateway contract establish the public HTTP and MCP discovery paths.
+[#931](https://github.com/jordanhubbard/Aviation/issues/931) tracks storage commit
+and recovery. [#892](https://github.com/jordanhubbard/Aviation/issues/892) owns the
+deployed API acceptance.
 
 ### Function-level audit: Aviation Chat
 
