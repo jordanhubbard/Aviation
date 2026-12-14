@@ -30,3 +30,13 @@ remain in effect. This avoids relying on Leiningen's default Central hostname;
 network/rate-limit failures still fail setup visibly. No global Maven settings or
 retry loop is installed. Credential CI retains its explicit three-minute
 `lein deps </dev/null` setup before the separately bounded probes (#693).
+
+## Private credential resolve replies
+
+`aviation.credentials/resolve-record` returns bounded raw JSON from the service
+client. Decode it with the application's JSON library using keyword keys, then
+call `validate-resolve-response` with the expected service and the requested
+key vector. The validator returns the admitted data and throws a fixed error on
+schema, service, revision, key-selection or found/value inconsistency. It does
+not invoke the credential transport. Callers still choose value types and handle
+unmanaged lookups and managed tombstones. The helper has no HTTP or MCP route.

@@ -15,22 +15,14 @@
 (defn- field [key default-value]
   (let [legacy #(or (environment key) default-value)]
     (if (seq (environment "AVIATION_CREDENTIAL_CLIENT"))
-      (let [reply (json/parse-string (store/resolve-record [key]) true)
-            data (:data reply)
-            revision (:revision data)
-            found (:found data)]
-        (when-not (and (= "aviation/credential-response@1" (:schema reply))
-                       (map? data) (= "aviation-missions-app" (:service data))
-                       (not (contains? data :error)) (boolean? found)
-                       (integer? revision) (<= 0 revision 9007199254740991)
-                       (if (zero? revision)
-                         (and (false? found) (not (contains? data :key)))
-                         (= key (:key data)))
-                       (if found (string? (:value data)) (not (contains? data :value))))
-          (throw (unavailable)))
+      (let [keys [key]
+            reply (json/parse-string (store/resolve-record keys) true)
+            {:keys [revision found value]}
+            (store/validate-resolve-response reply "aviation-missions-app" keys)]
         (cond (zero? revision) (legacy)
-              found (:value data)
-              :else nil))
+              (not found) nil
+              (string? value) value
+              :else (throw (unavailable))))
       (legacy))))
 
 (defn simple-admin-configuration
