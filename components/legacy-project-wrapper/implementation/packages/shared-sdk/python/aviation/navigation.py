@@ -371,8 +371,11 @@ def wind_components_from_vector(
 
 def wind_from_vector(wind_east: float, wind_north: float) -> Tuple[float, float]:
     """Return speed in the input unit and true wind-from degrees for east/north velocity."""
-    if not math.isfinite(wind_east) or not math.isfinite(wind_north):
-        raise ValueError("Wind-vector components must be finite")
+    if any(
+        isinstance(value, bool) or not math.isfinite(value)
+        for value in (wind_east, wind_north)
+    ):
+        raise ValueError("Wind-vector components must be finite numbers")
     speed = math.hypot(wind_east, wind_north)
     if not math.isfinite(speed):
         raise ValueError("Wind-vector magnitude must be finite")

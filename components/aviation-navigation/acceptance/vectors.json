@@ -127,6 +127,12 @@
       "expected_error": "invalid_input"
     },
     {
+      "id": "vector-wind-invalid-boolean-component",
+      "operation": "wind_speed_from_vector",
+      "args": [true, 1],
+      "expected_error": "invalid_input"
+    },
+    {
       "id": "vector-wind-invalid-component",
       "operation": "wind_direction_from_vector",
       "args": [null, 1],
