@@ -56,6 +56,8 @@ export function superviseApplication(command: readonly string[], options: {
     };
     const finish = (expired = false) => {
       if (settled) return;
+      // Before the leader is reaped, only the deadline needs a settlement probe.
+      if (!expired && !childExitObserved && now() < deadlineAt) return;
       let groupRemaining = groupAlive();
       const at = now();
       if (expired || started && at >= deadlineAt) {
@@ -64,7 +66,15 @@ export function superviseApplication(command: readonly string[], options: {
           escalationRequested = true; signal('SIGKILL'); groupRemaining = groupAlive();
         }
       }
-      if (!expired && (!childExitObserved || groupRemaining || !adapterClosed && !adapterCloseFailed)) return;
+      if (!expired && (groupRemaining || !adapterClosed && !adapterCloseFailed)) {
+        if (groupRemaining && !poll) {
+          poll = setTimeout(() => {
+            poll = undefined;
+            finish();
+          }, 10);
+        }
+        return;
+      }
       settled = true;
       if (deadline) clearTimeout(deadline);
       if (poll) clearTimeout(poll);
@@ -81,10 +91,6 @@ export function superviseApplication(command: readonly string[], options: {
         adapterCloseFailed, elapsedMs: Math.max(0, at - began), normal,
         exitCode: normal ? 0 : exit?.code !== null && exit?.code !== undefined && exit.code !== 0 ? exit.code : 1 });
     };
-    const inspect = () => {
-      finish();
-      if (!settled) poll = setTimeout(inspect, 10);
-    };
     const begin = (at = now()) => {
       if (started) return;
       started = true; began = at; deadlineAt = began + 1000;
@@ -94,7 +100,6 @@ export function superviseApplication(command: readonly string[], options: {
       }, Math.ceil(Math.max(0, deadlineAt - now())));
       void Promise.resolve().then(options.close).then(() => { adapterClosed = true; finish(); },
         () => { adapterCloseFailed = true; finish(); });
-      inspect();
     };
     function stop(received: 'SIGTERM' | 'SIGINT') {
       if (stopping || settled) return;

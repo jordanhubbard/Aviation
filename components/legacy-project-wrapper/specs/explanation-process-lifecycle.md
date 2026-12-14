@@ -20,6 +20,12 @@ does not establish success. Tests SHALL execute synthetic processes through the
 compiled launcher with isolated SDK E2E environment, no provider requests and
 owned cleanup after both success and assertion failure.
 
+While the leader's exit is unobserved, the broker SHALL wait on the child event
+and the original deadline rather than periodically test group settlement. The
+initial stop check and deadline recovery retain their group and signal checks.
+After the child exits, require observed group absence and adapter closure before
+normal completion. Required probe and signal failures remain unsuccessful.
+
 Preserve actual backend results while classifying only the interface's explicitly
 ordered expected soft-stop convention as successful. A manager-delivered SIGTERM
 can satisfy that convention; it never waives force/deadline/group/closure checks.
