@@ -5,6 +5,7 @@ COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY patches ./patches
 COPY packages ./packages
 COPY apps ./apps
+RUN node --test apps/pilot-rides/server.test.mjs
 RUN pnpm install --frozen-lockfile --filter @aviation/ai-explainer...
 RUN pnpm --filter @aviation/ai-explainer... run build
 RUN pnpm --config.node-linker=hoisted --config.allow-unused-patches=true --filter @aviation/ai-explainer deploy --prod /runtime/explanation

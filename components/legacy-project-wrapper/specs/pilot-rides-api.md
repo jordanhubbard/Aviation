@@ -30,3 +30,18 @@ the service persists only their digests. The service sends
 
 - **WHEN** a client reads `GET /api/openapi.json` on the owned listener
 - **THEN** the contract describes both bearer capabilities and the bounded direct operations
+
+### Requirement: Read projections use committed ride state
+
+The service SHALL apply mutations serially and recheck resource state before
+committing. In file-backed mode, the atomic file replacement SHALL succeed
+before responses or views expose the new state. Storage errors SHALL use the
+existing internal-error response, retain the previous record state, and allow
+later writes to proceed once storage becomes usable.
+
+#### Scenario: Storage fails while accepting a volunteer's offer
+
+- **WHEN** a requester authorizes acceptance but storage cannot commit the change
+- **THEN** the original ride and offer states remain visible
+- **AND** the volunteer capability cannot expose requester contact
+- **AND** a later valid retry can commit and disclose contact after storage recovers

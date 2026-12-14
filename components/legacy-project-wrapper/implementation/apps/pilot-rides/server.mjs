@@ -74,7 +74,7 @@ function tokenMatches(token, hash) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** JSON-file backed store. Writes are serialized and atomic (temp + rename). */
+/** File-backed writes publish only after atomic replacement succeeds. */
 export async function openStore(file) {
   let records = [];
   if (file) {
@@ -85,17 +85,24 @@ export async function openStore(file) {
     }
   }
   let queue = Promise.resolve();
-  const save = () => {
-    if (!file) return Promise.resolve();
-    queue = queue.then(async () => {
-      await mkdir(dirname(file), { recursive: true });
-      const temp = `${file}.${process.pid}.tmp`;
-      await writeFile(temp, JSON.stringify({ requests: records }), { mode: 0o600 });
-      await rename(temp, file);
+  function change(apply) {
+    const write = queue.then(async () => {
+      // Mutators replace the records they edit. Reads retain the committed snapshot.
+      const next = records.slice();
+      const result = apply(next);
+      if (file) {
+        await mkdir(dirname(file), { recursive: true });
+        const temp = `${file}.${process.pid}.tmp`;
+        await writeFile(temp, JSON.stringify({ requests: next }), { mode: 0o600 });
+        await rename(temp, file);
+      }
+      records = next;
+      return result;
     });
-    return queue;
-  };
-  return { records, save };
+    queue = write.catch(() => {});
+    return write;
+  }
+  return { get records() { return records; }, change };
 }
 
 function send(response, status, value, headers = {}) {
@@ -257,14 +264,49 @@ export async function createRidesApp({
     if (writes.size > 10_000) writes.clear();
   }
 
-  const find = (id) => store.records.find((record) => record.id === id);
-  function managed(request, id) {
-    const record = find(id);
+  function find(records, id) {
+    const record = records.find((item) => item.id === id);
     if (!record) throw new HttpError(404, "not_found");
+    return record;
+  }
+
+  function edit(records, record) {
+    const copy = structuredClone(record);
+    records[records.indexOf(record)] = copy;
+    return copy;
+  }
+
+  function managed(records, request, id) {
+    const record = find(records, id);
     if (!tokenMatches(bearer(request), record.manageTokenHash)) {
       throw new HttpError(403, "forbidden");
     }
     return record;
+  }
+
+  function requireOpen(record) {
+    if (record.status !== "open") throw new HttpError(409, "request_not_open");
+    return record;
+  }
+
+  function offerable(records, id) {
+    const record = requireOpen(find(records, id));
+    if (record.offers.length >= LIMITS.offersPerRequest) {
+      throw new HttpError(409, "offer_limit_reached");
+    }
+    return record;
+  }
+
+  function ownedOffer(records, request, id) {
+    for (const record of records) {
+      const offer = record.offers.find((item) => item.id === id);
+      if (!offer) continue;
+      if (!tokenMatches(bearer(request), offer.tokenHash)) {
+        throw new HttpError(403, "forbidden");
+      }
+      return { record, offer };
+    }
+    throw new HttpError(404, "not_found");
   }
 
   async function api(request, response, url) {
@@ -293,7 +335,6 @@ export async function createRidesApp({
     if (path === "/api/requests" && method === "POST") {
       budget(request);
       const parsed = parseRequest(await readJson(request), now());
-      if (store.records.length >= MAX_REQUESTS) throw new HttpError(503, "capacity_reached");
       const token = newToken();
       const record = {
         id: randomUUID(),
@@ -303,26 +344,21 @@ export async function createRidesApp({
         manageTokenHash: sha(token),
         offers: [],
       };
-      store.records.push(record);
-      await store.save();
+      await store.change((records) => {
+        if (records.length >= MAX_REQUESTS) throw new HttpError(503, "capacity_reached");
+        records.push(record);
+      });
       return send(response, 201, { request: publicRequest(record), manageToken: token });
     }
     const match = /^\/api\/requests\/([0-9a-f-]{36})(?:\/(offers|manage|accept|complete|cancel))?$/.exec(path);
     if (match) {
       const [, id, action] = match;
       if (!action && method === "GET") {
-        const record = find(id);
-        if (!record) throw new HttpError(404, "not_found");
-        return send(response, 200, { request: publicRequest(record) });
+        return send(response, 200, { request: publicRequest(find(store.records, id)) });
       }
       if (action === "offers" && method === "POST") {
         budget(request);
-        const record = find(id);
-        if (!record) throw new HttpError(404, "not_found");
-        if (record.status !== "open") throw new HttpError(409, "request_not_open");
-        if (record.offers.length >= LIMITS.offersPerRequest) {
-          throw new HttpError(409, "offer_limit_reached");
-        }
+        offerable(store.records, id);
         const parsed = parseOffer(await readJson(request));
         const token = newToken();
         const offer = {
@@ -332,12 +368,13 @@ export async function createRidesApp({
           ...parsed,
           tokenHash: sha(token),
         };
-        record.offers.push(offer);
-        await store.save();
+        await store.change((records) => {
+          edit(records, offerable(records, id)).offers.push(offer);
+        });
         return send(response, 201, { offer: publicOffer(offer), offerToken: token });
       }
       if (action === "manage" && method === "GET") {
-        const record = managed(request, id);
+        const record = managed(store.records, request, id);
         return send(response, 200, {
           request: publicRequest(record),
           requester: record.requester,
@@ -346,16 +383,18 @@ export async function createRidesApp({
       }
       if (action === "accept" && method === "POST") {
         budget(request);
-        const record = managed(request, id);
-        if (record.status !== "open") throw new HttpError(409, "request_not_open");
+        requireOpen(managed(store.records, request, id));
         const body = await readJson(request);
-        const offer = record.offers.find((item) => item.id === body?.offerId);
-        if (!offer || offer.status !== "pending") throw new HttpError(404, "offer_not_found");
-        for (const other of record.offers) {
-          if (other.status === "pending") other.status = other === offer ? "accepted" : "declined";
-        }
-        record.status = "matched";
-        await store.save();
+        const { record, offer } = await store.change((records) => {
+          const record = edit(records, requireOpen(managed(records, request, id)));
+          const offer = record.offers.find((item) => item.id === body?.offerId);
+          if (!offer || offer.status !== "pending") throw new HttpError(404, "offer_not_found");
+          for (const other of record.offers) {
+            if (other.status === "pending") other.status = other === offer ? "accepted" : "declined";
+          }
+          record.status = "matched";
+          return { record, offer };
+        });
         return send(response, 200, {
           request: publicRequest(record),
           offer: publicOffer(offer, { contact: true }),
@@ -363,18 +402,21 @@ export async function createRidesApp({
       }
       if ((action === "complete" || action === "cancel") && method === "POST") {
         budget(request);
-        const record = managed(request, id);
-        if (action === "complete" && record.status !== "matched") {
-          throw new HttpError(409, "request_not_matched");
-        }
-        if (record.status === "completed" || record.status === "cancelled") {
-          throw new HttpError(409, "request_closed");
-        }
-        record.status = action === "complete" ? "completed" : "cancelled";
-        for (const offer of record.offers) {
-          if (offer.status === "pending") offer.status = "declined";
-        }
-        await store.save();
+        const record = await store.change((records) => {
+          const current = managed(records, request, id);
+          if (action === "complete" && current.status !== "matched") {
+            throw new HttpError(409, "request_not_matched");
+          }
+          if (current.status === "completed" || current.status === "cancelled") {
+            throw new HttpError(409, "request_closed");
+          }
+          const record = edit(records, current);
+          record.status = action === "complete" ? "completed" : "cancelled";
+          for (const offer of record.offers) {
+            if (offer.status === "pending") offer.status = "declined";
+          }
+          return record;
+        });
         return send(response, 200, { request: publicRequest(record) });
       }
     }
@@ -382,34 +424,23 @@ export async function createRidesApp({
     // only to the volunteer whose offer was accepted.
     const offerMatch = /^\/api\/offers\/([0-9a-f-]{36})$/.exec(path);
     if (offerMatch && method === "GET") {
-      for (const record of store.records) {
-        const offer = record.offers.find((item) => item.id === offerMatch[1]);
-        if (!offer) continue;
-        if (!tokenMatches(bearer(request), offer.tokenHash)) {
-          throw new HttpError(403, "forbidden");
-        }
-        return send(response, 200, {
-          offer: publicOffer(offer),
-          request: publicRequest(record),
-          ...(offer.status === "accepted" ? { requester: record.requester } : {}),
-        });
-      }
-      throw new HttpError(404, "not_found");
+      const { record, offer } = ownedOffer(store.records, request, offerMatch[1]);
+      return send(response, 200, {
+        offer: publicOffer(offer),
+        request: publicRequest(record),
+        ...(offer.status === "accepted" ? { requester: record.requester } : {}),
+      });
     }
     if (offerMatch && method === "DELETE") {
       budget(request);
-      for (const record of store.records) {
-        const offer = record.offers.find((item) => item.id === offerMatch[1]);
-        if (!offer) continue;
-        if (!tokenMatches(bearer(request), offer.tokenHash)) {
-          throw new HttpError(403, "forbidden");
-        }
+      const withdrawn = await store.change((records) => {
+        const { record, offer } = ownedOffer(records, request, offerMatch[1]);
         if (offer.status === "accepted") throw new HttpError(409, "offer_accepted");
-        offer.status = "withdrawn";
-        await store.save();
-        return send(response, 200, { offer: publicOffer(offer) });
-      }
-      throw new HttpError(404, "not_found");
+        const copy = edit(records, record).offers[record.offers.indexOf(offer)];
+        copy.status = "withdrawn";
+        return copy;
+      });
+      return send(response, 200, { offer: publicOffer(withdrawn) });
     }
     throw new HttpError(path.startsWith("/api/") ? 404 : 405, "not_found");
   }
