@@ -122,6 +122,16 @@ const appLinks: AppLink[] = [
     productionUrl: 'https://preflight-check.jordanhubbard.net/',
     sourceUrl: `${repoBaseUrl}/preflight-check`,
   },
+  {
+    id: 'pilot-rides',
+    title: 'Pilot Ride Requests',
+    tabTitle: 'Rides',
+    description: 'Ask a fellow pilot to volunteer for ferry flights, repositioning and aircraft service pickups.',
+    icon: '🛩️',
+    localUrl: 'http://localhost:18780',
+    productionUrl: 'https://pilot-rides.jordanhubbard.net/',
+    sourceUrl: `${repoBaseUrl}/pilot-rides`,
+  },
 ];
 
 const resolvedApps: ResolvedAppLink[] = appLinks.map((app) => ({
