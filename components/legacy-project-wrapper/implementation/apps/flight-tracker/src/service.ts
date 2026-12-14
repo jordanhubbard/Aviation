@@ -134,10 +134,14 @@ export class FlightTrackerService extends BackgroundService {
   private pluginOwners: G1000Plugin[] = [];
   private pluginCleanupFailed = false;
 
-  public registerPlugin(plugin: G1000Plugin): void {
+  private requireStoppedForPluginRegistration(): void {
     if (this.getStatus().status !== 'stopped' || this.pluginOwners.length) {
       throw new Error('Flight Tracker plugin registration requires a clean stopped service');
     }
+  }
+
+  public registerPlugin(plugin: G1000Plugin): void {
+    this.requireStoppedForPluginRegistration();
     let id: string;
     try {
       if (!plugin || typeof plugin !== 'object') throw new Error();
@@ -146,6 +150,8 @@ export class FlightTrackerService extends BackgroundService {
         || typeof plugin.initialize !== 'function' || typeof plugin.destroy !== 'function'
         || this.plugins.has(id) || Array.from(this.plugins.values()).includes(plugin)) throw new Error();
     } catch { throw new Error('Invalid Flight Tracker plugin registration'); }
+    // Plugin property getters can reenter the service while validation is in progress.
+    this.requireStoppedForPluginRegistration();
     this.plugins.set(id, plugin);
   }
 
