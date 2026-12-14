@@ -61,3 +61,21 @@ guaranteeing upstream availability.
 - **AND** resolved pinned dependencies are usable offline before actual tests
 - **AND** private credential qualification still executes with fresh isolated state
 - **AND** failed dependency resolution remains a visible failure without test retries
+
+### Requirement: Admit JVM credential resolve replies at the SDK boundary
+
+The private JVM credential binding SHALL validate decoded resolve replies against
+the expected credential service, the requested keys and the credential response
+schema. An unmanaged reply has revision zero, is not found and has neither
+a selected key nor a value. A managed reply has a safe positive integer revision
+and selects a requested key. The presence of a value SHALL agree with the found
+flag. Invalid replies fail with a fixed diagnostic. The existing raw client
+functions continue to return bounded JSON. Each caller owns value types and any
+legacy fallback. This helper has no network or gateway exposure.
+
+#### Scenario: Missions consumes a managed tombstone
+
+- **WHEN** a resolve reply for Missions selects the requested field at a positive
+  revision and reports the field absent
+- **THEN** SDK validation admits the tombstone
+- **AND** Missions treats that field as absent without using a legacy value

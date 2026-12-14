@@ -60,4 +60,29 @@
   (request-json (str "{\"operation\":\"resolve\",\"keys\":["
                      (string/join "," (map #(str "\"" % "\"") keys)) "]}")))
 
+(defn validate-resolve-response
+  "Validate decoded, keyword-keyed resolve JSON. Return data or throw a fixed error."
+  [reply expected-service keys]
+  (let [data (:data reply)
+        found (:found data)
+        revision (:revision data)
+        key (:key data)]
+    (when-not (and (map? reply)
+                   (= "aviation/credential-response@1" (:schema reply))
+                   (string? expected-service)
+                   (not (string/blank? expected-service))
+                   (map? data)
+                   (= expected-service (:service data))
+                   (vector? keys)
+                   (not (contains? data :error))
+                   (boolean? found)
+                   (integer? revision)
+                   (<= 0 revision 9007199254740991)
+                   (if (zero? revision)
+                     (and (false? found) (not (contains? data :key)))
+                     (and (string? key) (some #{key} keys)))
+                   (= found (contains? data :value)))
+      (throw (ex-info "Invalid credential resolve response." {})))
+    data))
+
 (defn entries [] (request-json "{\"operation\":\"entries\"}"))
