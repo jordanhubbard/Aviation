@@ -51,6 +51,94 @@
       "absolute_tolerance": 0.0000001
     },
     {
+      "id": "vector-wind-speed-diagonal",
+      "operation": "wind_speed_from_vector",
+      "args": [3, 4],
+      "expected": 5,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "vector-wind-direction-from-north",
+      "operation": "wind_direction_from_vector",
+      "args": [0, -10],
+      "expected": 0,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "vector-wind-direction-from-east",
+      "operation": "wind_direction_from_vector",
+      "args": [-10, 0],
+      "expected": 90,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "vector-wind-direction-from-south",
+      "operation": "wind_direction_from_vector",
+      "args": [0, 10],
+      "expected": 180,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "vector-wind-direction-from-west",
+      "operation": "wind_direction_from_vector",
+      "args": [10, 0],
+      "expected": 270,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "vector-wind-direction-from-southwest",
+      "operation": "wind_direction_from_vector",
+      "args": [3, 4],
+      "expected": 216.869897645844,
+      "absolute_tolerance": 1e-10
+    },
+    {
+      "id": "vector-wind-direction-rounds-across-north",
+      "operation": "wind_direction_from_vector",
+      "args": [1e-20, -1],
+      "expected": 0,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "vector-wind-speed-calm",
+      "operation": "wind_speed_from_vector",
+      "args": [-0.0, 0.0],
+      "expected": 0,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "vector-wind-direction-calm",
+      "operation": "wind_direction_from_vector",
+      "args": [0.0, 0.0],
+      "expected": 0,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "vector-wind-direction-calm-signed",
+      "operation": "wind_direction_from_vector",
+      "args": [-0.0, 0.0],
+      "expected": 0,
+      "absolute_tolerance": 0
+    },
+    {
+      "id": "vector-wind-magnitude-overflow",
+      "operation": "wind_speed_from_vector",
+      "args": [1.7e308, 1.7e308],
+      "expected_error": "invalid_input"
+    },
+    {
+      "id": "vector-wind-invalid-boolean-component",
+      "operation": "wind_speed_from_vector",
+      "args": [true, 1],
+      "expected_error": "invalid_input"
+    },
+    {
+      "id": "vector-wind-invalid-component",
+      "operation": "wind_direction_from_vector",
+      "args": [null, 1],
+      "expected_error": "invalid_input"
+    },
+    {
       "id": "vector-headwind-from-north",
       "operation": "headwind_component_from_vector",
       "args": [0, -10, 0],

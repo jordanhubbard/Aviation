@@ -197,6 +197,24 @@ export function calculateWindComponentsFromVector(
   };
 }
 
+/** Report speed in the input unit and true wind-from degrees for east/north velocity. */
+export function windFromVector(
+  windEast: number,
+  windNorth: number,
+): { speed: number; fromDegrees: number } {
+  if (!Number.isFinite(windEast) || !Number.isFinite(windNorth)) {
+    throw new RangeError("Wind-vector components must be finite");
+  }
+  const speed = Math.hypot(windEast, windNorth);
+  if (!Number.isFinite(speed)) {
+    throw new RangeError("Wind-vector magnitude must be finite");
+  }
+  if (speed === 0) return { speed: 0, fromDegrees: 0 };
+  const direction = normalizeAngle(toDegrees(Math.atan2(-windEast, -windNorth)));
+  const fromDegrees = direction === 0 || direction === 360 ? 0 : direction;
+  return { speed, fromDegrees };
+}
+
 /**
  * Calculate ground speed from true airspeed and wind
  *

@@ -8,6 +8,7 @@ import {
   initialBearing,
   calculateWindComponents,
   calculateWindComponentsFromVector,
+  windFromVector,
   windCorrectionAngle,
   trueHeading,
   groundSpeed,
@@ -85,6 +86,10 @@ const operations: Record<string, (...args: never[]) => number | string> = {
   ) =>
     calculateWindComponentsFromVector(windEast, windNorth, course)
       .crosswind) as (...args: never[]) => number,
+  wind_speed_from_vector: (...args: Parameters<typeof windFromVector>) =>
+    windFromVector(...args).speed,
+  wind_direction_from_vector: (...args: Parameters<typeof windFromVector>) =>
+    windFromVector(...args).fromDegrees,
   wind_correction_angle: windCorrectionAngle,
   true_heading: trueHeading,
   ground_speed: groundSpeed,

@@ -128,6 +128,7 @@ export {
   calculateWindCorrection,
   calculateWindComponents,
   calculateWindComponentsFromVector,
+  windFromVector,
   calculateGroundSpeed,
   calculateEffectiveWind,
   isCrosswindWithinLimits,

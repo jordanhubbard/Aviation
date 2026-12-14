@@ -208,6 +208,11 @@ The shared operation's floating-point normalization is authoritative, including
 threshold-edge rounding; compatibility does not require bit-identical private
 arithmetic at sub-ULP boundaries.
 
+Analyzer SHALL use `aviation.navigation.wind_from_vector` to report the speed
+and true wind-from direction of the fitted wind. The report retains its existing
+numeric fields and displays exact calm as zero speed and direction. The fitting
+algorithm, confidence, leg selection and retained units remain Analyzer policy.
+
 #### Scenario: Wind legs straddle true north
 
 - **WHEN** measured wind legs include headings on either side of zero degrees

@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from flightlab.wind import _distinct_headings
+from flightlab.wind import _distinct_headings, _pack
 
 
 def legs(headings):
@@ -37,3 +37,16 @@ def test_default_separation_and_input_order():
     headings = [350, 10, 50, 170, 290]
     assert _distinct_headings(legs(headings)) == 4
     assert _distinct_headings(legs(reversed(headings))) == 4
+
+
+@pytest.mark.parametrize(
+    "east,north,speed,direction",
+    [(3.0, 4.0, 5.0, 216.869897645844), (0.0, 0.0, 0.0, 0.0), (-0.0, 0.0, 0.0, 0.0)],
+)
+def test_fitted_wind_report_keeps_speed_units_and_a_stable_calm_direction(east, north, speed, direction):
+    result = _pack(east, north, 60.0, 0.4, "high", 4, "steady-legs", 1.5)
+    assert result == {
+        "we": east, "wn": north, "tas": 60.0, "rms": 0.4,
+        "confidence": "high", "n": 4, "basis": "steady-legs", "uncertainty": 1.5,
+        "speed": speed, "from_deg": pytest.approx(direction),
+    }

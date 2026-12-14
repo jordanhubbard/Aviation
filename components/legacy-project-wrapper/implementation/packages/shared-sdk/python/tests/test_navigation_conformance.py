@@ -37,6 +37,8 @@ OPERATIONS = {
     )[
         1
     ],
+    "wind_speed_from_vector": lambda *args: navigation.wind_from_vector(*args)[0],
+    "wind_direction_from_vector": lambda *args: navigation.wind_from_vector(*args)[1],
     "wind_correction_angle": navigation.wind_correction_angle,
     "true_heading": navigation.true_heading,
     "ground_speed": navigation.ground_speed,
