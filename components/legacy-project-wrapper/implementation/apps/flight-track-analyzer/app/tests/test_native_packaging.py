@@ -254,8 +254,9 @@ else:
     for section in ('packages', 'snapshots'):
         original = lock_entries(source_lock, section)
         deployed = lock_entries(deployment_lock, section)
+        # pnpm appends peer-dependency suffixes, e.g. "name@file:///path(peer@1.0.0)".
         external = {key: value for key, value in deployed.items()
-                    if key not in workspace_keys}
+                    if key.split('(', 1)[0] not in workspace_keys}
         assert external, 'No external deployment lock entries'
         for key, value in external.items():
             assert key in original and value == original[key], key
