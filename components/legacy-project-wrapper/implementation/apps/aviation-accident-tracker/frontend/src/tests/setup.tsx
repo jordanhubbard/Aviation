@@ -45,7 +45,7 @@ vi.mock('react-leaflet-cluster', () => ({
 }));
 
 // Mock fetch globally — return correct shapes per endpoint so App renders without crashing
-global.fetch = vi.fn((url: RequestInfo | URL) => {
+vi.stubGlobal('fetch', vi.fn((url: RequestInfo | URL) => {
   const s = url.toString();
   if (s.includes('/api/filters/options')) {
     return Promise.resolve({
@@ -59,7 +59,7 @@ global.fetch = vi.fn((url: RequestInfo | URL) => {
     json: () => Promise.resolve({ data: [], events: [], total: 0 }),
     text: () => Promise.resolve(''),
   } as unknown as Response);
-});
+}));
 
 // Setup window.matchMedia (for responsive components)
 Object.defineProperty(window, 'matchMedia', {

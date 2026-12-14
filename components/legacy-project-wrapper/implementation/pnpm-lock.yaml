@@ -170,7 +170,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.3))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   apps/aviation-accident-tracker/frontend:
     dependencies:
@@ -251,8 +251,8 @@ importers:
         specifier: ^29.0.1
         version: 29.0.1(@noble/hashes@1.8.0)
       msw:
-        specifier: ^2.13.0
-        version: 2.15.0(@types/node@26.6.5)(typescript@5.9.3)
+        specifier: 3.0.10
+        version: 3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -261,7 +261,7 @@ importers:
         version: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.0.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@26.6.5)(typescript@5.9.3))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.0.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   apps/aviation-chat:
     dependencies:
@@ -295,7 +295,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   apps/aviation-missions-app/frontend: {}
 
@@ -439,7 +439,7 @@ importers:
         version: 8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@24.19.5)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@24.19.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   apps/flight-tracker:
     dependencies:
@@ -470,7 +470,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.3))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   apps/foreflight-dashboard/frontend:
     dependencies:
@@ -573,7 +573,7 @@ importers:
         version: 8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@23.2.0)(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@23.2.0)(msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   apps/g1000-simulator:
     dependencies:
@@ -816,7 +816,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@24.19.5)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@24.19.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   packages/aviation-config:
     dependencies:
@@ -844,7 +844,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   packages/flight-dynamics: {}
 
@@ -918,7 +918,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@26.6.5)(typescript@6.0.3))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   packages/nav-data:
     dependencies:
@@ -934,7 +934,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   packages/shared-sdk:
     dependencies:
@@ -950,7 +950,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.2))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.2)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   packages/ui-framework:
     dependencies:
@@ -990,7 +990,7 @@ importers:
         version: 6.0.2
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.2))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.2)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
 packages:
 
@@ -1925,8 +1925,21 @@ packages:
     resolution: {integrity: sha512-dwrc+1aqVZpHNkNDswXGtn1typ+Pxpo5FHZRyBw1le7onEJUkPUkYOY1FIFC1LvFMYUqqLuWBwElhAmencL7MQ==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
 
+  '@inquirer/ansi@2.1.2':
+    resolution: {integrity: sha512-gs91nc/KlpNAEWKdSrxZ+Sqwv/IxWMXvGkORdr0gmAz1eDre1o9Y7RCusRMS78TvUyNGiy+nPjQpIsMk2FDZfg==}
+    engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
+
   '@inquirer/confirm@6.3.5':
     resolution: {integrity: sha512-BJ59BOyURiZiAxdr9AuRu38/k+rV+DcTIM2fUF/c/BXrab6H8zMZTTOl3LgkSJH96Xob2vOJxDiBkHiz32Xx2w==}
+    engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
+    peerDependencies:
+      '@types/node': '>=18'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+
+  '@inquirer/confirm@6.4.2':
+    resolution: {integrity: sha512-4vqBFW+CLfZRwfA5DHAPMvpR3KA7JEoWEpiqkQFAEKKodc60R5I4P2Cus0dKP5hQokkhzvp3plGuhqHY0gvq7A==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
       '@types/node': '>=18'
@@ -1943,12 +1956,34 @@ packages:
       '@types/node':
         optional: true
 
+  '@inquirer/core@12.1.2':
+    resolution: {integrity: sha512-nKOyNA7cimSDAxFP0P4kl4cOpt1FsGghAlh/PQBoHoz4tKmg9PWhlGD2OEJMuZevR3g8X4SVNrIo7Z6iRzCC4Q==}
+    engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
+    peerDependencies:
+      '@types/node': '>=18'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+
   '@inquirer/figures@2.0.10':
     resolution: {integrity: sha512-51elrUJV3jZpvD0ygz8+U10Kc6+Lzqln+/tYmnbhy6jo5oXpE6hMCcv+OTBC0enwJXsb3JIuT3VtEinRNCSK2A==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
 
+  '@inquirer/figures@2.1.1':
+    resolution: {integrity: sha512-63AOoKi9Wlsd1G+X5dKRg15GzN/WIEf0VghxHkcVn9JswideMlwq40qJMAO3II6JyhpDZPmi3CmVKjwOSYBAmA==}
+    engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
+
   '@inquirer/type@4.2.1':
     resolution: {integrity: sha512-lDkPsnv5M5CcYB2T1qTc3dobNTPkVr4DU3Ic2Q6SW8/qVRHgvzdRdmVZ6YqG9Ag1aJTeMsLU0s0WPRh3CZWDQQ==}
+    engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
+    peerDependencies:
+      '@types/node': '>=18'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+
+  '@inquirer/type@4.3.2':
+    resolution: {integrity: sha512-8qv52TJcz1pUvUcZ4VFJ2xSQQEI3DVbCUJFfVORQ6qAqgb8XaUuNZaZ6ET3D8p9ZBv2dWvNAKPamXNYk+o2vig==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
       '@types/node': '>=18'
@@ -2012,9 +2047,16 @@ packages:
     resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
     engines: {node: '>=20'}
 
+  '@msw/url@0.1.3':
+    resolution: {integrity: sha512-IvN0kCVRFtr12gBS3Nk8PRqjWjE/80ydze2DNQ0Z74ZjnMDWibVoaYFqGv9vR2LoiUfcVgEVaBWLFyp15M5YJg==}
+
   '@mswjs/interceptors@0.41.9':
     resolution: {integrity: sha512-VVPPgHyQ6ShqnrmDWuxjmUIsO9gWyOZFmuOfLd9LfBGQJwZfy0gvv9pbHSJuoFNIYC7ZDX9aoFwowjcdSC4E8w==}
     engines: {node: '>=18'}
+
+  '@mswjs/interceptors@0.45.15':
+    resolution: {integrity: sha512-/coXOxUYnMMs9qo89dvi7wi+H8KZScaCxM5I7M66Sy6ftIYrHsoO5XbHr3Y598ybwHhKgZhy5NjHg7lPvPRv3A==}
+    engines: {node: '>=22'}
 
   '@mui/core-downloads-tracker@5.18.0':
     resolution: {integrity: sha512-jbhwoQ1AY200PSSOrNXmrFCaSDSJWP7qk6urkTmIirvRXDROkqe+QwcLlUiw/PrREwsIF/vm3/dAXvjlMHF0RA==}
@@ -2195,6 +2237,9 @@ packages:
 
   '@open-draft/until@2.1.0':
     resolution: {integrity: sha512-U69T3ItWHvLwGg5eJ0n3I62nWuE6ilHlmz7zM0npLBRvPRd7e6NYmg54vvRtP5mZG7kZqZCFVdsTWo7BPtBujg==}
+
+  '@open-draft/until@3.0.1':
+    resolution: {integrity: sha512-s7/9ELP4aP9YZtW7RJaa0Xf3RISaRH9+EFN18FtykJYRHGNrl8f9ymvoNXzjhrjmftFvkQudtuDU9RYhk0xs3A==}
 
   '@opentelemetry/api@1.9.1':
     resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
@@ -2696,6 +2741,9 @@ packages:
   '@types/d3-time@3.0.4':
     resolution: {integrity: sha512-yuzZug1nkAAaBlBBikKZTgzCeA+k1uy4ZFwWANOfKw5z5LRhV0gNA7gNkKm7HoK+HRN0wX3EkxGk0fpbWhmB7g==}
 
+  '@types/debug@4.1.13':
+    resolution: {integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==}
+
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
 
@@ -2746,6 +2794,9 @@ packages:
 
   '@types/mime@1.3.5':
     resolution: {integrity: sha512-/pyBZWSLD2n0dcHE3hq8s8ZvcETHtEuF+3E7XVt0Ig2nvsVQXdghHVcEkIWjy9A0wKfTn97a/PSDYohKIlnP/w==}
+
+  '@types/ms@2.1.0':
+    resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
   '@types/node@24.19.5':
     resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
@@ -3116,6 +3167,10 @@ packages:
     resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
     engines: {node: '>=8'}
 
+  ansi-regex@6.6.0:
+    resolution: {integrity: sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==}
+    engines: {node: '>=12'}
+
   ansi-styles@4.3.0:
     resolution: {integrity: sha512-zbB9rCJAT1rbjiVDb2hqKFHNYLxgtk8NURxZ3IZwD3F6NtxbXZQCnnSi1Lkx+IDohdPlFp222wVALIheZJQSEg==}
     engines: {node: '>=8'}
@@ -3123,6 +3178,10 @@ packages:
   ansi-styles@5.2.0:
     resolution: {integrity: sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==}
     engines: {node: '>=10'}
+
+  ansi-styles@6.2.3:
+    resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
+    engines: {node: '>=12'}
 
   anymatch@3.1.3:
     resolution: {integrity: sha512-KMReFUr0B4t+D+OBkjR3KYqvocp2XaSzO55UcB6mgQMd3KbcE+mWTyvVV7D/zsdEbNnV6acZUutkiHQXvTr1Rw==}
@@ -3147,9 +3206,6 @@ packages:
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
-
-  ast-v8-to-istanbul@1.0.0:
-    resolution: {integrity: sha512-1fSfIwuDICFA4LKkCzRPO7F0hzFf0B7+Xqrl27ynQaa+Rh0e1Es0v6kWHPott3lU10AyAr7oKHa65OppjLn3Rg==}
 
   ast-v8-to-istanbul@1.1.1:
     resolution: {integrity: sha512-QmzOa8xpnVjk2botMMjRTxzL7EpsIvZ7sViopWNNJRDrBD5M+ayjPn7zkqwlY5YF7Wrn1nBHZIhZh2AaeEPeXg==}
@@ -3268,6 +3324,10 @@ packages:
     resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
     engines: {node: '>=12'}
 
+  cliui@9.0.1:
+    resolution: {integrity: sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==}
+    engines: {node: '>=20'}
+
   clone@2.1.2:
     resolution: {integrity: sha512-3Pe/CF1Nn94hyhIYpjtiLhdCoEoz0DqQ+988E9gmeEdQZlojxnOb74wctFyuwWQHzqyf9X7C7MG8juUpqBJT8w==}
     engines: {node: '>=0.8'}
@@ -3330,6 +3390,10 @@ packages:
   cookie@1.1.1:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
     engines: {node: '>=18'}
+
+  cookie@2.0.2:
+    resolution: {integrity: sha512-SL0cVuEdETEp7pN0FuZb01toc3vnODEfVUCooxG1SJN0yIirh7JMb9X9bvfCFf0vzzbT68RdbKDHYTiWy7a7iw==}
+    engines: {node: '>=22'}
 
   cookiejar@2.1.4:
     resolution: {integrity: sha512-LDx6oHrK+PhzLKJU9j5S7/Y3jM/mUHvD/DeI1WQmJn652iPC5Y4TBzC9l+5OMOXlyTTA+SmVUPm0HQUwpD5Jqw==}
@@ -3504,6 +3568,9 @@ packages:
 
   electron-to-chromium@1.5.472:
     resolution: {integrity: sha512-s4+nfT29b0FKpVKoaIxl2pWsoNcn7A/nMPSrxayw4T3BsmPeV2lF9Y06BsAQeMGhCTQ4nYJ5XST7jkqe4ZEqFw==}
+
+  emoji-regex@10.6.0:
+    resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
 
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
@@ -3808,6 +3875,10 @@ packages:
     resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
     engines: {node: 6.* || 8.* || >= 10.*}
 
+  get-east-asian-width@1.7.0:
+    resolution: {integrity: sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q==}
+    engines: {node: '>=18'}
+
   get-intrinsic@1.3.0:
     resolution: {integrity: sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ==}
     engines: {node: '>= 0.4'}
@@ -4067,9 +4138,6 @@ packages:
   js-md5@0.8.3:
     resolution: {integrity: sha512-qR0HB5uP6wCuRMrWPTrkMaev7MJZwJuuw4fnwAzRgP4J4/F8RwtodOKpGp4XpqsLBFzzgqIO42efFAyz2Et6KQ==}
 
-  js-tokens@10.0.0:
-    resolution: {integrity: sha512-lM/UBzQmfJRo9ABXbPWemivdCW8V2G8FHaHdypQaIy523snUjog0W71ayWXTjiR+ixeMyVHN2XcpnTd/liPg/Q==}
-
   js-tokens@10.0.2:
     resolution: {integrity: sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==}
 
@@ -4263,9 +4331,6 @@ packages:
   magic-string@1.4.5:
     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
 
-  magicast@0.5.2:
-    resolution: {integrity: sha512-E3ZJh4J3S9KfwdjZhe2afj6R9lGIN5Pher1pF39UGrXRqq/VDaGVIGN13BjHd2u8B61hArAGOnso7nBOouW3TQ==}
-
   magicast@0.5.5:
     resolution: {integrity: sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==}
 
@@ -4363,6 +4428,22 @@ packages:
       typescript: '>= 4.8.x'
     peerDependenciesMeta:
       typescript:
+        optional: true
+
+  msw@3.0.10:
+    resolution: {integrity: sha512-g9n4FWOLqISC49sEYkqbeTEB+q8DTk4f7FPTyxryuyIgKtR3vDz/ZyEidB+MD8915LTxgsnbbQAXIajkN2iB3A==}
+    engines: {node: '>=22.12.0'}
+    hasBin: true
+    peerDependencies:
+      graphql: '>=16'
+      typescript: '>=5.9.x'
+      vite: '>=6'
+    peerDependenciesMeta:
+      graphql:
+        optional: true
+      typescript:
+        optional: true
+      vite:
         optional: true
 
   mute-stream@3.0.0:
@@ -4720,6 +4801,9 @@ packages:
   rettime@0.11.12:
     resolution: {integrity: sha512-5ExtR1ppiDBQkVoPw5NAqdbfH4Iq2VOmQKHMtUoaFxA9bo2krzFYBtyq6K40xxbYp+2w/YOr6D+1ToF6tTN53A==}
 
+  rettime@0.11.13:
+    resolution: {integrity: sha512-kzDWDmrxn6KPqqyFaBcXtV+GzaUzgYulSrWBetyxsPZjlXabWoeg3uZJU+zK/TnFUtkWC2Yw7J/VAWYnzy0tRA==}
+
   robust-predicates@3.0.3:
     resolution: {integrity: sha512-NS3levdsRIUOmiJ8FZWCP7LG3QpJyrs/TE0Zpf1yvZu8cAJJ6QMW92H1c7kWpdIHo8RvmLxN/o2JXTKHp74lUA==}
 
@@ -4869,9 +4953,21 @@ packages:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
     engines: {node: '>=8'}
 
+  string-width@7.2.0:
+    resolution: {integrity: sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ==}
+    engines: {node: '>=18'}
+
+  string-width@8.3.0:
+    resolution: {integrity: sha512-ZbmZM0JCihQN91dWnxoipT2KOEyHqEyfRXUyjuRhW8b/xnqPDoq4gWEVApTVa9db2wN8mmoikgFBbjh71+cGeQ==}
+    engines: {node: '>=20'}
+
   strip-ansi@6.0.1:
     resolution: {integrity: sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==}
     engines: {node: '>=8'}
+
+  strip-ansi@7.2.0:
+    resolution: {integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==}
+    engines: {node: '>=12'}
 
   strip-indent@3.0.0:
     resolution: {integrity: sha512-laJTa3Jb+VQpaC6DseHhF7dXVqHTfJPCRDaEbid/drOhgitgYku/letMUqOXFoWV0zIIUbjpdH2t+tYj4bQMRQ==}
@@ -4991,6 +5087,10 @@ packages:
     resolution: {integrity: sha512-LktZQb3IeoUWB9lqR5EWTHgW/VTITCXg4D21M+lvybRVdylLrRMnqaIONLVb5mav8vM19m44HIcGq4qASeu2Qw==}
     engines: {node: '>=16'}
 
+  tough-cookie@6.1.1:
+    resolution: {integrity: sha512-rc1lW5ADTz0l5vDXcz/9SU9ud2n5c3eNyDHOaQjf1Qxiu6F4s/DcyCDRsRQ1E2jrgxrS9ig3WhK50nZtuoQ0Dw==}
+    engines: {node: '>=16'}
+
   tr46@5.1.1:
     resolution: {integrity: sha512-hdF5ZgjTqgAntKkklYw0R03MG2x/bSzTtkxmIRw/sTNV8YXsCJ1tfLAX23lhxhHJlEf3CRCOCGGWw3vI3GaSPw==}
     engines: {node: '>=18'}
@@ -5102,6 +5202,9 @@ packages:
 
   until-async@3.0.2:
     resolution: {integrity: sha512-IiSk4HlzAMqTUseHHe3VhIGyuFmN90zMTpD3Z3y8jeQbzLIq500MVM7Jq2vUAnTKAFPJrqwkzr6PoTcPhGcOiw==}
+
+  until-async@3.0.3:
+    resolution: {integrity: sha512-Ix78tBf1shsd8V8zc+msjiUk8Yf6upBuqR9iTgcWTyNFkTPy7hMonnsG/W6jhu53vrNTB0VZHxSNayRHrF+Auw==}
 
   update-browserslist-db@1.2.3:
     resolution: {integrity: sha512-Js0m9cx+qOgDxo0eMiFGEueWztz+d4+M3rGlmKPT+T4IS/jP4ylw3Nwpu6cpTTP8R1MAC1kF4VbdLt3ARf209w==}
@@ -5367,6 +5470,10 @@ packages:
     resolution: {integrity: sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==}
     engines: {node: '>=10'}
 
+  wrap-ansi@9.0.2:
+    resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
+    engines: {node: '>=18'}
+
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
@@ -5409,9 +5516,17 @@ packages:
     resolution: {integrity: sha512-tVpsJW7DdjecAiFpbIB1e3qxIQsE6NoPc5/eTdrbbIC4h0LVsWhnoa3g+m2HclBIujHzsxZ4VJVA+GUuc2/LBw==}
     engines: {node: '>=12'}
 
+  yargs-parser@22.0.0:
+    resolution: {integrity: sha512-rwu/ClNdSMpkSrUb+d6BRsSkLUq1fmfsY6TOpYzTwvwkg1/NRG85KBy3kq++A8LKQwX6lsu+aWad+2khvuXrqw==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=23}
+
   yargs@17.7.2:
     resolution: {integrity: sha512-7dSzzRQ++CKnNI/krKnYRV7JKKPUXMEh61soaHKg9mrWEhzFWhFnxPxGl+69cD1Ou63C13NUPCnmIcrvqCuM6w==}
     engines: {node: '>=12'}
+
+  yargs@18.2.1:
+    resolution: {integrity: sha512-0jkW1G4tKoGBS83KX29iv8yjnnfWi2mpl/llURSvX+ldzzowcb7yfhGNWtoInymcYjRSqh1n/ZfcuJZoc/fZfQ==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=23}
 
   yn@3.1.1:
     resolution: {integrity: sha512-Ux4ygGWsu2c7isFWe8Yu1YluJmqVhxqK2cLXNQA5AcC3QfbGNpM7fu0Y8b/z16pXLnFxZYvWhd3fhBY9DLmC6Q==}
@@ -6261,15 +6376,10 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@inquirer/ansi@2.0.10': {}
-
-  '@inquirer/confirm@6.3.5(@types/node@24.19.5)':
-    dependencies:
-      '@inquirer/core': 12.0.6(@types/node@24.19.5)
-      '@inquirer/type': 4.2.1(@types/node@24.19.5)
-    optionalDependencies:
-      '@types/node': 24.19.5
+  '@inquirer/ansi@2.0.10':
     optional: true
+
+  '@inquirer/ansi@2.1.2': {}
 
   '@inquirer/confirm@6.3.5(@types/node@25.5.0)':
     dependencies:
@@ -6279,33 +6389,44 @@ snapshots:
       '@types/node': 25.5.0
     optional: true
 
-  '@inquirer/confirm@6.3.5(@types/node@25.9.9)':
-    dependencies:
-      '@inquirer/core': 12.0.6(@types/node@25.9.9)
-      '@inquirer/type': 4.2.1(@types/node@25.9.9)
-    optionalDependencies:
-      '@types/node': 25.9.9
-    optional: true
-
   '@inquirer/confirm@6.3.5(@types/node@26.6.5)':
     dependencies:
       '@inquirer/core': 12.0.6(@types/node@26.6.5)
       '@inquirer/type': 4.2.1(@types/node@26.6.5)
     optionalDependencies:
       '@types/node': 26.6.5
+    optional: true
 
-  '@inquirer/core@12.0.6(@types/node@24.19.5)':
+  '@inquirer/confirm@6.4.2(@types/node@24.19.5)':
     dependencies:
-      '@inquirer/ansi': 2.0.10
-      '@inquirer/figures': 2.0.10
-      '@inquirer/type': 4.2.1(@types/node@24.19.5)
-      cli-width: 4.1.0
-      fast-wrap-ansi: 0.2.2
-      mute-stream: 3.0.0
-      signal-exit: 4.1.0
+      '@inquirer/core': 12.1.2(@types/node@24.19.5)
+      '@inquirer/type': 4.3.2(@types/node@24.19.5)
     optionalDependencies:
       '@types/node': 24.19.5
     optional: true
+
+  '@inquirer/confirm@6.4.2(@types/node@25.5.0)':
+    dependencies:
+      '@inquirer/core': 12.1.2(@types/node@25.5.0)
+      '@inquirer/type': 4.3.2(@types/node@25.5.0)
+    optionalDependencies:
+      '@types/node': 25.5.0
+    optional: true
+
+  '@inquirer/confirm@6.4.2(@types/node@25.9.9)':
+    dependencies:
+      '@inquirer/core': 12.1.2(@types/node@25.9.9)
+      '@inquirer/type': 4.3.2(@types/node@25.9.9)
+    optionalDependencies:
+      '@types/node': 25.9.9
+    optional: true
+
+  '@inquirer/confirm@6.4.2(@types/node@26.6.5)':
+    dependencies:
+      '@inquirer/core': 12.1.2(@types/node@26.6.5)
+      '@inquirer/type': 4.3.2(@types/node@26.6.5)
+    optionalDependencies:
+      '@types/node': 26.6.5
 
   '@inquirer/core@12.0.6(@types/node@25.5.0)':
     dependencies:
@@ -6320,19 +6441,6 @@ snapshots:
       '@types/node': 25.5.0
     optional: true
 
-  '@inquirer/core@12.0.6(@types/node@25.9.9)':
-    dependencies:
-      '@inquirer/ansi': 2.0.10
-      '@inquirer/figures': 2.0.10
-      '@inquirer/type': 4.2.1(@types/node@25.9.9)
-      cli-width: 4.1.0
-      fast-wrap-ansi: 0.2.2
-      mute-stream: 3.0.0
-      signal-exit: 4.1.0
-    optionalDependencies:
-      '@types/node': 25.9.9
-    optional: true
-
   '@inquirer/core@12.0.6(@types/node@26.6.5)':
     dependencies:
       '@inquirer/ansi': 2.0.10
@@ -6344,25 +6452,94 @@ snapshots:
       signal-exit: 4.1.0
     optionalDependencies:
       '@types/node': 26.6.5
+    optional: true
 
-  '@inquirer/figures@2.0.10': {}
-
-  '@inquirer/type@4.2.1(@types/node@24.19.5)':
+  '@inquirer/core@12.1.2(@types/node@24.19.5)':
+    dependencies:
+      '@inquirer/ansi': 2.1.2
+      '@inquirer/figures': 2.1.1
+      '@inquirer/type': 4.3.2(@types/node@24.19.5)
+      cli-width: 4.1.0
+      fast-string-width: 3.0.2
+      fast-wrap-ansi: 0.2.2
+      mute-stream: 3.0.0
+      signal-exit: 4.1.0
     optionalDependencies:
       '@types/node': 24.19.5
     optional: true
+
+  '@inquirer/core@12.1.2(@types/node@25.5.0)':
+    dependencies:
+      '@inquirer/ansi': 2.1.2
+      '@inquirer/figures': 2.1.1
+      '@inquirer/type': 4.3.2(@types/node@25.5.0)
+      cli-width: 4.1.0
+      fast-string-width: 3.0.2
+      fast-wrap-ansi: 0.2.2
+      mute-stream: 3.0.0
+      signal-exit: 4.1.0
+    optionalDependencies:
+      '@types/node': 25.5.0
+    optional: true
+
+  '@inquirer/core@12.1.2(@types/node@25.9.9)':
+    dependencies:
+      '@inquirer/ansi': 2.1.2
+      '@inquirer/figures': 2.1.1
+      '@inquirer/type': 4.3.2(@types/node@25.9.9)
+      cli-width: 4.1.0
+      fast-string-width: 3.0.2
+      fast-wrap-ansi: 0.2.2
+      mute-stream: 3.0.0
+      signal-exit: 4.1.0
+    optionalDependencies:
+      '@types/node': 25.9.9
+    optional: true
+
+  '@inquirer/core@12.1.2(@types/node@26.6.5)':
+    dependencies:
+      '@inquirer/ansi': 2.1.2
+      '@inquirer/figures': 2.1.1
+      '@inquirer/type': 4.3.2(@types/node@26.6.5)
+      cli-width: 4.1.0
+      fast-string-width: 3.0.2
+      fast-wrap-ansi: 0.2.2
+      mute-stream: 3.0.0
+      signal-exit: 4.1.0
+    optionalDependencies:
+      '@types/node': 26.6.5
+
+  '@inquirer/figures@2.0.10':
+    optional: true
+
+  '@inquirer/figures@2.1.1': {}
 
   '@inquirer/type@4.2.1(@types/node@25.5.0)':
     optionalDependencies:
       '@types/node': 25.5.0
     optional: true
 
-  '@inquirer/type@4.2.1(@types/node@25.9.9)':
+  '@inquirer/type@4.2.1(@types/node@26.6.5)':
+    optionalDependencies:
+      '@types/node': 26.6.5
+    optional: true
+
+  '@inquirer/type@4.3.2(@types/node@24.19.5)':
+    optionalDependencies:
+      '@types/node': 24.19.5
+    optional: true
+
+  '@inquirer/type@4.3.2(@types/node@25.5.0)':
+    optionalDependencies:
+      '@types/node': 25.5.0
+    optional: true
+
+  '@inquirer/type@4.3.2(@types/node@25.9.9)':
     optionalDependencies:
       '@types/node': 25.9.9
     optional: true
 
-  '@inquirer/type@4.2.1(@types/node@26.6.5)':
+  '@inquirer/type@4.3.2(@types/node@26.6.5)':
     optionalDependencies:
       '@types/node': 26.6.5
 
@@ -6432,6 +6609,8 @@ snapshots:
       '@modelcontextprotocol/core': 2.4.0
       zod: 4.6.7
 
+  '@msw/url@0.1.3': {}
+
   '@mswjs/interceptors@0.41.9':
     dependencies:
       '@open-draft/deferred-promise': 2.2.0
@@ -6440,6 +6619,18 @@ snapshots:
       is-node-process: 1.2.0
       outvariant: 1.4.3
       strict-event-emitter: 0.5.1
+    optional: true
+
+  '@mswjs/interceptors@0.45.15':
+    dependencies:
+      '@open-draft/until': 3.0.1
+      '@types/debug': 4.1.13
+      debug: 4.4.3(supports-color@5.5.0)
+      is-node-process: 1.2.0
+      outvariant: 1.4.3
+      rettime: 0.11.13
+    transitivePeerDependencies:
+      - supports-color
 
   '@mui/core-downloads-tracker@5.18.0': {}
 
@@ -6632,16 +6823,22 @@ snapshots:
 
   '@noble/hashes@1.8.0': {}
 
-  '@open-draft/deferred-promise@2.2.0': {}
+  '@open-draft/deferred-promise@2.2.0':
+    optional: true
 
-  '@open-draft/deferred-promise@3.0.0': {}
+  '@open-draft/deferred-promise@3.0.0':
+    optional: true
 
   '@open-draft/logger@0.3.0':
     dependencies:
       is-node-process: 1.2.0
       outvariant: 1.4.3
+    optional: true
 
-  '@open-draft/until@2.1.0': {}
+  '@open-draft/until@2.1.0':
+    optional: true
+
+  '@open-draft/until@3.0.1': {}
 
   '@opentelemetry/api@1.9.1': {}
 
@@ -6926,7 +7123,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
     optionalDependencies:
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.0.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@26.6.5)(typescript@5.9.3))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.0.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   '@testing-library/react@16.3.3(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)':
     dependencies:
@@ -7013,6 +7210,10 @@ snapshots:
 
   '@types/d3-time@3.0.4': {}
 
+  '@types/debug@4.1.13':
+    dependencies:
+      '@types/ms': 2.1.0
+
   '@types/deep-eql@4.0.2': {}
 
   '@types/esrecurse@4.3.1': {}
@@ -7069,6 +7270,8 @@ snapshots:
   '@types/methods@1.1.4': {}
 
   '@types/mime@1.3.5': {}
+
+  '@types/ms@2.1.0': {}
 
   '@types/node@24.19.5':
     dependencies:
@@ -7151,7 +7354,8 @@ snapshots:
     dependencies:
       '@types/node': 25.9.9
 
-  '@types/statuses@2.0.6': {}
+  '@types/statuses@2.0.6':
+    optional: true
 
   '@types/superagent@8.1.9':
     dependencies:
@@ -7390,14 +7594,14 @@ snapshots:
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/utils': 4.1.12
-      ast-v8-to-istanbul: 1.0.0
+      ast-v8-to-istanbul: 1.1.1
       istanbul-lib-coverage: 3.2.2
       istanbul-lib-report: 3.0.1
       istanbul-reports: 3.2.0
-      magicast: 0.5.2
+      magicast: 0.5.5
       obug: 2.1.1
-      std-env: 4.0.0
-      tinyrainbow: 3.1.0
+      std-env: 4.3.0
+      tinyrainbow: 3.2.0
       vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
     optional: true
 
@@ -7411,7 +7615,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.3))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -7455,64 +7659,64 @@ snapshots:
       msw: 2.15.0(@types/node@26.6.5)(typescript@5.9.3)
       vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
 
-  '@vitest/mocker@5.1.2(msw@2.15.0(@types/node@24.19.5)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
+  '@vitest/mocker@5.1.2(msw@3.0.10(@types/node@24.19.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      msw: 2.15.0(@types/node@24.19.5)(typescript@5.9.3)
+      msw: 3.0.10(@types/node@24.19.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       vite: 8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
 
-  '@vitest/mocker@5.1.2(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
+  '@vitest/mocker@5.1.2(msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      msw: 2.15.0(@types/node@25.5.0)(typescript@5.9.3)
+      msw: 3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       vite: 8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
 
-  '@vitest/mocker@5.1.2(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.2))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
+  '@vitest/mocker@5.1.2(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.2)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      msw: 2.15.0(@types/node@25.9.9)(typescript@6.0.2)
+      msw: 3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.2)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       vite: 8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
 
-  '@vitest/mocker@5.1.2(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.3))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
+  '@vitest/mocker@5.1.2(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      msw: 2.15.0(@types/node@25.9.9)(typescript@6.0.3)
+      msw: 3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       vite: 8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
 
-  '@vitest/mocker@5.1.2(msw@2.15.0(@types/node@26.6.5)(typescript@5.9.3))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
+  '@vitest/mocker@5.1.2(msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      msw: 2.15.0(@types/node@26.6.5)(typescript@5.9.3)
+      msw: 3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
 
-  '@vitest/mocker@5.1.2(msw@2.15.0(@types/node@26.6.5)(typescript@6.0.3))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
+  '@vitest/mocker@5.1.2(msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      msw: 2.15.0(@types/node@26.6.5)(typescript@6.0.3)
+      msw: 3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
 
   '@vitest/pretty-format@4.1.12':
@@ -7543,11 +7747,11 @@ snapshots:
     dependencies:
       '@vitest/utils': 4.1.12
       fflate: 0.8.3
-      flatted: 3.4.2
+      flatted: 3.6.1
       pathe: 2.0.3
       sirv: 3.0.2
       tinyglobby: 0.2.17
-      tinyrainbow: 3.1.0
+      tinyrainbow: 3.2.0
       vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
     optional: true
 
@@ -7559,7 +7763,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.3))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      vitest: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
 
   '@vitest/utils@4.1.12':
     dependencies:
@@ -7619,11 +7823,16 @@ snapshots:
 
   ansi-regex@5.0.1: {}
 
+  ansi-regex@6.6.0: {}
+
   ansi-styles@4.3.0:
     dependencies:
       color-convert: 2.0.1
+    optional: true
 
   ansi-styles@5.2.0: {}
+
+  ansi-styles@6.2.3: {}
 
   anymatch@3.1.3:
     dependencies:
@@ -7643,13 +7852,6 @@ snapshots:
   asap@2.0.6: {}
 
   assertion-error@2.0.1: {}
-
-  ast-v8-to-istanbul@1.0.0:
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      estree-walker: 3.0.3
-      js-tokens: 10.0.0
-    optional: true
 
   ast-v8-to-istanbul@1.1.1:
     dependencies:
@@ -7803,6 +8005,13 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
       wrap-ansi: 7.0.0
+    optional: true
+
+  cliui@9.0.1:
+    dependencies:
+      string-width: 7.2.0
+      strip-ansi: 7.2.0
+      wrap-ansi: 9.0.2
 
   clone@2.1.2: {}
 
@@ -7813,8 +8022,10 @@ snapshots:
   color-convert@2.0.1:
     dependencies:
       color-name: 1.1.4
+    optional: true
 
-  color-name@1.1.4: {}
+  color-name@1.1.4:
+    optional: true
 
   combined-stream@1.0.8:
     dependencies:
@@ -7843,6 +8054,8 @@ snapshots:
   cookie@0.7.2: {}
 
   cookie@1.1.1: {}
+
+  cookie@2.0.2: {}
 
   cookiejar@2.1.4: {}
 
@@ -8006,7 +8219,10 @@ snapshots:
 
   electron-to-chromium@1.5.472: {}
 
-  emoji-regex@8.0.0: {}
+  emoji-regex@10.6.0: {}
+
+  emoji-regex@8.0.0:
+    optional: true
 
   encodeurl@2.0.0: {}
 
@@ -8446,6 +8662,8 @@ snapshots:
 
   get-caller-file@2.0.5: {}
 
+  get-east-asian-width@1.7.0: {}
+
   get-intrinsic@1.3.0:
     dependencies:
       call-bind-apply-helpers: 1.0.2
@@ -8637,7 +8855,8 @@ snapshots:
 
   is-extglob@2.1.1: {}
 
-  is-fullwidth-code-point@3.0.0: {}
+  is-fullwidth-code-point@3.0.0:
+    optional: true
 
   is-glob@4.0.3:
     dependencies:
@@ -8678,9 +8897,6 @@ snapshots:
   jose@6.2.17: {}
 
   js-md5@0.8.3: {}
-
-  js-tokens@10.0.0:
-    optional: true
 
   js-tokens@10.0.2: {}
 
@@ -8885,13 +9101,6 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  magicast@0.5.2:
-    dependencies:
-      '@babel/parser': 7.29.14
-      '@babel/types': 7.29.14
-      source-map-js: 1.2.2
-    optional: true
-
   magicast@0.5.5:
     dependencies:
       '@babel/parser': 7.29.14
@@ -8956,32 +9165,6 @@ snapshots:
 
   ms@2.1.3: {}
 
-  msw@2.15.0(@types/node@24.19.5)(typescript@5.9.3):
-    dependencies:
-      '@inquirer/confirm': 6.3.5(@types/node@24.19.5)
-      '@mswjs/interceptors': 0.41.9
-      '@open-draft/deferred-promise': 3.0.0
-      '@types/statuses': 2.0.6
-      cookie: 1.1.1
-      graphql: 16.13.2
-      headers-polyfill: 5.0.1
-      is-node-process: 1.2.0
-      outvariant: 1.4.3
-      path-to-regexp: 6.3.0
-      picocolors: 1.1.1
-      rettime: 0.11.12
-      statuses: 2.0.2
-      strict-event-emitter: 0.5.1
-      tough-cookie: 6.0.1
-      type-fest: 5.10.0
-      until-async: 3.0.2
-      yargs: 17.7.2
-    optionalDependencies:
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - '@types/node'
-    optional: true
-
   msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3):
     dependencies:
       '@inquirer/confirm': 6.3.5(@types/node@25.5.0)
@@ -9004,58 +9187,6 @@ snapshots:
       yargs: 17.7.2
     optionalDependencies:
       typescript: 5.9.3
-    transitivePeerDependencies:
-      - '@types/node'
-    optional: true
-
-  msw@2.15.0(@types/node@25.9.9)(typescript@6.0.2):
-    dependencies:
-      '@inquirer/confirm': 6.3.5(@types/node@25.9.9)
-      '@mswjs/interceptors': 0.41.9
-      '@open-draft/deferred-promise': 3.0.0
-      '@types/statuses': 2.0.6
-      cookie: 1.1.1
-      graphql: 16.13.2
-      headers-polyfill: 5.0.1
-      is-node-process: 1.2.0
-      outvariant: 1.4.3
-      path-to-regexp: 6.3.0
-      picocolors: 1.1.1
-      rettime: 0.11.12
-      statuses: 2.0.2
-      strict-event-emitter: 0.5.1
-      tough-cookie: 6.0.1
-      type-fest: 5.10.0
-      until-async: 3.0.2
-      yargs: 17.7.2
-    optionalDependencies:
-      typescript: 6.0.2
-    transitivePeerDependencies:
-      - '@types/node'
-    optional: true
-
-  msw@2.15.0(@types/node@25.9.9)(typescript@6.0.3):
-    dependencies:
-      '@inquirer/confirm': 6.3.5(@types/node@25.9.9)
-      '@mswjs/interceptors': 0.41.9
-      '@open-draft/deferred-promise': 3.0.0
-      '@types/statuses': 2.0.6
-      cookie: 1.1.1
-      graphql: 16.13.2
-      headers-polyfill: 5.0.1
-      is-node-process: 1.2.0
-      outvariant: 1.4.3
-      path-to-regexp: 6.3.0
-      picocolors: 1.1.1
-      rettime: 0.11.12
-      statuses: 2.0.2
-      strict-event-emitter: 0.5.1
-      tough-cookie: 6.0.1
-      type-fest: 5.10.0
-      until-async: 3.0.2
-      yargs: 17.7.2
-    optionalDependencies:
-      typescript: 6.0.3
     transitivePeerDependencies:
       - '@types/node'
     optional: true
@@ -9084,31 +9215,143 @@ snapshots:
       typescript: 5.9.3
     transitivePeerDependencies:
       - '@types/node'
+    optional: true
 
-  msw@2.15.0(@types/node@26.6.5)(typescript@6.0.3):
+  msw@3.0.10(@types/node@24.19.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
     dependencies:
-      '@inquirer/confirm': 6.3.5(@types/node@26.6.5)
-      '@mswjs/interceptors': 0.41.9
-      '@open-draft/deferred-promise': 3.0.0
-      '@types/statuses': 2.0.6
-      cookie: 1.1.1
-      graphql: 16.13.2
+      '@inquirer/confirm': 6.4.2(@types/node@24.19.5)
+      '@msw/url': 0.1.3
+      '@mswjs/interceptors': 0.45.15
+      cookie: 2.0.2
       headers-polyfill: 5.0.1
       is-node-process: 1.2.0
       outvariant: 1.4.3
-      path-to-regexp: 6.3.0
-      picocolors: 1.1.1
-      rettime: 0.11.12
-      statuses: 2.0.2
-      strict-event-emitter: 0.5.1
-      tough-cookie: 6.0.1
+      rettime: 0.11.13
+      tough-cookie: 6.1.1
       type-fest: 5.10.0
-      until-async: 3.0.2
-      yargs: 17.7.2
+      until-async: 3.0.3
+      yargs: 18.2.1
     optionalDependencies:
-      typescript: 6.0.3
+      graphql: 16.13.2
+      typescript: 5.9.3
+      vite: 8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
     transitivePeerDependencies:
       - '@types/node'
+      - supports-color
+    optional: true
+
+  msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+    dependencies:
+      '@inquirer/confirm': 6.4.2(@types/node@25.5.0)
+      '@msw/url': 0.1.3
+      '@mswjs/interceptors': 0.45.15
+      cookie: 2.0.2
+      headers-polyfill: 5.0.1
+      is-node-process: 1.2.0
+      outvariant: 1.4.3
+      rettime: 0.11.13
+      tough-cookie: 6.1.1
+      type-fest: 5.10.0
+      until-async: 3.0.3
+      yargs: 18.2.1
+    optionalDependencies:
+      graphql: 16.13.2
+      typescript: 5.9.3
+      vite: 8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
+    transitivePeerDependencies:
+      - '@types/node'
+      - supports-color
+    optional: true
+
+  msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.2)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+    dependencies:
+      '@inquirer/confirm': 6.4.2(@types/node@25.9.9)
+      '@msw/url': 0.1.3
+      '@mswjs/interceptors': 0.45.15
+      cookie: 2.0.2
+      headers-polyfill: 5.0.1
+      is-node-process: 1.2.0
+      outvariant: 1.4.3
+      rettime: 0.11.13
+      tough-cookie: 6.1.1
+      type-fest: 5.10.0
+      until-async: 3.0.3
+      yargs: 18.2.1
+    optionalDependencies:
+      graphql: 16.13.2
+      typescript: 6.0.2
+      vite: 8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
+    transitivePeerDependencies:
+      - '@types/node'
+      - supports-color
+    optional: true
+
+  msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+    dependencies:
+      '@inquirer/confirm': 6.4.2(@types/node@25.9.9)
+      '@msw/url': 0.1.3
+      '@mswjs/interceptors': 0.45.15
+      cookie: 2.0.2
+      headers-polyfill: 5.0.1
+      is-node-process: 1.2.0
+      outvariant: 1.4.3
+      rettime: 0.11.13
+      tough-cookie: 6.1.1
+      type-fest: 5.10.0
+      until-async: 3.0.3
+      yargs: 18.2.1
+    optionalDependencies:
+      graphql: 16.13.2
+      typescript: 6.0.3
+      vite: 8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
+    transitivePeerDependencies:
+      - '@types/node'
+      - supports-color
+    optional: true
+
+  msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+    dependencies:
+      '@inquirer/confirm': 6.4.2(@types/node@26.6.5)
+      '@msw/url': 0.1.3
+      '@mswjs/interceptors': 0.45.15
+      cookie: 2.0.2
+      headers-polyfill: 5.0.1
+      is-node-process: 1.2.0
+      outvariant: 1.4.3
+      rettime: 0.11.13
+      tough-cookie: 6.1.1
+      type-fest: 5.10.0
+      until-async: 3.0.3
+      yargs: 18.2.1
+    optionalDependencies:
+      graphql: 16.13.2
+      typescript: 5.9.3
+      vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
+    transitivePeerDependencies:
+      - '@types/node'
+      - supports-color
+
+  msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+    dependencies:
+      '@inquirer/confirm': 6.4.2(@types/node@26.6.5)
+      '@msw/url': 0.1.3
+      '@mswjs/interceptors': 0.45.15
+      cookie: 2.0.2
+      headers-polyfill: 5.0.1
+      is-node-process: 1.2.0
+      outvariant: 1.4.3
+      rettime: 0.11.13
+      tough-cookie: 6.1.1
+      type-fest: 5.10.0
+      until-async: 3.0.3
+      yargs: 18.2.1
+    optionalDependencies:
+      graphql: 16.13.2
+      typescript: 6.0.3
+      vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)
+    transitivePeerDependencies:
+      - '@types/node'
+      - supports-color
     optional: true
 
   mute-stream@3.0.0: {}
@@ -9212,7 +9455,8 @@ snapshots:
 
   path-to-regexp@0.1.13: {}
 
-  path-to-regexp@6.3.0: {}
+  path-to-regexp@6.3.0:
+    optional: true
 
   path-to-regexp@8.4.2: {}
 
@@ -9403,7 +9647,8 @@ snapshots:
       - '@node-rs/xxhash'
       - '@opentelemetry/api'
 
-  require-directory@2.1.1: {}
+  require-directory@2.1.1:
+    optional: true
 
   require-from-string@2.0.2: {}
 
@@ -9426,7 +9671,10 @@ snapshots:
 
   retry@0.13.1: {}
 
-  rettime@0.11.12: {}
+  rettime@0.11.12:
+    optional: true
+
+  rettime@0.11.13: {}
 
   robust-predicates@3.0.3: {}
 
@@ -9645,17 +9893,35 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  strict-event-emitter@0.5.1: {}
+  strict-event-emitter@0.5.1:
+    optional: true
 
   string-width@4.2.3:
     dependencies:
       emoji-regex: 8.0.0
       is-fullwidth-code-point: 3.0.0
       strip-ansi: 6.0.1
+    optional: true
+
+  string-width@7.2.0:
+    dependencies:
+      emoji-regex: 10.6.0
+      get-east-asian-width: 1.7.0
+      strip-ansi: 7.2.0
+
+  string-width@8.3.0:
+    dependencies:
+      get-east-asian-width: 1.7.0
+      strip-ansi: 7.2.0
 
   strip-ansi@6.0.1:
     dependencies:
       ansi-regex: 5.0.1
+    optional: true
+
+  strip-ansi@7.2.0:
+    dependencies:
+      ansi-regex: 6.6.0
 
   strip-indent@3.0.0:
     dependencies:
@@ -9767,6 +10033,10 @@ snapshots:
     dependencies:
       tldts: 7.0.27
 
+  tough-cookie@6.1.1:
+    dependencies:
+      tldts: 7.0.27
+
   tr46@5.1.1:
     dependencies:
       punycode: 2.3.1
@@ -9868,7 +10138,10 @@ snapshots:
 
   unpipe@1.0.0: {}
 
-  until-async@3.0.2: {}
+  until-async@3.0.2:
+    optional: true
+
+  until-async@3.0.3: {}
 
   update-browserslist-db@1.2.3(browserslist@4.28.7):
     dependencies:
@@ -10063,10 +10336,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@24.19.5)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@24.19.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@2.15.0(@types/node@24.19.5)(typescript@5.9.3))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      '@vitest/mocker': 5.1.2(msw@3.0.10(@types/node@24.19.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -10088,10 +10361,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@23.2.0)(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@23.2.0)(msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      '@vitest/mocker': 5.1.2(msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -10113,10 +10386,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.5.0)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@2.15.0(@types/node@25.5.0)(typescript@5.9.3))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      '@vitest/mocker': 5.1.2(msw@3.0.10(@types/node@25.5.0)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.5.0)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -10138,10 +10411,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.2))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.2)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.2))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      '@vitest/mocker': 5.1.2(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.2)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -10163,10 +10436,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.3))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@25.9.9)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@2.15.0(@types/node@25.9.9)(typescript@6.0.3))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      '@vitest/mocker': 5.1.2(msw@3.0.10(@types/node@25.9.9)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@25.9.9)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -10188,10 +10461,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.0.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@26.6.5)(typescript@5.9.3))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.0.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@2.15.0(@types/node@26.6.5)(typescript@5.9.3))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      '@vitest/mocker': 5.1.2(msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -10213,10 +10486,10 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@26.6.5)(typescript@6.0.3))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
+  vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.5)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(msw@2.15.0(@types/node@26.6.5)(typescript@6.0.3))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
+      '@vitest/mocker': 5.1.2(msw@3.0.10(@types/node@26.6.5)(graphql@16.13.2)(typescript@6.0.3)(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3)))(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.16)(yaml@2.8.3))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -10299,6 +10572,13 @@ snapshots:
       ansi-styles: 4.3.0
       string-width: 4.2.3
       strip-ansi: 6.0.1
+    optional: true
+
+  wrap-ansi@9.0.2:
+    dependencies:
+      ansi-styles: 6.2.3
+      string-width: 7.2.0
+      strip-ansi: 7.2.0
 
   wrappy@1.0.2: {}
 
@@ -10316,7 +10596,10 @@ snapshots:
 
   yaml@2.8.3: {}
 
-  yargs-parser@21.1.1: {}
+  yargs-parser@21.1.1:
+    optional: true
+
+  yargs-parser@22.0.0: {}
 
   yargs@17.7.2:
     dependencies:
@@ -10327,6 +10610,16 @@ snapshots:
       string-width: 4.2.3
       y18n: 5.0.8
       yargs-parser: 21.1.1
+    optional: true
+
+  yargs@18.2.1:
+    dependencies:
+      cliui: 9.0.1
+      escalade: 3.2.0
+      get-caller-file: 2.0.5
+      string-width: 8.3.0
+      y18n: 5.0.8
+      yargs-parser: 22.0.0
 
   yn@3.1.1: {}
 

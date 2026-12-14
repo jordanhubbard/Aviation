@@ -1,6 +1,12 @@
-import { describe, test, expect, vi, beforeEach } from 'vitest';
+import { describe, test, expect, vi, beforeAll, afterEach, afterAll } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
 import { App } from '../../src/App';
+
+vi.mock('../../src/utils/issueReporting', () => ({
+  reportFrontendError: vi.fn().mockResolvedValue(undefined),
+}));
 
 const eventsPayload = {
   data: [
@@ -37,27 +43,28 @@ const eventsPayload = {
   ],
 };
 
-describe('API Integration Tests', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    global.fetch = vi.fn((url: RequestInfo | URL) => {
-      const s = url.toString();
-      if (s.includes('/api/events?')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve(eventsPayload) } as Response);
-      }
-      if (s.includes('/api/filters/options')) {
-        return Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve({ countries: ['UK', 'USA'], regions: ['England', 'NY'] }),
-        } as Response);
-      }
-      if (s.includes('/api/filters/options')) {
-        return Promise.resolve({ ok: true, json: () => Promise.resolve({ countries: [], regions: [] }) } as Response);
-      }
-      return Promise.resolve({ ok: true, json: () => Promise.resolve([]) } as Response);
-    }) as typeof fetch;
-  });
+const eventsUrl = new URL('/api/events', window.location.origin).href;
+const server = setupServer(
+  http.get(eventsUrl, () => HttpResponse.json(eventsPayload)),
+  http.get(new URL('/api/filters/options', window.location.origin).href, () =>
+    HttpResponse.json({ countries: ['UK', 'USA'], regions: ['England', 'NY'] }),
+  ),
+  http.get(new URL('/api/ingest/status', window.location.origin).href, () =>
+    HttpResponse.json(null),
+  ),
+);
 
+beforeAll(() => {
+  vi.unstubAllGlobals();
+  server.listen({ onUnhandledRequest: 'error' });
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  server.resetHandlers();
+});
+afterAll(() => server.close());
+
+describe('API Integration Tests', () => {
   test('displays events fetched from API', async () => {
     render(<App />);
 
@@ -77,10 +84,11 @@ describe('API Integration Tests', () => {
   });
 
   test('fetch is called with correct API endpoint', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch');
     render(<App />);
 
     await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(fetch).toHaveBeenCalledWith(
         expect.stringContaining('/api/events'),
         expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );
@@ -88,7 +96,7 @@ describe('API Integration Tests', () => {
   });
 
   test('handles API errors gracefully without crashing', async () => {
-    global.fetch = vi.fn().mockRejectedValue(new Error('Network error')) as typeof fetch;
+    server.use(http.get(eventsUrl, () => HttpResponse.error()));
 
     render(<App />);
 
