@@ -1,7 +1,22 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { distanceNM } from '@aviation/shared-sdk/aviation/navigation'
+import type { Geometry, LineString, Polygon } from 'geojson'
+import type { ReactNode } from 'react'
+import AssessmentMap from './AssessmentMap'
 import RouteAssessmentPanel from './RouteAssessmentPanel'
-vi.mock('./AssessmentMap', () => ({ default: () => <div>Assessment geometry map</div> }))
+
+const { fitBounds } = vi.hoisted(() => ({ fitBounds: vi.fn() }))
+vi.mock('react-leaflet', () => ({
+  MapContainer: ({ children }: { children: ReactNode }) => (
+    <div>Assessment geometry map{children}</div>
+  ),
+  GeoJSON: ({ data }: { data: Geometry }) => (
+    <output data-testid="map-geometry">{JSON.stringify(data)}</output>
+  ),
+  TileLayer: () => null,
+  useMap: () => ({ fitBounds }),
+}))
 const result = {
   assessed_at_utc: '2026-11-16T15:00:00Z',
   route_geometry: {
@@ -40,6 +55,7 @@ const result = {
 }
 afterEach(() => {
   cleanup()
+  fitBounds.mockClear()
   window.history.replaceState({}, '', '/')
   vi.unstubAllGlobals()
 })
@@ -143,4 +159,125 @@ it('ignores malformed route handoffs without fetching', () => {
   render(<RouteAssessmentPanel />)
   expect(screen.getByLabelText('Route airports (in order)')).toHaveProperty('value', 'KSAT KAUS')
   expect(fetch).not.toHaveBeenCalled()
+})
+
+it.each([
+  { longitudes: [0, 75, 150, -150], displayed: [0, 75, 150, 210] },
+  { longitudes: [0, -75, -150, 150], displayed: [0, -75, -150, -210] },
+  { longitudes: [179, -179], displayed: [179, 181] },
+])(
+  'keeps the route and late hazard in the same longitude copy at $longitudes',
+  ({ longitudes, displayed }) => {
+    const latitude = 86.5
+    const route: LineString = {
+      type: 'LineString',
+      coordinates: longitudes.map((longitude) => [longitude, latitude]),
+    }
+    const entryLongitude = longitudes.at(-1)!
+    const encounterDistance = longitudes
+      .slice(1)
+      .reduce(
+        (total, longitude, index) =>
+          total + distanceNM(latitude, longitudes[index], latitude, longitude),
+        0,
+      )
+    const outer = [
+      [entryLongitude - 0.5, 86],
+      [entryLongitude + 0.5, 86],
+      [entryLongitude + 0.5, 87],
+      [entryLongitude - 0.5, 86],
+    ]
+    const hole = [
+      [entryLongitude, 86.2],
+      [entryLongitude + 0.2, 86.3],
+      [entryLongitude + 0.2, 86.2],
+      [entryLongitude, 86.2],
+    ]
+    const geometry: Polygon = { type: 'Polygon', coordinates: [outer, hole] }
+    const finding = {
+      id: 'same-hazard',
+      geometry,
+      entry: { lon: entryLongitude, along_route_nm: encounterDistance },
+    }
+    const original = JSON.stringify({ route, geometry })
+
+    render(<AssessmentMap route={route} findings={[finding, finding]} />)
+
+    const shapes = screen
+      .getAllByTestId('map-geometry')
+      .map((node) => JSON.parse(node.textContent ?? ''))
+    expect(shapes).toHaveLength(2)
+    const shift = displayed.at(-1)! - entryLongitude
+    expect(shapes[0].type).toBe('Polygon')
+    expect(shapes[0].coordinates).toHaveLength(2)
+    for (const [index, ring] of [outer, hole].entries()) {
+      const renderedRing = shapes[0].coordinates[index]
+      expect(renderedRing).toHaveLength(ring.length)
+      for (const [point, [lon, lat]] of ring.entries()) {
+        expect(renderedRing[point][0]).toBeCloseTo(lon + shift, 9)
+        expect(renderedRing[point][1]).toBe(lat)
+      }
+      expect(renderedRing.at(-1)).toEqual(renderedRing[0])
+    }
+    expect(shapes[1]).toEqual({
+      type: 'LineString',
+      coordinates: displayed.map((longitude) => [longitude, latitude]),
+    })
+    expect(fitBounds).toHaveBeenLastCalledWith(
+      displayed.map((longitude) => [latitude, longitude]),
+      { padding: [20, 20] },
+    )
+    expect(JSON.stringify({ route, geometry })).toBe(original)
+  },
+)
+
+it('draws repeated encounters in different copies of the same world', () => {
+  const latitude = 86.5
+  const route: LineString = {
+    type: 'LineString',
+    coordinates: [0, 120, -120, 0].map((longitude) => [longitude, latitude]),
+  }
+  const geometry: Geometry = { type: 'Point', coordinates: [0, latitude] }
+  const start = { id: 'repeated', geometry, entry: { lon: 0, along_route_nm: 0 } }
+  const end = {
+    ...start,
+    entry: { lon: 0, along_route_nm: 3 * distanceNM(latitude, 0, latitude, 120) },
+  }
+
+  render(<AssessmentMap route={route} findings={[start, end]} />)
+
+  const shapes = screen
+    .getAllByTestId('map-geometry')
+    .map((node) => JSON.parse(node.textContent ?? ''))
+  expect(shapes).toEqual([
+    geometry,
+    { ...geometry, coordinates: [360, latitude] },
+    { type: 'LineString', coordinates: [0, 120, 240, 360].map((lon) => [lon, latitude]) },
+  ])
+})
+
+it('draws one hazard when two encounters straddle the date line in the same copy', () => {
+  const latitude = 86.5
+  const route: LineString = {
+    type: 'LineString',
+    coordinates: [
+      [179.9, latitude],
+      [-179.9, latitude],
+    ],
+  }
+  const geometry: Geometry = { type: 'Point', coordinates: [180, latitude] }
+  const start = { id: 'same-hazard', geometry, entry: { lon: 179.9, along_route_nm: 0 } }
+  const end = {
+    ...start,
+    entry: {
+      lon: -179.9,
+      along_route_nm: distanceNM(latitude, 179.9, latitude, -179.9),
+    },
+  }
+
+  render(<AssessmentMap route={route} findings={[start, end]} />)
+
+  const shapes = screen.getAllByTestId('map-geometry')
+  expect(shapes).toHaveLength(2)
+  expect(JSON.parse(shapes[0].textContent ?? '')).toEqual(geometry)
 })
