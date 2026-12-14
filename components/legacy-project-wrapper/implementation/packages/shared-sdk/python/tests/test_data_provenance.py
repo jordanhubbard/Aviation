@@ -64,28 +64,41 @@ def test_airport_copy_matches_the_common_sdk_snapshot() -> None:
 
 
 def test_airports_component_lock_binds_packaged_data_and_provenance() -> None:
-    component = IMPLEMENTATION_ROOT.parents[1] / "aviation-airports"
-    lock = json.loads((component / "component.lock.json").read_text(encoding="utf-8"))
-    revision = next(
-        node["revision"]
-        for node in lock["nodes"]
-        if node["revision"]["coordinate"] == {
-            "name": "aviation-airports",
-            "namespace": "aviation",
-        }
-    )
-    assets = {entry["selector"]["asset_id"]: entry for entry in revision["assets"]}
-    for asset_id, filename, role in (
-        ("airport-snapshot", "airports_cache.json", "runtime-data"),
-        ("airport-snapshot-provenance", "provenance.json", "provenance"),
+    # The retained harness ships the implementation tree. Keep the locked pins
+    # available there and check them against the owning lock in the source checkout.
+    assets = None
+    if IMPLEMENTATION_ROOT.parent.name == "legacy-project-wrapper":
+        component = IMPLEMENTATION_ROOT.parents[1] / "aviation-airports"
+        lock = json.loads((component / "component.lock.json").read_text(encoding="utf-8"))
+        revision = next(
+            node["revision"]
+            for node in lock["nodes"]
+            if node["revision"]["coordinate"] == {
+                "name": "aviation-airports",
+                "namespace": "aviation",
+            }
+        )
+        assets = {entry["selector"]["asset_id"]: entry for entry in revision["assets"]}
+
+    for asset_id, filename, role, digest, size in (
+        (
+            "airport-snapshot", "airports_cache.json", "runtime-data",
+            "2ea6613ebf69ace3a39f31c3cf0d5ec2384220866c5514ddc2ff000f7bd854d3", 14936334,
+        ),
+        (
+            "airport-snapshot-provenance", "provenance.json", "provenance",
+            "c5c0bf40fc2d1326173f26d950d4310a7d5098056bbef3ece485a669ee76cb29", 1389,
+        ),
     ):
-        asset = assets[asset_id]
         packaged = SHARED_DATA / filename
-        digest = _sha256(packaged)
-        assert asset["selector"]["path"] == f"source/data/{filename}"
-        assert asset["selector"]["role"] == role
-        assert asset["selector"]["pin"]["digest"] == asset["blob"]["digest"] == digest
-        assert asset["blob"]["size"] == packaged.stat().st_size
+        assert _sha256(packaged) == digest
+        assert packaged.stat().st_size == size
+        if assets is not None:
+            asset = assets[asset_id]
+            assert asset["selector"]["path"] == f"source/data/{filename}"
+            assert asset["selector"]["role"] == role
+            assert asset["selector"]["pin"]["digest"] == asset["blob"]["digest"] == digest
+            assert asset["blob"]["size"] == size
 
 
 def test_unknown_history_is_not_misrepresented_as_current_or_commercial() -> None:
