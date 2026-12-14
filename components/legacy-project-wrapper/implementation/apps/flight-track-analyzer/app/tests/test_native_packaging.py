@@ -254,9 +254,15 @@ else:
     for section in ('packages', 'snapshots'):
         original = lock_entries(source_lock, section)
         deployed = lock_entries(deployment_lock, section)
-        # pnpm appends peer-dependency suffixes, e.g. "name@file:///path(peer@1.0.0)".
+        # Workspace snapshots can append pnpm's resolved peer context.
+        workspace_entries = workspace_keys
+        if section == 'snapshots':
+            workspace_entries = workspace_keys | {
+                key for key in deployed
+                if any(key.startswith(identity + '(') for identity in workspace_keys)
+            }
         external = {key: value for key, value in deployed.items()
-                    if key.split('(', 1)[0] not in workspace_keys}
+                    if key not in workspace_entries}
         assert external, 'No external deployment lock entries'
         for key, value in external.items():
             assert key in original and value == original[key], key
