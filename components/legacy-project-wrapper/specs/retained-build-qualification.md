@@ -81,7 +81,11 @@ Build qualification is a private local/CI operator interface. It may build and
 inspect task-owned outputs but SHALL NOT publish registry artifacts, deploy/start
 application services, contact pilots/providers, mutate normal databases/accounts,
 select normal credential stores, invoke paid services or perform phone/RF actions.
-Preserve the existing PR image matrix's no-push behavior. Explicitly isolate
+Preserve the existing PR image matrix's no-push behavior. The hosted deployment
+image matrix SHALL allow each build to restore the cache for its application.
+Only non-PR runs on the default branch SHALL export those caches. Tags and
+manual runs on other refs retain image publication and cache restoration.
+Explicitly isolate
 Docker credential configuration and honor the authorized local engine boundary;
 no registry login or ambient deployment/credential helper is a prerequisite.
 
