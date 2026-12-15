@@ -1,0 +1,1595 @@
+{
+  "format": 1,
+  "purpose": "Exact recovery data for quiescent managed workspaces; no implementation integration claim",
+  "host": "puck",
+  "repository": "jordanhubbard/Aviation",
+  "bundle_sha256": "c0914ec0f7b189f2dcdaac0149fd26423935708c42b1cbb760c2a3226ce9ae18",
+  "contexts": [
+    {
+      "identity": "56240ed7fae2",
+      "head": "2b2f1f9103d90c53147c5c63753e09085bcc7a40",
+      "index_sha256": "3803110008d4c28c3d5f8dfba4138ba852852907a6efeb1ea09f6ac01e8e490e",
+      "index_tree": "db7e49ed47880854a99a3d40821e2efe51b64741",
+      "working_tree": "db7e49ed47880854a99a3d40821e2efe51b64741",
+      "status_z": "",
+      "head_publicly_retained": false,
+      "index_public_commit": null,
+      "working_public_commit": null,
+      "files": [],
+      "deleted": [],
+      "index_recovery_commit": "73a5e20a2e50b497bc2abcb5266b69aae6abac40",
+      "working_recovery_commit": "73a5e20a2e50b497bc2abcb5266b69aae6abac40",
+      "local_refs": [
+        {
+          "ref": "refs/heads/accident-tracker-review",
+          "oid": "f4279a68e87a17ef4a6baf4cd53ab04931bcaa26",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/audit/documentation-442-r1",
+          "oid": "0953a2452be5a38cb965d1735ca4ac19bd8bc355",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/audit/e2e-atomic-442-r1",
+          "oid": "0953a2452be5a38cb965d1735ca4ac19bd8bc355",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/audit/e2e-privacy-442-r1",
+          "oid": "0953a2452be5a38cb965d1735ca4ac19bd8bc355",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/audit/rest-filters-442-r1",
+          "oid": "0953a2452be5a38cb965d1735ca4ac19bd8bc355",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/beads-sync",
+          "oid": "0a184b06bc7d8b577c6ccf800c0ce1e4c9e45c88",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/chore/895-eslint10",
+          "oid": "0222ade876c3921197b6e28d891c1f31bfdbaaac",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/chore/895-msw3",
+          "oid": "9dc7efd886faa0fbc25d8d8b37b296aef02aa13c",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/3d6d37233533fe40"
+        },
+        {
+          "ref": "refs/heads/chore/895-parse5-v8",
+          "oid": "dfd581e4e1cc982cd4985255a2035315da79e287",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/chore/895-supertest-v7",
+          "oid": "a98a980737b5afc97f4742ef4c1a0599911826a7",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/5dc2111cb3951b1c"
+        },
+        {
+          "ref": "refs/heads/chore/classify-g1000-geo",
+          "oid": "39d8e7c4e73ca1c9a8ea64ecc1f80773b44ecfb5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/chore/hide-g1000-launcher",
+          "oid": "b0868f6d2ece55eef02c7f128ccd82ae1bfc3dbc",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/chore/next-steps",
+          "oid": "f6942be59fb7bd2bb172a7ba0b9ba37fb41bc67f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/chore/openapi-docs",
+          "oid": "02dd415206d56e1968186d17d062f56b745f2564",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/chore/post-v1.0",
+          "oid": "2377936e54c22a00ebc28a2e957907a418099a67",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/chore/release-gates",
+          "oid": "6b841e141cdc0a7a91dc002219503cf15547fdf2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/442-airport-provenance",
+          "oid": "8bb6c9806ac89f4d741fec223e8c8dd4e19dfc72",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/442-current-boundaries",
+          "oid": "2d6fa1978ad1bcd8a950efb75f62663e211f3afa",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/4d2d4e00e8f848f7"
+        },
+        {
+          "ref": "refs/heads/docs/442-function-audit",
+          "oid": "0953a2452be5a38cb965d1735ca4ac19bd8bc355",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/accident-cause-evidence",
+          "oid": "b522aa00a7d9ea3774e6bfcd3231bb7e7071b874",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/aviation-deployment-checkpoint",
+          "oid": "6db095f3c7f3cb515620998eb1dac5e2ae1b323d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/clarify-aviation-deployment-complete",
+          "oid": "83dcdfd24fb73292304b86626583682adaa7b27b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/close-adopt-004",
+          "oid": "973d39411a8c55f26e67f8c9ccf262d42f1baf8a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/deployed-acceptance",
+          "oid": "a1685fdd71a9ff3010fb82bf336d585bee5b5264",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/foreflight-validation-evidence",
+          "oid": "7ff8da2dd8d79549d7df94fa61bcaf9a9161622f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/ga-suite-completion",
+          "oid": "fc9fafb1f6d2f9b36fa47b4d7ae587c8aa500221",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/kmlab-canonical-source",
+          "oid": "3d2d505cfa56330c5664e1cad37c84de11c92a52",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/meta-central-ingress-completion",
+          "oid": "503d68c5e925d1a3b22d41b67bb923601003eb0e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/meta-chat-evidence",
+          "oid": "273c7c7cbe8afa154c77a1458e8beb8701a58066",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/meta-edge-gateway-evidence",
+          "oid": "97d3f44abc15d14334b51714554028ebf8e4b5b5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/planner-meta-deployment-evidence",
+          "oid": "e0d7543a18c12c4ea3834d2a67aa3a9cbf6fab31",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/reconcile-evidence",
+          "oid": "a597abbf4657e97986f609fffc919b89f1e28f4a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/sdk-boundary-inventory",
+          "oid": "93f0922576635b78b63bc2b0c43dd93609e0eb05",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/docs/tracker-resolution-evidence",
+          "oid": "f1611626b631e88832c51fda28cacd1be9cad737",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/444-ga-mcp",
+          "oid": "4732e5619e0ba51a4ae28a65dd5d94b6b6f80b82",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/447-route-tafs",
+          "oid": "62ca2ea5fb5367c18ae7de5e2b88aa8e5055af7c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/449-route-briefing",
+          "oid": "9d364cd9cd8e47848a138fc01c8ee9c3ea9d6cb3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/809-aircraft-equipment",
+          "oid": "79be7c6d53d1cfd5bb0a20b449809289ebe278f0",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/862-simulator-session",
+          "oid": "00b545839cea8640b70e6afbd18042e5393b1a79",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/aircraft-library",
+          "oid": "5ee9d628d76c8e6757314dae5a8148753785e202",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/cockpit-fisb",
+          "oid": "0666de838b47e077b1218652a1fbe412bb447b05",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/current-charts",
+          "oid": "e946e0f00805da5b0e4f54caaeadc4a31bc36495",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/dynamic-filter-options",
+          "oid": "563e1b6e61f70786dedba66cd1e4d58008e58cba",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/e2e-completeness",
+          "oid": "5e7a24e3b701c5c144229e65b0e78c0a0a73e2e3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/e2e-leases",
+          "oid": "72072c2bd8e604355d3f0189d8d72e2f89058b85",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/e2e-missions",
+          "oid": "e8b61fcb1b14ddc6240b5eae9482103530788004",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/e2e-native-recovery",
+          "oid": "b961b75cebe8d8ea73cafdda8db91ecb7297dafe",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/e2e-persistence-flows",
+          "oid": "139968327df988d254632b6159765e71f003a886",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/e2e-tracker",
+          "oid": "bccdee6b555d3bcbd3d329dd1f2a3f649cdf8fd1",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/filing-lifecycle",
+          "oid": "badc0bc2c22dd6cfd0dd729b1ba3ae87bdedc3f2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/github-tracking",
+          "oid": "2772d3e56bb6e44b4c497d0a6863895987d8cb80",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/legacy-weather-tafs",
+          "oid": "7d75996374879c0b2ad7b299a81a10637b8f5bf9",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/library-page-ocr",
+          "oid": "de121a490d82f95a6e279e0f9302bd1d98892866",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/library-page-transcription",
+          "oid": "7edfe75b32d47b61235a7f733f4c28de61b65541",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/library-reviewed-emphasis",
+          "oid": "0ae842a668899c6612d2db456d2306e4e9d48f04",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/library-reviewed-prefix",
+          "oid": "ecaf2b1ca13272a462180dc68a3bf41208964032",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/library-source-limits",
+          "oid": "5ec59e2b0b46f7142e5c4234d3f6e2d99a3d2857",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/library-table-ocr",
+          "oid": "18b69b7d030de178cf49db9479343d5af8a33c7f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/meta-central-ingress",
+          "oid": "d08c8e9e56ed2e77e6598cd6f548fcdd857acc04",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/meta-edge-gateway",
+          "oid": "1b59bd9b50ff91022f7383ec85e4ae904c7446c3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/metar-consistency",
+          "oid": "c16f7594bf4bbaf05d47b1779f52b62a187b0a27",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/native-roadmap",
+          "oid": "13ff5ba422a5d61c886d2e65982677b46575cff3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/native-service-health-authority",
+          "oid": "9aa890da92b8dd519f0b731726f9923dd5db89fc",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/navigation-segment-projection",
+          "oid": "d47cb9f30fc8904f2629db2497ebcd38a6370e38",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/nms-active-access",
+          "oid": "64bab95f7edbc92656db33cf9536ef14401762c7",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/nms-notams",
+          "oid": "118bf0cddd550b346efc21d1f6f4a23ee186043f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/offline-cockpit",
+          "oid": "391007cb8bb8aaa938dbe3b4848e49c7e4bdc2ca",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/repository-harness-inventory",
+          "oid": "e67ddbf819cec88c04425d696b0200c21b1df952",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/retained-wrapper-remainder-inventory",
+          "oid": "6d11668e959d242e0dd0d3b85de8a2abf12489c5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/retire-school",
+          "oid": "5a2c12a85f202de6acd46d4db327ba6c8ba5cb4e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/route-hazard-assessment",
+          "oid": "b0339dfac85e86ad6c726545de46ec016030bfcd",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-accident-fixtures",
+          "oid": "10edda719240261622cf0127b42e7bf2beea1803",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-aircraft-designators",
+          "oid": "ef5346671c88f6cc1f4a8fbdd3d45e960d1e668a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-aircraft-operating-profile",
+          "oid": "273b7a91411f9d8d554d34bc49fc68e711a1d2e7",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-aircraft-performance",
+          "oid": "0ef06e97fcde43acc61ca7772a77f91ab2994808",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-aircraft-performance-profile",
+          "oid": "95d44867fcaea305264766aa0f38ac723aebd593",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-airports",
+          "oid": "12f556f99d130c7bed176a4b661d7b9974ad51bb",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-airspeed-aircraft-inventory",
+          "oid": "23825f4f6278a4477e97d5f5485eb90680cc57f8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-alert-consumers",
+          "oid": "e8ceedfe3c12cf39f9aaa0597c992e4a241da55b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-alerts",
+          "oid": "d07cabd16ab2950396d1fa9dcde883ab96840aad",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-alerts-flight-planner",
+          "oid": "6c7ad267e46b49824086d230e83bf4f20bcd111c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-autopilot",
+          "oid": "9f36b94a7e8430c6f40811cce6bea2c1568b02af",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-avionics",
+          "oid": "605a5a07a9c2aa79032dadcadfb8ea0a9ab05cf9",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-avionics-controls",
+          "oid": "bf262195cfd3026d103151113d0316c2e632a4d7",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-avionics-devices",
+          "oid": "5cf6295bdd400f5f2615bcecf506af711e404053",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-avionics-radios",
+          "oid": "3d4a535794f4a0d4bd1bcb2a684e76c14304045b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-c172s-weight-balance",
+          "oid": "90b8d2f6a75ced45e7fbdc0f91f26f9422f1c8ca",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-c182-sr22-aircraft-profiles",
+          "oid": "88b0d7d41e81ce5ec646e29e1b9db2a5ba9e84fb",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-components",
+          "oid": "fc338b1652aa9c873759fb9bf0862cf05707e0fd",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-configuration",
+          "oid": "cb59c58599486c263c9d58dc29d73bb6d9c3a3af",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-data-provenance",
+          "oid": "3c1f26d9bf6db614a7e6aa92024fe7c6801a0b03",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-e2e-component",
+          "oid": "a0b38f263f56364940222335702e27f7a86d7efd",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-flight-analysis-performance",
+          "oid": "4ef3466af78aaf5e77119537583304c9b613366d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-flight-director",
+          "oid": "2c4774551b9a9f41d9b71cf131415ca461c86691",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-flight-dynamics",
+          "oid": "96e7998fda659449962e67345d655861a9f9a506",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-flight-dynamics-aircraft-link",
+          "oid": "bd14324fba81593272fd643ba373b0879ea37dca",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-flight-dynamics-g1000",
+          "oid": "8992add72e1f2de0f3a1cadda9b3e6f38b810e41",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-flightschool-aircraft",
+          "oid": "a2dcfc8c4317a6d2439b83bed32668dca1856175",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-g1000-navigation",
+          "oid": "f942fa1787dcdc3c447f2ae824bb3e3fcfde5367",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-geo-projections",
+          "oid": "4eca4479cfd84878dc14545549837b59e9c7f735",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-hazards",
+          "oid": "32a2461e6f1621d862a83db5ec072b49c9a32c83",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-logbook",
+          "oid": "4b6d348b9c5907029dc58cf1a39f8e7f77be2151",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-nav-data",
+          "oid": "be613419bb6ea16ef8dd7d937cd4368192351796",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-nav-instruments",
+          "oid": "ad029e64055e679e5a582fccd594e4baef0ebd19",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-nav-providers",
+          "oid": "6a1f671daa640cf3c5e4a122933c307144421954",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-navigation-consolidation",
+          "oid": "c1c3782f7fd62d3cd801b19ef6cf590ba145c7c5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-navigation-consumers",
+          "oid": "5e5dafc0c610ec9ceb95c94cc25de80c12904cf6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-notam",
+          "oid": "f2b291a7721b21c7f74d64ceea016a0a71201927",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-performance-projections",
+          "oid": "e52b6363d337768e28b8536cf7b5c708925b360a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-persistence-credentials",
+          "oid": "82326d4ce37f22cd03789e779005b07072db81f4",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-service-health",
+          "oid": "7e61fb901be80aef93343c9017b4a330672f54c5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-service-lifecycle",
+          "oid": "a761a05426652d9318bbcaf5655c8a4c037f1e09",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-simulator-stepping",
+          "oid": "378c558707a578585929780a109f43a526360978",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-ui-panes",
+          "oid": "e8ac14b18101c49b569c40cda6a74ef980a51efb",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-weather",
+          "oid": "c071876d5a0872176f264a13e9b85a000d895199",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-weight-balance",
+          "oid": "39a197995dc77f6caaccaa7ea3087cc461d43869",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-weight-balance-component",
+          "oid": "e5364b367aa5c401ca3708cacaf422c75e3d2e80",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sdk-wind-airspeed-inventory",
+          "oid": "d443097277cfd18583deafc69257a4a3464d983b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/service-health-promotion",
+          "oid": "a168a179020d7a28b606d13e91d23cdfcb64d0a6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/shared-awc-json",
+          "oid": "84bbc0200185160711a373a27e7faec5e4cd9fec",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/shared-pressure-forecast",
+          "oid": "57f9461a70f50d9414e547019be5687c757f0028",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/shared-station-catalog",
+          "oid": "634db8b36715a467be86caa0598a72ff7a78121d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/sourced-performance",
+          "oid": "860ad8a822bfa5e5c43dca6bc988cddac717c6d3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/tracker-stubs",
+          "oid": "4bd7731eb05ce7501c1eaee9b1786fc9c536d36c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/weight-balance-app",
+          "oid": "2c41266c16c6b71eb269a28be0b81f09d16d256f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feat/workspace-package-graph",
+          "oid": "0c0ae288a36fc27e279ce5d9addb858c6647cb0f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/accident-causes",
+          "oid": "396a0ce5a3c67db3856896bb3a0ad2f24c86bd47",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/accident-citations-chat",
+          "oid": "9f482018cd83dcc14075c47dabe792e48ca20759",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/accident-mission-ux",
+          "oid": "a7150abe9761795b1727e49b585f033182bb7e09",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/aviation-g1000-runtime-image",
+          "oid": "027f855aa89794f3c58442bd17e53ad611d79149",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/aviation-meta-source-links",
+          "oid": "2f2ac4b43326392fff139a04e295e2dc51d2131b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/aviation-missions-image-publish",
+          "oid": "a25ec008a1d0693121c4edd2188d507946270829",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/aviation-ntsb-ingest",
+          "oid": "d619a2c032df666b0a69e72ff4d2f17673b6d4ee",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/aviation-remote-image-pull",
+          "oid": "489270bcd1eab77d155242f3da4d646bdd7e8046",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/aviation-systemd-deploy",
+          "oid": "444a5d71cfeb8a93c77cd27319a53d10b72f44a9",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/litai-kmlab-adoption",
+          "oid": "a6823438c4c33e2d7e72054d0456e5e05c3bcafa",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/native-boundary-inventory",
+          "oid": "f709e1b4d03b21df10e52d81c055ea65c7ad6c89",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/retained-conversion-stage",
+          "oid": "f938c05df274e876bd8dfb4e36c397dd34c8f4bb",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/feature/sdk-remote-e2e",
+          "oid": "0605b974ebc7f87cdf3a05061a173609adbdc500",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/442-airport-wheel",
+          "oid": "570cee2b88b1043192aa4239e1c1c559a7ce66e5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/442-health26",
+          "oid": "b092d21842f82e357d9ff6023d274f7c2ace782f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/452-startup-456-browser-shutdown",
+          "oid": "6d361336a8cbd0b407a8b0d6337091cb18c98df4",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/459-weather-lifecycle-selector",
+          "oid": "60288a723580c325986893bec8aeeeedfe7fa036",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/493-offline-package-chronology",
+          "oid": "47aa9268d5a199c5711501f4d2a3f7d3e5767cff",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/493-offline-shell-bounds",
+          "oid": "4dc872d4133455c5c35ed7d080d9246096ccc687",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/493-offline-weather-age",
+          "oid": "eb8a5a0ad6e9c568d267bbad56cd20659bfbd5fc",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/493-saved-route-sketch",
+          "oid": "f0619b245fad828393ae5024754221e447823a95",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/632-tracker-registration-reentry",
+          "oid": "fb450d85ebdfacbca700f698bd6d88795efa8f76",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/640-js-skill-import",
+          "oid": "aab1d116484e4ef8d909127c35b9001476bd665a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/640-node-syntax-budget",
+          "oid": "e8d204614d7398ec99df61978dab243d87864e81",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/757-e2e-seed",
+          "oid": "e9998bca6aa1970173c0a505e3b217128efab88e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/764-csv-space",
+          "oid": "586178327bb80f5aea2c2b4ea6d838d73d16e49f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/803-first-deploy",
+          "oid": "0c2db7d5e01d0c8630892cf215fada2878996c2c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/811-library-credentials",
+          "oid": "d89d8539c70b41588803c91314b2bba77e552a15",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/813-wb-spec-lock",
+          "oid": "6ce51d44307bb9b6ff0a3721bc0642dcaed507e5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/815-application-audit",
+          "oid": "d5010c8da1cff499ca01f7c0e81d645f9ad668f6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/815-post-rides-recensus",
+          "oid": "501b655f622c5e26e60abfd7dd79109942ed4e5d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/819-private-demo-ingress",
+          "oid": "c0efd35135d78e36e8b12a1edd96beb12266a2c6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/823-retained-airport-pins",
+          "oid": "e9b9d39b4371160deadeb6fee496e78c5fe4f9db",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/823-strict-context-modes",
+          "oid": "7cb4a0ff2be4f26adba9e49c98101414f51b144c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/827-tracker-observation-age",
+          "oid": "84a1f153a6eda0f53db26f9b30a11135e2d900cf",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/845-pole-cap",
+          "oid": "6545973ab36f27b4b301fca9e1ba681da572faf9",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/860-g1000-map-units",
+          "oid": "ca4dc18fa11c87f68189b173dbd3bb230d7b4bac",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/862-telemetry-lifetime",
+          "oid": "00b545839cea8640b70e6afbd18042e5393b1a79",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/875-offline-clock-correction",
+          "oid": "101aa2f1ebb2d0239feb5cc56f2d86b84f8b76f6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/880-great-circle-route",
+          "oid": "489b00b46b3583185bf8994d8035e52ed2475c06",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/882-airport-python-region",
+          "oid": "9f47c5f30491c368a6a865c1fd1674504d213e75",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/884-accident-airport-radius",
+          "oid": "24c8ffc47b6429d563d0bb281629f74b6057f459",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/886-analyzer-browser-scale-bars",
+          "oid": "34b6933cf09e112d8353e688bdf06cb49b501164",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/886-archive-peer-snapshot",
+          "oid": "1b778cd09643b36fb79476e0ebfd10aee53b520b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/888-ui-map-sdk-ownership",
+          "oid": "97d33d019d7dc96a9f6583ceb7d44c8dce62a0d6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/892-pilot-rides-fallback-revision",
+          "oid": "a99f7922b24754bcc29ee30b252633e1ee40754f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/894-shared-typescript7",
+          "oid": "3ce615069add367c41aea6d376e94212e92a2024",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/7cd0cdd45cc2e6b1"
+        },
+        {
+          "ref": "refs/heads/fix/894-typescript7-compat",
+          "oid": "486bacfca5751e693200c0b6c1468ecdcf6ad4f7",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/7185896f09c2513c"
+        },
+        {
+          "ref": "refs/heads/fix/895-meta-node24",
+          "oid": "95ca31cbf488f54557d58258a30cc13be4073eb2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/895-node-declarations",
+          "oid": "0f147506817df7574a17436599f0857c74789d35",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/89366dd97c7c0f9f"
+        },
+        {
+          "ref": "refs/heads/fix/895-node-webstorage",
+          "oid": "3f4b5580ff96f1b204ab32ea6e2ae30bde036ba6",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/f665d45aa3f34b92"
+        },
+        {
+          "ref": "refs/heads/fix/895-planner-frontend-node24",
+          "oid": "22686b9868b6fbf4b42fddc9d50d4758d37c437d",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/20f3fa82dcd5d49b"
+        },
+        {
+          "ref": "refs/heads/fix/895-services-node24",
+          "oid": "fd3e533858059f7f6f48a78428ee6f3c001500a6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/895-vitest5",
+          "oid": "b9dada20e4249ecf0bc40314aa3e448dfb9453fe",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/907-tracker-browser-apt",
+          "oid": "60e59658af90aae1d800b787adedbd7ff4fae7b8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/919-openapi-precision",
+          "oid": "cb506a9577f9a2d92012e545fc82cec8e1be6890",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/6fee32244a7b0db6"
+        },
+        {
+          "ref": "refs/heads/fix/921-metar-elevation",
+          "oid": "6ff2fe00d7fa31ff851efb865d2b2cc1278f6659",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/d8e3666f25d3124b"
+        },
+        {
+          "ref": "refs/heads/fix/923-performance-heading",
+          "oid": "0da4170e4fa24a500410a736618f3f236d6d12cb",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/925-assessment-map-world",
+          "oid": "5100274e98c67594c00b255dc8c8ccd74a0f3029",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/41140b1bc4c89f14"
+        },
+        {
+          "ref": "refs/heads/fix/929-image-cache-export",
+          "oid": "5f8c032c0920f1ecba916b8350402f5a967125a7",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/931-pilot-ride-store",
+          "oid": "64c0c42e88f1e0ec108a95fffc5bb4da7c46db34",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/fe1f48e28042ca8b"
+        },
+        {
+          "ref": "refs/heads/fix/934-analyzer-wind-vector",
+          "oid": "f64b4aeca8215e46bf609b4adc1746fe587bf58e",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/53815704f5cb0fd0"
+        },
+        {
+          "ref": "refs/heads/fix/936-broker-group-settlement",
+          "oid": "030691d06807d3c8938fd23642dcdbec60be0888",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/0a914276d2a66303"
+        },
+        {
+          "ref": "refs/heads/fix/938-jvm-credential-response",
+          "oid": "9b2f4ee7ef0fede20dcdfd7a96352c66692e0e65",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/6b68adca00f644c1"
+        },
+        {
+          "ref": "refs/heads/fix/940-tracker-wrapped-viewports",
+          "oid": "805f4017496535f9787ee21f3106ba48b997fd8e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/accident-citation-matching",
+          "oid": "df7d629f905bc2835a338670f97fe9968544a085",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/analyzer-common-heading-separation",
+          "oid": "c3dcfb712cb33dd31bbe467557f7a67a86946b21",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/browser-graceful-stop",
+          "oid": "c4faf38f1de47589e18971cdeee700ac15aa7554",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/chat-history-tuples",
+          "oid": "ada25135628e937515fb94d7deb5a5c61e1fd591",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/dependency-freeze",
+          "oid": "634db8b36715a467be86caa0598a72ff7a78121d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/explainer-loopback",
+          "oid": "5dcebd59c27a03fca87b0fd47bfb6f053a517a35",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/flight-procedure-autocomplete",
+          "oid": "e0218cb1fa74ad9685695fd759f20fe8270e17aa",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/flightschool-feedback-fetch",
+          "oid": "420fb5dfa4c24d9d85c4d900167f9aec90c1562b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/foreflight-landing-frequency",
+          "oid": "dbffe98eda09d6740bfbe0991cc247e7bfd4f035",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/foreflight-solo-pic",
+          "oid": "e6550148404e015f08836d60b52e67c78b7f37a8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/g1000-settings",
+          "oid": "07c73768edae257c9cb0e5752896209315ce3309",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/g1000-websocket-runtime",
+          "oid": "47aa5f959305c6fc5c4538a90d6579722ecac9e3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/kmlab-feedback-load",
+          "oid": "79a5fdf04ca5d3d8d3d8d396679a040faabfc3de",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-applicability",
+          "oid": "7146b2846c65435ffe01b9eb9ae97d6648d8205d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-blank-pages",
+          "oid": "796a352f52725dd8e1bb5abd14748da0933d1e28",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-catalog-identity",
+          "oid": "72a71e923ba6761bec162c8c921468762ba4edce",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-chart-dates",
+          "oid": "5d945f0e8b73259efd040c11b2cac01a40fd8d7d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-citation-feedback",
+          "oid": "63821d5299b95ac1dfb754da1bb0ac6b30f18a4c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-condition-forms",
+          "oid": "59a02993659ea6013fe2f521264d6a67987c3d46",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-context-split",
+          "oid": "d643a6846f0e5036ffde899a78f8d2a83facb3b8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-conversion-equations",
+          "oid": "de430c0c4fed9d3343e81705df462bc74735c80d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-date-pairs",
+          "oid": "238faf6b016b5da1f4a0201b39d6d44723c71a00",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-decimal-gaps",
+          "oid": "69410dd73358c0e7e29dbfebf992b775699c2a0a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-definition-quotes",
+          "oid": "8899a0268087eb32a005eefb044c8b6b07a3411d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-definition-subjects",
+          "oid": "315826b5ec8bd4bad25f1c0151c511938fcc52a2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-distill-context",
+          "oid": "6e3fd564d69d8e1f8ed455508083ed4ac26dff33",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-dot-leaders",
+          "oid": "114c0e6a16374f1f27606f39b75aab5c077583d6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-explicit-factors",
+          "oid": "5c0a9b7e02351e6c72ad27d3351cccde0f77937f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-flap-band-quotes",
+          "oid": "056ebb0788aeab6ec39a8d2fcbe4473bc887708a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-flap-colors",
+          "oid": "636c21bf52904e9dbc417fb393ce1bd176774066",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-frequency-prose",
+          "oid": "c204af7e82a2d66708081a65e34853f79ad400b8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-glossary-quotes",
+          "oid": "3e9c5e70592dcb81bb3955f297f1034afa35ba2c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-half-percent",
+          "oid": "933699ab6d1d46f61e8df8b869f771d28c7cb467",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-history",
+          "oid": "8a24820b4441210ec481aaa3bc03ea8fa0694fd6",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-isa-offsets",
+          "oid": "061590b36de88ba3cfa74cf4c180040145e42eec",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-job-result-identity",
+          "oid": "ce7b8724ea358157e4ac79a876b2cde4b6796472",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-jobs",
+          "oid": "7c02d32dcc51dbdb2596cf2b38f42829cc4c350b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-model-stages",
+          "oid": "0e4d1d8aaaf801e87d1362c06a89af2d278ac7db",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-native-context",
+          "oid": "3ddb953b1ba29c72862b5def5c9b7336ee29e321",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-option-nouns",
+          "oid": "d24446919685d60e726651d9a8630c84a8395c1c",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-optional-status",
+          "oid": "2ede52cbd31d46c352de27e3d6158592c2a028f5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-page-locators",
+          "oid": "5da2f3238f8b63bebc4e6015ccb513825737782f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-page-references",
+          "oid": "e39479cc1e21a4de8f364be6b76793fc7c4fb9cc",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-private-browser-transport",
+          "oid": "f0e909c1c7563a5971be70fba8217b00f4a05bf1",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-procedure-conditions",
+          "oid": "742ad31cb7b627eb3e8f1c172aadf512a4789806",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-provider-errors",
+          "oid": "edf04ccee898ad61382c27c09a8f0f9621471df5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-reference-layout",
+          "oid": "46bb7bc9a92719b15af30ffd00cc6ddf760e0974",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-reference-scalars",
+          "oid": "b48929057edbad9a781af01328638c8f8ee1ab60",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-resume",
+          "oid": "470323c3d60a4f9a4bc0f249b9bdcc8f159eb68f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-reviewed-context",
+          "oid": "ef41fe99ed395af38ea20aafc7d12b2521cc87fe",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-sheet-date-status",
+          "oid": "cc6b77a20e52bebabbaa720cadfe0b58efc61061",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-signed-source-feedback",
+          "oid": "1ffee76db0c1edefec9ab0e1edc03631fa2a2515",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-source-phrases",
+          "oid": "7436fca42cefe9272a00c220a943c496e356a5fb",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-source-scope",
+          "oid": "0179212dd063b84f757cf090ed2f2307e5bcd72f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-tabular-layout",
+          "oid": "58203ca9fff560a7cb109594f9b46e7ec8ff9770",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-temperature-thresholds",
+          "oid": "302dfc7114be63e6cdf2196f82b06289d9111b04",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-unary-dashes",
+          "oid": "14bb5ef2e53a3c0735f6e85713bf27f608be2c2b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-unit-decimals",
+          "oid": "9a212a6cb346f13ffafe7f7a3384935159ddd99a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-validation-traces",
+          "oid": "c050cf09dac9134b95b9b9c7717bc822fe9fae4d",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/library-word-glue",
+          "oid": "56d1e3fdbf96b7657e1b65f69cb1e95fcb5e4645",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/meta-gateway-upstream-status",
+          "oid": "c8e057097f6c0225731864fd4adaeff28c2dd58b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/meta-launcher-smoke-visibility",
+          "oid": "c8cab9f3998866b07c166cd6169288ca7eeb6a36",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/missions-cache-identity",
+          "oid": "aaddc3c48cbbe081ecc7f691e3c8896bd81de57e",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/83c7fc91a0df227c"
+        },
+        {
+          "ref": "refs/heads/fix/native-service-health-receipt",
+          "oid": "e0a1b0663ad2f46c1df134283c2b8a1f698451bf",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/nms-sqlite-temp",
+          "oid": "af4391fbf0229af5681b7130615291d0ac413388",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/owned-browser-close",
+          "oid": "bc73367327b1e00d48f601189fb66f00326df00a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/owned-close-recurrence",
+          "oid": "47f7840b751964ae90e1500acb98cb59278526c8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/planner-meta-navigation",
+          "oid": "03f6c712be6b0b7f0479acdba795164bd89037c1",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/planner-vfr-terrain",
+          "oid": "2ad358eb010bbeda692d2d5941082e09f13375ac",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/preflight-icon",
+          "oid": "4abfec87791e56bf127a1108624406c7663cab38",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/rcc-explanations",
+          "oid": "603c8abdaee7f5a7f995f0335eb8aec342b3196a",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/release-dev-dependencies",
+          "oid": "d3bd86dbe02cd837cad30ff4ef7b44d40bc068b2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/retained-deploy-context",
+          "oid": "4d90dbbd499300dddfe031726c97cb818bd353a5",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/roadmap-ui",
+          "oid": "f9323c1653fdd48cf3145216a333841d61bc7a09",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/route-assessment-performance",
+          "oid": "d9c4d7345a0b1b955db544a2d8007534f80610d7",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/route-fuel-stop-neighbors",
+          "oid": "40d9f325444ceabfc34c2be1b9cbce24a4b2130e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/sdk-settings",
+          "oid": "9f72bd33449eef29704276454bae236ca8b15dae",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/security-dependencies",
+          "oid": "35d2cf895776e88bbadecfaaf2615a8ed4a37ab2",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/security-roadmap",
+          "oid": "a985baff2fb505f29cbccca8c3641d7b5d1f6684",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/service-health-prototype-status",
+          "oid": "cab5757f7f81693004eb9af442437996560f7a16",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/shared-notams",
+          "oid": "f019bb511c3f2cea7a256b68c8d38acee4f0c606",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/spa-routes",
+          "oid": "5f78eca9df9bcd512b7c283a8266a4ab2eb3651e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/fix/touchdown-heading-axis",
+          "oid": "54d848a3322336922de3db3a4f021ad4868b77b0",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/integration/library-native-context",
+          "oid": "3ddb953b1ba29c72862b5def5c9b7336ee29e321",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/main",
+          "oid": "0953a2452be5a38cb965d1735ca4ac19bd8bc355",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/ops/service-readiness",
+          "oid": "b61480849c8b5f8127db3b599d16a56ae2538f0f",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/qualification/823-analyzer-retained",
+          "oid": "c2e8538a2755e346994c296f0c3a859d90acbcd8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/qualify/808-graph",
+          "oid": "55b5b32a83908b921b40c75e4c6b858912f7409e",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/readme-cleanup-4e4d4",
+          "oid": "ac2a3e5add117a314eb6dd5161d83606b9a5109b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/recovery/session-work-20261209",
+          "oid": "2b2f1f9103d90c53147c5c63753e09085bcc7a40",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/65586477c18fd3d3"
+        },
+        {
+          "ref": "refs/heads/release/1.0.x",
+          "oid": "e808374dd332e98b46b4df7942518e42f5235977",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/release/scope-1.0",
+          "oid": "5ae9f08fbf62fb1f0f5ed3a72f4f4fd30d7dcea8",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/release/tracker-1.0",
+          "oid": "b59c3862052efaac74fdbd62c602a5fa9d2fef30",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/review/493-offline-integration",
+          "oid": "3d2cf4582547da8ee8e052a8cd69ddefc8dcf60b",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/review/640-js-skill-retained",
+          "oid": "dde6c06d1030c77a3396231b7a357ed6b2a78df3",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/review/planner-retained-composition",
+          "oid": "9e8b14d5e950683c9ef0980f86720d6ee99a5279",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/heads/staging/roadmap-landing-r1",
+          "oid": "f763c8231f8d2d6714e92de19048718b53c6ec48",
+          "publicly_retained": true
+        },
+        {
+          "ref": "refs/stash",
+          "oid": "518c3bdf08f06dbcf7e278f6717ae8362bbf891a",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/274d230ade4bb243"
+        },
+        {
+          "ref": "refs/saved-stash/0",
+          "oid": "518c3bdf08f06dbcf7e278f6717ae8362bbf891a",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/16072308bd9412b9"
+        },
+        {
+          "ref": "refs/saved-stash/1",
+          "oid": "06f6277ec720ce38f44f0025150e9ab59ba19dc0",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/7a32c18fcad22986"
+        },
+        {
+          "ref": "refs/saved-stash/2",
+          "oid": "775176295eed46573ccf75a2f95ccfc9e3b1d750",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/b503b0d236185fdd"
+        },
+        {
+          "ref": "refs/saved-stash/3",
+          "oid": "960c11c07d8f91b17b740dc3d842dbd66ba1d7de",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/4a4a3fc1c4becfb5"
+        },
+        {
+          "ref": "refs/saved-stash/4",
+          "oid": "9981f0ae43fc36d4a3e69f4d190243f3ba0c3146",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/91381721752ac4d2"
+        },
+        {
+          "ref": "refs/saved-stash/5",
+          "oid": "7cb626b4855a3f2bb45ff840ce8c43f3f8c8fa2d",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/ad3a9191a4639295"
+        },
+        {
+          "ref": "refs/saved-stash/6",
+          "oid": "4ba8e5a93c4eb50020a2e0497c22150fc9afe9c1",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/455dbbf24d283954"
+        },
+        {
+          "ref": "refs/saved-stash/7",
+          "oid": "53dbd7372745e7b6660a1018bb01118f0ff6b2ef",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/c3a93d6175ba0f33"
+        },
+        {
+          "ref": "refs/saved-stash/8",
+          "oid": "bcb5f27d93bcac07e0637464cc205c7dabd87f9b",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/97d73407acf39992"
+        },
+        {
+          "ref": "refs/saved-stash/9",
+          "oid": "192286b70dd6f60997a9c973f5033d41fc0b7d40",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/b1080859bd5e6c6f"
+        },
+        {
+          "ref": "refs/saved-stash/10",
+          "oid": "d445e232fb29a2375185ffb0ae8ef46e62405dab",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/4f92ffa6016d849e"
+        },
+        {
+          "ref": "refs/saved-stash/11",
+          "oid": "ea60e5653f9009fbfa00ded6291e5067eea09856",
+          "publicly_retained": false,
+          "recovery_ref": "refs/recovery/puck/56240ed7fae2/local/ba22252ded72083d"
+        }
+      ]
+    }
+  ],
+  "new_refs": [
+    "refs/recovery/puck/56240ed7fae2/original-head",
+    "refs/recovery/puck/56240ed7fae2/index",
+    "refs/recovery/puck/56240ed7fae2/local/3d6d37233533fe40",
+    "refs/recovery/puck/56240ed7fae2/local/5dc2111cb3951b1c",
+    "refs/recovery/puck/56240ed7fae2/local/4d2d4e00e8f848f7",
+    "refs/recovery/puck/56240ed7fae2/local/7cd0cdd45cc2e6b1",
+    "refs/recovery/puck/56240ed7fae2/local/7185896f09c2513c",
+    "refs/recovery/puck/56240ed7fae2/local/89366dd97c7c0f9f",
+    "refs/recovery/puck/56240ed7fae2/local/f665d45aa3f34b92",
+    "refs/recovery/puck/56240ed7fae2/local/20f3fa82dcd5d49b",
+    "refs/recovery/puck/56240ed7fae2/local/6fee32244a7b0db6",
+    "refs/recovery/puck/56240ed7fae2/local/d8e3666f25d3124b",
+    "refs/recovery/puck/56240ed7fae2/local/41140b1bc4c89f14",
+    "refs/recovery/puck/56240ed7fae2/local/fe1f48e28042ca8b",
+    "refs/recovery/puck/56240ed7fae2/local/53815704f5cb0fd0",
+    "refs/recovery/puck/56240ed7fae2/local/0a914276d2a66303",
+    "refs/recovery/puck/56240ed7fae2/local/6b68adca00f644c1",
+    "refs/recovery/puck/56240ed7fae2/local/83c7fc91a0df227c",
+    "refs/recovery/puck/56240ed7fae2/local/65586477c18fd3d3",
+    "refs/recovery/puck/56240ed7fae2/local/274d230ade4bb243",
+    "refs/recovery/puck/56240ed7fae2/local/16072308bd9412b9",
+    "refs/recovery/puck/56240ed7fae2/local/7a32c18fcad22986",
+    "refs/recovery/puck/56240ed7fae2/local/b503b0d236185fdd",
+    "refs/recovery/puck/56240ed7fae2/local/4a4a3fc1c4becfb5",
+    "refs/recovery/puck/56240ed7fae2/local/91381721752ac4d2",
+    "refs/recovery/puck/56240ed7fae2/local/ad3a9191a4639295",
+    "refs/recovery/puck/56240ed7fae2/local/455dbbf24d283954",
+    "refs/recovery/puck/56240ed7fae2/local/c3a93d6175ba0f33",
+    "refs/recovery/puck/56240ed7fae2/local/97d73407acf39992",
+    "refs/recovery/puck/56240ed7fae2/local/b1080859bd5e6c6f",
+    "refs/recovery/puck/56240ed7fae2/local/4f92ffa6016d849e",
+    "refs/recovery/puck/56240ed7fae2/local/ba22252ded72083d"
+  ]
+}
