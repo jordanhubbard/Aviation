@@ -1,0 +1,172 @@
+{
+  "format": 1,
+  "purpose": "Exact recovery data for quiescent managed workspaces; no implementation integration claim",
+  "host": "puck",
+  "repository": "jordanhubbard/Aviation",
+  "bundle_sha256": "083421ce4cec4785f0d1c08fa98fe5a568301c13323b57447ff9e3d85c19b857",
+  "contexts": [
+    {
+      "identity": "9b269a5ce105",
+      "head": "1b778cd09643b36fb79476e0ebfd10aee53b520b",
+      "index_sha256": "79b1a6bb9c63a022602f584ba2b7ea1bf7b6b9067cdea3cecbf52f7fa91407d2",
+      "index_tree": "3c3c4142be5a0841e301abb62e4f6b5d39855281",
+      "working_tree": "3c3c4142be5a0841e301abb62e4f6b5d39855281",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "1b778cd09643b36fb79476e0ebfd10aee53b520b",
+      "working_public_commit": "1b778cd09643b36fb79476e0ebfd10aee53b520b",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "02f089b43ed4",
+      "head": "0f147506817df7574a17436599f0857c74789d35",
+      "index_sha256": "2387f0b362f7486959133434b85f7b1521d6dd76990ebbaa2c735455638121dd",
+      "index_tree": "cfdad35d40c343834c11f203f8e30f4bee6a5b47",
+      "working_tree": "cfdad35d40c343834c11f203f8e30f4bee6a5b47",
+      "status_z": "",
+      "head_publicly_retained": false,
+      "index_public_commit": "57ca2f4ad0f9d5c08c3b6e4239b4d51b46546340",
+      "working_public_commit": "57ca2f4ad0f9d5c08c3b6e4239b4d51b46546340",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "f39a8aea84b4",
+      "head": "3f4b5580ff96f1b204ab32ea6e2ae30bde036ba6",
+      "index_sha256": "21ac43a63d780b2f09d9e1d846f6d37d25cf5c59aa869c0ba326b0129264e440",
+      "index_tree": "d0a7d0acffa60628b5e17153f051d2e9700b5743",
+      "working_tree": "d0a7d0acffa60628b5e17153f051d2e9700b5743",
+      "status_z": "",
+      "head_publicly_retained": false,
+      "index_public_commit": null,
+      "working_public_commit": null,
+      "files": [],
+      "deleted": [],
+      "index_recovery_commit": "081b8642c395cd63cd0d73912fabab0c27736e4b",
+      "working_recovery_commit": "081b8642c395cd63cd0d73912fabab0c27736e4b"
+    },
+    {
+      "identity": "ee50ce9b1781",
+      "head": "22686b9868b6fbf4b42fddc9d50d4758d37c437d",
+      "index_sha256": "3545e70593faa56949f43cc8ad71968ed6ec127abf7840aac287c8a2c636102f",
+      "index_tree": "87c0469e50f2ea0831446c283dc3c034a9a020ff",
+      "working_tree": "87c0469e50f2ea0831446c283dc3c034a9a020ff",
+      "status_z": "",
+      "head_publicly_retained": false,
+      "index_public_commit": null,
+      "working_public_commit": null,
+      "files": [],
+      "deleted": [],
+      "index_recovery_commit": "4dfc1a017e299aad864d9f820670d8fc88af2f55",
+      "working_recovery_commit": "4dfc1a017e299aad864d9f820670d8fc88af2f55"
+    },
+    {
+      "identity": "5d990ebccead",
+      "head": "a98a980737b5afc97f4742ef4c1a0599911826a7",
+      "index_sha256": "77a42b3510d40621c18fa01a0a8f468c8830c3ba9aab9a07151090be31801e37",
+      "index_tree": "da773b15fb1a18dedbf9a28687948660ddaff64e",
+      "working_tree": "da773b15fb1a18dedbf9a28687948660ddaff64e",
+      "status_z": "",
+      "head_publicly_retained": false,
+      "index_public_commit": null,
+      "working_public_commit": null,
+      "files": [],
+      "deleted": [],
+      "index_recovery_commit": "087a1c8215cf2d4f13d0054a8047b683585f0070",
+      "working_recovery_commit": "087a1c8215cf2d4f13d0054a8047b683585f0070"
+    },
+    {
+      "identity": "cd6088ba2900",
+      "head": "64c0c42e88f1e0ec108a95fffc5bb4da7c46db34",
+      "index_sha256": "ce658f53e1378173c7c0e34abb3a834e3941ef16134dea8303bb3c58fc4b432a",
+      "index_tree": "86a5112ed90dcc7a493e677543f6ed339e758056",
+      "working_tree": "86a5112ed90dcc7a493e677543f6ed339e758056",
+      "status_z": "",
+      "head_publicly_retained": false,
+      "index_public_commit": null,
+      "working_public_commit": null,
+      "files": [],
+      "deleted": [],
+      "index_recovery_commit": "8ad440b7597d54705337fe3efd2875e24a9c9205",
+      "working_recovery_commit": "8ad440b7597d54705337fe3efd2875e24a9c9205"
+    },
+    {
+      "identity": "f3cd1cc6061c",
+      "head": "030691d06807d3c8938fd23642dcdbec60be0888",
+      "index_sha256": "c220ee2384fc5ed4603d75cb52e201bea60c057505282f46fddab49d169db1d7",
+      "index_tree": "ff59de971166a4c1df04cf029caa8729b6704cf2",
+      "working_tree": "ff59de971166a4c1df04cf029caa8729b6704cf2",
+      "status_z": "",
+      "head_publicly_retained": false,
+      "index_public_commit": null,
+      "working_public_commit": null,
+      "files": [],
+      "deleted": [],
+      "index_recovery_commit": "f01b77e12b2b133bd86855a2ac7b01d7da25dffc",
+      "working_recovery_commit": "f01b77e12b2b133bd86855a2ac7b01d7da25dffc"
+    },
+    {
+      "identity": "2b50b986c1ff",
+      "head": "9b2f4ee7ef0fede20dcdfd7a96352c66692e0e65",
+      "index_sha256": "99c6a68fde577d39e2e8824c8d84c2eb7194063d3c1136b63d71dea3a80fc7c7",
+      "index_tree": "f845a4349c6987042083ba0ad7cb3b2f51e7c222",
+      "working_tree": "203430388d80bc7c3854f64b5514cf817afcb6ef",
+      "status_z": " M components/legacy-project-wrapper/component.resolution-audit.host.json\u0000",
+      "head_publicly_retained": false,
+      "index_public_commit": null,
+      "working_public_commit": null,
+      "files": [
+        {
+          "path": "components/legacy-project-wrapper/component.resolution-audit.host.json",
+          "mode": "100644",
+          "blob": "f8d2a0c966b3e736b113ab0be8569d8080ab0915",
+          "sha256": "4072bc13442835ac7b5114b075881eb6f1ae5c1b5745142e4ece57122df03642",
+          "size": 3764
+        }
+      ],
+      "deleted": [],
+      "index_recovery_commit": "2df873f5a8a4a9f81dbce31baf70e3130d6662ac",
+      "working_recovery_commit": "23a6a648fa2c23ef9f11b8d7a835e78bc6948788"
+    },
+    {
+      "identity": "90c3fdfcd54f",
+      "head": "805f4017496535f9787ee21f3106ba48b997fd8e",
+      "index_sha256": "d92aa7108d9b166bf72be6e840e96f273b5cf988f8ba2d59d47e144530bc96e1",
+      "index_tree": "1f0608bcd9932d2f91681750d57b255c90fcc351",
+      "working_tree": "d638845c26978454fb22487c6a4f07a0c17fe3bb",
+      "status_z": " M components/legacy-project-wrapper/implementation/packages/shared-sdk/src/aviation/navigation/coordinates.ts\u0000",
+      "head_publicly_retained": true,
+      "index_public_commit": "805f4017496535f9787ee21f3106ba48b997fd8e",
+      "working_public_commit": null,
+      "files": [
+        {
+          "path": "components/legacy-project-wrapper/implementation/packages/shared-sdk/src/aviation/navigation/coordinates.ts",
+          "mode": "100644",
+          "blob": "3955c6c09d23a0690c24dd93d176e83bb06736f0",
+          "sha256": "810afe85ab00d476e915c5be2963253c73da2d617fa1c5f62f39d3312bc60626",
+          "size": 8412
+        }
+      ],
+      "deleted": [],
+      "working_recovery_commit": "8a889f3f0246cca0ababbc9db864ab3c072eb7e4"
+    }
+  ],
+  "new_refs": [
+    "refs/recovery/puck/02f089b43ed4/original-head",
+    "refs/recovery/puck/f39a8aea84b4/original-head",
+    "refs/recovery/puck/f39a8aea84b4/index",
+    "refs/recovery/puck/ee50ce9b1781/original-head",
+    "refs/recovery/puck/ee50ce9b1781/index",
+    "refs/recovery/puck/5d990ebccead/original-head",
+    "refs/recovery/puck/5d990ebccead/index",
+    "refs/recovery/puck/cd6088ba2900/original-head",
+    "refs/recovery/puck/cd6088ba2900/index",
+    "refs/recovery/puck/f3cd1cc6061c/original-head",
+    "refs/recovery/puck/f3cd1cc6061c/index",
+    "refs/recovery/puck/2b50b986c1ff/original-head",
+    "refs/recovery/puck/2b50b986c1ff/index",
+    "refs/recovery/puck/2b50b986c1ff/working",
+    "refs/recovery/puck/90c3fdfcd54f/working"
+  ]
+}
