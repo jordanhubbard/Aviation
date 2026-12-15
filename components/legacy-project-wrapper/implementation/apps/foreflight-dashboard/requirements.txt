@@ -24,7 +24,7 @@ bcrypt==5.0.0
 email-validator==2.1.0
 
 # HTTP client
-requests==2.33.1
+requests==2.34.2
 
 # Rate limiting
 slowapi==0.1.9
