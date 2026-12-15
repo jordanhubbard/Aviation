@@ -19,7 +19,7 @@ pytz==2026.6
 
 # Authentication and security
 PyJWT==2.15.0
-passlib[bcrypt]==1.7.4
+passlib[bcrypt]==1.9.6
 bcrypt==5.0.0
 email-validator==2.1.0
 
