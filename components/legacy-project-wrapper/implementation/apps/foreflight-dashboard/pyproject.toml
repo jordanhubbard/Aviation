@@ -120,5 +120,5 @@ exclude_dirs = ["tests", "venv", ".venv", "node_modules"]
 skips = ["B101", "B601"]  # Skip assert_used and shell_injection for tests
 
 [build-system]
-requires = ["setuptools>=45", "wheel", "setuptools_scm[toml]>=6.2"]
+requires = ["setuptools>=84.2.1", "wheel", "setuptools_scm[toml]>=6.2"]
 build-backend = "setuptools.build_meta"
