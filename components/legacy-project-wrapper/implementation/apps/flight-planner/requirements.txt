@@ -8,7 +8,7 @@ pydantic-settings
 
 # HTTP client / async
 httpx
-anyio>=4.1
+anyio>=4.16.0
 aiofiles
 python-multipart
 pypdf[crypto]
