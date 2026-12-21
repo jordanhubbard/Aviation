@@ -21,7 +21,7 @@
     "@as-integrations/express5": "^1.0.0",
     "@aviation/keystore": "workspace:*",
     "@aviation/shared-sdk": "workspace:*",
-    "@graphql-tools/schema": "^10.0.2",
+    "@graphql-tools/schema": "^11.0.10",
     "cors": "^2.8.6",
     "dataloader": "^2.2.2",
     "dotenv": "^17.4.1",
