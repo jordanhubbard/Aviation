@@ -74,3 +74,42 @@ zero-residual cleanup are required. They are not public production operations.
 The SDK does not install them without the isolated run configuration. Validate
 unsigned refusal and signed seed/cleanup through the real shared runtime before
 repeating packaged browser acceptance. Never add fixture flags to deployed units.
+
+## Live loading and aircraft visualization (#969)
+
+Add a private **Live loading** view alongside the maintained mission planner,
+record editor and source discovery. Read tails, their exact configuration revision
+and current empty records through the existing catalog session. Revalidate record
+kinds and identity/revision bindings before displaying results. Missing arms,
+empty conventions, usable-fuel geometry or envelope rows remain explicit unknowns;
+do not substitute aircraft profiles or copy owner-provided data into public assets.
+
+Live station inputs include each declared seat, baggage/equipment and each explicit
+usable tank quantity. Multiple seats at one station share its station limit. Keep
+per-aircraft drafts only in memory; disconnect unmounts the workspace. This view
+makes no catalog writes, polling, offline cache, telemetry or credential changes.
+Use the existing shared loading capability for all station moments, CG, envelopes,
+group limits and fuel geometry. No browser-owned copy of aircraft arithmetic.
+
+Show conservative one-station-at-a-time W&B capacity ranges for supported constant
+arm loads. Hold every other load fixed and include applicable station/group/tank
+and takeoff-weight bounds. Unknown limits stay labeled; W&B bounds are not seat
+ratings or flight approval. Unsupported coupled tank constraints or curved-tank
+capacity searches remain unavailable, not zero capacity. Numeric uncertainty must
+not produce a passing range. This is a static takeoff planning preview; no fuel
+burn, landing, source-admission or flight eligibility is inferred.
+
+Provide an accessible scalable vector aircraft view with distinguishable tandem,
+side-by-side and generic cabin layouts, filled/empty seats, baggage and explicit
+fuel quantities. Decorative geometry is not aircraft measurement authority.
+Keyboard and pointer selection connect drawn stations with their input fields.
+Use only presentation metadata derived from fetched aircraft identity to choose a
+silhouette; unsupported identities use a clearly labeled generic layout. Never
+infer arms, tank placement, fuel balance or seating approval from the drawing.
+
+The CG envelope and takeoff point update on valid edits. Clear old output when
+inputs/context become invalid or a different aircraft is being loaded. Provide
+loading, unavailable and request-error states. Preserve the existing private
+workspace boundary and shared explanation/feedback protections. Qualify live
+updates, stale-request refusal, shared-station limits, source gaps, disconnect,
+keyboard interaction, responsive desktop/mobile rendering and browser errors.

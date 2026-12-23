@@ -24,7 +24,7 @@ function field(container:HTMLElement,path:string){return container.querySelector
 describe('maintained weight and balance record workspace',()=>{
   it('does not acquire catalog data before an explicit private connection and retains kind drafts',async()=>{
     const {container}=mount();expect(fetcher).not.toHaveBeenCalled()
-    await connect();expect(fetcher).toHaveBeenCalledTimes(2)
+    await connect();expect(fetcher).toHaveBeenCalledTimes(3)
     fireEvent.change(field(container,'icao'),{target:{value:'Z801'}})
     fireEvent.change(field(container,'name'),{target:{value:'Owned unsaved aircraft'}})
     fireEvent.change(screen.getByLabelText('Record collection'),{target:{value:'mission'}})
