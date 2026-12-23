@@ -352,3 +352,5 @@ export * from './weight-balance-seating.js';
 export * from './weight-balance-payload.js';
 
 export * from './weight-balance-fuel-paths.js';
+
+export * from './weight-balance-ranges.js';

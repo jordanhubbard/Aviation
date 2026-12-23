@@ -5,7 +5,15 @@ import { ThemeProvider, createTheme } from '@mui/material/styles'
 import { registerDecisionContext } from '@aviation/ai-explainer/browser'
 import WeightBalancePage from './pages/WeightBalancePage'
 
-const theme = createTheme()
+const theme = createTheme({
+  palette: {
+    primary: { main: '#087f79' },
+    background: { default: '#f4f7f6', paper: '#ffffff' },
+    text: { primary: '#19383f', secondary: '#647a7d' },
+  },
+  typography: { fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' },
+  shape: { borderRadius: 12 },
+})
 
 export default function WeightBalanceApp() {
   useEffect(

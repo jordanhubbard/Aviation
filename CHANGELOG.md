@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Weight & Balance: add a private live-loading workspace with shared-SDK station capacities, fuel units, interactive aircraft/cabin visualization and a responsive takeoff CG plot. Aircraft data stays in the existing catalog; live edits remain in memory (#969).
+
 - Pilot Ride Requests: deploy as `pilot-rides` (loopback port 18780, host `pilot-rides.jordanhubbard.net`) with the shared explanation/feedback wrapper, and register it in the Meta App gateway as namespace `rides` (HTTP `/api/v1/rides`, MCP `v1.rides.request`/`v1.rides.describe`, resource `aviation://v1/rides/openapi`). DNS creation still needs `make deploy-dns APP=pilot-rides` with the operator's scoped DigitalOcean token.
 - Pilot Ride Requests: new dependency-free service and browser UI (`apps/pilot-rides`) where pilots ask fellow pilots to volunteer time and/or an aircraft for aircraft chores (maintenance pickup/drop-off, ferry, repositioning). Requests record the aircraft type and tail number, whether the volunteer should fly it, and whether the requester pays expenses; volunteers who bring their own aircraft must give its type and tail number. Not a commercial service.
 - Navigation: sample the minor great-circle arc at equal intervals in the shared TypeScript SDK (#880).

@@ -1,5 +1,7 @@
 # GitHub work index
 
+- [#969 — Live aircraft loading](https://github.com/jordanhubbard/Aviation/issues/969): the wrapper-owned standalone W&B application consumes the existing private catalog and common arithmetic. [User and verification guide](../user/live-weight-balance.md). The issue/PR own source, browser, gate and delivery evidence.
+
 Current owner scope: G1000-specific development, qualification and deployment are frozen, preserving the existing application. General-purpose SDKs, trip planning, W&B and capabilities shared across aircraft remain the priority. [#792 — Retire Flight School](https://github.com/jordanhubbard/Aviation/issues/792) supersedes the School-specific work indexed below; those historical entries do not authorize further School feature development. Retirement qualification, independent review, CI and deployed decommission/readback remain pending. Persistent data, credentials and historical evidence must be preserved.
 
 - [#730 — Native Analyzer shutdown evidence](https://github.com/jordanhubbard/Aviation/issues/730): owning private contract in `components/legacy-project-wrapper/specs/isolated-e2e-outcome.md`. Preserve actual broker/worker/SSH outcomes and independent manager cleanup; source, finite controls, native packaged acceptance, review and delivery remain pending.

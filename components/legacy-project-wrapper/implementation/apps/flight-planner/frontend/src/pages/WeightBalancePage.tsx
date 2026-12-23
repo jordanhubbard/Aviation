@@ -5,6 +5,7 @@ import type { WBCurrentRecord, WBDataByKind, WBKind, WBStoredRecord, WBRecordRev
 import RecordReviewPanel from '../components/RecordReviewPanel'
 import MissionFuelPreview from '../components/MissionFuelPreview'
 import SavedMissionCalculator from '../components/SavedMissionCalculator'
+import LiveLoadingWorkspace from '../components/LiveLoadingWorkspace'
 import WeightBalancePlanner from '../components/WeightBalancePlanner'
 import WeightBalanceDiscovery from '../components/WeightBalanceDiscovery'
 import type {PreparedWBDraft} from '../services/weightBalanceImport'
@@ -21,7 +22,7 @@ const entryKey=(kind:WBKind,id='new')=>kind+'/'+id
 
 export default function WeightBalancePage({documentLibraryHref='/aircraft-library'}:{documentLibraryHref?:string}={}) {
   const theme=useTheme()
-  const [view,setView]=useState<'planner'|'records'|'discovery'>('planner')
+  const [view,setView]=useState<'live'|'planner'|'records'|'discovery'>('live')
   const [key,setKey]=useState('');const [connectionOpen,setConnectionOpen]=useState(true);const [session,setSession]=useState<Session|null>(null)
   const active=useRef<Session|null>(null);const epoch=useRef(0)
   const [schemas,setSchemas]=useState<Partial<Record<WBKind,Schema>>>({})
@@ -169,14 +170,14 @@ export default function WeightBalancePage({documentLibraryHref='/aircraft-librar
       updateDraft(id,{error:error instanceof Error?error.message:'Delete failed',unconfirmed:error instanceof CatalogRequestError&&error.unconfirmed,checked:false})
     } finally{setBusy(false)}
   }
-  return <Box className="wb-workspace" data-aviation-private="true" sx={{
+  return <Box className={'wb-workspace'+(session&&view==='live'?' wb-live-mode':'')} data-aviation-private="true" sx={{
     '--wb-surface':theme.palette.background.paper,'--wb-text':theme.palette.text.primary,'--wb-muted':theme.palette.text.secondary,
     '--wb-border':theme.palette.divider,'--wb-accent':theme.palette.primary.main,'--wb-error':theme.palette.error.main,
   }}>
     <header className="wb-heading"><div><Typography component="h2" variant="h4">Weight & balance</Typography>
       <p>Aircraft, loading limits and planning assumptions.</p></div><span className="wb-badge">General aviation · up to 8 seats</span></header>
     <div className="wb-context"><p>Keep individual aircraft records, sourced observations and planning estimates distinct.</p><Link to={documentLibraryHref}>Open aircraft document library</Link></div>
-    <section className="wb-card" aria-labelledby="wb-connect-title"><h2 id="wb-connect-title">Private library connection</h2>
+    <section className={'wb-card'+(session&&!connectionOpen?' wb-connection-compact':'')} aria-labelledby="wb-connect-title"><h2 id="wb-connect-title">Private library connection</h2>
       {(!session||connectionOpen)&&<div className="wb-inline"><div className="wb-field"><label htmlFor="wb-key">Library access key</label>
         <input id="wb-key" type="password" autoComplete="off" value={key} disabled={busy} onChange={e=>{setKey(e.target.value);epoch.current++;active.current?.close();active.current=null;setSession(null);setRows([]);setNext(null);setConnectionError('')}} aria-describedby="wb-key-help"/>
         <small id="wb-key-help">Kept in this page’s memory only. Cleared when you leave.</small></div>
@@ -185,7 +186,8 @@ export default function WeightBalancePage({documentLibraryHref='/aircraft-librar
       </div>}{connectionError&&<p role="alert" className="wb-error">{connectionError}</p>}
       {session&&<div className="wb-inline"><p role="status" className="wb-muted">Connected to your private aircraft library.</p>{!connectionOpen&&<><button type="button" disabled={busy} onClick={()=>setConnectionOpen(true)}>Change key</button><button type="button" disabled={busy} onClick={()=>{epoch.current++;active.current?.close();active.current=null;setSession(null);setKey('');setRows([]);setNext(null)}}>Disconnect</button></>}</div>}
     </section>
-    {session&&<><nav className="wb-view-switch" aria-label="Weight and balance workspace"><button type="button" aria-pressed={view==='planner'} onClick={()=>setView('planner')}>Plan a load</button><button type="button" aria-pressed={view==='records'} onClick={()=>setView('records')}>Manage W&B data</button><button type="button" aria-pressed={view==='discovery'} onClick={()=>setView('discovery')}>Find source data</button></nav>
+    {session&&<><nav className="wb-view-switch" aria-label="Weight and balance workspace"><button type="button" aria-pressed={view==='live'} onClick={()=>setView('live')}>Live loading</button><button type="button" aria-pressed={view==='planner'} onClick={()=>setView('planner')}>Plan a load</button><button type="button" aria-pressed={view==='records'} onClick={()=>setView('records')}>Manage W&B data</button><button type="button" aria-pressed={view==='discovery'} onClick={()=>setView('discovery')}>Find source data</button></nav>
+      <div hidden={view!=='live'}><LiveLoadingWorkspace key={'live/'+epoch.current} client={session.client} onManage={()=>setView('records')}/></div>
       <div hidden={view!=='discovery'}><WeightBalanceDiscovery key={'discovery/'+epoch.current} client={session.client} onManage={()=>setView('records')} onPrepare={prepareImport}/></div>
       <div hidden={view!=='planner'}><WeightBalancePlanner key={'planner/'+epoch.current} client={session.client} onManage={()=>setView('records')}/></div></>}
     {session&&<div className="wb-columns" hidden={view!=='records'}>

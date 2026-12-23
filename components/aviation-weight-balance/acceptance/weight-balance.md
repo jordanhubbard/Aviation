@@ -219,3 +219,12 @@ packaged vector must match its owning file exactly. Given a retained copy of onl
 the declared implementation, the same numeric cases execute using the distributed
 vectors without reaching outside that copy. A present authority directory with a
 missing or altered vector fails rather than silently degrading the comparison.
+
+## Static range TypeScript browser binding
+
+The additive `staticStationRanges` binding must preserve signed and zero arms,
+explicit station/gross bounds and envelope coverage. Qualify an interval that is
+only feasible after adding weight, a singleton tangent point, disjoint intervals,
+zero capacity, unchanged inputs, nonfinite refusal, independent direct CG samples
+and endpoint rechecks through the common path evaluator. This binding does not
+claim a new HTTP operation, aircraft qualification or Python API.

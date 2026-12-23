@@ -298,3 +298,23 @@ arithmetic units. Ramp mix fractions are generated in ascending dyadic depth
 1..4, then ascending odd numerator and ascending corner-pair indices; cyclic
 forward/reverse corner orders start at the first sorted equal-quantity unit.
 The result carries proposed volumes, not a ranked operational fuel procedure.
+
+## Static single-station capacity ranges (additive TypeScript binding)
+
+`staticStationRanges({fixed, arm, maximumLoad, maximumWeight, envelope})` returns
+closed intervals of additional variable station **total mass** in pounds. `fixed`
+is the positive assembled weight/moment of all other loads, `arm` is signed inches,
+and both maxima are explicit finite nonnegative/positive bounds. Envelope rows
+are the existing supplied piecewise-linear weight/CG envelope. The operation owns
+no aircraft admission, structural-limit inference, fuel procedure or units policy.
+
+Solve each forward and aft quadratic moment clearance over every envelope segment,
+intersect station/gross/coverage bounds, and preserve disjoint feasible intervals.
+Round endpoints inward to 0.1 lb and recheck them through the shared path evaluator.
+Nonfinite/ill-conditioned computation refuses with a numerical error. Empty
+intervals mean no representable 0.1-lb range under these supplied constraints, not
+proof about a different aircraft/loading model. Caller bounds include known group
+limits and constant-arm tank capacity; unsupported variable-arm/coupled-fuel search
+must remain unavailable. Both fixed-point failure and a positive interior-only
+interval require tests. The browser consumes this capability rather than copying
+CG, station moments, envelope interpolation or capacity formulas.
