@@ -23,7 +23,8 @@ approval. Engineering acceptance remains in [#969](https://github.com/jordanhubb
 - Built-artifact browser acceptance: **1440×1100, 390×844 and 320×800**, both cabin
   arrangements, missing-arm refusal/temporary input, live load changes, baggage
   violation, fuel units, keyboard focus, retained aircraft drafts, invalid-result
-  clearing and disconnect. Six full-page screenshots inspected. No document
+  clearing and disconnect. Six full-page screenshots captured; desktop side-by-side and narrow tandem
+  views were inspected visually. No document
   overflow, nonfinite display, console/page/request/HTTP errors or browser storage.
   Only authenticated synthetic **GET** operations occurred. The existing hosted
   feedback script is explicitly isolated using the established catalog-fixture
