@@ -1,0 +1,681 @@
+{
+  "format": 1,
+  "purpose": "Exact recovery data for quiescent managed workspaces; no implementation integration claim",
+  "host": "sparky",
+  "repository": "jordanhubbard/Aviation",
+  "bundle_sha256": "d4a0fa4ef9a789d160160859021c7bbf80c5d4cd8adf6e3fe9ee72935ddef2a8",
+  "contexts": [
+    {
+      "identity": "cad2b9aba3d7",
+      "head": "3d2cf4582547da8ee8e052a8cd69ddefc8dcf60b",
+      "index_sha256": "1f127ecfe841c2cbf8d7bc8ce20ffaf88f5401fc3593746a278915358c9f0776",
+      "index_tree": "b8fc6e1c1f5ae24ff42122654a2c53f354c907c4",
+      "working_tree": "b8fc6e1c1f5ae24ff42122654a2c53f354c907c4",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "3d2cf4582547da8ee8e052a8cd69ddefc8dcf60b",
+      "working_public_commit": "3d2cf4582547da8ee8e052a8cd69ddefc8dcf60b",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "aca662eb4d7c",
+      "head": "ab943b1267581c962eaf7e27e747b88e5f738ae4",
+      "index_sha256": "78faedcf7b878a56df94ba7b3fd8d23526b9737c7332559b155c78bfc54cabcb",
+      "index_tree": "dde41d572a295e9301c232fadd180c5cc505e164",
+      "working_tree": "dde41d572a295e9301c232fadd180c5cc505e164",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "ab943b1267581c962eaf7e27e747b88e5f738ae4",
+      "working_public_commit": "ab943b1267581c962eaf7e27e747b88e5f738ae4",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "63f3c188a9fa",
+      "head": "4dc872d4133455c5c35ed7d080d9246096ccc687",
+      "index_sha256": "2ed09c530c72627d2655b672020d665b713ccae0f71a86f6e68e9fd4c6d6b0ca",
+      "index_tree": "2201810330fc4df9a3b2d4a8e4bd7f7ed3f8ce6e",
+      "working_tree": "2201810330fc4df9a3b2d4a8e4bd7f7ed3f8ce6e",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "4dc872d4133455c5c35ed7d080d9246096ccc687",
+      "working_public_commit": "4dc872d4133455c5c35ed7d080d9246096ccc687",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "159b3d80269b",
+      "head": "eb8a5a0ad6e9c568d267bbad56cd20659bfbd5fc",
+      "index_sha256": "7e764ccab45f85719bf8da3489ee70b1abece4890f46874162b45233894b9223",
+      "index_tree": "c951aef2350f933b4ad1d589924ec71d10276bcf",
+      "working_tree": "c951aef2350f933b4ad1d589924ec71d10276bcf",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "eb8a5a0ad6e9c568d267bbad56cd20659bfbd5fc",
+      "working_public_commit": "eb8a5a0ad6e9c568d267bbad56cd20659bfbd5fc",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "6e2041d09163",
+      "head": "f0619b245fad828393ae5024754221e447823a95",
+      "index_sha256": "9a7f68f304ba108ba4aab8eeccf73e7caa4126941c48962554c6448194f218ca",
+      "index_tree": "59fbc4eb89fecb20b8d00655fc1b35c25390f034",
+      "working_tree": "59fbc4eb89fecb20b8d00655fc1b35c25390f034",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "f0619b245fad828393ae5024754221e447823a95",
+      "working_public_commit": "f0619b245fad828393ae5024754221e447823a95",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "efbb262aa605",
+      "head": "bf4b168f3a619f7a12ff81a2c2bfc1ee9db156fc",
+      "index_sha256": "e5a8256278a35ad288f29ba80f9053addec14ecb9f1b188b3efcaa555b46a691",
+      "index_tree": "d572c9c1de6e98c8c6516935c724ca6d10de6df2",
+      "working_tree": "5c8dd5f182d0bf18737345f1248c28f44155cbfe",
+      "status_z": " M components/legacy-project-wrapper/implementation/apps/flight-tracker/src/service.ts\u0000 M components/legacy-project-wrapper/implementation/apps/flight-tracker/tests/plugin-lifecycle.test.ts\u0000 M components/legacy-project-wrapper/implementation/scripts/application-function-audit.json\u0000",
+      "head_publicly_retained": true,
+      "index_public_commit": "bf4b168f3a619f7a12ff81a2c2bfc1ee9db156fc",
+      "working_public_commit": "fbb6411aae40c155c6010d415e9ee46752f88847",
+      "files": [
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/flight-tracker/src/service.ts",
+          "mode": "100644",
+          "blob": "654bba154cf29382cb73f279b878c777570b3678",
+          "sha256": "36e4b7eecba52569ff94eff411b135435977c9c8aa8dfce103a7c0b31588bbe9",
+          "size": 24869
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/flight-tracker/tests/plugin-lifecycle.test.ts",
+          "mode": "100644",
+          "blob": "15c48afc24af7e4012e49813b1ade6bdd79fcaaa",
+          "sha256": "cd236a0944bd5e1144b7a0e519d171769d359ac6b4a0278b5330aa24a630e028",
+          "size": 14916
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/scripts/application-function-audit.json",
+          "mode": "100644",
+          "blob": "a7dfe11546f815ae25cddd2bdb16d88617ccf49e",
+          "sha256": "3a4fc6af43f8d061b74a200a94a2cb8913daef56fa5fc58d6f5df36e476283ce",
+          "size": 174738
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "identity": "bf0417431c0c",
+      "head": "79ad557a615578bc3bafe1377c60b31f48ab70e3",
+      "index_sha256": "dd107fcd268b2ac6b104088d7a66d47522a718793c2c0d37ec9f4910989574c8",
+      "index_tree": "6953744a0ebebeaeb6a653fdb1719d41ceb948ef",
+      "working_tree": "6953744a0ebebeaeb6a653fdb1719d41ceb948ef",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "79ad557a615578bc3bafe1377c60b31f48ab70e3",
+      "working_public_commit": "79ad557a615578bc3bafe1377c60b31f48ab70e3",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "f4b3345c3184",
+      "head": "db8c8ae73da22671589e4b0111c39a407e2aceee",
+      "index_sha256": "6e52afdb4d11254d5ee2220a596a16cf9455d1c2651deefbc2f7082e59771c7a",
+      "index_tree": "99a8a9ddc3d3bdaa54b1db1595c32123329523fd",
+      "working_tree": "99a8a9ddc3d3bdaa54b1db1595c32123329523fd",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "db8c8ae73da22671589e4b0111c39a407e2aceee",
+      "working_public_commit": "db8c8ae73da22671589e4b0111c39a407e2aceee",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "6e4c0ba02c43",
+      "head": "67ca86b2a761054e87e2ead9353cf7680d95b500",
+      "index_sha256": "cf0ea8225ee3f6b67586449916ff9e05ad0d78de17e4b4606b8d270c509a2361",
+      "index_tree": "ec3a2c9764caa3f5253149ba628181dbc22d6adc",
+      "working_tree": "ec3a2c9764caa3f5253149ba628181dbc22d6adc",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "67ca86b2a761054e87e2ead9353cf7680d95b500",
+      "working_public_commit": "67ca86b2a761054e87e2ead9353cf7680d95b500",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "4f288d0eb741",
+      "head": "59ac46958750a1265a0e6032aab943623fa52d51",
+      "index_sha256": "06d0734dcc947ee38b5fec3da57ff336e4fdba355d1cb4d5411b14dfabcad9c1",
+      "index_tree": "d1bd06391377e1efa7452ca9bd357700e0bb6d79",
+      "working_tree": "d1bd06391377e1efa7452ca9bd357700e0bb6d79",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "59ac46958750a1265a0e6032aab943623fa52d51",
+      "working_public_commit": "59ac46958750a1265a0e6032aab943623fa52d51",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "6ee117f5b9f7",
+      "head": "8ca63813aa2cae37b8d33064759ad20cc179af81",
+      "index_sha256": "569a2f2ae095eb7908cd3e96d239af0fb47ff47e31f26df2a8b7a93d9cb45d50",
+      "index_tree": "25349746c4f841eee7ad2ea0af12ba504fbd027a",
+      "working_tree": "25349746c4f841eee7ad2ea0af12ba504fbd027a",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "8ca63813aa2cae37b8d33064759ad20cc179af81",
+      "working_public_commit": "8ca63813aa2cae37b8d33064759ad20cc179af81",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "e0fbcfea1b33",
+      "head": "ee82442fb4cd0aeca22496963ee0881e9f8f9359",
+      "index_sha256": "ac60b5bfb4b923cdd1cdbb1ea002c08e02669e7c648f82d9e02cac298d2feea1",
+      "index_tree": "44767a6f66a50d4135a11f961799d2f528361746",
+      "working_tree": "44767a6f66a50d4135a11f961799d2f528361746",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "ee82442fb4cd0aeca22496963ee0881e9f8f9359",
+      "working_public_commit": "ee82442fb4cd0aeca22496963ee0881e9f8f9359",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "08482600d5aa",
+      "head": "e4bfda9cbc881b119ebe6ce2da5d6e5609d3df6b",
+      "index_sha256": "927786dfcf1a0de42c9f7ada439a76b8f142a920e771709068c42e117d59b434",
+      "index_tree": "ea3d97174cfc1a0517d422107bf087261013b0e6",
+      "working_tree": "ea3d97174cfc1a0517d422107bf087261013b0e6",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "e4bfda9cbc881b119ebe6ce2da5d6e5609d3df6b",
+      "working_public_commit": "e4bfda9cbc881b119ebe6ce2da5d6e5609d3df6b",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "af4133cfeeed",
+      "head": "40feda44dde9f9e5e90131c706723d1b740a2f75",
+      "index_sha256": "f3f4d0a2a7c2c6c3dad3a5b16e89146742bea14ac8d40df07514db1a1b08bc93",
+      "index_tree": "685c73c7506f01bf7e97a062713712bb13efc62e",
+      "working_tree": "685c73c7506f01bf7e97a062713712bb13efc62e",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "40feda44dde9f9e5e90131c706723d1b740a2f75",
+      "working_public_commit": "40feda44dde9f9e5e90131c706723d1b740a2f75",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "cdc713e6bc44",
+      "head": "706652efc488711bc167a671a98f57be4fbcd256",
+      "index_sha256": "b6f6e0cd7b080d92144a8239fb4c8ebd6664537c5a52f62ac7378c127e87c961",
+      "index_tree": "f337afe97314969fa99055d4e2db5531e618aa3b",
+      "working_tree": "7f9aec50214d52fc6425e78829c13219578812c5",
+      "status_z": " M components/legacy-project-wrapper/implementation/apps/meta-app/gateway-contract.json\u0000 M components/legacy-project-wrapper/implementation/apps/meta-app/gateway.md\u0000 M components/legacy-project-wrapper/implementation/apps/meta-app/gateway.mjs\u0000 M components/legacy-project-wrapper/implementation/apps/meta-app/gateway.test.mjs\u0000 M components/legacy-project-wrapper/implementation/deploy/README.md\u0000 M components/legacy-project-wrapper/implementation/deploy/apps.json\u0000 M components/legacy-project-wrapper/implementation/deploy/test_deploy.py\u0000 M components/legacy-project-wrapper/implementation/scripts/application-function-audit.json\u0000",
+      "head_publicly_retained": true,
+      "index_public_commit": "706652efc488711bc167a671a98f57be4fbcd256",
+      "working_public_commit": null,
+      "files": [
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/meta-app/gateway-contract.json",
+          "mode": "100644",
+          "blob": "8a6241ccb3eee55322f81f917b588058cd1f7ce7",
+          "sha256": "deda3117889050e79c423bc32904c0814ca32cfea591388a41032988494436b5",
+          "size": 32529
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/meta-app/gateway.md",
+          "mode": "100644",
+          "blob": "3b09802ead8b5dfde9c4eb68009715fb03aebcd7",
+          "sha256": "fbe0e1913169e9ac92cec022f68cbfb51305834bf7c7c4cda714e05d9901ffff",
+          "size": 10863
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/meta-app/gateway.mjs",
+          "mode": "100644",
+          "blob": "e553629ed25d51bb794831cb15721ef8cd87434f",
+          "sha256": "f4f9c657a334ef6750c04ea6aea6c248d6070df40309556efa37db288472d57a",
+          "size": 29819
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/meta-app/gateway.test.mjs",
+          "mode": "100644",
+          "blob": "e0d0620bb67fd92ffd4ea5d745e1f14ecd67f5fb",
+          "sha256": "4ea61204a7b023c8cbe3564bb7ef6642ecfb1f030f80fbd09a39afdb2a641d78",
+          "size": 65179
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/deploy/README.md",
+          "mode": "100644",
+          "blob": "cc44b7a48e0e096707b4474286d26c0b4a3ffaeb",
+          "sha256": "6c3a96c2fbe7758ccb7f3661f08597f3917fbb316de46dd3e5fb4c845e115983",
+          "size": 24644
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/deploy/apps.json",
+          "mode": "100644",
+          "blob": "a8c8815a0cc399182016bb4c498b461c80893f11",
+          "sha256": "701b8511beb1ed9e1c4c7c6fd540011d3de63ce19ec0feb83e7f6026c0c0e30a",
+          "size": 3259
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/deploy/test_deploy.py",
+          "mode": "100644",
+          "blob": "d564d51455f0b84bca2ecbfe09bc6dbd42e1d653",
+          "sha256": "5b09579f6ad1d73b4329fb06032e8875f76f0ed9e38ad67cee5fd52da11b4439",
+          "size": 56798
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/scripts/application-function-audit.json",
+          "mode": "100644",
+          "blob": "e77390a6398237aa5d46dbf53c8c37d9b625a15b",
+          "sha256": "76d31b3eec2c476d049a9f218c245399d7adf4701677ac314222b074d922e350",
+          "size": 174738
+        }
+      ],
+      "deleted": [],
+      "working_recovery_commit": "bf74bcc3987ecb43182fcef3bc05ae27abc60d61"
+    },
+    {
+      "identity": "8b4b21845728",
+      "head": "c0b83c126820bfda432a9cf75883fb3808556d07",
+      "index_sha256": "bfa55f259b7d5d674cd633dd5fb2a405fb376fbea69c6941413622694cde7c1b",
+      "index_tree": "9db680fde48e77a70c26f0c2788eb107be9c0a0e",
+      "working_tree": "9db680fde48e77a70c26f0c2788eb107be9c0a0e",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "c0b83c126820bfda432a9cf75883fb3808556d07",
+      "working_public_commit": "c0b83c126820bfda432a9cf75883fb3808556d07",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "f0a1724725d6",
+      "head": "cfb4f2d0bb04e113febe026938b4dd38602e230e",
+      "index_sha256": "7a748e6a213f0522e68767c48fc8df67d47568defb3d8dee1ecafb111c22b791",
+      "index_tree": "0c51798abea8821eae67203855e771223c0c0747",
+      "working_tree": "0c51798abea8821eae67203855e771223c0c0747",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "cfb4f2d0bb04e113febe026938b4dd38602e230e",
+      "working_public_commit": "cfb4f2d0bb04e113febe026938b4dd38602e230e",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "d1d91c173f95",
+      "head": "bf4b168f3a619f7a12ff81a2c2bfc1ee9db156fc",
+      "index_sha256": "4677546437da851772af4a84b7da5126d4db0a5fd0f522542a598a89e61db5be",
+      "index_tree": "d572c9c1de6e98c8c6516935c724ca6d10de6df2",
+      "working_tree": "0bc530409c9a3e258ad438a9ecb5944d9db5905d",
+      "status_z": " M components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/src/pages/OfflinePage.test.tsx\u0000 M components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/src/pages/OfflinePage.tsx\u0000",
+      "head_publicly_retained": true,
+      "index_public_commit": "bf4b168f3a619f7a12ff81a2c2bfc1ee9db156fc",
+      "working_public_commit": null,
+      "files": [
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/src/pages/OfflinePage.test.tsx",
+          "mode": "100644",
+          "blob": "c3521ceab067448bd5f0283b654a6a300fe7e70a",
+          "sha256": "f05f3cbc4594c0d52926c5e2840a5ed840166b65c6b985270d3d6b2fdfb82b2f",
+          "size": 8044
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/src/pages/OfflinePage.tsx",
+          "mode": "100644",
+          "blob": "7bec918f5d19b792eeeb8fa89f919ab3b683330b",
+          "sha256": "51975e7d466d16d39b2997061fed23959b8fb13abea3c2ad89bd3d422ee2a086",
+          "size": 39380
+        }
+      ],
+      "deleted": [],
+      "working_recovery_commit": "8467b209d43c6a513cabde4ea9aeb9db50ee4943"
+    },
+    {
+      "identity": "bb2ac51fa534",
+      "head": "d5491d4e2de2774203f25468242296c63e5543ca",
+      "index_sha256": "1a200556e9ca9b8867066912dff1a048473f91112269f2fe47a7731f718c8029",
+      "index_tree": "8bec2225a195010e129c6d393072994ed457b570",
+      "working_tree": "2df565fd85199beb7a2f4a3809d050f40e0957a8",
+      "status_z": " M components/legacy-project-wrapper/implementation/apps/flight-track-analyzer/app/tests/test_native_packaging.py\u0000",
+      "head_publicly_retained": true,
+      "index_public_commit": "d5491d4e2de2774203f25468242296c63e5543ca",
+      "working_public_commit": "9ec8c6910385e9b3ee8878993a53006eebd8a149",
+      "files": [
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/flight-track-analyzer/app/tests/test_native_packaging.py",
+          "mode": "100644",
+          "blob": "beb8c40c544a9ae0325078c7ade7eecec0db94ae",
+          "sha256": "2732b69eed1cdb9a8b2437f8471b26dd4a260b569fcc56514fee59750a67cc56",
+          "size": 15908
+        }
+      ],
+      "deleted": []
+    },
+    {
+      "identity": "613416623177",
+      "head": "bf4b168f3a619f7a12ff81a2c2bfc1ee9db156fc",
+      "index_sha256": "457bb139ce36501a84db861cca90cc2ca610f103be35d4c9dc6e0e9a86593fb9",
+      "index_tree": "d572c9c1de6e98c8c6516935c724ca6d10de6df2",
+      "working_tree": "f2a8441a627ebdb3233f5ba1228d0a2ace2c0bb5",
+      "status_z": " M components/legacy-project-wrapper/implementation/apps/aviation-accident-tracker/frontend/tsconfig.json\u0000 M components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/src/components/RouteMap.tsx\u0000 M components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/src/pages/FilingPage.tsx\u0000 M components/legacy-project-wrapper/implementation/apps/foreflight-dashboard/frontend/tsconfig.json\u0000 M components/legacy-project-wrapper/implementation/packages/ai-explainer/tsconfig.json\u0000 M components/legacy-project-wrapper/implementation/packages/aviation-config/tsconfig.json\u0000",
+      "head_publicly_retained": true,
+      "index_public_commit": "bf4b168f3a619f7a12ff81a2c2bfc1ee9db156fc",
+      "working_public_commit": null,
+      "files": [
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/aviation-accident-tracker/frontend/tsconfig.json",
+          "mode": "100644",
+          "blob": "2c905f4505b0d25958b55902315228fdbafcf2a1",
+          "sha256": "3929ec921d5eabe372187e29fe1fd69e5ca6c15163d0ad13e7500f290d8b1d80",
+          "size": 522
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/src/components/RouteMap.tsx",
+          "mode": "100644",
+          "blob": "ba09f20c4b62a05476f0a487d942d806363eee11",
+          "sha256": "42f0c90f0561408d8a7a56448f229e25813fa23cea5839a36938eb28d398a5aa",
+          "size": 4646
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/src/pages/FilingPage.tsx",
+          "mode": "100644",
+          "blob": "bf0d8c392b8984b92f5843df5e3f68149b41a4bd",
+          "sha256": "ac6600cb49f964f21f33e57ec6df46d2bf6724f4b3f7e5e1bae933a0cfe3d8bd",
+          "size": 34306
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/foreflight-dashboard/frontend/tsconfig.json",
+          "mode": "100644",
+          "blob": "c6f018104a001516584330ccfe18dacbdeac7927",
+          "sha256": "886345a99af536a71d101a23fb7c9aa3a981b6625e9e3f205b785e27628f712d",
+          "size": 840
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/packages/ai-explainer/tsconfig.json",
+          "mode": "100644",
+          "blob": "0805b27775b2fa1281223d36e024f04bf35a1516",
+          "sha256": "603bd8b45717d9096bdc8016090f5dcda648aba3462583cfa0d2a21bc9a8ea85",
+          "size": 431
+        },
+        {
+          "path": "components/legacy-project-wrapper/implementation/packages/aviation-config/tsconfig.json",
+          "mode": "100644",
+          "blob": "9dd393af489fa1945b84fa0af5e6bbd7959455bc",
+          "sha256": "fbefe1938dba3829355702b0e6a6bb54aaed16bffcf99e84fc33171d9952096d",
+          "size": 570
+        }
+      ],
+      "deleted": [],
+      "working_recovery_commit": "bde319f08248f339b55e34f5a6fd74ab8aa61852"
+    },
+    {
+      "identity": "5d61482a9457",
+      "head": "0c066e557b32e2207ecff12cec0898282e077544",
+      "index_sha256": "aae9f83377bed7543344664017bcb206e82ac97bf238c6d238adf66166acff5b",
+      "index_tree": "03ab0db6ac5216229e3b5dca42518b4cecdbdae2",
+      "working_tree": "03ab0db6ac5216229e3b5dca42518b4cecdbdae2",
+      "status_z": "",
+      "head_publicly_retained": false,
+      "index_public_commit": null,
+      "working_public_commit": null,
+      "files": [],
+      "deleted": [],
+      "index_recovery_commit": "1e278293a92dbb3b5d3adbfe98125c30f5825261",
+      "working_recovery_commit": "1e278293a92dbb3b5d3adbfe98125c30f5825261"
+    },
+    {
+      "identity": "1617c6effbec",
+      "head": "bf4b168f3a619f7a12ff81a2c2bfc1ee9db156fc",
+      "index_sha256": "d2419a41fdbfbb9d18f68186e9b0183e2e44a2922670174a3aa47990f36aa509",
+      "index_tree": "d572c9c1de6e98c8c6516935c724ca6d10de6df2",
+      "working_tree": "d572c9c1de6e98c8c6516935c724ca6d10de6df2",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "bf4b168f3a619f7a12ff81a2c2bfc1ee9db156fc",
+      "working_public_commit": "bf4b168f3a619f7a12ff81a2c2bfc1ee9db156fc",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "1b84f7f21545",
+      "head": "d5491d4e2de2774203f25468242296c63e5543ca",
+      "index_sha256": "6c3ecbab50f34b74e7a1b9d6ee82f8b350037dac94ad546f49bb4e4e6bf0bd92",
+      "index_tree": "8bec2225a195010e129c6d393072994ed457b570",
+      "working_tree": "fc1155d105cacae77ce789468f83474a798638a4",
+      "status_z": " M components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/vite.config.ts\u0000",
+      "head_publicly_retained": true,
+      "index_public_commit": "d5491d4e2de2774203f25468242296c63e5543ca",
+      "working_public_commit": null,
+      "files": [
+        {
+          "path": "components/legacy-project-wrapper/implementation/apps/flight-planner/frontend/vite.config.ts",
+          "mode": "100644",
+          "blob": "7dee7cdad287c1028ef808cd47f5ed9269f5d09b",
+          "sha256": "93af867ec5abaf9bddcfba3d093e11dab6aa2fd4dd7eb4d02e840b597eff4fff",
+          "size": 1206
+        }
+      ],
+      "deleted": [],
+      "working_recovery_commit": "ce30e02007bc500cd508b46816137c6419ea1471"
+    },
+    {
+      "identity": "955cf7b3995a",
+      "head": "dfd581e4e1cc982cd4985255a2035315da79e287",
+      "index_sha256": "b15670aebcd3ff47a448b0168db5b1c8e5657d0f3296522815d02be043a816dd",
+      "index_tree": "7d60edda42b12c27ee683dbc861d3dd17d8c25ea",
+      "working_tree": "7d60edda42b12c27ee683dbc861d3dd17d8c25ea",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "dfd581e4e1cc982cd4985255a2035315da79e287",
+      "working_public_commit": "dfd581e4e1cc982cd4985255a2035315da79e287",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "ffcc95a77cf3",
+      "head": "706652efc488711bc167a671a98f57be4fbcd256",
+      "index_sha256": "4b307e05c580869b74089b0770ed8fffc20854a8a4593e09693563d7c50e7560",
+      "index_tree": "f337afe97314969fa99055d4e2db5531e618aa3b",
+      "working_tree": "f337afe97314969fa99055d4e2db5531e618aa3b",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "706652efc488711bc167a671a98f57be4fbcd256",
+      "working_public_commit": "706652efc488711bc167a671a98f57be4fbcd256",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "140df2a75d64",
+      "head": "533e77cdfaa8a80c8fad7016b86ade1bc47e43f0",
+      "index_sha256": "9c696b3ce835c5eb9c3e091c2574b4c0c07d4eb5d97342a84a29dfbb033220b6",
+      "index_tree": "e04e8acee55f52238419d9f17544d5f6c047e60c",
+      "working_tree": "e04e8acee55f52238419d9f17544d5f6c047e60c",
+      "status_z": "",
+      "head_publicly_retained": false,
+      "index_public_commit": null,
+      "working_public_commit": null,
+      "files": [],
+      "deleted": [],
+      "index_recovery_commit": "20e9a781ab01fb566057f0d285a9afcfd6b14a4e",
+      "working_recovery_commit": "20e9a781ab01fb566057f0d285a9afcfd6b14a4e"
+    },
+    {
+      "identity": "2a8c37aaba5a",
+      "head": "29b3679e5d5a2e4dfba59dc5f59015c67224812e",
+      "index_sha256": "f2a133ed8c5645103f06d433c52b76ec62957b4249e5e4e6497b7a8a5e124da9",
+      "index_tree": "807294b81d080952657982dbcfafe37061bfff1c",
+      "working_tree": "807294b81d080952657982dbcfafe37061bfff1c",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "29b3679e5d5a2e4dfba59dc5f59015c67224812e",
+      "working_public_commit": "29b3679e5d5a2e4dfba59dc5f59015c67224812e",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "7b8bf30dfd1a",
+      "head": "e52e29365009f9e92f78db3bca3bfa34b4c56b2e",
+      "index_sha256": "483c6ed3b48f81b2834c5344e4bda6b117c69289f057d0d57e2f411282e4c294",
+      "index_tree": "c574865187c6f57c64f3a41640df1d52dc6b8101",
+      "working_tree": "c574865187c6f57c64f3a41640df1d52dc6b8101",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "900eb4fcbb448d864877c004cdd4fb631cc6e20e",
+      "working_public_commit": "900eb4fcbb448d864877c004cdd4fb631cc6e20e",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "bb3ecc00ff8a",
+      "head": "d90fc30f5d8109e86db03f1209ef0c080e6282c3",
+      "index_sha256": "1d26bd5f5acd6ee5efddebd86d0945185a4054715f746542e72fd5a7f11fa6dd",
+      "index_tree": "22aac9cca9a232f361586f0c6856cba74b12e21d",
+      "working_tree": "22aac9cca9a232f361586f0c6856cba74b12e21d",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "d90fc30f5d8109e86db03f1209ef0c080e6282c3",
+      "working_public_commit": "d90fc30f5d8109e86db03f1209ef0c080e6282c3",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "dcf709eef41c",
+      "head": "d5491d4e2de2774203f25468242296c63e5543ca",
+      "index_sha256": "6f91c6fb0e32a9d22d646f00b7a669ece36fa5d5d4fe111f1f12bb764488c407",
+      "index_tree": "8bec2225a195010e129c6d393072994ed457b570",
+      "working_tree": "8bec2225a195010e129c6d393072994ed457b570",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "d5491d4e2de2774203f25468242296c63e5543ca",
+      "working_public_commit": "d5491d4e2de2774203f25468242296c63e5543ca",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "faccf1e92cf4",
+      "head": "ce7b8724ea358157e4ac79a876b2cde4b6796472",
+      "index_sha256": "6e3ab0e3e05e4ba52502d651f202a2727e9f0123737207acfff92dab38828226",
+      "index_tree": "bac0960e9f1cbc1e77ca4fd3a64007393366691e",
+      "working_tree": "bac0960e9f1cbc1e77ca4fd3a64007393366691e",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "ce7b8724ea358157e4ac79a876b2cde4b6796472",
+      "working_public_commit": "ce7b8724ea358157e4ac79a876b2cde4b6796472",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "ada153dcd18f",
+      "head": "eadec810d2d7155810a151c61bc599a607bb70ec",
+      "index_sha256": "cdf0ca0433e1155270c0e0c6da7125e7790e47958998ec7ce2557abbf1e1f5d8",
+      "index_tree": "336a54de5f3abd9d24ab96a27b9668c1de6bd410",
+      "working_tree": "336a54de5f3abd9d24ab96a27b9668c1de6bd410",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "eadec810d2d7155810a151c61bc599a607bb70ec",
+      "working_public_commit": "eadec810d2d7155810a151c61bc599a607bb70ec",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "5462dfdd9f2b",
+      "head": "f0e909c1c7563a5971be70fba8217b00f4a05bf1",
+      "index_sha256": "7f6aaaca71e1ab96af9b2fb1be780c750e401a66129eb6070e2525471ea36412",
+      "index_tree": "9d5dec661e821aa0f1e2be217b0637ba3cc3b2e1",
+      "working_tree": "9d5dec661e821aa0f1e2be217b0637ba3cc3b2e1",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "f0e909c1c7563a5971be70fba8217b00f4a05bf1",
+      "working_public_commit": "f0e909c1c7563a5971be70fba8217b00f4a05bf1",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "2790a7cfe143",
+      "head": "acce8e72a1ee110c5fc960fe69603329d06ad0e6",
+      "index_sha256": "f935fa888a8811b533d72adb2a6098b6880636c7b6a0b3017a187241e97fc106",
+      "index_tree": "8794128502de0f91fde8bd2bc46d746470632f52",
+      "working_tree": "8794128502de0f91fde8bd2bc46d746470632f52",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "acce8e72a1ee110c5fc960fe69603329d06ad0e6",
+      "working_public_commit": "acce8e72a1ee110c5fc960fe69603329d06ad0e6",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "cc2c4d3de1d9",
+      "head": "23d0f1764cf670ecd1c9f1ecb1e7a46f849fa5fd",
+      "index_sha256": "470cbc2806ce8b7772eba4e3a36a61cc141123e4a966c5f62dbc11995dec1698",
+      "index_tree": "4be4d1fac4b39e98d6e4331cdbe197a55915d05e",
+      "working_tree": "4be4d1fac4b39e98d6e4331cdbe197a55915d05e",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "23d0f1764cf670ecd1c9f1ecb1e7a46f849fa5fd",
+      "working_public_commit": "23d0f1764cf670ecd1c9f1ecb1e7a46f849fa5fd",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "186733e79a6d",
+      "head": "fa09ecb338694f6cfe4cd642da981671b2bbae02",
+      "index_sha256": "bb22cacab51550d6ffff49247088d008617aa22baf224ef5fa70bd13ddd2847e",
+      "index_tree": "608d522fc9e95e5de7457601c7ee7ab5e0c6b779",
+      "working_tree": "608d522fc9e95e5de7457601c7ee7ab5e0c6b779",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "fa09ecb338694f6cfe4cd642da981671b2bbae02",
+      "working_public_commit": "fa09ecb338694f6cfe4cd642da981671b2bbae02",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "5e44bd23018b",
+      "head": "93003fc6cf14a10096d316270a6785461baff630",
+      "index_sha256": "ae36808ddb5e516b2c11d307ea8315dacf26cf85f75360fb8c7ff18837e4677e",
+      "index_tree": "e9490a119b6062017c31b4eed122f52df5ca6a38",
+      "working_tree": "e9490a119b6062017c31b4eed122f52df5ca6a38",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "93003fc6cf14a10096d316270a6785461baff630",
+      "working_public_commit": "93003fc6cf14a10096d316270a6785461baff630",
+      "files": [],
+      "deleted": []
+    },
+    {
+      "identity": "814d293d682d",
+      "head": "107c182c569838db2c36483983e85da43351b831",
+      "index_sha256": "13491f70a66275e4f4bac3a92985f53b20dbc5b501ddffceb4b31e199038ccdc",
+      "index_tree": "64b1ec7a7fb5d6b23d7e39b2ebbcecc0390bea70",
+      "working_tree": "64b1ec7a7fb5d6b23d7e39b2ebbcecc0390bea70",
+      "status_z": "",
+      "head_publicly_retained": true,
+      "index_public_commit": "107c182c569838db2c36483983e85da43351b831",
+      "working_public_commit": "107c182c569838db2c36483983e85da43351b831",
+      "files": [],
+      "deleted": []
+    }
+  ],
+  "new_refs": [
+    "refs/recovery/sparky/cdc713e6bc44/working",
+    "refs/recovery/sparky/d1d91c173f95/working",
+    "refs/recovery/sparky/613416623177/working",
+    "refs/recovery/sparky/5d61482a9457/original-head",
+    "refs/recovery/sparky/5d61482a9457/index",
+    "refs/recovery/sparky/1b84f7f21545/working",
+    "refs/recovery/sparky/140df2a75d64/original-head",
+    "refs/recovery/sparky/140df2a75d64/index"
+  ],
+  "bundle_parts": [
+    {
+      "name": "recovered.bundle",
+      "bytes": 376986,
+      "sha256": "d4a0fa4ef9a789d160160859021c7bbf80c5d4cd8adf6e3fe9ee72935ddef2a8"
+    }
+  ]
+}
